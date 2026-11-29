@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Nuit des Trophées</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../icons/favicon-64.png">
+<style>body{margin:0}</style></head><body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&display=swap">
+<style>
+/* Charte Happy Monday : fond nuit, cartes ardoise, rouge du club pour l'action, doré réservé aux trophées.
+   Mise en page : la scène (répétition) en tête, puis le déroulé, puis le « comment ». */
+:root {
+  --bg: #0f0f13;
+  --bg2: #1a1a24;
+  --bg3: #22222f;
+  --border: rgba(255,255,255,.08);
+  --border2: rgba(255,255,255,.14);
+  --text: #f0f0f4;
+  --text2: #9898aa;
+  --text3: #5a5a6a;
+  --red: #ff3b30;
+  --red-bg: rgba(255,59,48,.14);
+  --red-border: rgba(255,59,48,.34);
+  --sa: #f5c842;
+  --sa-bg: rgba(245,200,66,.14);
+  --rose: #FF2D95;
+  --jaune: #edff00;
+  --bleu: #00BBFF;
+  --font: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1060px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 72px; }
+h1, h2, h3, .ttl { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; line-height: 1; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+b { font-weight: 700; color: var(--text); }
+.kick { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--text3); }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 8px; }
+
+/* en-tête */
+.top { padding-block: 32px 22px; display: grid; gap: 10px; }
+.top .kick { color: var(--red); }
+.top h1 { font-size: clamp(40px, 8vw, 78px); }
+.top h1 em { font-style: italic; color: var(--sa); }
+.lede { max-width: 64ch; color: var(--text2); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font-size: 12px; font-weight: 600; color: var(--text2); background: var(--bg2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; }
+.pill b { color: var(--text); }
+
+/* scène */
+.stage { position: relative; border-radius: 20px; background: radial-gradient(110% 70% at 50% 0%, rgba(255,59,48,.16), transparent 60%), var(--bg2); border: 1px solid var(--border); overflow: hidden; }
+.screen { position: relative; min-height: 520px; padding: 24px 18px 20px; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
+.screen .act { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.screen h2 { font-size: clamp(34px, 6.4vw, 64px); }
+.screen h2.win { color: var(--sa); }
+.screen .sub { color: var(--text2); max-width: 54ch; }
+.count { font-size: 12px; font-weight: 700; color: var(--text3); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+.trombi { display: grid; grid-template-columns: repeat(var(--cols, 14), minmax(0, 1fr)); gap: 5px; width: calc(100% + 24px); margin-inline: -12px; height: clamp(300px, 58vh, 620px); align-content: start; overflow: hidden; }
+.tile { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg3); border: 1px solid var(--border); display: grid; place-items: center; font-weight: 800; font-size: 15px; color: var(--text2); transition: opacity .32s ease, transform .32s ease, filter .32s ease; position: relative; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile.out { opacity: 0; transform: scale(.55) rotate(-6deg); filter: grayscale(1); }
+.tile.keep { border-color: var(--red); box-shadow: 0 0 0 2px var(--red-border), 0 10px 30px -10px rgba(255,59,48,.6); transform: scale(1.08); z-index: 1; }
+
+.noms { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.nom { width: 156px; display: grid; justify-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border2); transition: opacity .45s, transform .55s cubic-bezier(.2,.8,.2,1), border-color .4s, box-shadow .4s; animation: pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
+.nom:nth-child(2) { animation-delay: .08s; } .nom:nth-child(3) { animation-delay: .16s; }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+.ph { width: 84px; height: 84px; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: var(--bg3); font-weight: 800; font-size: 26px; color: var(--text2); flex: none; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph, .tile { position: relative; }
+.lk { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-weight: 800; font-size: .9em; color: #fff; letter-spacing: .02em; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+.duo { display: flex; gap: 4px; } .duo .ph { width: 58px; height: 58px; border-radius: 14px; font-size: 18px; }
+.nom .nm { font-weight: 700; font-size: 15px; line-height: 1.2; }
+.nom .vl { font-style: italic; font-weight: 800; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
+.nom .vl.hid { color: var(--text3); }
+.nom .dt { font-size: 11.5px; color: var(--text3); line-height: 1.35; }
+.nom.gone { opacity: .22; transform: scale(.9); filter: grayscale(1); }
+.nom.win { border-color: var(--sa); background: linear-gradient(180deg, var(--sa-bg), transparent 70%), var(--bg); transform: scale(1.14); box-shadow: 0 0 0 1px rgba(245,200,66,.3), 0 20px 60px -14px rgba(245,200,66,.55); z-index: 1; }
+.nom.win .vl { color: var(--sa); }
+.ribbon { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #1d1604; padding: 5px 12px; border-radius: 999px; background: linear-gradient(110deg, #c9971c, var(--sa) 42%, #fff6d0 50%, var(--sa) 58%, #c9971c) 0 0 / 250% 100%; animation: shine 2.6s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.drum { font-style: italic; font-weight: 800; font-size: 15px; color: var(--text2); animation: blink 1s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+
+.big { font-style: italic; font-weight: 800; font-size: clamp(60px, 12vw, 120px); line-height: .9; color: var(--red); font-variant-numeric: tabular-nums; }
+.who { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.who .ph { width: 70px; height: 70px; border: 2px solid var(--red); }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(600px, 100%); }
+.kpi { padding: 14px 10px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg); }
+.kpi b { display: block; font-style: italic; font-weight: 800; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12px; color: var(--text2); }
+.bars { display: grid; gap: 10px; width: min(540px, 100%); text-align: left; }
+.bar { display: grid; grid-template-columns: 70px 1fr 48px; align-items: center; gap: 10px; font-weight: 700; }
+.bar u { display: block; text-decoration: none; background: var(--bg3); border-radius: 7px; height: 14px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 7px; background: var(--c); width: var(--w); }
+.bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.pitch { position: relative; width: min(520px, 100%); aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--border2); background: radial-gradient(120% 80% at 50% 100%, var(--sa-bg), var(--bg)); }
+.pitch::before { content: ""; position: absolute; left: 50%; top: 8%; bottom: 8%; border-left: 1px dashed var(--border2); }
+.pl { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 3px; width: 96px; animation: pop .5s both; }
+.pl .ph { width: 52px; height: 52px; border-radius: 13px; border: 2px solid var(--sa); font-size: 16px; }
+.pl b { font-size: 12.5px; line-height: 1.1; } .pl small { font-size: 10.5px; color: var(--text2); line-height: 1.2; }
+
+.remote { position: relative; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; border-top: 1px solid var(--border); background: rgba(0,0,0,.25); }
+.pos { font-size: 12.5px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.btns { display: flex; gap: 8px; }
+button { font: inherit; cursor: pointer; }
+.btn { border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 14px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); }
+.btn.go { background: var(--red); border-color: var(--red); color: #fff; }
+.btn:disabled { opacity: .4; cursor: default; }
+.hint { font-size: 12px; color: var(--text3); }
+
+section { display: grid; gap: 14px; padding-top: 48px; }
+section > h2 { font-size: clamp(30px, 5vw, 46px); }
+.intro { max-width: 66ch; color: var(--text2); }
+.acts { display: grid; gap: 20px; }
+.actblk { display: grid; gap: 8px; }
+.acthd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.acthd h3 { font-size: 24px; }
+.acthd span { font-size: 12.5px; color: var(--text3); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); text-align: left; }
+.step:hover { border-color: var(--border2); }
+.step.on { border-color: var(--red); background: linear-gradient(90deg, var(--red-bg), transparent 60%), var(--bg2); }
+.step .n { font-style: italic; font-weight: 800; color: var(--text3); font-variant-numeric: tabular-nums; }
+.step .t { min-width: 0; } .step .t b { display: block; font-size: 14.5px; } .step .t small { display: block; font-size: 12.5px; color: var(--text2); }
+.tag { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.tag.prix { color: var(--sa); background: var(--sa-bg); }
+.tag.data { color: var(--bleu); background: rgba(0,187,255,.13); }
+.tag.hum { color: var(--rose); background: rgba(255,45,149,.14); }
+.tag.fun { color: var(--jaune); background: rgba(237,255,0,.1); }
+.tag.show { color: var(--text2); background: var(--bg3); }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card { padding: 16px; border-radius: 16px; background: var(--bg2); border: 1px solid var(--border); display: grid; gap: 8px; align-content: start; }
+.card h3 { font-size: 20px; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text2); }
+.qi { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 14px; border-radius: 16px; background: var(--bg2); border: 1px solid var(--border); }
+.qi .n { font-style: italic; font-weight: 800; font-size: 20px; color: var(--red); line-height: 1; }
+.qi p { color: var(--text2); }
+.note { font-size: 12.5px; color: var(--text3); }
+@media (max-width: 720px) {
+  .cols { grid-template-columns: 1fr; }
+  .screen { min-height: 480px; padding: 20px 12px 16px; }
+  .trombi { gap: 4px; height: clamp(300px, 52vh, 520px); }
+  .tile { border-radius: 10px; font-size: 12px; }
+  .nom { width: calc(33.33% - 8px); min-width: 98px; padding: 10px 6px; }
+  .ph { width: 60px; height: 60px; border-radius: 14px; font-size: 20px; }
+  .duo .ph { width: 40px; height: 40px; }
+  .nom .vl { font-size: 21px; }
+  .nom.win { transform: scale(1.08); }
+  .kpi b { font-size: 30px; }
+  .pl { width: 74px; } .pl .ph { width: 40px; height: 40px; } .pl small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ribbon, .drum { animation: none; } .nom, .pl { animation: none; } .tile, .nom { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="kick">Happy Monday · version de travail</div>
+    <h1>La Nuit des <em>Trophées</em></h1>
+    <p class="lede">Un écran « Cérémonie » dans l'appli, projeté et suivi en direct sur les téléphones. Pour chaque prix, tout le trombinoscope s'affiche, les joueurs disparaissent un à un jusqu'aux nommés, puis le lauréat se dévoile en dernier.</p>
+    <div class="facts"><span class="pill">Chiffres réels au <b>23/11/2026</b></span><span class="pill"><b>11</b> soirées</span><span class="pill"><b>126</b> matchs</span><span class="pill"><b>280</b> buts</span><span class="pill"><b>37</b> joueurs</span></div>
+  </header>
+
+  <div class="stage" aria-live="polite">
+    <div class="screen" id="screen"></div>
+    <div class="remote">
+      <span class="pos" id="pos"></span>
+      <div class="btns"><button type="button" class="btn" id="prev">Précédent</button><button type="button" class="btn go" id="next">Suivant</button></div>
+      <span class="hint">Répétition : flèches du clavier ou boutons.</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="kick" style="color:var(--red)">Le déroulé</div>
+    <h2 id="deroule-t">5 actes</h2>
+    <p class="intro">On ouvre avec la saison en chiffres, on rit avec les prix qui piquent et les stats insolites, on salue les spécialistes, puis les grands prix jusqu'au Ballon d'Or. Les écrans Datas relancent la salle entre deux prix. Clique sur une ligne pour la jouer sur la scène.</p>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <section>
+    <div class="kick" style="color:var(--red)">La révélation</div>
+    <h2>Comment se dévoile un prix</h2>
+    <div class="cols">
+      <div class="card"><h3>1 · Le trombinoscope</h3><ul><li>Les 37 joueurs de la saison apparaissent mélangés, avec le nom du prix.</li><li>Personne ne sait encore qui est concerné.</li></ul></div>
+      <div class="card"><h3>2 · Ils disparaissent</h3><ul><li>Au tap, les portraits s'effacent un à un, vite puis de plus en plus lentement : <b>environ 3 secondes</b>.</li><li>Il reste les nommés, entourés de rouge.</li></ul></div>
+      <div class="card"><h3>3 · Les nommés</h3><ul><li>Les 3 nommés s'affichent en grand, <b>chiffres cachés</b>, dans le désordre.</li><li>« Et le trophée revient à… »</li></ul></div>
+      <div class="card"><h3>4 · Le lauréat</h3><ul><li>Les deux autres s'éteignent l'un après l'autre, puis le gagnant passe en doré avec son chiffre.</li><li>En cas d'égalité, les ex æquo gagnent ensemble.</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kick" style="color:var(--red)">Dans l'appli</div>
+    <h2>Comment ça marcherait</h2>
+    <div class="cols">
+      <div class="card"><h3>Rien à saisir</h3><ul><li>Les prix viennent des calculs de <b>Récompenses</b> et des <b>Datas</b> ; les stats insolites (Valise, Diesel, Lève-tôt…) se calculent avec les mi-temps déjà saisies.</li><li>Les portraits sont ceux des vignettes, avec leurs cadrages.</li></ul></div>
+      <div class="card"><h3>Un super admin pilote</h3><ul><li>Un écran <b>Cérémonie</b> dans le menu ☰, lancé par un super admin.</li><li>Chaque tap fait avancer tous les écrans en même temps, comme le Direct.</li><li>Les résultats sont <b>figés</b> au lancement.</li></ul></div>
+      <div class="card"><h3>Projection et téléphones</h3><ul><li>Un ordinateur sur grand écran pour la salle.</li><li>Sur les téléphones, la même animation en direct et des réactions (👏 🔥 😂) qui s'affichent sur la projection.</li></ul></div>
+      <div class="card"><h3>Un souvenir</h3><ul><li>Chaque lauréat reçoit une <b>carte Trophée 2026-2027</b> dans son album.</li><li>La cérémonie reste consultable ensuite comme un récap.</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kick" style="color:var(--red)">À trancher</div>
+    <h2>Il reste 3 questions</h2>
+    <div class="qi"><span class="n">1</span><p><b>Jérémie rafle beaucoup.</b> Ballon d'Or, Buteur, Diesel, Effet joueur, Soirée de feu… On garde, ou un seul grand prix par joueur (le suivant récupère l'autre) ?</p></div>
+    <div class="qi"><span class="n">2</span><p><b>Les égalités</b> (Bonnet d'âne, Calamity James, Money time, Toujours là) : je les ai mises en ex æquo, tous lauréats. Ça te va ?</p></div>
+    <div class="qi"><span class="n">3</span><p><b>Un prix du public</b> voté avant la soirée avec un sondage du Vestiaire (« Coéquipier de l'année ») ?</p></div>
+    <p class="note">Collectionneurs et Traders (vignettes) seraient aussi révélés le jour J, avec leurs chiffres du moment.</p>
+  </section>
+</div>
+
+<script>
+let PH = {}, ROSTER = [], LOCK = "";
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const ini = n => n.replace(/[^A-Za-zÀ-ÿ ]/g, "").split(" ").filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+const ph = n => PH[n] ? `<img src="${PH[n]}" alt="">` : LOCK ? `<img src="${LOCK}" alt=""><span class="lk">${esc(ini(n))}</span>` : esc(ini(n));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Chiffres extraits de l'appli et des feuilles de match, saison 2026-2027 au 23/11/2026.
+   noms : [noms, valeur, détail] ; win : nombre de lauréats (ex æquo). */
+const STEPS = [
+  { act: "Ouverture", kind: "kpi", tag: "show", title: "La saison en chiffres", sub: "Ce qu'on a joué ensemble depuis août.",
+    kpis: [["11", "soirées"], ["126", "matchs"], ["280", "buts"]], foot: "Score roi : <b>1–0</b>, 27 fois. Et 6 buts contre son camp." },
+  { act: "Ouverture", kind: "bars", tag: "data", title: "La couleur qui gagne", sub: "Chance de victoire par match, selon le maillot.",
+    bars: [["Bleus", 45, "var(--bleu)"], ["Roses", 32, "var(--rose)"], ["Jaunes", 28, "var(--jaune)"]], foot: "Les Bleus ont battu les Roses <b>20 fois</b>, pour 11 défaites." },
+
+  { act: "Acte I · Les prix qui piquent", kind: "award", tag: "hum", title: "Bonnet d'âne", sub: "Le plus d'absences de la saison.", win: 2,
+    noms: [[["Cédric"], "10", "absences"], [["Mahdi"], "10", "absences"], [["Benji"], "9", "absences"]] },
+  { act: "Acte I · Les prix qui piquent", kind: "award", tag: "hum", title: "Infirmerie", sub: "Le plus de soirées manquées sur blessure.",
+    noms: [[["Guy"], "8", "soirées · 2 blessures"], [["Sylvain"], "7", "soirées · 3 blessures"], [["Jordan"], "4", "soirées · 2 blessures"]] },
+  { act: "Acte I · Les prix qui piquent", kind: "award", tag: "fun", title: "La Valise", sub: "Le gardien qui a pris le plus de buts en une seule soirée.",
+    noms: [[["Madani"], "10", "buts le 9/11, en 11 mi-temps"], [["Tabley"], "8", "buts le 19/10, en 9 mi-temps"], [["Godefroy"], "8", "buts le 5/10, en 6 mi-temps"]] },
+  { act: "Acte I · Les prix qui piquent", kind: "data", tag: "data", title: "Duo maudit", big: "0/15", sub: "<b>Renaud + Tabley</b> : aucune victoire en 15 matchs dans la même équipe.", who: ["Renaud", "Tabley"] },
+  { act: "Acte I · Les prix qui piquent", kind: "award", tag: "hum", title: "Calamity James", sub: "Le plus de buts encaissés par mi-temps au but (min. 15 mi-temps).", win: 2,
+    noms: [[["Jordan"], "0,80", "12 buts en 15 mi-t."], [["JB"], "0,80", "24 buts en 30 mi-t."], [["Antoine"], "0,68", "15 buts en 22 mi-t."]] },
+  { act: "Acte I · Les prix qui piquent", kind: "award", tag: "hum", title: "Ballon de Plomb", sub: "Le moins de buts + passes par match (min. 10 matchs).",
+    noms: [[["Clément"], "0,05", "1 passe en 22 matchs"], [["JB"], "0,10", "2 buts, 4 passes en 62 m."], [["Houari"], "0,13", "1 but, 1 passe en 15 m."]] },
+
+  { act: "Acte II · Les stats insolites", kind: "award", tag: "fun", title: "Le Lève-tôt", sub: "Le plus de buts en 1re mi-temps.",
+    noms: [[["Antoine"], "16", "64 % de ses buts avant la pause"], [["Jérémie"], "14", "buts en 1re mi-t."], [["Ben"], "10", "buts en 1re mi-t."]] },
+  { act: "Acte II · Les stats insolites", kind: "award", tag: "fun", title: "Le Diesel", sub: "Le plus de buts en 2e mi-temps.",
+    noms: [[["Jérémie"], "25", "64 % de ses buts après la pause"], [["Ben"], "13", "buts en 2e mi-t."], [["Renaud"], "10", "buts en 2e mi-t."]] },
+  { act: "Acte II · Les stats insolites", kind: "data", tag: "data", title: "Remontada", big: "5 sur 70", sub: "Mené à la pause, on a gagné quand même <b>5 fois</b>. Mener à la mi-temps, c'est 73 % de victoires.", who: [] },
+  { act: "Acte II · Les stats insolites", kind: "award", tag: "fun", title: "Money time", sub: "Le plus de buts dans le dernier match de la soirée.", win: 2,
+    noms: [[["Antoine"], "5", "buts au dernier match"], [["Jérémie"], "5", "buts au dernier match"], [["Renaud"], "3", "buts au dernier match"]] },
+  { act: "Acte II · Les stats insolites", kind: "award", tag: "fun", title: "Le Pilier", sub: "Le plus de mi-temps passées dans les cages.",
+    noms: [[["Tabley"], "48", "mi-temps au but"], [["Madani"], "46", "mi-temps au but"], [["Loïc"], "39", "mi-temps au but"]] },
+  { act: "Acte II · Les stats insolites", kind: "award", tag: "fun", title: "Toujours là", sub: "Le plus de soirées jouées.", win: 3,
+    noms: [[["Boris"], "10/11", "soirées"], [["Renaud"], "10/11", "soirées"], [["Antoine"], "10/11", "soirées"]] },
+
+  { act: "Acte III · Les spécialistes", kind: "award", tag: "prix", title: "Dépanneur de l'année", sub: "Buts + passes par match, chez les dépanneurs (min. 3 matchs).",
+    noms: [[["Cyril"], "1,13", "7 buts, 2 passes en 8 m."], [["Marius"], "0,75", "10 buts, 2 passes en 16 m."], [["Matt B"], "0,50", "3 buts, 1 passe en 8 m."]] },
+  { act: "Acte III · Les spécialistes", kind: "award", tag: "prix", title: "Link-up", sub: "Le duo qui combine le plus.",
+    noms: [[["Boris", "Jérémie"], "9", "Jérémie 7 buts, Boris 2"], [["Ben", "Renaud"], "6", "Ben 4 buts, Renaud 2"], [["Boris", "Loïc"], "6", "Loïc 4 buts, Boris 2"]] },
+  { act: "Acte III · Les spécialistes", kind: "data", tag: "data", title: "Quand il marque…", big: "80 %", sub: "Quand <b>Antoine</b> marque, son équipe gagne 80 % du temps (16 matchs sur 20).", who: ["Antoine"] },
+  { act: "Acte III · Les spécialistes", kind: "award", tag: "prix", title: "Le Mur", sub: "Le moins de buts encaissés par match passé sur le terrain.",
+    noms: [[["Tof"], "0,44", "7 encaissés en 16 matchs"], [["Harone"], "0,45", "25 en 56 matchs"], [["Jérémie"], "0,46", "58 en 126 matchs"]] },
+  { act: "Acte III · Les spécialistes", kind: "award", tag: "prix", title: "Clean sheets", sub: "Part des mi-temps au but sans encaisser.",
+    noms: [[["Loïc"], "67 %", "26 mi-t. sur 39"], [["Renaud"], "63 %", "12 mi-t. sur 19"], [["Raph P"], "63 %", "15 mi-t. sur 24"]] },
+  { act: "Acte III · Les spécialistes", kind: "data", tag: "data", title: "Coups du chapeau", big: "2", sub: "Les deux seuls de la saison : <b>Renaud</b> le 7/09 et <b>Ben</b> le 9/11.", who: ["Renaud", "Ben"] },
+
+  { act: "Acte IV · Les soirées", kind: "soiree", tag: "prix", title: "La soirée parfaite", sub: "Les Bleus du 26 octobre : <b>6 victoires, 1 nul</b>, 13 buts marqués, 3 encaissés.",
+    who: [["Jérémie", "4 buts · 6 passes"], ["Harone", "3 buts · 3 passes"], ["Matthieu", "4 buts · 1 passe"], ["Pierre-Olivier", "2 buts · 1 passe"], ["Renaud", "0 encaissé en 4 mi-t."]] },
+  { act: "Acte IV · Les soirées", kind: "data", tag: "data", title: "Soirée de feu", big: "8 buts", sub: "<b>Jérémie</b> le 21/09 et <b>Loïc</b> le 19/10 : 8 buts chacun en une soirée.", who: ["Jérémie", "Loïc"] },
+  { act: "Acte IV · Les soirées", kind: "data", tag: "data", title: "Duo magique", big: "60 %", sub: "<b>Jérémie + Raph P</b> : 9 victoires en 15 matchs ensemble, 21 points au-dessus de leurs moyennes.", who: ["Jérémie", "Raph P"] },
+  { act: "Acte IV · Les soirées", kind: "data", tag: "data", title: "Record d'un soir", big: "10 G/A", sub: "<b>Jérémie</b> le 26/10 : 4 buts et 6 passes décisives.", who: ["Jérémie"] },
+
+  { act: "Acte V · Les grands prix", kind: "award", tag: "prix", title: "Prix Yachine", sub: "Le moins de buts encaissés par mi-temps au but (min. 15 mi-temps).",
+    noms: [[["Raph P"], "0,42", "10 buts en 24 mi-t. · 15 CS"], [["Renaud"], "0,47", "9 buts en 19 mi-t. · 12 CS"], [["Guy"], "0,48", "12 buts en 25 mi-t. · 15 CS"]] },
+  { act: "Acte V · Les grands prix", kind: "award", tag: "prix", title: "Meilleur passeur", sub: "Le plus de passes décisives.",
+    noms: [[["Boris"], "22", "passes"], [["Loïc"], "20", "passes"], [["Madani"], "19", "passes"]] },
+  { act: "Acte V · Les grands prix", kind: "data", tag: "data", title: "Effet joueur", big: "+17", sub: "On gagne <b>52 %</b> des matchs avec <b>Jérémie</b> sur le terrain, contre 35 % en moyenne.", who: ["Jérémie"] },
+  { act: "Acte V · Les grands prix", kind: "award", tag: "prix", title: "Meilleur buteur", sub: "Le plus de buts.",
+    noms: [[["Jérémie"], "39", "buts"], [["Antoine"], "25", "buts"], [["Ben"], "23", "buts"]] },
+  { act: "Acte V · Les grands prix", kind: "team", tag: "prix", title: "Équipe-type de la saison", sub: "Gardien, défenseur, passeur et deux buteurs, sans doublon.",
+    team: [["Raph P", "Gardien · 0,42 b./mi-t.", 10, 50], ["Harone", "Défenseur · 0,45 enc./m.", 36, 50], ["Boris", "Passeur · 22 passes", 62, 50], ["Jérémie", "Buteur · 39 buts", 86, 28], ["Antoine", "Buteur · 25 buts", 86, 72]] },
+  { act: "Acte V · Les grands prix", kind: "award", tag: "prix", title: "Ballon d'Or", sub: "1 point par but, 2 points par passe décisive.", final: true,
+    noms: [[["Jérémie"], "75", "39 buts · 18 passes"], [["Loïc"], "60", "20 buts · 20 passes"], [["Boris"], "57", "13 buts · 22 passes"]] },
+
+  { act: "Clôture", kind: "end", tag: "show", title: "Merci la saison", sub: "Les lauréats trouvent leur carte Trophée dans l'album. Photo de groupe, et rendez-vous lundi." },
+];
+
+let i = 0, phase = 0, busy = false, timers = [];
+const scr = document.getElementById("screen"), nextB = document.getElementById("next"), prevB = document.getElementById("prev");
+const shuffle = a => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
+const keepOf = s => s.kind === "team" ? s.team.map(p => p[0]) : [...new Set(s.noms.flatMap(n => n[0]))];
+const stages = s => s.kind === "award" ? 3 : s.kind === "team" ? 2 : 1; // phases : trombi, nommés, lauréat
+let ORDER = [];
+function clearT() { timers.forEach(clearTimeout); timers = []; busy = false; }
+/* Mur de cartes : remplit la zone, les non-nommés sont répétés, chaque nommé n'apparaît qu'une fois */
+function fillWall(s) {
+  const w = scr.querySelector(".trombi"); if (!w) return;
+  const W = w.clientWidth, H = w.clientHeight, t = W < 500 ? 46 : 58, g = W < 500 ? 4 : 5;
+  const cols = Math.max(6, Math.floor((W + g) / (t + g))), size = (W - g * (cols - 1)) / cols, rows = Math.max(3, Math.floor((H + g) / (size + g))), total = cols * rows;
+  const K = new Set(keepOf(s)), others = ORDER.filter(n => !K.has(n)), list = [];
+  if (others.length) while (list.length < total - K.size) list.push(...shuffle(others));
+  list.length = Math.max(0, total - K.size);
+  [...K].forEach(n => list.splice(Math.floor(Math.random() * (list.length + 1)), 0, n));
+  w.style.setProperty("--cols", cols);
+  w.innerHTML = list.map(n => `<div class="tile" data-n="${esc(n)}"${K.has(n) ? ' data-k="1"' : ""} title="${esc(n)}">${ph(n)}</div>`).join("");
+}
+function trombiHTML(s) { const K = new Set(keepOf(s)); return `<div class="trombi">${ORDER.map(n => `<div class="tile" data-n="${esc(n)}"${K.has(n) ? ' data-k="1"' : ""} title="${esc(n)}">${ph(n)}</div>`).join("")}</div>`; }
+function nomCard(n, k, s, state) {
+  const names = n[0], win = k < (s.win || 1), pics = names.length > 1 ? `<div class="duo">${names.map(x => `<span class="ph">${ph(x)}</span>`).join("")}</div>` : `<span class="ph">${ph(names[0])}</span>`;
+  const shown = state === "final", cls = shown ? (win ? " win" : " gone") : "";
+  return `<div class="nom${cls}" data-k="${k}">${pics}<span class="nm">${esc(names.join(" & "))}</span><span class="vl${shown ? "" : " hid"}">${shown ? n[1] : "?"}</span><span class="dt">${shown ? esc(n[2]) : "&nbsp;"}</span></div>`;
+}
+function render() {
+  clearT();
+  const s = STEPS[i]; let h = `<div class="act">${esc(s.act)}</div>`;
+  if (s.kind === "award" || s.kind === "team") {
+    if (phase === 0) { ORDER = shuffle(ROSTER.length ? ROSTER : keepOf(s)); h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p>${trombiHTML(s)}<span class="count" id="cnt">${ORDER.length} joueurs en lice</span>`; }
+    else if (s.kind === "team") { h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="pitch">${s.team.map((p, k) => `<div class="pl" style="--x:${p[2]}%;--y:${p[3]}%;animation-delay:${k * .25}s"><span class="ph">${ph(p[0])}</span><b>${esc(p[0])}</b><small>${esc(p[1])}</small></div>`).join("")}</div>`; }
+    else if (phase === 1) { const ord = s._ord || (s._ord = shuffle(s.noms.map((_, k) => k))); h += `<h2>${esc(s.title)}</h2><p class="sub">Les nommés sont…</p><div class="noms">${ord.map(k => nomCard(s.noms[k], k, s, "nom")).join("")}</div><span class="drum">Et le trophée revient à…</span>`; }
+    else { const ord = s._ord || s.noms.map((_, k) => k); h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="noms">${ord.map(k => nomCard(s.noms[k], k, s, "final")).join("")}</div><span class="ribbon">${(s.win || 1) > 1 ? "Ex æquo" : s.final ? "Ballon d'Or 2026-2027" : "Lauréat"}</span>`; }
+  } else if (s.kind === "data") {
+    h += `<h2>${esc(s.title)}</h2>${s.who.length ? `<div class="who">${s.who.map(n => `<span class="ph">${ph(n)}</span>`).join("")}</div>` : ""}<div class="big">${s.big}</div><p class="sub">${s.sub}</p>`;
+  } else if (s.kind === "kpi") {
+    h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="kpis">${s.kpis.map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div><p class="sub">${s.foot}</p>`;
+  } else if (s.kind === "bars") {
+    h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="bars">${s.bars.map(b => `<div class="bar"><span>${b[0]}</span><u><i style="--c:${b[2]};--w:${b[1] * 2}%"></i></u><em>${b[1]} %</em></div>`).join("")}</div><p class="sub">${s.foot}</p>`;
+  } else if (s.kind === "soiree") {
+    h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="noms">${s.who.map(n => `<div class="nom"><span class="ph">${ph(n[0])}</span><span class="nm">${esc(n[0])}</span><span class="dt">${esc(n[1])}</span></div>`).join("")}</div>`;
+  } else { h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p>`; }
+  scr.innerHTML = h; ui();
+  if (phase === 0 && (s.kind === "award" || s.kind === "team")) fillWall(s);
+  if (phase === 2 && s.kind === "award" && !reduce) finalAnim(s);
+}
+function ui() {
+  const s = STEPS[i], n = stages(s);
+  document.getElementById("pos").textContent = `Écran ${i + 1} sur ${STEPS.length}`;
+  prevB.disabled = busy || (i === 0 && phase === 0);
+  nextB.disabled = busy || (i === STEPS.length - 1 && phase >= n - 1);
+  nextB.textContent = phase === 0 && n > 1 ? "Révéler les nommés" : phase === 1 && s.kind === "award" ? "Révéler le lauréat" : "Suivant";
+  if (s.kind === "team" && phase === 0) nextB.textContent = "Dévoiler l'équipe";
+  document.querySelectorAll(".step").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+}
+/* Élimination : vite au début, de plus en plus lent à la fin, environ 3 secondes */
+function eliminate(done) {
+  const tiles = [...scr.querySelectorAll(".tile:not([data-k])")], keep = [...scr.querySelectorAll(".tile[data-k]")], cnt = document.getElementById("cnt");
+  if (reduce) { tiles.forEach(t => t.classList.add("out")); keep.forEach(t => t.classList.add("keep")); return done(); }
+  busy = true; ui(); const out = shuffle(tiles), N = out.length, T = 2900, left = {};
+  [...tiles, ...keep].forEach(t => { left[t.dataset.n] = (left[t.dataset.n] || 0) + 1; });
+  out.forEach((t, k) => timers.push(setTimeout(() => { t.classList.add("out"); if (!--left[t.dataset.n]) delete left[t.dataset.n]; if (cnt) { const n = Object.keys(left).length; cnt.textContent = `${n} joueur${n > 1 ? "s" : ""} en lice`; } }, T * (1 - Math.pow(1 - (k + 1) / N, 2)))));
+  timers.push(setTimeout(() => keep.forEach(t => t.classList.add("keep")), T + 150));
+  timers.push(setTimeout(() => { busy = false; done(); }, T + 1100));
+}
+/* Lauréat : les nommés s'éteignent un par un, le gagnant reste et passe en doré */
+function finalAnim(s) {
+  const cards = [...scr.querySelectorAll(".nom")], losers = cards.filter(c => c.classList.contains("gone")), winners = cards.filter(c => c.classList.contains("win")), rib = scr.querySelector(".ribbon");
+  cards.forEach(c => { c.classList.remove("gone", "win"); c.style.animation = "none"; c.querySelector(".vl").classList.add("hid"); c.dataset.v = c.querySelector(".vl").textContent; c.querySelector(".vl").textContent = "?"; });
+  if (rib) rib.style.visibility = "hidden"; busy = true; ui();
+  losers.reverse().forEach((c, k) => timers.push(setTimeout(() => { c.classList.add("gone"); c.querySelector(".vl").classList.remove("hid"); c.querySelector(".vl").textContent = c.dataset.v; }, 700 + k * 900)));
+  timers.push(setTimeout(() => { winners.forEach(c => { c.classList.add("win"); c.querySelector(".vl").classList.remove("hid"); c.querySelector(".vl").textContent = c.dataset.v; }); if (rib) rib.style.visibility = ""; busy = false; ui(); }, 700 + losers.length * 900 + 400));
+}
+function next() {
+  if (busy) return; const s = STEPS[i], n = stages(s);
+  if (phase === 0 && n > 1) { eliminate(() => { phase = 1; if (s.kind === "team") phase = 1; render(); }); return; }
+  if (phase < n - 1) { phase++; render(); return; }
+  if (i < STEPS.length - 1) { i++; phase = 0; delete STEPS[i]._ord; render(); }
+}
+function prev() { if (busy) return; if (phase > 0) phase = 0; else if (i > 0) { i--; phase = 0; } render(); }
+nextB.onclick = next; prevB.onclick = prev;
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); } if (e.key === "ArrowLeft") prev(); });
+
+const TAG = { prix: "Prix", data: "Datas", hum: "Prix qui pique", fun: "Stat insolite", show: "Écran" };
+const acts = []; STEPS.forEach((s, k) => { let a = acts.find(x => x.n === s.act); if (!a) acts.push(a = { n: s.act, s: [] }); a.s.push([s, k]); });
+const DUR = { "Ouverture": "4 min", "Acte I · Les prix qui piquent": "10 min", "Acte II · Les stats insolites": "9 min", "Acte III · Les spécialistes": "9 min", "Acte IV · Les soirées": "5 min", "Acte V · Les grands prix": "12 min", "Clôture": "2 min" };
+const lead = s => s.kind === "award" ? `${s.noms.slice(0, s.win || 1).map(n => n[0].join(" & ")).join(", ")}${(s.win || 1) > 1 ? " (ex æquo)" : ""} · ${s.noms[0][1]}` : s.kind === "team" ? s.team.map(p => p[0]).join(", ") : s.kind === "data" ? `${s.big} · ${s.sub.replace(/<[^>]+>/g, "")}` : s.sub.replace(/<[^>]+>/g, "");
+document.getElementById("deroule-t").textContent = `5 actes, ${STEPS.length} écrans, environ 50 minutes`;
+document.getElementById("acts").innerHTML = acts.map(a => `<div class="actblk"><div class="acthd"><h3>${esc(a.n)}</h3><span>${DUR[a.n] || ""}</span></div><ol class="steps">${a.s.map(([s, k]) => `<li><button type="button" class="step" data-i="${k}"><span class="n">${String(k + 1).padStart(2, "0")}</span><span class="t"><b>${esc(s.title)}</b><small>${esc(lead(s))}</small></span><span class="tag ${s.tag}">${TAG[s.tag]}</span></button></li>`).join("")}</ol></div>`).join("");
+document.getElementById("acts").addEventListener("click", e => { const b = e.target.closest(".step"); if (!b || busy) return; i = +b.dataset.i; phase = 0; delete STEPS[i]._ord; render(); scr.scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+i = STEPS.findIndex(s => s.title === "La Valise"); render();
+fetch("portraits.json").then(r => r.json()).then(d => { PH = d.ph || {}; ROSTER = d.names || []; LOCK = d.locked || ""; render(); }).catch(() => {});
+</script>
+
+</body></html>

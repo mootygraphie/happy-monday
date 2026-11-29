@@ -3253,6 +3253,12 @@ html.light .hm .hm-art.bdo b { color: #b8860b; } html.light .hm .hm-art.bdo smal
 .hm .hm-art.vg .art { right: -8px; top: 42px; width: 100px; height: 86px; }
 .hm .hm-art .art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hm .hm-art .art.fan img { position: absolute; left: 50%; bottom: 0; width: 56px; height: 56px; margin-left: -28px; transform-origin: 50% 130%; transform: translateX(calc((var(--i) - 1) * 9px)) translateY(calc((var(--i) - 1) * (var(--i) - 1) * 4px)) rotate(calc((var(--i) - 1) * 24deg - 4deg)); filter: drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
+.hm .hm-alerts { display: grid; gap: 10px; padding: 14px 16px 16px; border-radius: 16px; background: var(--bg2); border: 1px solid var(--border2); }
+.hm .hm-alerts > small { font-size: 10.5px; font-weight: 800; font-style: italic; letter-spacing: .06em; text-transform: uppercase; color: var(--hm-red); }
+.hm .hm-alerts .al { display: flex; align-items: center; gap: 12px; }
+.hm .hm-alerts .al .ph { position: relative; flex: none; }
+.hm .hm-alerts .al .ph i { position: absolute; right: -6px; bottom: -4px; font-style: normal; font-size: 15px; line-height: 1; }
+.hm .hm-alerts .al p { margin: 0; font-size: 14px; line-height: 1.3; color: var(--text2); } .hm .hm-alerts .al p b { color: var(--text); }
 .hm .hm-know { padding: 16px; border-radius: 16px; background: transparent; border: 1.5px dashed color-mix(in srgb, var(--text) 30%, transparent); }
 .hm .hm-know small { font-size: 10.5px; font-weight: 800; font-style: italic; letter-spacing: .06em; text-transform: uppercase; color: var(--hm-red); }
 .hm .hm-know p { margin: 10px 0 12px; font-size: 14.5px; font-weight: 700; line-height: 1.3; } .hm .hm-know p b { color: var(--hm-red); }
@@ -4965,6 +4971,12 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   .hm-news .ch-cf-in > ul > li { flex: none; }
   .hm-news .ch-cf-in > :not(ul) { flex: none; }
   .hm-news .ch-cf-act { justify-content: center; }
+  #hm-tro { position: fixed; inset: 0; z-index: 4200; display: flex; flex-direction: column; background: #0f0f13; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  #hm-tro .tro-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid rgba(255,255,255,.1); color: #f0f0f4; }
+  #hm-tro .tro-bar b { font-size: 15px; } #hm-tro .tro-st { font-size: 11.5px; color: #9898aa; margin-right: auto; }
+  #hm-tro .tro-b { font: 600 12.5px/1 inherit; font-family: inherit; color: #f0f0f4; background: #22222f; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 8px 11px; cursor: pointer; text-decoration: none; }
+  #hm-tro .tro-x { width: 34px; height: 34px; border-radius: 50%; border: none; background: #22222f; color: #f0f0f4; font-size: 14px; cursor: pointer; }
+  #hm-tro iframe { flex: 1; width: 100%; border: 0; background: #0f0f13; }
   .hm-news .hm-news-x { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--bg3); color: var(--text2); font-size: 14px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
   .hm-news .hm-news-x:hover { color: var(--text); }
   .hm-news .ch-cf-in > b { padding-right: 34px; }
@@ -18178,7 +18190,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     SEC_ALL.forEach(s => {
       s.items = [...ALL, ...HIDC].filter(s.f).sort((a, b) => a.ty === "h" ? (CATORD.indexOf(a.cat) - CATORD.indexOf(b.cat) || RO[a.r] - RO[b.r]) : (RO[a.r] - RO[b.r] || (a.ty === "p" ? (a.rk || 99) - (b.rk || 99) || b.o - a.o : 0)));
     });
-    SEC_ALL.forEach(s => { if (s.id !== "bday" || s.items.length) SECS.push(s); });
+    SEC_ALL.forEach(s => { if ((s.id !== "bday" && s.id !== "depanneurs") || s.items.length) SECS.push(s); }); // Anniversaire et Dépanneurs : seulement s'il y a des cartes
     let no = 0; SECS.forEach(s => s.items.forEach(c => { c.no = ++no; }));
   }
   const per = () => single() ? 4 : 6;
@@ -19137,6 +19149,36 @@ function _svApply() {
     if (sv.inc) F.push(`${esc(sv.inc[0])} n'a raté aucune des <b>${sv.inc[1]} dernières soirées</b>.`);
     return F;
   }
+  // 🎯 À surveiller lundi : paliers en approche, courses aux titres et séries en cours (saison en cours, rien à saisir)
+  const HM_MS = [10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100, 125, 150, 175, 200, 250, 300];
+  function hmAlerts(only) {
+    try {
+      const all = (SESSIONS || []).filter(s => (s.matchs || []).length).sort((a, b) => a.date.localeCompare(b.date)); if (!all.length) return "";
+      const sy = _seasonStart(all[all.length - 1].date), S = all.filter(s => _seasonStart(s.date) === sy);
+      const P = {}, g = n => P[n] || (P[n] = { b: 0, p: 0, pres: 0, hist: [] });
+      S.forEach(s => {
+        const pr = Object.entries(s.presences || {}).filter(([, v]) => v && v.statut === "Présent").map(([n]) => n), B = {};
+        (s.matchs || []).forEach(m => ["A", "B"].forEach(x => { (m["buteurs" + x] || []).forEach((n, j) => { if (!n || n === "CSC") return; g(n).b++; B[n] = (B[n] || 0) + 1; const pa = (m["passeurs" + x] || [])[j]; if (pa && pa !== "CSC") g(pa).p++; }); }));
+        Object.keys(P).concat(pr).forEach(n => g(n));
+        Object.keys(P).forEach(n => P[n].hist.push(pr.includes(n) ? (B[n] ? 2 : 1) : 0));
+        pr.forEach(n => g(n).pres++);
+      });
+      const ok = n => !only || only.has(n), A = [];
+      Object.entries(P).forEach(([n, x]) => { if (!ok(n)) return;
+        [["b", "but", 2], ["p", "passe décisive", 2], ["pres", "soirée", 1]].forEach(([k, l, max]) => { const M = HM_MS.find(v => v > x[k]); if (!M || M - x[k] > max) return; const gap = M - x[k];
+          const pl = (w, c) => w + (c > 1 ? "s" : ""), lab = k === "p" ? pl("passe", gap) + " décisive" + (gap > 1 ? "s" : "") : pl(l, gap);
+          A.push({ n, w: 10 - gap + (M >= 50 ? 1 : 0), t: k === "pres" ? `<b>${esc(n)}</b> jouera lundi sa <b>${M}e soirée</b> de la saison.` : `<b>${esc(n)}</b> est à <b>${gap} ${lab}</b> de ${k === "b" ? "son" : "sa"} ${M}e ${k === "b" ? "but" : "passe décisive"} de la saison.`, ic: k === "b" ? "⚽" : k === "p" ? "🎯" : "📅" }); });
+        const H = x.hist, played = H.filter(v => v), sg = (() => { let c = 0; for (let i = H.length - 1; i >= 0; i--) { if (!H[i]) continue; if (H[i] === 2) c++; else break; } return c; })();
+        if (sg >= 3) A.push({ n, w: 6 + Math.min(sg, 6) / 2, ic: "🔥", t: `<b>${esc(n)}</b> a marqué lors de ses <b>${sg} dernières soirées</b>. Une de plus lundi ?` });
+        let ps = 0; for (let i = H.length - 1; i >= 0 && H[i]; i--) ps++;
+        if (ps >= 6 && ps === S.length) A.push({ n, w: 4, ic: "🧱", t: `<b>${esc(n)}</b> n'a manqué <b>aucune soirée</b> de la saison (${ps} sur ${ps}).` }); });
+      [["b", "buteurs", "but"], ["p", "passeurs", "passe"]].forEach(([k, l, u]) => { const R = Object.entries(P).sort((a, b) => b[1][k] - a[1][k]); if (R.length < 2) return; const [a, b] = R, gap = a[1][k] - b[1][k];
+        if (a[1][k] >= 5 && gap <= 2 && (ok(a[0]) || ok(b[0]))) A.push({ n: b[0], w: 9 - gap, ic: "🏁", t: gap ? `Course des ${l} : <b>${esc(b[0])}</b> n'est qu'à <b>${gap} ${u}${gap > 1 ? "s" : ""}</b> de ${esc(a[0])} (${a[1][k]}).` : `Course des ${l} : <b>${esc(a[0])}</b> et <b>${esc(b[0])}</b> sont à égalité (${a[1][k]}).` }); });
+      const per = {}, L = A.sort((a, b) => b.w - a.w).filter((x, i, arr) => arr.findIndex(y => y.n === x.n) === i).filter(x => (per[x.ic] = (per[x.ic] || 0) + 1) <= 2).slice(0, 4); // 2 alertes du même genre au plus if (!L.length) return "";
+      return `<div class="hm-alerts"><small>🎯 À surveiller lundi</small>${L.map(x => `<div class="al"><span class="ph">${hmAv(x.n, 34)}<i>${x.ic}</i></span><p>${x.t}</p></div>`).join("")}</div>`;
+    } catch (e) { console.warn(e); return ""; }
+  }
+  const hmPresSet = () => { const P = rows().filter(r => r.v === "P").map(r => r.n); return P.length ? new Set(P) : null; };
   function hmKnow() { const F = hmFacts(); if (!F.length) return ""; return `<div class="hm-know"><small>💡 Le saviez-vous ?</small><p>${F[ui.k % F.length]}</p><button type="button" data-sv="know">Une autre ›</button></div>`; }
   const hmRest = () => hmLastCard(hmLast(), false) + hmTiles() + hmKnow();
   const hmEv = () => (typeof window._evHomeHTML === "function" ? window._evHomeHTML() : ""); // événements du club, sous le sondage
@@ -19199,7 +19241,7 @@ function _svApply() {
     const R = rows(), nR = R.filter(r => !r.dep && r.v !== "N").length, nN = R.filter(r => r.v === "N").length;
     return hmHead("Prochaine session", _svDate)
       + (isSA() ? hmSA(`<b>${nR} réponse${nR > 1 ? "s" : ""}</b> · ${nN} sans réponse`, `<button type="button" data-sv="presOpen">Modifier les votes</button><button type="button" class="dang" data-sv="cancel">Annuler session</button>`) : "")
-      + hmVote() + hmFeuille(true) + hmOthers() + hmEv() + hmSep + hmRest();
+      + hmVote() + hmFeuille(true) + hmOthers() + hmAlerts(hmPresSet()) + hmEv() + hmSep + hmRest();
   }
   function hmClosed() {
     const R = rows(), nP = R.filter(r => r.v === "P").length, p = _svParis(_liveNow()), tonight = hmToday() === _svDate && p.h * 60 + p.mi >= 19 * 60 + 45; // soirée commencée : affichage des équipes dès 19h45
@@ -19210,7 +19252,7 @@ function _svApply() {
     return hmHead("Prochaine session", _svDate)
       + (isSA() ? hmSA(`Sondage clos : <b>${nP} convoqué${nP > 1 ? "s" : ""}</b>. Tu peux encore corriger une présence.`, `${canSaisie && tonight ? `<button type="button" class="pri" data-sv="goSaisie">Aller à la Saisie</button>` : ""}<button type="button" data-sv="presOpen">Modifier les présences</button>`) : "")
       + (tonight ? "" : `<div class="hm-jk${nP < 10 ? " low" : ""}">${nP < 10 ? `<p><b>${nP} présent${nP > 1 ? "s" : ""}</b> · il en manque ${10 - nP}. Les jokers sont encore possibles.</p>` : ""}<button type="button" class="hm-deplink" data-sv="plusOpen" aria-expanded="${ui.plus}">＋ Ajouter un joker</button>${hmDeps(true)}</div>`)
-      + hmFeuille(false) + hmOthers(true) + hmEv() + (liveOn || tonight ? hmTiles(first) : hmSep + hmRest()); // avant la soirée : « Et aussi » (récap, Ballon d'Or, Vignettes)
+      + hmFeuille(false) + hmOthers(true) + hmAlerts(hmPresSet()) + hmEv() + (liveOn || tonight ? hmTiles(first) : hmSep + hmRest()); // avant la soirée : « Et aussi » (récap, Ballon d'Or, Vignettes)
   }
   // Avant l'ouverture : sondage programmé le samedi à 9h (ouverture automatique par l'Action)
   const hmSat = () => fdate(_svIso(Date.parse(_svDate + "T12:00:00Z") - 2 * 86400000));
@@ -19694,6 +19736,7 @@ function _svApply() {
             ${srow("__events", "Événements", "Créer et gérer les repas, tournois, sorties…")}
             ${srow("__seasons", "Paramètres saison", "Dates de la saison, ouverture de l'album")}
             ${srow("__vid", "Vidéos des buts", "Des vidéos GoPro au montage Premiere")}
+            ${srow("__tro", "Nuit des Trophées", "La présentation de fin de saison, avec son lien public")}
             <button type="button" class="bm-row" data-bm="__pronos" aria-pressed="${pr}"><span class="grow">Pronostics <small>· ${pr ? "activés" : "désactivés"}</small><span class="bm-desc">Le vote des pronos pendant les matchs</span></span><span class="sw"></span></button>
           </div></div>`;
         return;
@@ -19782,6 +19825,7 @@ function _svApply() {
           if (k === "__pref") { const pw = window._pwa; if (pw) { pw.setPref(m.dataset.k, !pw.prefs()[m.dataset.k]); } setTimeout(renderMenu, 300); return; }
           if (k === "__seasons") { close(); render(); if (window._seasonsAdmin) window._seasonsAdmin(); return; }
           if (k === "__vid") { close(); render(); if (window._vidAdmin) window._vidAdmin(); return; }
+          if (k === "__tro") { close(); render(); window._troOpen(); return; }
           if (k === "__events") { close(); render(); if (window._evAdmin) window._evAdmin(); return; }
           if (k === "__portrait") { close(); render(); if (window._portraitUpload) window._portraitUpload(); return; }
           if (k === "__compose") { const pw = window._pwa; close(); render(); if (pw) pw.compose(); return; }
@@ -21786,6 +21830,16 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (st === "off") cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); else drawOverlay(cv, JSON.parse(cv.dataset[st])); }
   function close() { if (el) { el.hidden = true; const v = el.querySelector("#vd-v"); if (v) v.pause(); } document.documentElement.classList.remove("bn-lock"); }
   window._vidAdmin = open;
+  // ★ Options › Nuit des Trophées : la présentation (trophees/, page publique) en plein écran, avec son lien à partager
+  window._troOpen = () => {
+    const url = new URL("trophees/", location.href).href.replace(/[?#].*$/, "");
+    const o = document.createElement("div"); o.id = "hm-tro"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Nuit des Trophées");
+    o.innerHTML = `<div class="tro-bar"><b>🏆 Nuit des Trophées</b><span class="tro-st">Version de travail</span><button type="button" class="tro-b" data-t="copy">🔗 Copier le lien public</button><a class="tro-b" href="${url}" target="_blank" rel="noopener">Ouvrir ↗</a><button type="button" class="tro-x" data-t="x" aria-label="Fermer">✕</button></div><iframe src="${url}" title="Nuit des Trophées"></iframe>`;
+    o.addEventListener("click", async e => { const b = e.target.closest("[data-t]"); if (!b) return;
+      if (b.dataset.t === "x") { o.remove(); return; }
+      try { await navigator.clipboard.writeText(url); _showToast("Lien copié : " + url); } catch (er) { prompt("Lien public de la présentation :", url); } });
+    document.body.appendChild(o); o.querySelector(".tro-x").focus();
+  };
   window._vidBuild = () => build(); // tests
 })();
 
@@ -21867,6 +21921,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       ]},
       { n: "06", ico: "🃏", t: "Les vignettes", s: "L'album, les boosters, les échanges", qa: [
         ["Qu'est-ce que le Panthéon ?", "Les légendes qui ont marqué l'histoire du club, en cartes Mythiques, dans la section « Le Panthéon » de l'Album. Selon la carte, elle est offerte à tous ou en jeu : dans ce cas elle sort très rarement d'un booster, avec sa propre animation de révélation.", "pantheon legendes mythiques", ["help/j-pantheon.jpg"]],
+        ["C'est quoi « À surveiller lundi » ?", "Sur l'Accueil, pendant le sondage et jusqu'à la soirée, un encadré annonce ce qui peut tomber lundi parmi les présents : un palier en approche (« à 1 but de son 40e but de la saison »), une course serrée au titre de meilleur buteur ou passeur, une série de soirées avec un but, ou une saison sans aucune absence. Tout est calculé sur les feuilles de match, rien à saisir.", "surveiller lundi palier record serie course buteur passeur alerte accueil"],
         ["C'est quoi le ballon caché ?", "Chaque mercredi à 10h, un petit ⚽ se cache sur un des onglets de l'appli (Sessions, Statistiques, Effectif, Récompenses ou Vignettes), et l'annonce tombe dans le Vestiaire général. Le premier qui le touche gagne un booster bonus (jusqu'à 6 en réserve) et la carte « Ballon trouvé » l'annonce à tout le monde dans le Vestiaire. Un seul gagnant par semaine : une fois trouvé, le ballon disparaît pour tous. Il ne se cache que pendant la saison des vignettes.", "ballon cache chasse mercredi booster bonus trouver vestiaire"],
         ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert.", "boosters combien par jour pastille ouvrir", ["help/j-booster.jpg"]],
         ["Quelles sont les raretés ?", "Légendaire (1er de chaque section), Épique (2e), Rare (3e et 4e), Commune (les suivants) et Mythique (cartes du Club).", "rarete legendaire epique rare commune mythique", ["help/j-rarete.jpg"]],
@@ -21965,6 +22020,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         ["Comment recadrer la vignette carrée d'un joueur ?", "Ouvre « ★ Modifier la photo » sur sa fiche. Dans le carré, glisse avec le doigt pour déplacer, pince pour zoomer (molette ou curseur sur ordinateur). L'aperçu montre les vignettes telles qu'elles apparaîtront. « Enregistrer » applique le cadrage tout de suite partout (Effectif, Membres, Vestiaire, stats…). « Recentrer » revient au cadrage de départ.", "recadrer cadrage vignette carree zoom deplacer avatar portrait"],
 ["Comment ajouter une carte Mythique ?", "Vignettes › Album, tout à la dernière page (juste après les dernières cartes) : « + Importer une carte Mythique » (réservé aux super admins). Choisis Panthéon (une légende du club, légende « Légende du Futsal » automatique) ou Club (lieu, objet, souvenir… avec ta propre légende), donne un nom, choisis l'image et regarde l'aperçu. Disponibilité : « 🎁 Offerte à tous » (dans l'album de chaque joueur d'office) ou « 🎲 En jeu » (à tirer dans les boosters puis à échanger) ; par défaut, Club = offerte à tous, Panthéon = en jeu. « Rendre visible » désactivé : la carte est importée mais masquée aux joueurs. La carte s'affiche tout de suite (avec « Publication du portrait en cours » le temps que l'image soit rangée sur GitHub, 10 minutes au plus), sans rien renommer. Les super admins voient toutes les cartes Mythiques en entier : en noir et blanc s'ils ne les ont pas encore. Les cartes du Club sont offertes à tous, celles du Panthéon se gagnent comme les autres légendes.", "carte mythique importer ajouter pantheon club album vignette legende", ["help/s-myth-import.jpg"]],
 ["Comment modifier une carte Mythique ?", "Ouvre la carte en grand dans l'Album › ✏️ Modifier. Tu peux changer l'image (elle s'affiche tout de suite, la vraie arrive dans les 10 minutes) et, pour une carte du Club, son nom et sa légende. Le nom d'une légende du Panthéon ne change pas. L'écusson, le gymnase et le Kit Vintage d'origine ne se modifient pas ici.", "modifier carte mythique image photo changer pantheon club corriger"],
+        ["Où voir la Nuit des Trophées ?", "Menu ☰ › ★ Options › Nuit des Trophées : la présentation de fin de saison s'ouvre en plein écran (version de travail, elle évoluera). « 🔗 Copier le lien public » copie son adresse, à partager à qui tu veux : elle s'ouvre sans compte. « Ouvrir ↗ » l'affiche dans un nouvel onglet, par exemple pour la projeter.", "nuit des trophees ceremonie presentation lien public partager projeter options"],
         ["Comment offrir une carte à un joueur ?", "Ouvre la carte en grand › 🎁 Offrir, puis choisis le joueur. À sa prochaine ouverture de l'appli, il voit l'animation Mythique en premier (avec « Un cadeau du club »), puis la carte rejoint son album comme s'il l'avait tirée d'un booster. En haut de la fenêtre « Offrir », tu vois à qui la carte a déjà été offerte, quand et par qui : « En attente » tant qu'il n'a pas rouvert l'appli, « Découverte » une fois l'animation vue. Dans la liste des joueurs, ceux qui l'ont déjà reçue sont marqués « déjà offerte ».", "offrir carte cadeau déjà offerte liste joueur animation mythique", ["help/s-myth-gift.jpg"]],
                 ["Offerte à tous ou en jeu : quelle différence ?", "Chaque carte Mythique, du Club comme du Panthéon, a un réglage. « 🎁 Offerte à tous » : tous les joueurs l'ont dans leur album sans la tirer ; elle ne sort jamais d'un booster et ne s'échange pas. « 🎲 En jeu » : elle se tire dans les boosters (aussi rare qu'une légende du Panthéon : 1 % par carte joueur, partagé entre toutes les Mythiques en jeu) et s'échange quand on l'a en double. Pour changer : ouvre la carte en grand › « 🎲 Mettre en jeu » ou « 🎁 Offrir à tous » (aussi dans ✏️ Modifier). Attention : remettre en jeu une carte offerte la retire de l'album de ceux qui ne l'ont pas tirée.", "offerte a tous en jeu booster mythique club pantheon disponibilite tirer echanger", ["help/s-myth-modal.jpg"]],
                 ["Comment masquer ou montrer une carte Mythique ?", "Ouvre la carte en grand dans l'Album : sous la carte, « Masquer » ou « Montrer ». Ça marche sur toutes les cartes Mythiques, anciennes comprises (écusson, gymnase, Panthéon…). Masquée, elle disparaît pour les joueurs (même ceux qui l'avaient) et ne compte dans le total de personne ; toi, tu la vois à sa place, nettement assombrie (seul le badge Mythique reste net), avec un œil barré. Raccourci : touche l'œil barré directement dans l'Album pour la montrer (une confirmation s'affiche). Dès que tu la montres, elle s'ajoute au total de tout le monde. Repère super admin : noir et blanc = pas encore dans ton album, couleur = dans ton album, assombrie avec un œil barré = masquée.", "masquer montrer cacher carte mythique album visible", ["help/s-myth-hidden.jpg", "help/s-myth-modal.jpg"]],
