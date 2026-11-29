@@ -2659,7 +2659,14 @@ html:has(#vg-modal:not([hidden])), html:has(#vg-modal:not([hidden])) body { over
 #panel-vignettes .pz-gift { font-size: 13px; font-weight: 800; color: #fff; background: rgba(227,11,11,.85); border-radius: 999px; padding: 4px 12px; margin-bottom: 6px; }
 /* cadeau joué par-dessus l'Accueil : le panneau Vignettes ne montre que l'animation */
 #panel-vignettes.vg-fxonly { display: block !important; position: fixed; inset: 0; z-index: 2000; padding: 0; background: none; pointer-events: none; }
-#panel-vignettes.vg-fxonly > :not(.pz) { display: none !important; }
+#panel-vignettes.vg-fxonly > :not(.pz):not(.wo) { display: none !important; }
+#panel-vignettes.vg-fxonly > .wo { pointer-events: auto; }
+/* 🕹️ mode 8-bit (code secret) : police pixel, coins carrés, image verte et lignes d'écran */
+html.hm-retro body, html.hm-retro body * { font-family: ui-monospace, "SF Mono", Menlo, "Courier New", monospace !important; border-radius: 0 !important; }
+#hm-retro .rt-fx { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; -webkit-backdrop-filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(3.2) contrast(1.15); backdrop-filter: grayscale(1) sepia(1) hue-rotate(65deg) saturate(3.2) contrast(1.15); background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px); }
+#hm-retro .rt-x { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 70px); z-index: 2147482001; font: 700 12px/1 ui-monospace, Menlo, monospace; color: #5cff5c; background: #061206; border: 2px solid #5cff5c; padding: 8px 12px; cursor: pointer; }
+#panel-vignettes .pack.vg-upside { animation: vg-upside 1s ease forwards; } @keyframes vg-upside { 50% { transform: rotate(180deg) scale(1.08); } to { transform: rotate(180deg); } }
+header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30% { transform: rotate(-12deg) scale(1.1); } 70% { transform: rotate(10deg); } }
 #panel-vignettes.vg-fxonly > .pz { pointer-events: auto; }
 #panel-vignettes .pz-kick { font-size: 11px; font-weight: 800; letter-spacing: .34em; color: #f5c542; }
 #panel-vignettes .pz-name { font-size: clamp(30px, 9vw, 46px); font-weight: 800; font-style: italic; letter-spacing: .08em; line-height: 1.05; text-transform: uppercase; color: transparent; background: linear-gradient(180deg, #fff6d8, #f5c542 55%, #b8860b); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 12px rgba(245,197,66,.55)); }
@@ -8507,7 +8514,7 @@ const MHF_CAT_BY_ID = {
   fidele:'Présence', sac:'Présence', maillots:'Présence', greffier:'Présence', recruteur:'Présence', assidu:'Présence', comete:'Présence',
   mvp:'Distinctions', soiree:'Distinctions', remontada:'Distinctions', chelem:'Distinctions',
   gardienAssist:'Distinctions', chilavert:'Distinctions', willgrigg:'Distinctions', mesutozil:'Distinctions', patron:'Distinctions', mercenaire:'Distinctions', butargent:'Distinctions', revenant:'Distinctions', demenageur:'Distinctions', equipetype:'Distinctions', totsaison:'Distinctions', bdor:'Distinctions', legende:'Distinctions',
-  forceur:'Secrets', bonnet:'Secrets', infirm:'Secrets', pois:'Secrets', fantome:'Secrets', zerovic:'Secrets', toutnul:'Secrets', psg:'Secrets', cuillere:'Secrets',
+  forceur:'Secrets', dragon:'Secrets', joker:'Secrets', nuit:'Secrets', oldschool:'Secrets', bonnet:'Secrets', infirm:'Secrets', pois:'Secrets', fantome:'Secrets', zerovic:'Secrets', toutnul:'Secrets', psg:'Secrets', cuillere:'Secrets',
 };
 
 let _mhf = null;
@@ -12206,10 +12213,18 @@ const ACH_DEFS = [
   { id:'cuillere', name:'Cuillère de bois',icon:'🥄', tiers:[1,3,7,15,25,40],     hidden:true,  key:'cuillereBois',   desc:v=>`${v} soirée${v>1?'s':''} terminée${v>1?'s':''} avec la dernière équipe` },
   { id:'toutnul',  name:'Statu Quo',       icon:'⚖️', tiers:[1,2,5,10,20,35],      hidden:true,  key:'toutNul',        desc:v=>`${v} soirée${v>1?'s':''} 100% nuls` },
   { id:'forceur',  name:'Le Forceur',      icon:'🔨', tiers:[1], fixedTier:6,      hidden:true,  key:'forceur',        desc:_=>`A tapé 20 fois sur un booster vide` },
+  { id:'dragon',   name:'Dompteur de dragon', icon:'🐉', tiers:[1], fixedTier:6,   hidden:true,  key:'dragon',         desc:_=>`A réveillé le dragon de l'en-tête` },
+  { id:'joker',    name:'Le Joker',        icon:'🃏', tiers:[1], fixedTier:6,      hidden:true,  key:'joker',          desc:_=>`100 boosters ouverts dans la saison` },
+  { id:'nuit',     name:'Insomniaque',     icon:'🦉', tiers:[1], fixedTier:6,      hidden:true,  key:'nuit',           desc:v=>`${v} nuit${v>1?'s':''} blanche${v>1?'s':''} dans l'appli (entre 3 h et 4 h)` },
+  { id:'oldschool',name:'Old School',      icon:'🕹️', tiers:[1], fixedTier:6,      hidden:true,  key:'oldschool',      desc:_=>`A trouvé le code secret` },
 ];
 const ACH_TIER_NAMES = ['','Plomb','Bronze','Argent','Or','Émeraude','Diamant'];
 const ACH_ABOUT = {
   forceur:    'Insister. Vraiment insister.',
+  dragon:     'Il dort dans l\'en-tête.',
+  joker:      'La patience paie.',
+  nuit:       'Le club ne dort jamais.',
+  oldschool:  'Comme en 1986.',
   buteur:     'Buts marqués',
   passeur:    'Assists',
   ga:         'G/A cumulés (buts + passes)',
@@ -12696,7 +12711,8 @@ function computeAchievementStats(playerName) {
            gardiensCleanSheets, gardiensButsEncaisses, gardiensMatchs, gardienRate, remontadas, gardienAssist, gardienButs, mercenaireCount,
            equipeTypeCount, equipeTypeSaisonCount, ballonDorCount,
            syndromePsg, cuillereBois, butArgent, revenantCount, demenageur,
-           forceur: _eggHas(playerName, 'forceur') ? 1 : 0,
+           forceur: _eggHas(playerName, 'forceur') ? 1 : 0, dragon: _eggHas(playerName, 'dragon') ? 1 : 0, joker: _eggHas(playerName, 'joker') ? 1 : 0,
+           oldschool: _eggHas(playerName, 'oldschool') ? 1 : 0, nuit: (((_EGGS || {})[playerName] || {}).nuit || {}).n || 0,
            greffier: _greffierCount(playerName), recruteur: _recruteurCount(playerName),
            ...Object.fromEntries(SEASON_DEFS.map(sd => ["coll" + sd.sy, ((_VG_BEST[_vgSeasonKey(sd.sy)] || {})[playerName]) || 0])) };
 }
@@ -17288,8 +17304,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   // « Équipement Vintage » : légendaire unique, offerte d'office à ces joueurs seulement (ni booster ni échange).
   // Pour les autres : visible en gris dans l'album, sans animation, et non comptée dans leur total.
   const VINT_KEY = "g:vintage", VINT_OWN = new Set(["Boris", "Sylvain", "Guy", "Cédric", "Mahdi", "Raph P", "Ben", "JB", "Houari", "Tof", "Pierre-Olivier", "Yassir"]);
-  const EGG_KEY = "h:forceur"; // carte « Le Forceur » : légendaire, seulement pour qui a trouvé l'easter egg (ni booster ni échange)
-  const withClub = (c, who) => { c = c || {}; CLUB_KEYS.forEach(k => { if (!c[k]) c[k] = 1; }); if (VINT_OWN.has(who) && !c[VINT_KEY]) c[VINT_KEY] = 1; if (_eggHas(who, "forceur") && !c[EGG_KEY]) c[EGG_KEY] = 1; return c; }; // cartes du club
+  // cartes des easter eggs : légendaires, seulement pour qui a trouvé le secret (ni booster ni échange)
+  const EGG_CARDS = { "h:forceur": "forceur", "h:dragon": "dragon", "h:joker": "joker" }, EGG_KEY = "h:forceur";
+  const withClub = (c, who) => { c = c || {}; CLUB_KEYS.forEach(k => { if (!c[k]) c[k] = 1; }); if (VINT_OWN.has(who) && !c[VINT_KEY]) c[VINT_KEY] = 1; Object.entries(EGG_CARDS).forEach(([k, id]) => { if (_eggHas(who, id) && !c[k]) c[k] = 1; }); return c; }; // cartes du club
   // Panthéon : anciens joueurs qui ont marqué le club. Chaque photo portraits/Pantheon_<Prénom>
   // ajoute une carte (liste portraits/pantheon.json, tenue à jour par l'Action des portraits).
   let PANTH = [];
@@ -17454,16 +17471,15 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     Object.values(panPrev).forEach(m => { if (PAN.some(c => c.n === m.nm)) return;
       PAN.push({ k: "m:" + (_PANTH_KEY[m.nm] || m.nm), ty: "p", pan: true, n: m.nm, img: m.file || "Pantheon_" + m.nm, prev: m.prev || "", o: 100, s: Object.fromEntries(STATS.map(k => [k, 100])), t: "Légende", r: "M", team: "",
         st: { pres: 0, mj: 0, v: 0, nu: 0, d: 0, b: 0, p: 0, gk: 0, enc: 0 }, nt: [], nSess: sessions.length }); });
-    const EGG = HF.find(c => c.k === EGG_KEY); if (EGG) { EGG.r = "L"; EGG.egg = true; }
-    const eOwn = !!(EGG && _eggHas(ME, "forceur"));
-    ALL = [...CLUB, ...(vOwn ? [VINT] : []), ...PLAYERS, ...HF.filter(c => !c.egg || eOwn), ...NT, ...PAN];
+    const EGGC = HF.filter(c => EGG_CARDS[c.k]); EGGC.forEach(c => { c.r = "L"; c.egg = true; c.own = _eggHas(ME, EGG_CARDS[c.k]); });
+    ALL = [...CLUB, ...(vOwn ? [VINT] : []), ...PLAYERS, ...HF.filter(c => !c.egg || c.own), ...NT, ...PAN];
     // cartes Mythiques masquées : invisibles pour les joueurs, grisées pour les super admins
     // cartes Mythiques masquées : hors des totaux pour tout le monde ; les super admins les voient à leur place (œil barré)
     ALL.forEach(c => { c.hid = c.r === "M" && !!HIDDEN[c.k]; }); HIDC = vgSA() ? ALL.filter(c => c.hid) : []; ALL = ALL.filter(c => !c.hid);
     BYK = Object.fromEntries([...ALL, ...HIDC].map(c => [c.k, c]));
     buildSections();
     if (!vOwn) { const lk = { ...VINT, locked: true }; BYK[VINT_KEY] = lk; const club = SECS.find(x => x.id === "club"); if (club) { club.items.push(lk); lk.no = club.items.length; } }
-    if (EGG && !eOwn) { const lk = { ...EGG, locked: true }; BYK[EGG_KEY] = lk; const hf = SECS.find(x => x.id === "hf"); if (hf) { hf.items.push(lk); lk.no = hf.items.length; } }
+    EGGC.filter(c => !c.own).forEach(c => { const lk = { ...c, locked: true }; BYK[c.k] = lk; const hf = SECS.find(x => x.id === "hf"); if (hf) { hf.items.push(lk); lk.no = hf.items.length; } });
   }
 
   /* ═════════ rendu d'une carte ═════════ */
@@ -17589,7 +17605,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     try {
       const v = (await _db.ref(root).once("value")).val() || {};
       if (ME !== me) { loading = false; return render(); }
-      COL = withClub(v.cards || {}, me); PASTED = new Set([...Object.keys(v.pasted || {}), ...CLUB_KEYS, VINT_KEY, EGG_KEY]);
+      COL = withClub(v.cards || {}, me); PASTED = new Set([...Object.keys(v.pasted || {}), ...CLUB_KEYS, VINT_KEY, ...Object.keys(EGG_CARDS)]);
       // garde le stock de boosters synchronisé (autre téléphone, nouveau jour) et en cache local
       if (boostRef) boostRef.off();
       boostRef = _db.ref(root + "/boosters");
@@ -17868,16 +17884,53 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (M[fN] && msg) msg.textContent = M[fN];
     if (fN >= 20) { fN = 0; forceUnlock(); }
   }
-  async function forceUnlock() {
-    if (!ME || typeof _db === "undefined" || !_db) return; forcing = true;
-    try { await _db.ref(`eggs/${ME}/forceur`).set(firebase.database.ServerValue.TIMESTAMP); }
-    catch (e) { forcing = false; _showToast("Non enregistré : vérifie ta connexion."); return; }
-    _EGGS = Object.assign({}, _EGGS, { [ME]: Object.assign({}, _EGGS[ME], { forceur: Date.now() }) });
-    COL = withClub(COL, ME); PASTED.add(EGG_KEY); buildSig = ""; build();
-    const msg = document.getElementById("vg-packmsg"); if (msg) msg.textContent = "💥 Il a craqué !";
-    const c = BYK[EGG_KEY]; if (c && !c.locked) await legendary(c);
-    _showToast("🔨 Haut fait secret débloqué : Le Forceur"); forcing = false; renderPack();
+  async function forceUnlock() { forcing = true; const msg = document.getElementById("vg-packmsg"); if (await eggUnlock("forceur", "🔨 Haut fait secret débloqué : Le Forceur") && msg) msg.textContent = "💥 Il a craqué !"; forcing = false; renderPack(); }
+  // révélation légendaire, même si l'onglet Vignettes n'est pas affiché
+  async function revealAnywhere(c) { const vis = panel.classList.contains("active"); if (!vis) panel.classList.add("vg-fxonly"); try { await legendary(c); } finally { if (!vis) panel.classList.remove("vg-fxonly"); } }
+  // easter egg trouvé : enregistré (eggs/{joueur}/{id}), carte unique éventuelle dans l'album, haut fait, animation
+  async function eggUnlock(id, toast, val) {
+    if (!ME || typeof _db === "undefined" || !_db) return false;
+    try { await _db.ref(`eggs/${ME}/${id}`).set(val || firebase.database.ServerValue.TIMESTAMP); }
+    catch (e) { _showToast("Non enregistré : vérifie ta connexion."); return false; }
+    _EGGS = Object.assign({}, _EGGS, { [ME]: Object.assign({}, _EGGS[ME], { [id]: val || Date.now() }) });
+    COL = withClub(COL, ME); Object.keys(EGG_CARDS).forEach(k => PASTED.add(k)); buildSig = ""; build();
+    const k = Object.keys(EGG_CARDS).find(x => EGG_CARDS[x] === id), c = k && BYK[k];
+    if (c && !c.locked) await revealAnywhere(c);
+    _showToast(toast); try { if (panel.classList.contains("active")) render(); } catch (e) {}
+    return true;
   }
+  // 🐉 7 tapes rapprochées sur le dragon de l'en-tête
+  let dN = 0, dT = 0;
+  document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest("header .hdr-dragon")) return; const t = Date.now(); if (t - dT > 3000) dN = 0; dT = t; dN++;
+    const d = e.target.closest("header .hdr-dragon"); d.classList.remove("hd-wig"); void d.offsetWidth; d.classList.add("hd-wig");
+    if (dN >= 7) { dN = 0; meNow(); if (ME && !_eggHas(ME, "dragon")) eggUnlock("dragon", "🐉 Haut fait secret débloqué : Dompteur de dragon"); } });
+  // 🦉 ouvrir l'appli entre 3 h et 4 h du matin (heure de Paris) : une nuit blanche de plus, une fois par nuit
+  // joueur connecté, même si l'onglet Vignettes n'a pas encore été ouvert
+  function meNow() { if (!ME && typeof _accPlayer === "function") ME = _accPlayer() || null; return ME; }
+  async function nightCheck() { meNow();
+    if (!ME || typeof _db === "undefined" || !_db || document.visibilityState === "hidden") return;
+    const h = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date(_liveNow())); if (h !== 3) return;
+    const d = parisDay(), cur = (((_EGGS || {})[ME] || {}).nuit) || {}; if (cur.d === d) return;
+    const n = (cur.n || 0) + 1; await eggUnlock("nuit", n === 1 ? "🦉 Haut fait secret débloqué : Insomniaque" : `🦉 Insomniaque : ${n}ᵉ nuit blanche`, { n, d });
+  }
+  setInterval(nightCheck, 60000); document.addEventListener("visibilitychange", nightCheck); setTimeout(nightCheck, 8000);
+  // 🕹️ code secret ↑ ↑ ↓ ↓ ← → ← → (glissés sur l'Accueil, ou flèches du clavier) : appli en mode 8-bit pendant 10 minutes
+  const KONAMI = "UUDDLRLR"; let kSeq = "", kT = 0, kX = 0, kY = 0, retroTm = 0;
+  function kPush(d) { const t = Date.now(); if (t - kT > 2500) kSeq = ""; kT = t; kSeq = (kSeq + d).slice(-8); if (kSeq === KONAMI) { kSeq = ""; retroOn(true); } }
+  function retroOff() { document.documentElement.classList.remove("hm-retro"); document.getElementById("hm-retro")?.remove(); clearTimeout(retroTm); try { localStorage.removeItem("hm_retro"); } catch (e) {} }
+  function retroOn(found, until) {
+    until = until || Date.now() + 10 * 60000; try { localStorage.setItem("hm_retro", String(until)); } catch (e) {}
+    document.documentElement.classList.add("hm-retro");
+    if (!document.getElementById("hm-retro")) { const o = document.createElement("div"); o.id = "hm-retro"; o.innerHTML = '<div class="rt-fx" aria-hidden="true"></div><button type="button" class="rt-x">🕹️ MODE 8-BIT · QUITTER</button>'; document.body.appendChild(o); o.querySelector(".rt-x").addEventListener("click", retroOff); }
+    clearTimeout(retroTm); retroTm = setTimeout(retroOff, Math.max(0, until - Date.now()));
+    if (found) { meNow(); if (ME && !_eggHas(ME, "oldschool")) eggUnlock("oldschool", "🕹️ Haut fait secret débloqué : Old School"); else _showToast("🕹️ Mode 8-bit : 10 minutes"); }
+  }
+  try { const u = +localStorage.getItem("hm_retro"); if (u > Date.now()) retroOn(false, u); } catch (e) {}
+  document.addEventListener("touchstart", e => { if (!e.target.closest || !e.target.closest("#panel-vote")) return; const t = e.touches[0]; kX = t.clientX; kY = t.clientY; }, { passive: true });
+  document.addEventListener("touchend", e => { if (!e.target.closest || !e.target.closest("#panel-vote")) return; const t = e.changedTouches[0], dx = t.clientX - kX, dy = t.clientY - kY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return; kPush(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U")); }, { passive: true });
+  document.addEventListener("keydown", e => { if (/input|textarea|select/i.test((e.target.tagName || "")) || e.target.isContentEditable) return; const d = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" }[e.key]; if (d) kPush(d); });
+
   let opening = false;
   async function openPack() {
     const pack = document.getElementById("vg-pack");
@@ -17886,6 +17939,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     let ok = false;
     try { ok = await consumeBooster(); } catch (e) { console.warn(e); }
     if (!ok) { opening = false; _showToast("Pas de booster disponible pour l'instant."); renderPack(); return; }
+    if (!_eggHas(ME, "joker")) { try { const L = (await _db.ref(`vignettesLog/${SEASON}/${ME}`).once("value")).val() || {}, n = Object.values(L).filter(x => x && x.cards).length + 1;
+      if (n >= 100) { pack.classList.add("vg-upside"); await new Promise(r => setTimeout(r, 1100)); await eggUnlock("joker", "🃏 Haut fait secret débloqué : Le Joker"); pack.classList.remove("vg-upside"); } } catch (e) {} }
     const cards = drawPack();
     const isNew = [], seen = new Set();
     cards.forEach((c, i) => { isNew[i] = !COL[c.k] && !seen.has(c.k); seen.add(c.k); });
