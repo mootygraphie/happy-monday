@@ -17436,7 +17436,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const everyone = [...new Set([...ALL_PLAYERS, ...SESSIONS.flatMap(s => Object.keys(s.presences || {}))])];
     const stats = {}; everyone.forEach(p => { try { stats[p] = computeAchievementStats(p); } catch (e) { stats[p] = {}; } });
     const HF = [];
-    ACH_DEFS.forEach(a => {
+    const NO_CARD = new Set(["nuit", "oldschool"]); // easter eggs récompensés par un haut fait seulement, sans carte
+    ACH_DEFS.forEach(a => { if (NO_CARD.has(a.id)) return;
       const h = [];
       everyone.forEach(p => { const v = stats[p][a.key] || 0, lv = _achLevel(v, a.tiers); if (lv > 0) h.push([p, _mhfDisplayLevel(a, lv), _mhfTierName(a, lv), a.desc(v), v]); });
       if (!h.length) return;
