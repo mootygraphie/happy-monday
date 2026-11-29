@@ -4858,6 +4858,13 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #chat .ch-sys.club { border-color: var(--gold-border); background: var(--gold-bg); color: var(--text); text-align: left; }
   #chat .ch-sys.bday { display: grid; justify-items: center; gap: 6px; padding: 14px 16px 12px; border-color: rgba(245,200,66,.45); background: radial-gradient(120% 90% at 50% 0%, rgba(245,200,66,.18), transparent 70%), var(--bg2); color: var(--text); font-size: 14px; font-weight: 600; }
   #chat .ch-sys.bday .bd-av .acm-av { width: 56px; height: 56px; border-radius: 16px; border-color: #f5c842; position: relative; overflow: hidden; }
+  #chat .ch-sys.hunt { display: grid; justify-items: center; gap: 4px; width: 92%; padding: 14px 16px 12px; border-color: rgba(245,200,66,.45); background: radial-gradient(120% 90% at 50% 0%, rgba(245,200,66,.18), transparent 70%), var(--bg2); color: var(--text); }
+  #chat .ch-sys.hunt .hu-b { font-size: 34px; line-height: 1; animation: hu-roll 3.2s ease-in-out infinite; } @keyframes hu-roll { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-25deg) translateY(-4px); } 90% { transform: rotate(15deg); } }
+  #chat .ch-sys.hunt .hu-k { font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #f5c842; }
+  #chat .ch-sys.hunt .hu-t { font-size: 14.5px; font-weight: 600; } #chat .ch-sys.hunt .hu-t b { color: #f5c842; }
+  #chat .ch-sys.hunt .hu-p { margin-top: 4px; font-size: 11.5px; font-weight: 700; color: #241b00; background: #f5c842; border-radius: 999px; padding: 2px 10px; }
+  #chat .ch-sys.hunt .hu-s { font-size: 11.5px; color: var(--text3); }
+  @media (prefers-reduced-motion: reduce) { #chat .ch-sys.hunt .hu-b { animation: none; } }
   #chat .ch-sys.bday .bd-hint { font-size: 11.5px; font-weight: 500; color: var(--text3); }
   #chat .ch-sys .go { display: inline-block; margin-top: 4px; color: var(--good); font-weight: 700; cursor: pointer; border: none; background: none; padding: 0; font: inherit; font-size: 12.5px; }
   #chat .ch-msg { display: flex; gap: 6px; align-items: flex-end; max-width: 86%; position: relative; touch-action: pan-y; transition: transform .15s; }
@@ -18003,11 +18010,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (huntBusy) return; huntBusy = true; b.classList.add("got");
     try {
       const r = await _db.ref("hunt/" + huntWk).transaction(cur => cur ? undefined : { by: ME, at: firebase.database.ServerValue.TIMESTAMP });
-      if (!r.committed) { _showToast(`⚽ Trop tard : ${(r.snapshot.val() || {}).by || "quelqu'un"} l'a trouvé avant toi. Prochain ballon lundi !`); return; }
+      if (!r.committed) { _showToast(`⚽ Raté, ${(r.snapshot.val() || {}).by || "quelqu'un"} a été plus rapide. Rendez-vous lundi pour le prochain !`); return; }
       const res = await _db.ref(base() + "/boosters").transaction(x => ({ ...(x || {}), stock: Math.min(6, boostStock(x) + 1), ...boostMark() }));
       BOOST = res.snapshot.val() || BOOST;
-      if (typeof window._chatSys === "function") window._chatSys("hunt", `⚽ ${ME} a trouvé le ballon caché de la semaine et gagne un booster bonus. Prochain ballon lundi !`);
-      _showToast("⚽ Bien vu ! Ballon trouvé : +1 booster bonus");
+      if (typeof window._chatSys === "function") window._chatSys("hunt", `⚽ ${ME} a déniché le ballon caché de la semaine : +1 booster bonus. Un nouveau ballon se cache lundi.`);
+      _showToast("⚽ Bien vu ! Tu as trouvé le ballon caché : +1 booster bonus");
       try { if (panel.classList.contains("active")) renderPack(); } catch (e) {}
     } catch (e) { console.warn(e); b.classList.remove("got"); _showToast("Non enregistré : vérifie ta connexion."); }
     finally { huntBusy = false; setTimeout(() => b.remove(), 800); }
@@ -20549,6 +20556,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       const ic = m.sys === "open" ? "🗓️ " : m.sys === "close" ? "🔒 " : "";
       if (m.sys === "club") return `<div class="ch-sys club" data-id="${m.id}"><b>📣 Infos Club${m.title && m.title !== "Happy Monday" ? " · " + esc(m.title) : ""}</b><br>${fmt(m.text)}</div>`;
       if (m.sys === "open" || m.sys === "close") return `<div class="ch-sysline" data-id="${m.id}">${PIC.cal}${esc(m.sys === "open" ? "Sondage ouvert" + ((m.text || "").match(/pour (lundi [^.]*)/) ? " · " + (m.text || "").match(/pour (lundi [^.]*)/)[1] : "") : (m.text || "Sondage fermé").replace(/^Le sondage est fermé/, "Sondage fermé").replace(/\.$/, ""))}</div>`;
+      if (m.sys === "hunt") return `<div class="ch-sys hunt" data-id="${m.id}"><span class="hu-b" aria-hidden="true">⚽</span><span class="hu-k">Ballon trouvé</span><span class="hu-t"><b>${esc(m.by || "")}</b> a déniché le ballon caché de la semaine</span><span class="hu-p">+1 booster bonus</span><span class="hu-s">Un nouveau ballon se cache lundi. Ouvre l'œil.</span></div>`;
       if (m.sys === "bday") return `<div class="ch-sys bday" data-id="${m.id}">${m.who ? `<span class="bd-av">${av(m.who)}</span>` : ""}<span class="bd-tx">${fmt(m.text || "")}</span><span class="bd-hint">Réponds-lui en dessous ${emoHTML("🎉")}</span></div>`;
       return `<div class="ch-sys ${esc(m.sys)}" data-id="${m.id}">${ic}${esc(m.text)}</div>`;
     }
