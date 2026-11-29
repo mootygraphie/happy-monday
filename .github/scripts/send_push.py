@@ -410,6 +410,25 @@ def main(fast=False):
             mark(f"pushSent/bday/{now.year}/{p}")
     block("Anniversaires", do_bday)
 
+    # ── chasse au ballon : le mercredi à 10h, le ballon de la semaine apparaît dans l'appli ; annonce dans le Vestiaire, une fois
+    def do_hunt():
+        if now.weekday() != 2 or now.hour < 10:
+            return
+        if (sent.get("hunt") or {}).get(day_iso):
+            return
+        seasons = sorted(k for k in (fetch(f"{DB}/vignettes.json?shallow=true") or {}) if "-" in k)
+        if not seasons:
+            return
+        sy = int(seasons[-1][:4])
+        trades_end = ((req("config/seasons") or {}).get(str(sy)) or {}).get("tradesEnd") or f"{sy + 1}-07-31T23:59"
+        if now.strftime("%Y-%m-%dT%H:%M") > trades_end:
+            return
+        print("Ballon caché : annonce du", day_iso)
+        if not DRY:
+            req("chat/msgs/g", "POST", {"sys": "huntOn", "by": "Happy Monday", "text": "⚽ Un ballon s'est caché quelque part dans l'appli. Le premier qui le trouve gagne un booster bonus !", "at": {".sv": "timestamp"}})
+        mark(f"pushSent/hunt/{day_iso}")
+    block("Ballon caché", do_hunt)
+
     # ── événements du club : rappel à 18h, X jours avant (réglé à la création), à ceux qui viennent (ou peut-être), une fois
     def do_event_reminders():
         if now.hour != 18:

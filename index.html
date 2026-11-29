@@ -4956,7 +4956,10 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   .ch-cf-in p b { font-size: inherit; color: var(--text); }
   .hm-news ul { list-style: none; margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: var(--bg3); display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: var(--text2); }
   .hm-news .hm-news-new { color: #ff9f0a; font-weight: 700; } .hm-news p.hm-news-ok { margin: 0; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; text-align: center; color: #3fbf7f; background: rgba(52,199,123,.1); border: 1px solid rgba(52,199,123,.25); }
-  .hm-news .ch-cf-in { position: relative; }
+  .hm-news .ch-cf-in { position: relative; display: flex; flex-direction: column; max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); max-height: min(560px, calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+  .hm-news .ch-cf-in > ul { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .hm-news .ch-cf-in > ul > li { flex: none; }
+  .hm-news .ch-cf-in > :not(ul) { flex: none; }
   .hm-news .ch-cf-act { justify-content: center; }
   .hm-news .hm-news-x { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--bg3); color: var(--text2); font-size: 14px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
   .hm-news .hm-news-x:hover { color: var(--text); }
@@ -5587,7 +5590,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 </div>
 
 <template id="hm-news" data-date="29/11/2026"><li>🎁 <b>Surprises</b> : des surprises sont cachées un peu partout dans l'appli. Ouvre l'œil !</li><li data-sa>🎥 <b>Vidéos des buts</b> : ★ Options › Vidéos des buts prépare le montage Premiere des GoPro (un clip par but, le résumé, le score et le buteur à l'écran)</li><li>📝 <b>Aide</b> : la saisie de la soirée expliquée étape par étape, pour tous les joueurs</li><li>⚽ <b>Chargement</b> : un petit terrain animé à l'ouverture de l'appli et pendant les chargements, et de nouvelles illustrations sur l'Accueil</li><li data-sa>💬 <b>Salons</b> : dans les paramètres, les membres du salon s'affichent en premier</li><li>❓ <b>Aide</b> : un sommaire pour aller directement à la bonne partie, des flèches pour passer à la suivante, et des captures d'écran sous les réponses</li><li>🎁 <b>Vignettes</b> : dès le 28 novembre, 2 boosters par jour, un à minuit et un à midi (rappel à 18h s'il n'est pas ouvert)</li><li>🔄 <b>Mettre à jour l'appli</b> : le « Quoi de neuf ? » s'ouvre d'abord, avec le bouton Mettre à jour quand une nouvelle version est là</li><li data-sa>🖼️ <b>Album</b> : modifier une carte Mythique, et l'offrir à un joueur (il la découvre avec l'animation Mythique)</li><li data-sa>🎲 <b>Cartes Mythiques</b> : chacune peut être offerte à tous ou mise en jeu dans les boosters, Club comme Panthéon</li><li data-sa>🎁 <b>Offrir</b> : la liste des joueurs qui l'ont déjà reçue, en attente ou découverte</li><li data-sa>☰ <b>Menu</b> : les réglages super admin sont rangés dans un seul bouton « ★ Options », qui ouvre un sous-menu</li><li data-sa>👁️ <b>Cartes masquées</b> : assombries ; touche l'œil barré pour la montrer aux joueurs</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; 29/11/2026 - 18:02</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; 29/11/2026 - 18:20</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -17988,14 +17991,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     } catch (e) { console.warn(e); } finally { bdBusy = false; }
   }
   setInterval(bdayCheck, 600000); document.addEventListener("visibilitychange", bdayCheck); setTimeout(bdayCheck, 6000);
-  // ⚽ chasse au ballon : chaque semaine (du lundi au dimanche), un petit ballon est caché sur un écran de l'appli.
+  // ⚽ chasse au ballon : chaque mercredi à 10h (heure de Paris), un petit ballon est caché sur un écran de l'appli, jusqu'au mercredi suivant 10h.
   // Le premier qui le touche gagne un booster bonus (hunt/{lundi} = { by, at }, écrit une seule fois) ; l'annonce part dans le Vestiaire.
   const HUNT_SPOTS = ["panel-session", "panel-dashboard", "panel-joueurs", "panel-stats", "panel-vignettes"];
   let HUNT = null, huntWk = "", huntBusy = false;
-  const huntWeek = () => { const d = parisDay(); return new Date((d - (d + 3) % 7) * 86400000).toISOString().slice(0, 10); };
+  const huntWeek = () => { const d = parisDay(), h = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date(_liveNow()));
+    let k = ((d + 3) % 7 - 2 + 7) % 7; if (k === 0 && h < 10) k = 7; // jours depuis le dernier mercredi 10h
+    return new Date((d - k) * 86400000).toISOString().slice(0, 10); };
   function huntTick() { meNow();
     if (!ME || typeof _db === "undefined" || !_db || !VG_OPEN()) return;
-    const wk = huntWeek();
+    const wk = huntWeek(); if (wk < "2026-12-02") return; // premier ballon : mercredi 2 décembre 2026 à 10h
     if (wk !== huntWk) { if (huntWk) _db.ref("hunt/" + huntWk).off(); huntWk = wk; HUNT = undefined; _db.ref("hunt/" + wk).on("value", sn => { HUNT = sn.val(); huntTick(); }, () => {}); }
     const old = document.querySelector(".hm-hunt:not(.got)");
     if (HUNT !== null) { if (old) old.remove(); return; } // déjà trouvé (ou pas encore chargé)
@@ -18010,10 +18015,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (huntBusy) return; huntBusy = true; b.classList.add("got");
     try {
       const r = await _db.ref("hunt/" + huntWk).transaction(cur => cur ? undefined : { by: ME, at: firebase.database.ServerValue.TIMESTAMP });
-      if (!r.committed) { _showToast(`⚽ Raté, ${(r.snapshot.val() || {}).by || "quelqu'un"} a été plus rapide. Rendez-vous lundi pour le prochain !`); return; }
+      if (!r.committed) { _showToast(`⚽ Raté, ${(r.snapshot.val() || {}).by || "quelqu'un"} a été plus rapide. Rendez-vous mercredi à 10h pour le prochain !`); return; }
       const res = await _db.ref(base() + "/boosters").transaction(x => ({ ...(x || {}), stock: Math.min(6, boostStock(x) + 1), ...boostMark() }));
       BOOST = res.snapshot.val() || BOOST;
-      if (typeof window._chatSys === "function") window._chatSys("hunt", `⚽ ${ME} a déniché le ballon caché de la semaine : +1 booster bonus. Un nouveau ballon se cache lundi.`);
+      if (typeof window._chatSys === "function") window._chatSys("hunt", `⚽ ${ME} a déniché le ballon caché de la semaine : +1 booster bonus. Un nouveau ballon se cache mercredi à 10h.`);
       _showToast("⚽ Bien vu ! Tu as trouvé le ballon caché : +1 booster bonus");
       try { if (panel.classList.contains("active")) renderPack(); } catch (e) {}
     } catch (e) { console.warn(e); b.classList.remove("got"); _showToast("Non enregistré : vérifie ta connexion."); }
@@ -20556,7 +20561,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       const ic = m.sys === "open" ? "🗓️ " : m.sys === "close" ? "🔒 " : "";
       if (m.sys === "club") return `<div class="ch-sys club" data-id="${m.id}"><b>📣 Infos Club${m.title && m.title !== "Happy Monday" ? " · " + esc(m.title) : ""}</b><br>${fmt(m.text)}</div>`;
       if (m.sys === "open" || m.sys === "close") return `<div class="ch-sysline" data-id="${m.id}">${PIC.cal}${esc(m.sys === "open" ? "Sondage ouvert" + ((m.text || "").match(/pour (lundi [^.]*)/) ? " · " + (m.text || "").match(/pour (lundi [^.]*)/)[1] : "") : (m.text || "Sondage fermé").replace(/^Le sondage est fermé/, "Sondage fermé").replace(/\.$/, ""))}</div>`;
-      if (m.sys === "hunt") return `<div class="ch-sys hunt" data-id="${m.id}"><span class="hu-b" aria-hidden="true">⚽</span><span class="hu-k">Ballon trouvé</span><span class="hu-t"><b>${esc(m.by || "")}</b> a déniché le ballon caché de la semaine</span><span class="hu-p">+1 booster bonus</span><span class="hu-s">Un nouveau ballon se cache lundi. Ouvre l'œil.</span></div>`;
+      if (m.sys === "huntOn") return `<div class="ch-sys hunt" data-id="${m.id}"><span class="hu-b" aria-hidden="true">⚽</span><span class="hu-k">Ballon caché</span><span class="hu-t">Un ballon s'est caché quelque part dans l'appli</span><span class="hu-p">+1 booster bonus pour le premier qui le trouve</span><span class="hu-s">À toi de jouer !</span></div>`;
+      if (m.sys === "hunt") return `<div class="ch-sys hunt" data-id="${m.id}"><span class="hu-b" aria-hidden="true">⚽</span><span class="hu-k">Ballon trouvé</span><span class="hu-t"><b>${esc(m.by || "")}</b> a déniché le ballon caché de la semaine</span><span class="hu-p">+1 booster bonus</span><span class="hu-s">Un nouveau ballon se cache mercredi à 10h. Ouvre l'œil.</span></div>`;
       if (m.sys === "bday") return `<div class="ch-sys bday" data-id="${m.id}">${m.who ? `<span class="bd-av">${av(m.who)}</span>` : ""}<span class="bd-tx">${fmt(m.text || "")}</span><span class="bd-hint">Réponds-lui en dessous ${emoHTML("🎉")}</span></div>`;
       return `<div class="ch-sys ${esc(m.sys)}" data-id="${m.id}">${ic}${esc(m.text)}</div>`;
     }
