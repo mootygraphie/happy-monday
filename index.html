@@ -4477,7 +4477,10 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #hm-vid .vd-seg button[aria-pressed="true"] { background: var(--gold); color: #fff; }
   #hm-vid .vd-player { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0 10px; }
   #hm-vid .vd-player[hidden] { display: none; }
-  #hm-vid video { width: 100%; max-height: 46vh; border-radius: 12px; background: #000; display: block; }
+  #hm-vid .vd-vw { position: relative; border-radius: 12px; overflow: hidden; background: #000; }
+  #hm-vid video { width: 100%; max-height: 46vh; background: #000; display: block; }
+  #hm-vid #vd-ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  #hm-vid .vd-chk { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 10px; } #hm-vid .vd-chk input { width: 18px; height: 18px; accent-color: var(--gold); }
   #hm-vid #vd-cap { font-size: 12.5px; color: var(--text2); margin-top: 6px; } #hm-vid #vd-cap b { color: var(--text); }
   #hm-vid .vd-goals { display: grid; gap: 6px; }
   #hm-vid .vd-g { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--border); }
@@ -5539,7 +5542,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="28/11/2026"><li data-sa>🎥 <b>Vidéos des buts</b> : ★ Options › Vidéos des buts prépare le montage Premiere des GoPro (un clip par but et le résumé)</li><li>📝 <b>Aide</b> : la saisie de la soirée expliquée étape par étape, pour tous les joueurs</li><li>⚽ <b>Chargement</b> : un petit terrain animé à l'ouverture de l'appli et pendant les chargements, et de nouvelles illustrations sur l'Accueil</li><li data-sa>💬 <b>Salons</b> : dans les paramètres, les membres du salon s'affichent en premier</li><li>❓ <b>Aide</b> : un sommaire pour aller directement à la bonne partie, des flèches pour passer à la suivante, et des captures d'écran sous les réponses</li><li>🎁 <b>Vignettes</b> : dès le 28 novembre, 2 boosters par jour, un à minuit et un à midi (rappel à 18h s'il n'est pas ouvert)</li><li>🔄 <b>Mettre à jour l'appli</b> : le « Quoi de neuf ? » s'ouvre d'abord, avec le bouton Mettre à jour quand une nouvelle version est là</li><li data-sa>🖼️ <b>Album</b> : modifier une carte Mythique, et l'offrir à un joueur (il la découvre avec l'animation Mythique)</li><li data-sa>🎲 <b>Cartes Mythiques</b> : chacune peut être offerte à tous ou mise en jeu dans les boosters, Club comme Panthéon</li><li data-sa>🎁 <b>Offrir</b> : la liste des joueurs qui l'ont déjà reçue, en attente ou découverte</li><li data-sa>☰ <b>Menu</b> : les réglages super admin sont rangés dans un seul bouton « ★ Options », qui ouvre un sous-menu</li><li data-sa>👁️ <b>Cartes masquées</b> : assombries ; touche l'œil barré pour la montrer aux joueurs</li></template>
+<template id="hm-news" data-date="28/11/2026"><li data-sa>🎥 <b>Vidéos des buts</b> : ★ Options › Vidéos des buts prépare le montage Premiere des GoPro (un clip par but, le résumé, le score et le buteur à l'écran)</li><li>📝 <b>Aide</b> : la saisie de la soirée expliquée étape par étape, pour tous les joueurs</li><li>⚽ <b>Chargement</b> : un petit terrain animé à l'ouverture de l'appli et pendant les chargements, et de nouvelles illustrations sur l'Accueil</li><li data-sa>💬 <b>Salons</b> : dans les paramètres, les membres du salon s'affichent en premier</li><li>❓ <b>Aide</b> : un sommaire pour aller directement à la bonne partie, des flèches pour passer à la suivante, et des captures d'écran sous les réponses</li><li>🎁 <b>Vignettes</b> : dès le 28 novembre, 2 boosters par jour, un à minuit et un à midi (rappel à 18h s'il n'est pas ouvert)</li><li>🔄 <b>Mettre à jour l'appli</b> : le « Quoi de neuf ? » s'ouvre d'abord, avec le bouton Mettre à jour quand une nouvelle version est là</li><li data-sa>🖼️ <b>Album</b> : modifier une carte Mythique, et l'offrir à un joueur (il la découvre avec l'animation Mythique)</li><li data-sa>🎲 <b>Cartes Mythiques</b> : chacune peut être offerte à tous ou mise en jeu dans les boosters, Club comme Panthéon</li><li data-sa>🎁 <b>Offrir</b> : la liste des joueurs qui l'ont déjà reçue, en attente ou découverte</li><li data-sa>☰ <b>Menu</b> : les réglages super admin sont rangés dans un seul bouton « ★ Options », qui ouvre un sous-menu</li><li data-sa>👁️ <b>Cartes masquées</b> : assombries ; touche l'œil barré pour la montrer aux joueurs</li></template>
 <footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; 28/11/2026 - 12:53</footer>
 
 <script>
@@ -21354,26 +21357,36 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   /* ── état ── */
   const LS = "hmft_vid";
   let el = null, S = null;
-  const save = () => { try { const all = JSON.parse(localStorage.getItem(LS) || "{}"); all[S.date] = { side: S.side, off: S.off, nudge: S.nudge, before: S.before, after: S.after, dir: S.dir }; localStorage.setItem(LS, JSON.stringify(all)); } catch (e) {} };
+  const save = () => { try { const all = JSON.parse(localStorage.getItem(LS) || "{}"); all[S.date] = { side: S.side, off: S.off, nudge: S.nudge, before: S.before, after: S.after, dir: S.dir, ovl: S.ovl }; localStorage.setItem(LS, JSON.stringify(all)); } catch (e) {} };
   const restore = d => { try { return JSON.parse(localStorage.getItem(LS) || "{}")[d] || {}; } catch (e) { return {}; } };
   const sessionsWithGoals = () => (typeof SESSIONS !== "undefined" ? SESSIONS : []).filter(s => s && (s.matchs || []).some(m => (m.log || []).some(e => e && e.k === "goal" && e.at))).sort((a, b) => b.date.localeCompare(a.date));
   function pick(date) {
     const r = restore(date);
-    S = { date, cams: S ? S.cams : [[], []], side: r.side || {}, off: r.off || [0, 0], nudge: r.nudge || {}, before: r.before ?? 10, after: r.after ?? 5, dir: r.dir || "", cur: null };
+    S = { date, cams: S ? S.cams : [[], []], side: r.side || {}, off: r.off || [0, 0], nudge: r.nudge || {}, before: r.before ?? 10, after: r.after ?? 5, dir: r.dir || "", ovl: r.ovl ?? true, cur: null };
   }
   function goals() {
     const s = (typeof SESSIONS !== "undefined" ? SESSIONS : []).find(x => x.date === S.date); if (!s) return [];
-    const out = [];
+    const out = [], SD = sides(s);
     (s.matchs || []).forEach((m, mi) => {
       const L = (Array.isArray(m.log) ? m.log : Object.values(m.log || {})).filter(Boolean), st = L.find(e => e.k === "start");
       let sa = 0, sb = 0;
-      L.filter(e => e.k === "goal" && e.at).forEach(e => { if (e.t === "A") sa++; else sb++;
-        const id = `${mi}-${e.at}`, half = e.h === 2 ? 2 : 1, a = S.side[mi] ?? 0; // a = caméra vers laquelle l'équipe A attaque en 1re mi-temps
-        const towardA = (e.t === "A") === (half === 1), cam = towardA ? a : 1 - a;
-        out.push({ id, mi, m, e, cam, half, score: `${sa}–${sb}`, w: wall(e.at) + ((S.nudge[id] || 0) * 1000), kick: st && st.at ? wall(st.at) : null });
+      L.filter(e => e.k === "goal" && e.at).forEach(e => { const pre = [sa, sb]; if (e.t === "A") sa++; else sb++;
+        const id = `${mi}-${e.at}`, half = e.h === 2 ? 2 : 1, a = SD[mi]; // a = caméra vers laquelle attaque l'équipe A (pas de changement de côté)
+        const cam = e.t === "A" ? a : 1 - a;
+        out.push({ id, mi, m, e, cam, half, pre, post: [sa, sb], score: `${sa}–${sb}`, w: wall(e.at) + ((S.nudge[id] || 0) * 1000), kick: st && st.at ? wall(st.at) : null });
       });
     });
     return out.sort((x, y) => x.e.at - y.e.at).map((g, i) => ({ ...g, n: i + 1 }));
+  }
+  // côté de chaque match : choisi à la main, sinon repris du match précédent (une équipe qui reste garde son côté)
+  function sides(s) {
+    const R = []; let prev = null;
+    (s.matchs || []).forEach((m, mi) => {
+      let a = S.side[mi];
+      if (a == null) { a = 0; if (prev) { if (prev[m.eqA] != null) a = prev[m.eqA]; else if (prev[m.eqB] != null) a = 1 - prev[m.eqB]; } }
+      R[mi] = a; prev = { [m.eqA]: a, [m.eqB]: 1 - a };
+    });
+    return R;
   }
   // fichier qui contient l'instant w pour la caméra c
   function locate(c, w) {
@@ -21408,7 +21421,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         ${F.length ? `<div class="vd-files">${F.map(f => `<div><span>${esc(f.name)}</span><small>${hms(f.start + S.off[c] * 1000)} → ${hms(f.start + S.off[c] * 1000 + f.dur * 1000)} · ${Math.round(f.fps)} i/s</small></div>`).join("")}</div>
         <div class="vd-off"><span>Recaler l'horloge</span><button type="button" data-voff="${c}" data-d="-3600">−1 h</button><button type="button" data-voff="${c}" data-d="-1">−1 s</button><b>${S.off[c] > 0 ? "+" : ""}${S.off[c]} s</b><button type="button" data-voff="${c}" data-d="1">+1 s</button><button type="button" data-voff="${c}" data-d="3600">+1 h</button></div>` : `<p class="vd-note">Les fichiers MP4 de la carte SD (dossier DCIM). Ils restent sur ton ordinateur.</p>`}</div>`; };
     const miss = G.filter(g => !locate(g.cam, g.w)).length, ready = G.length && S.cams[0].length + S.cams[1].length && miss < G.length;
-    const matchRows = s ? (s.matchs || []).map((m, mi) => { const gg = G.filter(g => g.mi === mi); if (!gg.length) return ""; const a = S.side[mi] ?? 0;
+    const SD = s ? sides(s) : [];
+    const matchRows = s ? (s.matchs || []).map((m, mi) => { const gg = G.filter(g => g.mi === mi); if (!gg.length) return ""; const a = SD[mi];
       return `<div class="vd-m"><span class="vd-mt"><i style="background:${COLS[m.eqA] || "#888"}"></i>${esc(TL(m.eqA))} <b>${m.scoreA}–${m.scoreB}</b> ${esc(TL(m.eqB))}<i style="background:${COLS[m.eqB] || "#888"}"></i></span>
         <span class="vd-ms">Au coup d'envoi, les ${esc(TL(m.eqA))} attaquent vers</span><span class="vd-seg"><button type="button" data-vside="${mi}" data-c="0" aria-pressed="${a === 0}">Caméra 1</button><button type="button" data-vside="${mi}" data-c="1" aria-pressed="${a === 1}">Caméra 2</button></span></div>`; }).join("") : "";
     const goalRows = G.map(g => { const L = locate(g.cam, g.w), nd = S.nudge[g.id] || 0, mine = S.cur === g.id;
@@ -21418,15 +21432,16 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     el.querySelector(".vd-body").innerHTML = `
       <div class="vd-sec"><span class="vd-n">1</span><div><b>La soirée</b>${list.length ? `<select id="vd-date">${list.map(x => `<option value="${x.date}"${x.date === S.date ? " selected" : ""}>${fd(x.date)} · ${(x.matchs || []).length} matchs</option>`).join("")}</select>` : `<p class="vd-note">Aucune soirée avec l'heure des buts pour l'instant : elle est enregistrée par la saisie en direct, à partir des prochaines soirées.</p>`}</div></div>
       ${s ? `<div class="vd-sec"><span class="vd-n">2</span><div><b>Les vidéos</b>${camBox(0)}${camBox(1)}</div></div>
-      <div class="vd-sec"><span class="vd-n">3</span><div><b>Les côtés</b><p class="vd-note">Les équipes changent de côté à la mi-temps : l'outil s'en occupe. Vérifie avec ▶ sur le premier but de chaque match.</p>${matchRows}</div></div>
+      <div class="vd-sec"><span class="vd-n">3</span><div><b>Les côtés</b><p class="vd-note">Indique le côté au premier match : ensuite, une équipe qui reste sur le terrain garde son côté. Vérifie avec ▶ et corrige un match si besoin. Dans Premiere, l'autre caméra est aussi là, sur une piste désactivée.</p>${matchRows}</div></div>
       <div class="vd-sec"><span class="vd-n">4</span><div><b>Les buts · ${G.length}</b>${miss && S.cams[0].length + S.cams[1].length ? `<p class="vd-warn">${miss} but${miss > 1 ? "s" : ""} hors des vidéos : vérifie l'heure des caméras (étape 2) ou le côté du match.</p>` : ""}
-        <div class="vd-player"${S.cur ? "" : " hidden"}><video id="vd-v" playsinline controls muted></video><div id="vd-cap"></div></div>
+        <div class="vd-player"${S.cur ? "" : " hidden"}><div class="vd-vw"><video id="vd-v" playsinline controls muted></video><canvas id="vd-ov" aria-hidden="true"></canvas></div><div id="vd-cap"></div></div>
         <div class="vd-goals">${goalRows}</div></div></div>
       <div class="vd-sec"><span class="vd-n">5</span><div><b>Le montage Premiere</b>
         <div class="vd-row"><label>Avant le but <input type="number" min="3" max="30" id="vd-bef" value="${S.before}"> s</label><label>Après <input type="number" min="2" max="20" id="vd-aft" value="${S.after}"> s</label></div>
+        <label class="vd-chk"><input type="checkbox" id="vd-ovl"${S.ovl ? " checked" : ""}> Score et nom du buteur à l'écran</label>
         <label class="vd-dir">Dossier des vidéos sur le Mac (facultatif)<input type="text" id="vd-dir" placeholder="/Users/toi/Movies/HM 30-11" value="${esc(S.dir)}" autocomplete="off"></label>
-        <button type="button" class="vd-go" data-vxml${ready ? "" : " disabled"}>⬇ Télécharger le montage (.xml)</button>
-        <p class="vd-note">Dans Premiere : Fichier › Importer, choisis ce fichier. Tu obtiens une séquence par but et « Résumé » avec tous les buts bout à bout (et un repère au nom du buteur sur chaque but). Si Premiere demande où sont les vidéos, montre-lui le dossier : il les retrouve toutes d'un coup. Pour tout exporter : Fichier › Exporter › Média sur chaque séquence, ou envoie-les dans Media Encoder.</p></div></div>` : ""}`;
+        <button type="button" class="vd-go" data-vxml${ready ? "" : " disabled"}>⬇ Télécharger le montage (.zip)</button>
+        <p class="vd-note">Dézippe le fichier dans le dossier des vidéos (il contient le montage et les images du score). Dans Premiere : Fichier › Importer › le fichier .xml. Tu obtiens une séquence par but et « Résumé » avec tous les buts bout à bout. Pistes : V1 la caméra du but, V2 l'autre caméra (désactivée : active-la pour changer d'angle), V3 le score et le buteur. Si Premiere demande où sont les fichiers, montre-lui le dossier : il les retrouve tous d'un coup. Pour tout exporter : Fichier › Exporter › Média, ou Media Encoder.</p></div></div>` : ""}`;
     if (S.cur) setTimeout(() => playCur(false), 0);
   }
   function playCur(start) {
@@ -21435,30 +21450,93 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const a = Math.max(0, L.t - S.before), b = L.t + S.after;
     el.querySelector("#vd-cap").innerHTML = `<b>But ${g.n} · ${esc(g.e.s)}</b> · le but est prévu à ${mmss(L.t)} (${esc(L.f.name)}), le clip va de ${mmss(a)} à ${mmss(b)}`;
     if (v.dataset.src !== L.f.url) { v.src = L.f.url; v.dataset.src = L.f.url; }
-    v.dataset.a = a; v.dataset.b = b;
+    v.dataset.a = a; v.dataset.b = b; v.dataset.g = L.t;
+    const cv = el.querySelector("#vd-ov"); if (cv) { cv.width = L.f.w; cv.height = L.f.h; cv.dataset.pre = JSON.stringify(ovOf(g, false)); cv.dataset.post = JSON.stringify(ovOf(g, true)); cv.dataset.st = ""; ovTick(); }
     const go = () => { v.currentTime = a; if (start) v.play().catch(() => {}); };
     if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true });
   }
 
+  /* ── habillage : score en haut à gauche, bandeau du buteur en bas (images transparentes, taille de la vidéo) ── */
+  const FONT = 'system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif';
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawOverlay(cv, o) {
+    const c = cv.getContext("2d"), W = cv.width, H = cv.height, k = H / 1080; c.clearRect(0, 0, W, H);
+    const f = (wt, px, it) => `${it ? "italic " : ""}${wt} ${Math.round(px * k)}px ${FONT}`;
+    // ── score
+    const x0 = 48 * k, y0 = 44 * k, bh = 62 * k;
+    c.font = f(800, 26, 1); const nA = o.A.toUpperCase(), nB = o.B.toUpperCase(), wA = c.measureText(nA).width, wB = c.measureText(nB).width;
+    c.font = f(900, 34, 1); const sc = `${o.sa} – ${o.sb}`, wS = c.measureText(sc).width;
+    const tab = 86 * k, gap = 18 * k, bar = 7 * k, sw = wS + 36 * k, bw = tab + gap + bar + 12 * k + wA + gap + sw + gap + wB + 12 * k + bar + gap;
+    c.save(); c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 18 * k; c.shadowOffsetY = 4 * k; rr(c, x0, y0, bw, bh, 12 * k); c.fillStyle = "rgba(14,14,19,.9)"; c.fill(); c.restore();
+    c.save(); rr(c, x0, y0, bw, bh, 12 * k); c.clip(); c.fillStyle = "#e30b0b"; c.fillRect(x0, y0, tab, bh); c.restore();
+    c.fillStyle = "#fff"; c.font = f(900, 24, 1); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("HMFT", x0 + tab / 2, y0 + bh / 2 + 1 * k);
+    let x = x0 + tab + gap; c.fillStyle = o.colA; rr(c, x, y0 + 14 * k, bar, bh - 28 * k, 3 * k); c.fill(); x += bar + 12 * k;
+    c.textAlign = "left"; c.fillStyle = "#fff"; c.font = f(800, 26, 1); c.fillText(nA, x, y0 + bh / 2 + 1 * k); x += wA + gap;
+    rr(c, x, y0 + 9 * k, sw, bh - 18 * k, 8 * k); c.fillStyle = "#fff"; c.fill(); c.fillStyle = "#111"; c.font = f(900, 34, 1); c.textAlign = "center"; c.fillText(sc, x + sw / 2, y0 + bh / 2 + 2 * k); x += sw + gap;
+    c.textAlign = "left"; c.fillStyle = "#fff"; c.font = f(800, 26, 1); c.fillText(nB, x, y0 + bh / 2 + 1 * k); x += wB + 12 * k; c.fillStyle = o.colB; rr(c, x, y0 + 14 * k, bar, bh - 28 * k, 3 * k); c.fill();
+    c.font = f(700, 17); c.fillStyle = "rgba(255,255,255,.8)"; c.textAlign = "left"; c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 6 * k; c.fillText(o.tag.toUpperCase(), x0 + 4 * k, y0 + bh + 22 * k); c.shadowBlur = 0;
+    if (!o.scorer) return;
+    // ── bandeau du buteur
+    c.font = f(900, 66, 1); const nm = o.scorer.toUpperCase(), wN = c.measureText(nm).width;
+    c.font = f(600, 26); const sub = o.passer ? `Passe de ${o.passer}` : (o.csc ? "Contre son camp" : "Sans passe"), wSub = c.measureText(sub).width;
+    const lx = 48 * k, lh = 150 * k, ly = H - 70 * k - lh, lw = Math.max(wN, wSub, 260 * k) + 110 * k, kick = 44 * k;
+    c.save(); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 24 * k; c.shadowOffsetY = 6 * k;
+    c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx + lw, ly); c.lineTo(lx + lw - 30 * k, ly + lh); c.lineTo(lx, ly + lh); c.closePath(); c.fillStyle = "rgba(14,14,19,.92)"; c.fill(); c.restore();
+    c.fillStyle = o.teamCol; c.fillRect(lx, ly, 12 * k, lh);
+    c.beginPath(); c.moveTo(lx + 12 * k, ly - kick); c.lineTo(lx + 230 * k, ly - kick); c.lineTo(lx + 214 * k, ly); c.lineTo(lx + 12 * k, ly); c.closePath(); c.fillStyle = "#e30b0b"; c.fill();
+    c.fillStyle = "#fff"; c.font = f(900, 26, 1); c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(`BUT · ${o.team.toUpperCase()}`, lx + 34 * k, ly - kick / 2 + 1 * k);
+    c.font = f(900, 66, 1); c.fillText(nm, lx + 40 * k, ly + 58 * k);
+    c.font = f(600, 26); c.fillStyle = "rgba(255,255,255,.78)"; c.fillText(sub, lx + 42 * k, ly + 112 * k);
+  }
+  window._vidOverlay = drawOverlay;
+  const pngOf = (w, h, o) => new Promise(res => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; drawOverlay(cv, o); cv.toBlob(b => b.arrayBuffer().then(x => res(new Uint8Array(x))), "image/png"); });
+  /* ── petit fichier .zip (sans compression, les PNG le sont déjà) ── */
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = d => { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    files.forEach(({ name, data }) => { const nb = enc.encode(name), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(12, 0x5b81, true); h.setUint16(26, nb.length, true); // date : 1/12/2025
+      parts.push(new Uint8Array(h.buffer), nb, data);
+      const ce = new DataView(new ArrayBuffer(46)); ce.setUint32(0, 0x02014b50, true); ce.setUint16(4, 20, true); ce.setUint16(6, 20, true); ce.setUint16(8, 0x0800, true); ce.setUint32(16, crc, true); ce.setUint32(20, data.length, true); ce.setUint32(24, data.length, true); ce.setUint16(14, 0x5b81, true); ce.setUint16(28, nb.length, true); ce.setUint32(42, off, true);
+      cen.push(new Uint8Array(ce.buffer), nb); off += 30 + nb.length + data.length; });
+    const csz = cen.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/zip" });
+  }
+  const dd = () => S.date.split("-").reverse().slice(0, 2).join("/");
+  const ovOf = (g, after) => { const m = g.m, tA = g.e.t === "A"; return { A: TL(m.eqA), B: TL(m.eqB), colA: COLS[m.eqA] || "#888", colB: COLS[m.eqB] || "#888", tag: `Match ${g.mi + 1} · ${dd()}`,
+    sa: after ? g.post[0] : g.pre[0], sb: after ? g.post[1] : g.pre[1], ...(after ? { scorer: g.e.s, passer: g.e.p, team: TL(tA ? m.eqA : m.eqB), teamCol: COLS[tA ? m.eqA : m.eqB] || "#888" } : {}) }; };
   /* ── export Premiere (XML Final Cut Pro 7, que Premiere importe) ── */
-  function xml() {
-    const G = goals().map(g => ({ g, L: locate(g.cam, g.w) })).filter(x => x.L);
-    const fps = Math.round(G[0].L.f.fps), ntsc = Math.abs(G[0].L.f.fps - fps) > .01 ? "TRUE" : "FALSE";
+  // une séquence par but + le Résumé. Pistes : V1 = caméra du but, V2 = l'autre caméra (désactivée, pour changer d'angle en un clic),
+  // V3 = habillage (score avant le but, puis score + buteur). Retourne { xml, imgs }.
+  async function build() {
+    const G = goals().map(g => ({ g, L: locate(g.cam, g.w), O: locate(1 - g.cam, g.w) })).filter(x => x.L);
+    if (!G.length) throw new Error("aucun but dans les vidéos");
+    const F0 = G[0].L.f, fps = Math.round(F0.fps), ntsc = Math.abs(F0.fps - fps) > .01 ? "TRUE" : "FALSE";
     const rate = `<rate><timebase>${fps}</timebase><ntsc>${ntsc}</ntsc></rate>`, fr = s => Math.round(s * fps);
-    const seen = new Set(), fid = f => "file-" + S.cams.flat().indexOf(f);
-    const url = f => "file://localhost" + encodeURI((S.dir ? S.dir.replace(/\/+$/, "") : "") + "/" + f.name);
+    const d = S.date.split("-").reverse().join("-"), base = S.dir ? S.dir.replace(/\/+$/, "") : "", url = n => "file://localhost" + encodeURI(base + "/" + n);
+    const imgs = [], seen = new Set(), all = S.cams.flat(), fid = f => "file-" + all.indexOf(f);
     const fileX = f => { if (seen.has(f)) return `<file id="${fid(f)}"/>`; seen.add(f);
-      return `<file id="${fid(f)}"><name>${xesc(f.name)}</name><pathurl>${url(f)}</pathurl>${rate}<duration>${fr(f.dur)}</duration><media><video><samplecharacteristics>${rate}<width>${f.w}</width><height>${f.h}</height></samplecharacteristics></video><audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>`; };
+      return `<file id="${fid(f)}"><name>${xesc(f.name)}</name><pathurl>${url(f.name)}</pathurl>${rate}<duration>${fr(f.dur)}</duration><media><video><samplecharacteristics>${rate}<width>${f.w}</width><height>${f.h}</height></samplecharacteristics></video><audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>2</channelcount></audio></media></file>`; };
+    const stillX = n => { const id = "img-" + n.replace(/[^\w]/g, ""); if (seen.has(id)) return `<file id="${id}"/>`; seen.add(id);
+      return `<file id="${id}"><name>${xesc(n)}</name><pathurl>${url(n)}</pathurl>${rate}<duration>${fps * 3600}</duration><media><video><samplecharacteristics><width>${F0.w}</width><height>${F0.h}</height></samplecharacteristics></video></media></file>`; };
+    if (S.ovl) for (const x of G) { const n = pad(x.g.n);
+      x.p1 = `HM_${d}_but${n}_score.png`; x.p2 = `HM_${d}_but${n}_buteur.png`;
+      imgs.push({ name: x.p1, data: await pngOf(F0.w, F0.h, ovOf(x.g, false)) }, { name: x.p2, data: await pngOf(F0.w, F0.h, ovOf(x.g, true)) }); }
     let ci = 0;
-    const clip = (x, at, kind) => { const { g, L } = x, a = Math.max(0, L.t - S.before), b = Math.min(L.f.dur, L.t + S.after), len = fr(b) - fr(a), nm = xesc(`But ${pad(g.n)} · ${g.e.s}`);
-      return { len, x: `<clipitem id="ci-${++ci}"><name>${nm}</name><duration>${fr(L.f.dur)}</duration>${rate}<start>${at}</start><end>${at + len}</end><in>${fr(a)}</in><out>${fr(b)}</out>${fileX(L.f)}${kind === "a" ? `<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>` : ""}</clipitem>` }; };
-    const seq = (id, name, items, markers) => { let at = 0; const V = [], A = [];
-      items.forEach(x => { const v = clip(x, at, "v"); V.push(v.x); A.push(clip(x, at, "a").x); at += v.len; });
-      return `<sequence id="${id}"><name>${xesc(name)}</name><duration>${at}</duration>${rate}<media><video><format><samplecharacteristics>${rate}<width>${items[0].L.f.w}</width><height>${items[0].L.f.h}</height></samplecharacteristics></format><track>${V.join("")}</track></video><audio><track>${A.join("")}</track></audio></media>${markers || ""}</sequence>`; };
-    const d = S.date.split("-").reverse().join("-");
-    let at = 0; const mk = G.map(x => { const L = x.L, len = fr(Math.min(L.f.dur, L.t + S.after)) - fr(Math.max(0, L.t - S.before)), m = `<marker><name>${xesc(`${x.g.e.s}${x.g.e.p ? ` (passe ${x.g.e.p})` : ""}`)}</name><comment>${xesc(`Match ${x.g.mi + 1} · ${TL(x.g.m.eqA)} ${x.g.score} ${TL(x.g.m.eqB)}`)}</comment><in>${at + fr(Math.min(S.before, L.t))}</in><out>-1</out></marker>`; at += len; return m; }).join("");
+    const vclip = (name, f, a, b, at, kind, off) => `<clipitem id="ci-${++ci}"><name>${xesc(name)}</name>${off ? "<enabled>FALSE</enabled>" : ""}<duration>${fr(f.dur)}</duration>${rate}<start>${at}</start><end>${at + fr(b) - fr(a)}</end><in>${fr(a)}</in><out>${fr(b)}</out>${fileX(f)}${kind === "a" ? `<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>` : ""}</clipitem>`;
+    const sclip = (n, at, len) => `<clipitem id="ci-${++ci}"><name>${xesc(n)}</name><duration>${fps * 3600}</duration>${rate}<start>${at}</start><end>${at + len}</end><in>0</in><out>${len}</out>${stillX(n)}</clipitem>`;
+    const seq = (sid, name, items, markers) => { let at = 0; const V1 = [], V2 = [], V3 = [], A = [];
+      items.forEach(x => { const { g, L, O } = x, a = Math.max(0, L.t - S.before), b = Math.min(L.f.dur, L.t + S.after), len = fr(b) - fr(a), nm = `But ${pad(g.n)} · ${g.e.s}`, gAt = fr(L.t) - fr(a);
+        V1.push(vclip(nm, L.f, a, b, at, "v")); A.push(vclip(nm, L.f, a, b, at, "a"));
+        if (O) { const oa = Math.max(0, O.t - (L.t - a)), ob = Math.min(O.f.dur, oa + (b - a)); if (ob > oa) V2.push(vclip(`${nm} · autre caméra`, O.f, oa, ob, at + (fr(L.t - a) - fr(O.t - oa)), "v", true)); }
+        if (S.ovl) { if (gAt > 0) V3.push(sclip(x.p1, at, gAt)); V3.push(sclip(x.p2, at + gAt, len - gAt)); }
+        at += len; });
+      const tr = L => `<track>${L.join("")}</track>`;
+      return `<sequence id="${sid}"><name>${xesc(name)}</name><duration>${at}</duration>${rate}<media><video><format><samplecharacteristics>${rate}<width>${F0.w}</width><height>${F0.h}</height></samplecharacteristics></format>${tr(V1)}${tr(V2)}${S.ovl ? tr(V3) : ""}</video><audio>${tr(A)}</audio></media>${markers || ""}</sequence>`; };
+    let at = 0; const mk = G.map(x => { const L = x.L, a = Math.max(0, L.t - S.before), len = fr(Math.min(L.f.dur, L.t + S.after)) - fr(a), m = `<marker><name>${xesc(`${x.g.e.s}${x.g.e.p ? ` (passe ${x.g.e.p})` : ""}`)}</name><comment>${xesc(`Match ${x.g.mi + 1} · ${TL(x.g.m.eqA)} ${x.g.score} ${TL(x.g.m.eqB)}`)}</comment><in>${at + fr(L.t) - fr(a)}</in><out>-1</out></marker>`; at += len; return m; }).join("");
     const body = [seq("seq-resume", `Résumé ${d}`, G, mk), ...G.map(x => seq("seq-" + x.g.n, `But ${pad(x.g.n)} · ${x.g.e.s} · ${d}`, [x]))].join("");
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4"><project><name>${xesc(`Happy Monday ${d}`)}</name><children>${body}</children></project></xmeml>\n`;
+    return { xml: `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="4"><project><name>${xesc(`Happy Monday ${d}`)}</name><children>${body}</children></project></xmeml>\n`, imgs };
   }
 
   /* ── ouverture et événements ── */
@@ -21475,24 +21553,32 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         if (t.dataset.voff != null) { const c = +t.dataset.voff; S.off[c] += +t.dataset.d; save(); render(); return; }
         if (t.dataset.vside != null) { S.side[t.dataset.vside] = +t.dataset.c; save(); render(); return; }
         if (t.dataset.vplay != null) { S.cur = t.dataset.vplay; render(); setTimeout(() => { playCur(true); el.querySelector(".vd-player").scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30); return; }
-        if (t.dataset.vcam != null) { const g = goals().find(x => x.id === t.dataset.vcam); if (g) { S.side[g.mi] = 1 - (S.side[g.mi] ?? 0); save(); render(); _showToast(`Match ${g.mi + 1} : caméras inversées`); } return; }
+        if (t.dataset.vcam != null) { const g = goals().find(x => x.id === t.dataset.vcam); if (g) { const s0 = (SESSIONS || []).find(x => x.date === S.date); S.side[g.mi] = 1 - sides(s0)[g.mi]; save(); render(); _showToast(`Match ${g.mi + 1} : caméras inversées`); } return; }
         if (t.dataset.vn != null) { const id = t.dataset.vn, d = +t.dataset.d; S.nudge[id] = d ? (S.nudge[id] || 0) + d : 0; if (!S.nudge[id]) delete S.nudge[id]; save(); render(); setTimeout(() => playCur(true), 30); return; }
-        if (t.dataset.vxml != null) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([xml()], { type: "application/xml" })); a.download = `happy-monday-${S.date}.xml`; document.body.appendChild(a); a.click(); a.remove(); _showToast("Montage téléchargé : importe-le dans Premiere"); } catch (er) { _showToast("Montage impossible : " + er.message); } }
+        if (t.dataset.vxml != null) { t.disabled = true; t.textContent = "Préparation…";
+          build().then(({ xml, imgs }) => { const b = zip([{ name: `happy-monday-${S.date}.xml`, data: new TextEncoder().encode(xml) }, ...imgs]), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `happy-monday-${S.date}.zip`; document.body.appendChild(a); a.click(); a.remove(); _showToast("Montage téléchargé : dézippe-le dans le dossier des vidéos"); })
+            .catch(er => _showToast("Montage impossible : " + er.message)).finally(() => render()); }
       });
       el.addEventListener("change", e => {
         if (e.target.dataset.vfile != null) { addFiles(+e.target.dataset.vfile, [...e.target.files]); e.target.value = ""; return; }
         if (e.target.id === "vd-date") { pick(e.target.value); render(); return; }
         if (e.target.id === "vd-bef" || e.target.id === "vd-aft") { S.before = Math.max(3, Math.min(30, +el.querySelector("#vd-bef").value || 10)); S.after = Math.max(2, Math.min(20, +el.querySelector("#vd-aft").value || 5)); save(); return; }
         if (e.target.id === "vd-dir") { S.dir = e.target.value.trim(); save(); }
+        if (e.target.id === "vd-ovl") { S.ovl = e.target.checked; save(); playCur(false); }
       });
-      el.addEventListener("timeupdate", e => { const v = e.target; if (v.id === "vd-v" && v.dataset.b && v.currentTime >= +v.dataset.b) v.pause(); }, true);
+      el.addEventListener("timeupdate", e => { const v = e.target; if (v.id !== "vd-v") return; if (v.dataset.b && v.currentTime >= +v.dataset.b) v.pause(); ovTick(); }, true);
+      el.addEventListener("seeked", e => { if (e.target.id === "vd-v") ovTick(); }, true);
       document.addEventListener("keydown", e => { if (e.key === "Escape" && el && !el.hidden) close(); });
     }
     el.hidden = false; document.documentElement.classList.add("bn-lock"); render();
   }
+  // habillage de l'aperçu : score seul avant le but, score + buteur ensuite
+  function ovTick() { const v = el && el.querySelector("#vd-v"), cv = el && el.querySelector("#vd-ov"); if (!v || !cv || !cv.dataset.pre) return;
+    const st = !S.ovl ? "off" : v.currentTime >= +v.dataset.g ? "post" : "pre"; if (cv.dataset.st === st) return; cv.dataset.st = st;
+    if (st === "off") cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); else drawOverlay(cv, JSON.parse(cv.dataset[st])); }
   function close() { if (el) { el.hidden = true; const v = el.querySelector("#vd-v"); if (v) v.pause(); } document.documentElement.classList.remove("bn-lock"); }
   window._vidAdmin = open;
-  window._vidXML = () => xml(); // tests
+  window._vidBuild = () => build(); // tests
 })();
 
 /* ══════════ AIDE : guide joueur + guide super admin, en FAQ avec recherche ══════════
@@ -21639,7 +21725,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       ]},
       { n: "04", ico: "⚽", t: "La saisie de la soirée", s: "Ce que les super admins font en plus", qa: [
         ["Où est expliquée la saisie ?", "Dans le guide joueur, partie « La saisie de la soirée » : tous les joueurs connectés peuvent saisir le lundi dès 19h45, l'explication est donc la même pour tout le monde (présences, équipes, matchs, clôture, avec les captures).", "saisie explication guide joueur ou"],
-        ["Comment monter les vidéos des buts (GoPro) ?", "Menu ☰ › ★ Options › Vidéos des buts, depuis un ordinateur. 1. Choisis la soirée. 2. Ajoute les fichiers MP4 de chaque caméra (carte SD › DCIM) : l'outil lit l'heure de début de chaque vidéo, rien n'est envoyé sur Internet. 3. Pour chaque match, indique vers quelle caméra attaque la première équipe au coup d'envoi (le changement de côté à la mi-temps est automatique). 4. Vérifie les buts avec ▶ et recale ceux saisis en retard (−10 s à +10 s). 5. « Télécharger le montage » donne un fichier .xml : dans Premiere, Fichier › Importer, tu obtiens une séquence par but et le Résumé de la soirée. Avant de filmer, connecte les GoPro à l'appli Quik pour mettre leur heure à jour ; sinon, « Recaler l'horloge » corrige le décalage.", "video videos gopro camera montage premiere clip resume buts filmer"],
+        ["Comment monter les vidéos des buts (GoPro) ?", "Menu ☰ › ★ Options › Vidéos des buts, depuis un ordinateur. 1. Choisis la soirée. 2. Ajoute les fichiers MP4 de chaque caméra (carte SD › DCIM) : l'outil lit l'heure de début de chaque vidéo, rien n'est envoyé sur Internet. 3. Au premier match, indique vers quelle caméra attaque la première équipe : ensuite, une équipe qui reste sur le terrain garde son côté (corrige un match avec ⇄ si besoin). 4. Vérifie les buts avec ▶ et recale ceux saisis en retard (−10 s à +10 s). 5. « Télécharger le montage » donne un .zip à dézipper dans le dossier des vidéos : dans Premiere, Fichier › Importer › le fichier .xml. Tu obtiens une séquence par but et le Résumé, avec le score et le nom du buteur à l'écran (piste V3) et l'autre caméra en secours (piste V2, désactivée). Avant de filmer, connecte les GoPro à l'appli Quik pour mettre leur heure à jour ; sinon, « Recaler l'horloge » corrige le décalage.", "video videos gopro camera montage premiere clip resume buts filmer"],
         ["Qu'est-ce qu'un super admin peut faire en plus dans la saisie ?", "Ouvrir la saisie dès l'ouverture du sondage, et pas seulement le lundi dès 19h45 : pratique pour préparer les présences avant la soirée. Le reste de la saisie fonctionne exactement comme pour les joueurs.", "super admin saisie avant preparer presences avance"],
       ]},
       { n: "05", ico: "📣", t: "Envoyer une notification", s: "Infos Club et messages ciblés", qa: [
