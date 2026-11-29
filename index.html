@@ -2318,6 +2318,7 @@
   .sqf-h { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; } .sqf-h small { color: var(--text3); font-weight: 700; letter-spacing: 0; font-size: 9.5px; margin-left: 3px; }
   .sqf-i.away .sqf-h { flex-direction: row-reverse; } .sqf-i.away .sqf-h small { margin: 0 3px 0 0; } .sqf-i.gol .sqf-h { font-size: 12px; }
   .sqf-x { font-size: 12.5px; line-height: 1.5; color: var(--text2); margin-top: 4px; } .sqf-x b { color: var(--text); font-weight: 700; }
+  .sqf-ms { display: block; margin-top: 6px; padding: 6px 9px; border-radius: 9px; background: rgba(245,200,66,.12); border: 1px solid rgba(245,200,66,.35); color: #f5c842; font-size: 12px; } .sqf-ms b { color: #f5c842; }
   .sqf-sep { display: flex; align-items: center; gap: 8px; font-size: 9.5px; font-weight: 900; letter-spacing: .1em; color: var(--text3); } .sqf-sep::before, .sqf-sep::after { content: ""; flex: 1; border-top: 1px solid var(--border, rgba(255,255,255,.12)); }
   .sqf-i.mid .sqf-x { font-size: 12px; margin-top: 6px; } .sqf-i.fresh { animation: sqFresh 1.2s 2.6s both; } @keyframes sqFresh { from { opacity: 0; transform: translateY(-6px); } }
   .sq-pop { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100% - 20px)); height: min(640px, calc(100% - 70px)); z-index: 951; border-radius: 20px; background: #17171d; border: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; overflow: hidden; color: #f2f2f4; --text: #f2f2f4; --text2: #b4b4c0; --text3: #77778a; }
@@ -14292,9 +14293,27 @@ function sqLogOf(m) {
   const g = (s, h) => { const b = m["buteurs" + s] || [], p = m["passeurs" + s] || [], mt1 = m["mt1" + s] || 0; b.forEach((x, j) => { if (x && (j < mt1 ? 1 : 2) === h) out.push({ k: "goal", t: s, s: x, p: p[j] || "", h }); }); };
   g("A", 1); g("B", 1); out.push({ k: "half", sc: `${m.mt1A || 0}–${m.mt1B || 0}` }); g("A", 2); g("B", 2);
   return out; }
+// 🎯 Paliers de la saison franchis pendant le match (10e, 25e, 50e but ou passe…) : totaux de la saison avant ce soir,
+// plus les matchs de la soirée déjà validés avant celui-ci, puis les buts de ce match dans l'ordre.
+const SQ_MS = [10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100, 125, 150, 175, 200, 250, 300];
+function sqMilestones(m, log) {
+  try {
+    const night = (typeof _liveDraft !== "undefined" && _liveDraft && _liveDraft.date) || (_draft && _draft.date) || ""; if (!night) return {};
+    const sy = _seasonStart(night), B = {}, P = {};
+    const add = mm => ["A", "B"].forEach(x => (mm["buteurs" + x] || []).forEach((n, j) => { if (!n || n === "CSC") return; B[n] = (B[n] || 0) + 1; const pa = (mm["passeurs" + x] || [])[j]; if (pa && pa !== "CSC") P[pa] = (P[pa] || 0) + 1; }));
+    (SESSIONS || []).forEach(se => { if (se.date && se.date < night && _seasonStart(se.date) === sy) (se.matchs || []).forEach(add); });
+    (_liveValidatedMatchs || []).forEach(v => { if (v._id && m._id && v._id !== m._id && v._id < m._id) add(v); });
+    const out = {};
+    log.forEach((e, i) => { if (e.k !== "goal" || !e.s || e.s === "CSC") return; const t = [];
+      B[e.s] = (B[e.s] || 0) + 1; if (SQ_MS.includes(B[e.s])) t.push(`🎯 <b>${B[e.s]}e but de la saison</b> pour ${e.s} !`);
+      if (e.p) { P[e.p] = (P[e.p] || 0) + 1; if (SQ_MS.includes(P[e.p])) t.push(`🎯 <b>${P[e.p]}e passe décisive de la saison</b> pour ${e.p} !`); }
+      if (t.length) out[i] = t.join("<br>"); });
+    return out;
+  } catch (er) { return {}; }
+}
 function sqFilHTML(m, chrono, fresh) {
-  let h = 1; const L = [];
-  sqLogOf(m).forEach((e, i) => { const tx = sqComment(m, e, i); if (!tx) return; if (e.k === "half") h = 2; const mt = e.k === "start" ? 1 : e.h || h;
+  let h = 1; const L = [], LOG = sqLogOf(m), MS = sqMilestones(m, LOG);
+  LOG.forEach((e, i) => { let tx = sqComment(m, e, i); if (!tx) return; if (MS[i]) tx += `<span class="sqf-ms">${MS[i]}</span>`; if (e.k === "half") h = 2; const mt = e.k === "start" ? 1 : e.h || h;
     if (e.k === "start" || e.k === "half") { L.push(`<div class="sqf-i mid${i === fresh ? " fresh" : ""}"><div class="sqf-sep"><span>${e.k === "start" ? "COUP D'ENVOI" : "MI-TEMPS · " + sqE(e.sc)}</span></div><div class="sqf-x">${tx}</div></div>`); return; }
     const s = e.t || "A", col = sqC(sqEq(m, s));
     L.push(`<div class="sqf-i ${s === "B" ? "away" : "home"}${e.k === "goal" ? " gol" : ""}${i === fresh ? " fresh" : ""}"><div class="sqf-h" style="color:${col}">${sqHead(e)}<small>MT${mt}</small></div><div class="sqf-x">${tx}</div></div>`); });
@@ -21885,6 +21904,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       ]},
       { n: "06", ico: "🃏", t: "Les vignettes", s: "L'album, les boosters, les échanges", qa: [
         ["Qu'est-ce que le Panthéon ?", "Les légendes qui ont marqué l'histoire du club, en cartes Mythiques, dans la section « Le Panthéon » de l'Album. Selon la carte, elle est offerte à tous ou en jeu : dans ce cas elle sort très rarement d'un booster, avec sa propre animation de révélation.", "pantheon legendes mythiques", ["help/j-pantheon.jpg"]],
+        ["C'est quoi l'encadré doré dans le fil du match ?", "Un palier de la saison vient de tomber : 10e, 20e, 25e, 50e but ou passe décisive… (« 🎯 40e but de la saison pour Jérémie ! »). Il s'affiche sous le but concerné, dans le fil du match en direct et dans la Saisie. Le compte se fait sur toute la saison, soirée en cours comprise.", "palier record fil match encadre dore 40e but passe saison"],
         ["C'est quoi le ballon caché ?", "Chaque mercredi à 10h, un petit ⚽ se cache sur un des onglets de l'appli (Sessions, Statistiques, Effectif, Récompenses ou Vignettes), et l'annonce tombe dans le Vestiaire général. Le premier qui le touche gagne un booster bonus (jusqu'à 6 en réserve) et la carte « Ballon trouvé » l'annonce à tout le monde dans le Vestiaire. Un seul gagnant par semaine : une fois trouvé, le ballon disparaît pour tous. Il ne se cache que pendant la saison des vignettes.", "ballon cache chasse mercredi booster bonus trouver vestiaire"],
         ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert.", "boosters combien par jour pastille ouvrir", ["help/j-booster.jpg"]],
         ["Quelles sont les raretés ?", "Légendaire (1er de chaque section), Épique (2e), Rare (3e et 4e), Commune (les suivants) et Mythique (cartes du Club).", "rarete legendaire epique rare commune mythique", ["help/j-rarete.jpg"]],
