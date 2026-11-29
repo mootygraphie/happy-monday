@@ -18241,7 +18241,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       m.style.cssText = `position:absolute;left:0;top:0;width:${w}px;visibility:hidden;pointer-events:none;z-index:-1;`;
       b.appendChild(m);
       let h = 0;
-      PAGES.forEach((p, i) => { m.innerHTML = pageHTML(p, i, side); const el = m.firstElementChild; if (el) h = Math.max(h, el.offsetHeight); });
+      // téléphone (une page à la fois) : seules les pages de cartes donnent la hauteur ; la couverture et le sommaire prennent la leur
+      PAGES.forEach((p, i) => { if (side === "S" && p.kind !== "sec") return; m.innerHTML = pageHTML(p, i, side); const el = m.firstElementChild; if (el) h = Math.max(h, el.offsetHeight); });
       m.remove();
       _pgH = { key, h };
     }
