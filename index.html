@@ -8507,7 +8507,7 @@ const MHF_CAT_BY_ID = {
   fidele:'Présence', sac:'Présence', maillots:'Présence', greffier:'Présence', recruteur:'Présence', assidu:'Présence', comete:'Présence',
   mvp:'Distinctions', soiree:'Distinctions', remontada:'Distinctions', chelem:'Distinctions',
   gardienAssist:'Distinctions', chilavert:'Distinctions', willgrigg:'Distinctions', mesutozil:'Distinctions', patron:'Distinctions', mercenaire:'Distinctions', butargent:'Distinctions', revenant:'Distinctions', demenageur:'Distinctions', equipetype:'Distinctions', totsaison:'Distinctions', bdor:'Distinctions', legende:'Distinctions',
-  bonnet:'Secrets', infirm:'Secrets', pois:'Secrets', fantome:'Secrets', zerovic:'Secrets', toutnul:'Secrets', psg:'Secrets', cuillere:'Secrets',
+  forceur:'Secrets', bonnet:'Secrets', infirm:'Secrets', pois:'Secrets', fantome:'Secrets', zerovic:'Secrets', toutnul:'Secrets', psg:'Secrets', cuillere:'Secrets',
 };
 
 let _mhf = null;
@@ -12152,6 +12152,9 @@ function computePlayerDetailStats(playerName) {
    HAUTS FAITS
 ══════════════════════════════════════════════════════════ */
 
+// Easter eggs : eggs/{joueur}/{id} = moment où il a été trouvé (ex. forceur : 20 tapes sur un booster vide)
+let _EGGS = {};
+const _eggHas = (p, id) => !!((_EGGS || {})[p] || {})[id];
 const ACH_DEFS = [
   // ── Attaque ──
   { id:'buteur',   name:'Buteur',          icon:'⚽', tiers:[1,5,15,30,50,100],    hidden:false, key:'buts',           desc:v=>`${v} but${v>1?'s':''} marqué${v>1?'s':''}` },
@@ -12202,9 +12205,11 @@ const ACH_DEFS = [
   { id:'psg',      name:'Syndrome PSG',    icon:'📉', tiers:[1], fixedTier:6,        hidden:true,  key:'syndromePsg',    desc:v=>`${v} fois mené de 2 buts à la mi-temps… et perdu` },
   { id:'cuillere', name:'Cuillère de bois',icon:'🥄', tiers:[1,3,7,15,25,40],     hidden:true,  key:'cuillereBois',   desc:v=>`${v} soirée${v>1?'s':''} terminée${v>1?'s':''} avec la dernière équipe` },
   { id:'toutnul',  name:'Statu Quo',       icon:'⚖️', tiers:[1,2,5,10,20,35],      hidden:true,  key:'toutNul',        desc:v=>`${v} soirée${v>1?'s':''} 100% nuls` },
+  { id:'forceur',  name:'Le Forceur',      icon:'🔨', tiers:[1], fixedTier:6,      hidden:true,  key:'forceur',        desc:_=>`A tapé 20 fois sur un booster vide` },
 ];
 const ACH_TIER_NAMES = ['','Plomb','Bronze','Argent','Or','Émeraude','Diamant'];
 const ACH_ABOUT = {
+  forceur:    'Insister. Vraiment insister.',
   buteur:     'Buts marqués',
   passeur:    'Assists',
   ga:         'G/A cumulés (buts + passes)',
@@ -12691,6 +12696,7 @@ function computeAchievementStats(playerName) {
            gardiensCleanSheets, gardiensButsEncaisses, gardiensMatchs, gardienRate, remontadas, gardienAssist, gardienButs, mercenaireCount,
            equipeTypeCount, equipeTypeSaisonCount, ballonDorCount,
            syndromePsg, cuillereBois, butArgent, revenantCount, demenageur,
+           forceur: _eggHas(playerName, 'forceur') ? 1 : 0,
            greffier: _greffierCount(playerName), recruteur: _recruteurCount(playerName),
            ...Object.fromEntries(SEASON_DEFS.map(sd => ["coll" + sd.sy, ((_VG_BEST[_vgSeasonKey(sd.sy)] || {})[playerName]) || 0])) };
 }
@@ -17262,6 +17268,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     _db.ref("vgMyth").on("value", s => { MYTH = s.val() || {}; again(); }, () => {});
     _db.ref("vgHidden").on("value", s => { HIDDEN = s.val() || {}; again(); }, () => {});
     _db.ref("vgMode").on("value", s => { MODE = s.val() || {}; again(); }, () => {});
+    _db.ref("eggs").on("value", s => { _EGGS = s.val() || {}; again(); }, () => {});
   }
   setInterval(watchMyth, 2000);
   // Cartes offertes à tous (CLUB_KEYS) : Club et Panthéon selon leur réglage « offerte à tous / en jeu »
@@ -17281,7 +17288,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   // « Équipement Vintage » : légendaire unique, offerte d'office à ces joueurs seulement (ni booster ni échange).
   // Pour les autres : visible en gris dans l'album, sans animation, et non comptée dans leur total.
   const VINT_KEY = "g:vintage", VINT_OWN = new Set(["Boris", "Sylvain", "Guy", "Cédric", "Mahdi", "Raph P", "Ben", "JB", "Houari", "Tof", "Pierre-Olivier", "Yassir"]);
-  const withClub = (c, who) => { c = c || {}; CLUB_KEYS.forEach(k => { if (!c[k]) c[k] = 1; }); if (VINT_OWN.has(who) && !c[VINT_KEY]) c[VINT_KEY] = 1; return c; }; // cartes du club
+  const EGG_KEY = "h:forceur"; // carte « Le Forceur » : légendaire, seulement pour qui a trouvé l'easter egg (ni booster ni échange)
+  const withClub = (c, who) => { c = c || {}; CLUB_KEYS.forEach(k => { if (!c[k]) c[k] = 1; }); if (VINT_OWN.has(who) && !c[VINT_KEY]) c[VINT_KEY] = 1; if (_eggHas(who, "forceur") && !c[EGG_KEY]) c[EGG_KEY] = 1; return c; }; // cartes du club
   // Panthéon : anciens joueurs qui ont marqué le club. Chaque photo portraits/Pantheon_<Prénom>
   // ajoute une carte (liste portraits/pantheon.json, tenue à jour par l'Action des portraits).
   let PANTH = [];
@@ -17446,13 +17454,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     Object.values(panPrev).forEach(m => { if (PAN.some(c => c.n === m.nm)) return;
       PAN.push({ k: "m:" + (_PANTH_KEY[m.nm] || m.nm), ty: "p", pan: true, n: m.nm, img: m.file || "Pantheon_" + m.nm, prev: m.prev || "", o: 100, s: Object.fromEntries(STATS.map(k => [k, 100])), t: "Légende", r: "M", team: "",
         st: { pres: 0, mj: 0, v: 0, nu: 0, d: 0, b: 0, p: 0, gk: 0, enc: 0 }, nt: [], nSess: sessions.length }); });
-    ALL = [...CLUB, ...(vOwn ? [VINT] : []), ...PLAYERS, ...HF, ...NT, ...PAN];
+    const EGG = HF.find(c => c.k === EGG_KEY); if (EGG) { EGG.r = "L"; EGG.egg = true; }
+    const eOwn = !!(EGG && _eggHas(ME, "forceur"));
+    ALL = [...CLUB, ...(vOwn ? [VINT] : []), ...PLAYERS, ...HF.filter(c => !c.egg || eOwn), ...NT, ...PAN];
     // cartes Mythiques masquées : invisibles pour les joueurs, grisées pour les super admins
     // cartes Mythiques masquées : hors des totaux pour tout le monde ; les super admins les voient à leur place (œil barré)
     ALL.forEach(c => { c.hid = c.r === "M" && !!HIDDEN[c.k]; }); HIDC = vgSA() ? ALL.filter(c => c.hid) : []; ALL = ALL.filter(c => !c.hid);
     BYK = Object.fromEntries([...ALL, ...HIDC].map(c => [c.k, c]));
     buildSections();
     if (!vOwn) { const lk = { ...VINT, locked: true }; BYK[VINT_KEY] = lk; const club = SECS.find(x => x.id === "club"); if (club) { club.items.push(lk); lk.no = club.items.length; } }
+    if (EGG && !eOwn) { const lk = { ...EGG, locked: true }; BYK[EGG_KEY] = lk; const hf = SECS.find(x => x.id === "hf"); if (hf) { hf.items.push(lk); lk.no = hf.items.length; } }
   }
 
   /* ═════════ rendu d'une carte ═════════ */
@@ -17578,7 +17589,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     try {
       const v = (await _db.ref(root).once("value")).val() || {};
       if (ME !== me) { loading = false; return render(); }
-      COL = withClub(v.cards || {}, me); PASTED = new Set([...Object.keys(v.pasted || {}), ...CLUB_KEYS, VINT_KEY]);
+      COL = withClub(v.cards || {}, me); PASTED = new Set([...Object.keys(v.pasted || {}), ...CLUB_KEYS, VINT_KEY, EGG_KEY]);
       // garde le stock de boosters synchronisé (autre téléphone, nouveau jour) et en cache local
       if (boostRef) boostRef.off();
       boostRef = _db.ref(root + "/boosters");
@@ -17814,7 +17825,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   function pickOf(ty, r) {
     const order = ["L", "E", "R", "C"], i = order.indexOf(r);
     for (const rr of [r, ...order.slice(i + 1), ...order.slice(0, i).reverse()]) {
-      const pool = ALL.filter(c => c.ty === ty && c.r === rr);
+      const pool = ALL.filter(c => c.ty === ty && c.r === rr && !c.egg);
       if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
     }
   }
@@ -17838,12 +17849,34 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (!VG_OPEN()) { const nx = _vgNextAlbum(SY); st.innerHTML = `<div class="vg-pause"><span>⏸️</span><b>Boosters en pause</b><p>La saison des vignettes ${SEASON} est terminée.${nx ? ` Le nouvel album ouvre le <b>${fdt(nx)}</b>.` : ""}</p></div>`; return; }
     const n = BOOST ? BOOST.stock : 0;
     st.innerHTML = `${stockLine()}<div class="pack-msg" id="vg-packmsg"></div>
-      <button class="pack" id="vg-pack" aria-label="Ouvrir le booster"${n < 1 ? " disabled style=\"opacity:.45;filter:grayscale(.6)\"" : ""}>
+      <button class="pack" id="vg-pack" aria-label="${n < 1 ? "Booster vide" : "Ouvrir le booster"}"${n < 1 ? " aria-disabled=\"true\" style=\"opacity:.45;filter:grayscale(.6)\"" : ""}>
         <div class="pack-body"></div><div class="pack-top"></div>
         <div class="pack-label"><span class="ball">⚽</span><b>Happy <span>Monday</span></b><div class="kinds">👤 🏅 📌</div><small>Booster · 5 cartes</small></div></button>
       <button class="cta" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? "Plus de booster pour l'instant" : "Ouvrir un booster"}</button>
       <p class="odds">3 joueurs, 1 haut fait, 1 fait notable. Chances par carte : légendaire 5 %, épique 12 %, rare 30 %, commune 53 %. Au moins une rare. Chaque joueur a 1 % de chance d'être une légende du Panthéon (mythique).</p>`;
     if (n >= 1) { document.getElementById("vg-pack").addEventListener("click", openPack); document.getElementById("vg-open").addEventListener("click", openPack); }
+    else document.getElementById("vg-pack").addEventListener("click", forceTap);
+  }
+  // 🔨 easter egg « Le Forceur » : 20 tapes rapprochées sur le booster vide
+  let fN = 0, fT = 0, forcing = false;
+  function forceTap() {
+    const now = Date.now(), pk = document.getElementById("vg-pack"), msg = document.getElementById("vg-packmsg"); if (!pk || forcing) return;
+    if (now - fT > 4000) fN = 0; fT = now; fN++;
+    pk.classList.remove("shake"); void pk.offsetWidth; pk.classList.add("shake");
+    if (_eggHas(ME, "forceur")) { if (fN === 5 && msg) msg.textContent = "🔨 Tu l'as déjà forcé une fois, ça suffit."; return; }
+    const M = { 3: "Il est vide…", 7: "Toujours vide.", 11: "Tu insistes ?", 15: "Il commence à craquer…", 18: "Encore un peu…" };
+    if (M[fN] && msg) msg.textContent = M[fN];
+    if (fN >= 20) { fN = 0; forceUnlock(); }
+  }
+  async function forceUnlock() {
+    if (!ME || typeof _db === "undefined" || !_db) return; forcing = true;
+    try { await _db.ref(`eggs/${ME}/forceur`).set(firebase.database.ServerValue.TIMESTAMP); }
+    catch (e) { forcing = false; _showToast("Non enregistré : vérifie ta connexion."); return; }
+    _EGGS = Object.assign({}, _EGGS, { [ME]: Object.assign({}, _EGGS[ME], { forceur: Date.now() }) });
+    COL = withClub(COL, ME); PASTED.add(EGG_KEY); buildSig = ""; build();
+    const msg = document.getElementById("vg-packmsg"); if (msg) msg.textContent = "💥 Il a craqué !";
+    const c = BYK[EGG_KEY]; if (c && !c.locked) await legendary(c);
+    _showToast("🔨 Haut fait secret débloqué : Le Forceur"); forcing = false; renderPack();
   }
   let opening = false;
   async function openPack() {
@@ -18305,7 +18338,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const byRar = (a, b) => RORD[BYK[a].r] - RORD[BYK[b].r] || a.localeCompare(b, "fr");
   const cardsOf = n => (n === ME && loadedFor === ME) ? COL : withClub(Object.assign({}, (ALBUMS[n] && ALBUMS[n].cards) || {}), n);
   const nOf = (n, k) => cardsOf(n)[k] || 0;
-  const dupsOf = n => Object.keys(cardsOf(n)).filter(k => BYK[k] && nOf(n, k) >= 2 && !CLUB_KEYS.includes(k)); // cartes offertes à tous : pas d'échange
+  const dupsOf = n => Object.keys(cardsOf(n)).filter(k => BYK[k] && nOf(n, k) >= 2 && !CLUB_KEYS.includes(k) && !BYK[k].egg); // cartes offertes à tous : pas d'échange
   // Cartes « en cours d'échange » : un exemplaire engagé dans une proposition en attente (donné, ou demandé à ce joueur)
   // n'est plus disponible pour une autre proposition, pour éviter de proposer deux fois le même double.
   const resv = (n, k) => trList().filter(t => t.status === "wait" && !trExpired(t)).reduce((a, t) => a + (t.from === n && t.give.includes(k) ? 1 : 0) + (t.to === n && t.get.includes(k) ? 1 : 0), 0);
@@ -18599,7 +18632,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   window._vgRank = () => {
     if (!albumsLoaded) return null;
     try { build(); } catch (e) {}
-    const keys = ALL.filter(c => !c.locked && c.k !== VINT_KEY).map(c => c.k), total = keys.length;
+    const keys = ALL.filter(c => !c.locked && c.k !== VINT_KEY && !c.egg).map(c => c.k), total = keys.length;
     const fr = (a, b) => a[0].localeCompare(b[0], "fr");
     const vgcol = [];
     Object.entries(ALBUMS).forEach(([p, a]) => {
