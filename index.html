@@ -2890,6 +2890,16 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 #panel-vignettes .vt-bd, .vg-subtab .vt-bd { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0; vertical-align: 1px; }
 #panel-vignettes .vt-wrap { max-width: 520px; }
 #panel-vignettes .vt-intro { font-size: 13px; color: var(--text2); margin: 0 0 12px; line-height: 1.5; }
+#panel-vignettes .vt-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 10px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--border); }
+#panel-vignettes .vt-modes button { border: 0; border-radius: 10px; padding: 9px 6px; background: none; color: var(--text2); font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+#panel-vignettes .vt-modes button[aria-selected="true"] { background: var(--bg3); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--gold-border); }
+#panel-vignettes .vt-gv { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; margin-bottom: 8px; border-radius: 14px; background: var(--bg2); border: 1.5px solid var(--border); }
+#panel-vignettes .vt-gv .vt-c { width: 64px; }
+#panel-vignettes .vt-gvr { min-width: 0; display: grid; gap: 2px; } #panel-vignettes .vt-gvr > b { font-size: 14.5px; } #panel-vignettes .vt-gvr > small { color: var(--text3); font-size: 12px; }
+#panel-vignettes .vt-gvw { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; }
+#panel-vignettes .vt-gto { flex: none; display: grid; justify-items: center; gap: 3px; width: 54px; border: 0; background: none; padding: 0; color: var(--text2); font: inherit; font-size: 11px; cursor: pointer; }
+#panel-vignettes .vt-gto .vt-av { width: 40px; height: 40px; } #panel-vignettes .vt-gto span:last-child { max-width: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel-vignettes .vt-gto:hover .vt-av { box-shadow: 0 0 0 2px var(--gold); }
 #panel-vignettes .vt-sub { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin: 4px 0 8px; }
 #panel-vignettes .vt-search { width: 100%; background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--text); outline: none; margin-bottom: 12px; box-sizing: border-box; }
 #panel-vignettes .vt-search:focus { border-color: var(--gold-border); }
@@ -18531,7 +18541,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
      deux joueurs, déplace les cartes et passe la proposition en « ok » — tout ou rien. */
   const TR_MAX = 3, TR_TTL = 3 * 86400000, TRK = "_trades";
   let ALBUMS = {}, albumsRef = null, watchFor = null, trSince = 0, albumsLoaded = false;
-  const TR = { sub: "swap", q: "", partner: null, gSel: [], rSel: [], busy: false, told: new Set() };
+  const TR = { sub: "swap", mode: "swap", q: "", partner: null, gSel: [], rSel: [], busy: false, told: new Set() };
   const RORD = { M: -1, L: 0, E: 1, R: 2, C: 3 };
   const byRar = (a, b) => RORD[BYK[a].r] - RORD[BYK[b].r] || a.localeCompare(b, "fr");
   const cardsOf = n => (n === ME && loadedFor === ME) ? COL : withClub(Object.assign({}, (ALBUMS[n] && ALBUMS[n].cards) || {}), n);
@@ -18609,16 +18619,27 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const g = trGive(n).length, r = trGet(n).length;
     return `<button class="vt-pl" data-vt="partner" data-n="${n}">${trAv(n)}<span><b>${n}</b><small><i>${r}</i> de tes manques en double · <i>${g}</i> de tes doubles lui manquent</small></span><span class="go">›</span></button>`;
   }
+  // 🎁 Offrir mes doubles : pour chacun de mes doubles libres, les joueurs à qui il manque (toucher un joueur prépare le cadeau)
+  function trGiveHTML(all) {
+    const q = trNorm(TR.q.trim()), who = all.filter(n => !q || trNorm(n).includes(q));
+    const L = dupsOf(ME).filter(k => avail(ME, k) > 0).map(k => ({ k, w: who.filter(n => !nOf(n, k)) })).filter(x => x.w.length).sort((a, b) => b.w.length - a.w.length || byRar(a.k, b.k));
+    if (!dupsOf(ME).some(k => avail(ME, k) > 0)) return `<div class="vt-none">Tu n'as pas encore de double à offrir. Ouvre des boosters !</div>`;
+    if (!L.length) return `<div class="vt-none">${q ? "Aucun de tes doubles ne manque à ce joueur." : "Aucun de tes doubles ne manque à personne pour l'instant."}</div>`;
+    return `<p class="vt-intro">Tes doubles qui manquent à quelqu'un. Touche un joueur pour lui préparer le cadeau.</p>` + L.map(({ k, w }) => `<div class="vt-gv">${trMini(k)}<div class="vt-gvr"><b>${trLabel(k)}</b><small>${avail(ME, k)} à offrir · manque à ${w.length} joueur${w.length > 1 ? "s" : ""}</small>
+      <div class="vt-gvw">${w.map(n => `<button type="button" class="vt-gto" data-vt="giftto" data-n="${n}" data-k="${k}" aria-label="Offrir à ${n}">${trAv(n)}<span>${n}</span></button>`).join("")}</div></div></div>`).join("");
+  }
   function trSwapHTML() {
     if (!VG_OPEN()) return `<div class="vg-pause"><span>🔒</span><b>Échanges terminés</b><p>On ne peut plus échanger les cartes de la saison ${SEASON} depuis le ${fdt((SEASON_DEFS.find(z => z.sy === SY) || {}).tradesEnd)}.</p></div>`;
-    const search = `<input class="vt-search" id="vt-q" value="${TR.q.replace(/"/g, "&quot;")}" placeholder="🔎 Avec qui veux-tu échanger ?" autocomplete="off">`;
+    const search = `<input class="vt-search" id="vt-q" value="${TR.q.replace(/"/g, "&quot;")}" placeholder="${TR.mode === "give" ? "🔎 Filtrer par joueur" : "🔎 Avec qui veux-tu échanger ?"}" autocomplete="off">`;
     const all = trPartners();
     if (!TR.partner) {
       if (!all.length) return `<p class="vt-intro">Personne d'autre n'a encore commencé son album. Les échanges arriveront avec les premiers collectionneurs !</p>`;
+      const modes = `<div class="vt-modes" role="tablist">${[["swap", "⇄ Échanger"], ["give", "🎁 Offrir mes doubles"]].map(([m, l]) => `<button type="button" role="tab" data-vt="mode" data-m="${m}" aria-selected="${TR.mode === m}">${l}</button>`).join("")}</div>`;
+      if (TR.mode === "give") return modes + search + trGiveHTML(all);
       const q = trNorm(TR.q.trim());
-      if (q) { const res = all.filter(n => trNorm(n).includes(q)); return search + (res.map(trPlRow).join("") || `<div class="vt-none">Aucun collectionneur trouvé.</div>`); }
+      if (q) { const res = all.filter(n => trNorm(n).includes(q)); return modes + search + (res.map(trPlRow).join("") || `<div class="vt-none">Aucun collectionneur trouvé.</div>`); }
       const best = all.map(n => ({ n, sc: Math.min(trGive(n).length, trGet(n).length), r: trGet(n).length })).filter(x => x.r).sort((a, b) => b.sc - a.sc || b.r - a.r).slice(0, 3);
-      return search + (best.length ? `<div class="vt-sub">Suggestions pour toi</div>${best.map(x => trPlRow(x.n)).join("")}` : `<p class="vt-intro">Cherche un joueur pour voir ses doubles et ce qui lui manque.</p>`);
+      return modes + search + (best.length ? `<div class="vt-sub">Suggestions pour toi</div>${best.map(x => trPlRow(x.n)).join("")}` : `<p class="vt-intro">Cherche un joueur pour voir ses doubles et ce qui lui manque.</p>`);
     }
     const n = TR.partner, g = trGive(n), r = trGet(n);
     TR.gSel = TR.gSel.filter(k => g.includes(k)); TR.rSel = TR.rSel.filter(k => r.includes(k));
@@ -18752,6 +18773,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (a === "sub") Object.assign(TR, { sub: el.dataset.t, partner: null, q: "", gSel: [], rSel: [] });
     else if (a === "partner") Object.assign(TR, { partner: el.dataset.n, q: "", gSel: [], rSel: [] });
     else if (a === "clear") Object.assign(TR, { partner: null, q: "", gSel: [], rSel: [] });
+    else if (a === "mode") Object.assign(TR, { mode: el.dataset.m, q: "" });
+    else if (a === "giftto") Object.assign(TR, { partner: el.dataset.n, q: "", gSel: [el.dataset.k], rSel: [] });
     else if (a === "zoom") { const c = BYK[el.dataset.k]; if (!c) return; if (lockedSecret(c)) _showToast("🤫 Haut fait secret : tu le découvriras en le débloquant sur le terrain."); else openModal(c.k); return; }
     else if (a === "tog") {
       const arr = el.dataset.side === "g" ? TR.gSel : TR.rSel, k = el.dataset.k, i = arr.indexOf(k);
@@ -21909,6 +21932,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert.", "boosters combien par jour pastille ouvrir", ["help/j-booster.jpg"]],
         ["Quelles sont les raretés ?", "Légendaire (1er de chaque section), Épique (2e), Rare (3e et 4e), Commune (les suivants) et Mythique (cartes du Club).", "rarete legendaire epique rare commune mythique", ["help/j-rarete.jpg"]],
         ["Comment sont rangés les joueurs ?", "Chaque joueur est rangé dans sa meilleure spécialité de la saison : Buteurs, Passeurs, Défenseurs, Gardiens (6 joueurs chacune), Guerriers (tous les autres) et Dépanneurs. Après chaque soirée, un joueur peut changer de section ou de rareté, mais une carte collée le reste.", "sections rangement specialite change", ["help/j-album.jpg"]],
+        ["Comment offrir mes doubles ?", "Vignettes › 🔄 Échanges › « 🎁 Offrir mes doubles ». Chacun de tes doubles libres s'affiche avec les joueurs à qui il manque (filtre par prénom possible). Touche un joueur : la carte est déjà sélectionnée, il reste à appuyer sur « 🎁 Offrir cette carte ». Il la reçoit comme un échange, sans rien donner en retour, et a 3 jours pour accepter.", "offrir donner doubles cadeau manque joueur echange filtre"],
         ["Comment échanger mes doubles ?", "Vignettes › 🔄 Échanges. Propose jusqu'à 3 doubles contre 3 cartes à un autre joueur. Une proposition expire après 3 jours, et les doubles proposés sont réservés le temps de l'échange.", "echanger doubles echange proposer trade", ["help/j-echange.jpg"]],
         ["Je peux offrir une carte ?", "Oui, dans Vignettes › Échanges : choisis le joueur, puis propose une de tes cartes en double sans rien demander en retour. Il reçoit « … t'offre une carte ! » et n'a plus qu'à l'accepter.", "offrir cadeau donner carte"],
         ["Que se passe-t-il en fin de saison ?", "Les cartes sont figées le 31/07. Plus de boosters ni d'échanges jusqu'à l'ouverture du nouvel album, le 01/09.", "fin saison 31 juillet nouvel album septembre"]
