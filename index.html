@@ -4822,6 +4822,37 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   html.ch-lock, html.ch-lock body { overflow: hidden !important; overscroll-behavior: none; }
   html.ch-lock .hmft-toast { bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); }
   #chat { position: fixed; inset: 0; z-index: 2500; background: rgba(0,0,0,.6); display: flex; justify-content: center; }
+  /* Vestiaire ouvert depuis la bulle : grande fenêtre, l'appli reste visible (assombrie) derrière */
+  #chat.fab-win { padding: calc(64px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  #chat.fab-win .ch-in { border-radius: 22px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+  #chat.fab-win .ch-hdr { padding-top: 10px; }
+  #chat.fab-win.win-in .ch-in { animation: chWin .34s cubic-bezier(.2,.9,.25,1.05); transform-origin: calc(100% - 30px) 100%; }
+  @keyframes chWin { from { transform: scale(.12); opacity: 0; } }
+  html.ch-kb #chat.fab-win { padding: 6px 6px 6px; } /* clavier ouvert : toute la hauteur visible pour écrire */
+  @media (min-width: 760px) { #chat.fab-win { justify-content: flex-end; align-items: flex-end; padding: 80px 24px 24px; } #chat.fab-win .ch-in { max-width: 430px; height: min(720px, 100%); } }
+  /* la bulle flottante (remplace le bouton 💬 de l'en-tête) */
+  body.ch-on #chat-btn { display: none !important; }
+  #ch-fab { position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 1200; width: 60px; height: 60px; transition: transform .3s ease, opacity .3s ease; }
+  body:not(.bn-on) #ch-fab { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  #ch-fab[hidden] { display: none; }
+  #ch-fab.off { opacity: 0; pointer-events: none; transform: scale(.6); }
+  #ch-fab.scr { transform: translateX(34px); opacity: .55; }
+  #ch-fab .bub { position: relative; z-index: 2; width: 60px; height: 60px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #ch-fab .bub svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
+  #ch-fab .bub:active { transform: scale(.94); }
+  #ch-fab .bd { position: absolute; top: -3px; right: -3px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #fff; color: #e30b0b; font-size: 12px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  #ch-fab .bd[hidden] { display: none; } #ch-fab .bd.at { background: #f5c842; color: #241b00; }
+  #ch-fab .glow { position: absolute; inset: 0; border-radius: 50%; z-index: 0; pointer-events: none; }
+  #ch-fab.unread .glow { animation: chPing 1.8s ease-out infinite; } @keyframes chPing { from { box-shadow: 0 0 0 0 rgba(255,59,48,.55); } to { box-shadow: 0 0 0 16px rgba(255,59,48,0); } }
+  #ch-fab .pill { position: absolute; z-index: 1; right: 28px; top: 50%; transform: translateY(-50%); width: 260px; max-width: 0; min-height: 52px; overflow: hidden; opacity: 0; display: flex; align-items: center; gap: 8px; padding: 0; border-radius: 26px; border: 1.5px solid rgba(255,59,48,.55); background: #1c1c26; color: #f0f0f4; box-shadow: 0 10px 24px rgba(0,0,0,.5); font: inherit; text-align: left; cursor: pointer; pointer-events: none;
+    transition: max-width .7s cubic-bezier(.4,0,.2,1), padding .7s cubic-bezier(.4,0,.2,1), opacity .55s ease .15s; }
+  #ch-fab.drawer .pill { max-width: 260px; padding: 6px 42px 6px 6px; opacity: 1; pointer-events: auto; transition: max-width .38s cubic-bezier(.2,.8,.2,1), padding .38s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+  #ch-fab .pill .acm-av { width: 38px; height: 38px; flex: none; border-radius: 50%; }
+  #ch-fab .pill .ch-fab-club { display: grid; place-items: center; background: linear-gradient(160deg, #ff2b1c, #8a0000); font-size: 18px; }
+  #ch-fab .pill .tx { width: 168px; flex: none; display: grid; min-width: 0; }
+  #ch-fab .pill .tx b { font-size: 11.5px; color: #ff6a5a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ch-fab .pill .tx span { font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { #ch-fab, #ch-fab .pill, #chat.fab-win.win-in .ch-in { transition: none !important; animation: none !important; } #ch-fab.unread .glow { animation: none; } }
   #chat[hidden] { display: none; }
   #chat .ch-in { position: relative; width: 100%; max-width: 560px; height: 100%; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 0 40px rgba(0,0,0,.5); }
   #chat .ch-hdr { flex: none; display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 13px; background: radial-gradient(130% 160% at 50% 0%, #ff2b1c 0%, #e30b0b 45%, #a50000 100%); box-shadow: inset 0 -3px 0 #0b0b0d, inset 0 -5px 0 rgba(255,255,255,.9); position: relative; z-index: 5; color: #fff; }
@@ -20493,8 +20524,37 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     let n = 0, at = false;
     [...roomList(), ...dmList()].forEach(r => { n += unreadL(r.id).length; at = at || atMe(r.id); });
     b.innerHTML = IC_CHAT + (n ? `<span class="bn-bd${at ? " at" : ""}">${at ? "@" : n > 99 ? "99+" : n}</span>` : "");
+    try { renderFab(n, at); } catch (e) {}
     const sig = n + "|" + at; if (sig !== lastUnreadSig) { lastUnreadSig = sig; try { window._bnRefresh && window._bnRefresh(); } catch (e) {} }
   }
+  // ── 💬 Bulle flottante du Vestiaire (remplace le bouton de l'en-tête) : badge des non-lus + halo,
+  // tiroir de 2 s à l'arrivée d'un message (lisible sans ouvrir), rangée sur le côté pendant le défilement,
+  // cachée pendant la Saisie, l'ouverture d'un booster, l'outil vidéo et quand une fenêtre est ouverte.
+  const FAB_SVG = `<svg viewBox="0 0 62 62" aria-hidden="true"><defs><linearGradient id="chfab-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b2b"/><stop offset="1" stop-color="#b80000"/></linearGradient></defs><circle cx="31" cy="31" r="29" fill="url(#chfab-g)" stroke="rgba(255,255,255,.18)" stroke-width="2"/><path d="M31 15c-9.4 0-16.5 6.2-16.5 14.2 0 4.3 2.1 8.1 5.4 10.7l-1.6 6.3 7.3-3.7c1.7.5 3.5.7 5.4.7 9.4 0 16.5-6.2 16.5-14 0-8-7.1-14.2-16.5-14.2z" fill="#fff"/><g fill="#e30b0b"><circle cx="23" cy="29" r="2.6"/><circle cx="31" cy="29" r="2.6"/><circle cx="39" cy="29" r="2.6"/></g></svg>`;
+  document.body.insertAdjacentHTML("beforeend", `<div id="ch-fab" hidden><button type="button" class="pill" data-chfab="pill" aria-label="Lire le message"></button><span class="glow" aria-hidden="true"></span><button type="button" class="bub" data-chfab="open" aria-label="Ouvrir le Vestiaire">${FAB_SVG}<span class="bd" hidden></span></button></div>`);
+  const fab = document.getElementById("ch-fab"), fabBd = fab.querySelector(".bd"), fabPill = fab.querySelector(".pill");
+  let fabSince = Date.now(), fabRoom = null, fabT = 0, fabScrT = 0, fabSeen = {};
+  const fabSnippet = m => m.text || (m.img || m.imgs ? "📷 Photo" : m.gif ? "GIF" : m.poll ? "📊 " + (m.poll.q || "Sondage") : m.file ? "📎 Fichier" : "Nouveau message");
+  function renderFab(n, at) {
+    fab.hidden = !enabled(); if (fab.hidden) return;
+    fabBd.hidden = !n; fabBd.textContent = at ? "@" : n > 99 ? "99+" : n; fabBd.classList.toggle("at", !!at); fab.classList.toggle("unread", !!n);
+  }
+  function fabDrawer(id) {
+    if (V.open || !enabled()) return;
+    const L = unreadL(id), m = L[L.length - 1]; if (!m || (m.at || 0) <= fabSince || fabSeen[m.id]) return;
+    fabSeen[m.id] = 1; fabRoom = id;
+    const who = m.sys ? "Happy Monday" : m.by || "", room = R(id), where = isDM(id) ? "" : room && room.name && id !== "g" ? ` · ${esc(room.name)}` : "";
+    fabPill.innerHTML = `${m.sys ? `<span class="acm-av ch-fab-club">🐉</span>` : av(who)}<span class="tx"><b>${esc(who)}${where}</b><span>${esc(fabSnippet(m))}</span></span>`;
+    fab.classList.add("drawer"); clearTimeout(fabT); fabT = setTimeout(() => fab.classList.remove("drawer"), 2000);
+  }
+  fab.addEventListener("click", e => { const b = e.target.closest("[data-chfab]"); if (!b) return;
+    const room = b.dataset.chfab === "pill" && fab.classList.contains("drawer") ? fabRoom : null; fab.classList.remove("drawer"); V.fromFab = true; openChat(room || undefined); });
+  // pendant le défilement : à moitié rangée contre le bord et transparente ; le tiroir se referme
+  addEventListener("scroll", () => { if (fab.hidden) return; fab.classList.add("scr"); fab.classList.remove("drawer"); clearTimeout(fabScrT); fabScrT = setTimeout(() => fab.classList.remove("scr"), 500); }, { passive: true });
+  // écrans où la bulle gêne : Saisie, ouverture d'un booster, outil vidéo, fenêtres plein écran
+  setInterval(() => { const act = id => document.getElementById(id)?.classList.contains("active"), H = document.documentElement.classList;
+    const off = V.open || act("panel-saisie") || H.contains("bn-lock") || H.contains("ch-lock") || !!document.querySelector("#panel-vignettes .pack.open, #panel-vignettes > .wo, #panel-vignettes > .pz, #hm-tro, .cr-vpop, #bmenu.open");
+    fab.classList.toggle("off", !!off); }, 300);
   function refresh(full) {
     renderBtn();
     if (pending != null && who && roomsLoaded) { const r = pending; pending = null; try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} openChat(r && R(r) ? r : null); return; }
@@ -20503,7 +20563,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   function onMsgs(id) {
     if (V.open && V.room === id) { markRead(id); if (!V.sheet && !V.form) renderFeed(); }
     else if (V.open && !V.room) render();
-    renderBtn();
+    renderBtn(); try { fabDrawer(id); } catch (e) {}
   }
 
   // ── écrans
@@ -20842,7 +20902,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   function openChat(rid) {
     if (!enabled()) return;
     V.open = true; V.form = null; V.sheet = null; V.drop = false;
-    box.hidden = false; document.documentElement.classList.add("ch-lock");
+    box.hidden = false; document.documentElement.classList.add("ch-lock"); box.classList.add("fab-win"); box.classList.remove("win-in"); void box.offsetWidth; box.classList.add("win-in");
     if (!V.pushed) { try { history.pushState({ hmChat: 1 }, ""); V.pushed = true; } catch (e) {} }
     if (rid && R(rid)) enterRoom(rid); else { V.room = null; render(); }
     fitVV();
@@ -20854,13 +20914,14 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (!V.open || !vv) return;
     const f = $("ch-feed"), near = f && f.scrollHeight - f.scrollTop - f.clientHeight < 120;
     box.style.top = vv.offsetTop + "px"; box.style.height = vv.height + "px"; box.style.bottom = "auto";
+    document.documentElement.classList.toggle("ch-kb", vv.height < innerHeight * .78);
     if (f && near) f.scrollTop = f.scrollHeight;
   }
   if (vv) { vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV); }
   box.addEventListener("focusin", e => { if (e.target.id === "ch-tx" && V.emo) { V.emo = null; const c = box.querySelector(".ch-emop"); if (c) c.remove(); const b = box.querySelector(".ch-emob"); if (b) { b.classList.remove("on"); b.innerHTML = IC.smile; b.setAttribute("aria-expanded", "false"); } } if (e.target.id === "ch-tx") setTimeout(fitVV, 60); setTimeout(fitVV, 350); });
-  function hide() { if (V.room) stopTyping(); watchTyping(null); box.style.top = ""; box.style.height = ""; box.style.bottom = ""; V.open = false; V.room = null; V.view = null; V.form = null; V.sheet = null; V.drop = false; V.plus = false; V.q = ""; box.hidden = true; box.innerHTML = ""; document.documentElement.classList.remove("ch-lock"); renderBtn(); }
+  function hide() { document.documentElement.classList.remove("ch-kb"); if (V.room) stopTyping(); watchTyping(null); box.style.top = ""; box.style.height = ""; box.style.bottom = ""; V.open = false; V.room = null; V.view = null; V.form = null; V.sheet = null; V.drop = false; V.plus = false; V.q = ""; box.hidden = true; box.innerHTML = ""; document.documentElement.classList.remove("ch-lock"); renderBtn(); }
   const goHome = () => { const t = document.querySelector('.main-tab[data-tab="vote"]'); if (t && !t.classList.contains("active")) t.click(); };
-  function closeChat() { if (V.room) markRead(V.room); const back = (V.pushed ? 1 : 0) + (V.pushed2 ? 1 : 0); V.pushed = V.pushed2 = false; hide(); goHome(); if (back) { V.skipPop = 1; try { history.go(-back); } catch (e) {} } }
+  function closeChat() { if (V.room) markRead(V.room); const back = (V.pushed ? 1 : 0) + (V.pushed2 ? 1 : 0); V.pushed = V.pushed2 = false; const fromFab = V.fromFab; V.fromFab = false; hide(); if (!fromFab) goHome(); if (back) { V.skipPop = 1; try { history.go(-back); } catch (e) {} } }
   addEventListener("popstate", () => {
     if (V.skipPop) { V.skipPop--; return; }
     if (!V.open) return;
@@ -21889,7 +21950,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         ["Que peut-on faire sans compte ?", "Sans compte, tu vois seulement l'onglet Sessions (les résultats des soirées). Pour le reste (récompenses, effectif, vote, Vestiaire, vignettes, notifications), il faut se connecter.", "sans compte visiteur non connecte acces"]
       ]},
       { n: "02", ico: "🧭", t: "Se repérer", s: "L'en-tête, le menu du bas, le menu ☰", qa: [
-        ["À quoi servent les boutons en haut ?", "💬 ouvre le Vestiaire, le chat du club, avec le nombre de messages non lus (ou « @ » si on t'a mentionné). 🔔 ouvre les notifications de l'appli, avec un compteur rouge.", "entete haut bouton cloche bulle vestiaire notifications", ["help/j-header.jpg"]],
+        ["À quoi sert le bouton en haut ?", "🔔 ouvre les notifications de l'appli, avec un compteur rouge. Le Vestiaire, lui, est dans la bulle rouge en bas à droite de l'écran.", "entete haut bouton cloche notifications", ["help/j-header.jpg"]],
         ["À quoi sert le menu du bas ?", "Sessions (les soirées passées, devient En direct pendant la soirée), Récomp. (les récompenses de la saison), l'écusson Accueil (prochaine session et sondage), Vignettes (ton album) et Menu ☰ pour tout le reste.", "menu bas barre onglets ecusson accueil", ["help/j-nav.jpg"]],
         ["Pourquoi les emojis ont un style différent ?", "Tous les emojis de l'appli sont au style Teams : ils s'affichent pareil sur iPhone, Android et ordinateur. Seuls les notifications, le texte que tu tapes et les listes déroulantes gardent les emojis de ton téléphone.", "emoji emojis style teams dessin different"],
         ["Que veut dire l'écusson rouge avec une pastille ?", "Quand le sondage est ouvert, le bouton du milieu du menu du bas devient « Sondage » et passe en rouge. La pastille indique ta réponse : « ! » jaune = pas encore répondu, ✓ vert = présent, ✕ rouge = absent, ✚ orange = blessé. Touche l'écusson pour répondre ou changer d'avis.", "ecusson rouge pastille sondage", ["help/j-shield.jpg"]],
@@ -21962,7 +22023,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         ["Que se passe-t-il en fin de saison ?", "Les cartes sont figées le 31/07. Plus de boosters ni d'échanges jusqu'à l'ouverture du nouvel album, le 01/09.", "fin saison 31 juillet nouvel album septembre"]
       ]},
       { n: "07", ico: "💬", t: "Le Vestiaire", s: "Salons et messages privés", qa: [
-        ["Comment ouvrir le Vestiaire ?", "Touche 💬 en haut à droite. Il s'ouvre par-dessus l'appli avec deux onglets : Salons (les conversations de groupe, dont le Vestiaire général pour tout le club) et Messagerie (les messages privés). La flèche en haut à gauche le referme.", "ouvrir vestiaire chat discussion", ["help/j-chat-btn.jpg", "help/j-chat-room.jpg"]],
+        ["Comment ouvrir le Vestiaire ?", "Touche la bulle rouge en bas à droite de l'écran, sur n'importe quelle page. Le Vestiaire s'ouvre en grande fenêtre par-dessus l'appli, avec deux onglets : Salons (les conversations de groupe, dont le Vestiaire général pour tout le club) et Messagerie (les messages privés). Pour le refermer, touche la flèche en haut à gauche ou à côté de la fenêtre : tu restes sur la page où tu étais. Le badge blanc compte les messages non lus (« @ » si on t'a mentionné) et un halo pulse tant qu'il en reste. La bulle se cache pendant la Saisie, l'ouverture d'un booster et l'outil vidéo ; quand tu fais défiler, elle se range à moitié contre le bord.", "ouvrir vestiaire chat discussion bulle rouge bas droite", ["help/j-chat-room.jpg"]],
+        ["Qu'est-ce qui sort de la bulle quand un message arrive ?", "Un petit tiroir avec la photo, le prénom et le début du message, pendant 2 secondes : tu le lis sans quitter la page. Touche le tiroir pour ouvrir directement la conversation, ou la bulle pour la liste des salons et des messages privés.", "tiroir apercu nouveau message bulle lire sans ouvrir"],
         ["Comment envoyer un message privé ?", "Onglet Messagerie, bouton ✎, puis choisis le joueur. Seuls vous deux voyez la conversation.", "message prive mp messagerie ecrire joueur vestiaire chat", ["help/j-chat-list.jpg"]],
         ["Comment envoyer une photo ?", "Bouton +, puis prends une photo ou choisis-en jusqu'à 10 dans la galerie.", "photo image galerie envoyer vestiaire chat message", ["help/j-chat-plus.jpg", "help/j-chat-plusmenu.jpg"]],
 ["Comment envoyer un fichier (PDF, musique…) ?", "Dans le Vestiaire, touche le + à gauche du message › Joindre un fichier. Tous les types passent (PDF, Word, Excel, MP3, notes vocales…), jusqu'à 3 Mo. Tu peux écrire un message avec, puis envoyer. Dans la discussion : « Ouvrir » pour un PDF, « Écouter » pour un son (il se lit dans le message), « Télécharger » pour le reste. Pour un fichier plus lourd, colle un lien Google Drive ou WeTransfer.", "fichier piece jointe pdf document musique mp3 audio envoyer joindre", ["help/j-chat-plusmenu.jpg"]],
