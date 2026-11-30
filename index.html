@@ -21656,6 +21656,11 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     list.sort((a, b) => a.name.localeCompare(b.name));
     const G = {}; list.forEach(f => { const m = /^G[A-Z](\d\d)(\d{4})\./i.exec(f.name); if (m) (G[m[2]] = G[m[2]] || []).push({ f, ch: +m[1] }); });
     Object.values(G).forEach(L => { L.sort((a, b) => a.ch - b.ch); for (let i = 1; i < L.length; i++) L[i].f.start = L[i - 1].f.start + L[i - 1].f.dur * 1000; });
+    // DJI à l'ancienne (DJI_0331.MP4, DJI_0332.MP4…) : les morceaux d'un même enregistrement peuvent porter la même heure de début.
+    // Si un fichier au numéro suivant « commence » avant la fin du précédent, c'est la suite : il démarre à la fin du précédent.
+    const D = list.map(f => ({ f, n: (/^DJI_(\d{4})\./i.exec(f.name) || [])[1] })).filter(x => x.n).sort((a, b) => +a.n - +b.n);
+    for (let i = 1; i < D.length; i++) { const p = D[i - 1].f, c = D[i].f, end = p.start + p.dur * 1000;
+      if (+D[i].n === +D[i - 1].n + 1 && c.start < end - 5000) c.start = end; }
     list.sort((a, b) => a.start - b.start);
   }
   async function addFiles(c, files) {
@@ -21677,7 +21682,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const camBox = c => { const F = S.cams[c];
       return `<div class="vd-cam"><div class="vd-camh"><b>Caméra ${c + 1}</b><label class="vd-pick">📂 ${F.length ? "Ajouter" : "Choisir les vidéos"}<input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" multiple data-vfile="${c}" hidden></label></div>
         ${F.length ? `<div class="vd-files">${F.map(f => `<div><span>${esc(f.name)}</span><small>${hms(f.start + S.off[c] * 1000)} → ${hms(f.start + S.off[c] * 1000 + f.dur * 1000)} · ${Math.round(f.fps)} i/s</small></div>`).join("")}</div>
-        <div class="vd-off"><span>Recaler l'horloge</span><button type="button" data-voff="${c}" data-d="-3600">−1 h</button><button type="button" data-voff="${c}" data-d="-1">−1 s</button><b>${S.off[c] > 0 ? "+" : ""}${S.off[c]} s</b><button type="button" data-voff="${c}" data-d="1">+1 s</button><button type="button" data-voff="${c}" data-d="3600">+1 h</button></div>` : `<p class="vd-note">Les fichiers MP4 de la carte SD (dossier DCIM). Ils restent sur ton ordinateur.</p>`}</div>`; };
+        <div class="vd-off"><span>Recaler l'horloge</span><button type="button" data-voff="${c}" data-d="-3600">−1 h</button><button type="button" data-voff="${c}" data-d="-1">−1 s</button><b>${(o => (o > 0 ? "+" : o < 0 ? "−" : "") + (Math.abs(o) >= 3600 ? Math.floor(Math.abs(o) / 3600) + " h" + (Math.abs(o) % 3600 ? " " + Math.abs(o) % 3600 + " s" : "") : Math.abs(o) + " s"))(S.off[c])}</b><button type="button" data-voff="${c}" data-d="1">+1 s</button><button type="button" data-voff="${c}" data-d="3600">+1 h</button></div>` : `<p class="vd-note">Les fichiers MP4 de la carte SD (dossier DCIM). Ils restent sur ton ordinateur.</p>`}</div>`; };
     const miss = G.filter(g => !locate(g.cam, g.w)).length, ready = G.length && S.cams[0].length + S.cams[1].length && miss < G.length;
     const SD = s ? sides(s) : [];
     const matchRows = s ? (s.matchs || []).map((m, mi) => { const gg = G.filter(g => g.mi === mi); if (!gg.length) return ""; const a = SD[mi];
@@ -21803,7 +21808,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const list = sessionsWithGoals(); pick(S && S.date && list.some(x => x.date === S.date) ? S.date : (list[0] || {}).date || "");
     if (!el) {
       el = document.createElement("div"); el.id = "hm-vid"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Vidéos des buts");
-      el.innerHTML = `<div class="vd-in"><button type="button" class="vd-x" data-vx aria-label="Fermer">✕</button><span class="vd-k">★ Super admin</span><div class="vd-title">Vidéos des buts</div><p class="vd-lead">Des vidéos GoPro de la soirée au montage Premiere. Tout se passe sur cet ordinateur : rien n'est envoyé.</p><div class="vd-body"></div></div>`;
+      el.innerHTML = `<div class="vd-in"><button type="button" class="vd-x" data-vx aria-label="Fermer">✕</button><span class="vd-k">★ Super admin</span><div class="vd-title">Vidéos des buts</div><p class="vd-lead">Des vidéos GoPro ou DJI de la soirée au montage Premiere. Tout se passe sur cet ordinateur : rien n'est envoyé.</p><div class="vd-body"></div></div>`;
       document.body.appendChild(el);
       el.addEventListener("click", e => {
         const t = e.target.closest("[data-vx],[data-voff],[data-vside],[data-vplay],[data-vcam],[data-vn],[data-vxml]"); if (!t) return;
