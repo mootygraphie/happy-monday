@@ -4821,7 +4821,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   }
   html.ch-lock, html.ch-lock body { overflow: hidden !important; overscroll-behavior: none; }
   html.ch-lock .hmft-toast { bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); }
-  #chat { position: fixed; inset: 0; z-index: 2500; background: rgba(0,0,0,.6); display: flex; justify-content: center; }
+  #chat { position: fixed; inset: 0; z-index: 2500; background: rgba(0,0,0,.6); display: flex; justify-content: center; overscroll-behavior: contain; }
   /* Vestiaire ouvert depuis la bulle : grande fenêtre, l'appli reste visible (assombrie) derrière */
   #chat.fab-win { padding: calc(64px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
   #chat.fab-win .ch-in { border-radius: 22px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 60px rgba(0,0,0,.6); }
@@ -20550,7 +20550,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   fab.addEventListener("click", e => { const b = e.target.closest("[data-chfab]"); if (!b) return;
     const room = b.dataset.chfab === "pill" && fab.classList.contains("drawer") ? fabRoom : null; fab.classList.remove("drawer"); V.fromFab = true; openChat(room || undefined); });
   // pendant le défilement : à moitié rangée contre le bord et transparente ; le tiroir se referme
-  addEventListener("scroll", () => { if (fab.hidden) return; fab.classList.add("scr"); fab.classList.remove("drawer"); clearTimeout(fabScrT); fabScrT = setTimeout(() => fab.classList.remove("scr"), 500); }, { passive: true });
+  addEventListener("scroll", () => { if (fab.hidden || Date.now() - (window._chFabQuiet || 0) < 400) return; fab.classList.add("scr"); fab.classList.remove("drawer"); clearTimeout(fabScrT); fabScrT = setTimeout(() => fab.classList.remove("scr"), 500); }, { passive: true });
   // écrans où la bulle gêne : Saisie, ouverture d'un booster, outil vidéo, fenêtres plein écran
   setInterval(() => { const act = id => document.getElementById(id)?.classList.contains("active"), H = document.documentElement.classList;
     const off = V.open || act("panel-saisie") || H.contains("bn-lock") || H.contains("ch-lock") || !!document.querySelector("#panel-vignettes .pack.open, #panel-vignettes > .wo, #panel-vignettes > .pz, #hm-tro, .cr-vpop, #bmenu.open");
@@ -20902,7 +20902,9 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   function openChat(rid) {
     if (!enabled()) return;
     V.open = true; V.form = null; V.sheet = null; V.drop = false;
-    box.hidden = false; document.documentElement.classList.add("ch-lock"); box.classList.add("fab-win"); box.classList.remove("win-in"); void box.offsetWidth; box.classList.add("win-in");
+    if (!V.lockY && V.lockY !== 0) { V.lockY = scrollY; const b = document.body.style; b.position = "fixed"; b.top = -V.lockY + "px"; b.left = "0"; b.right = "0"; b.width = "100%"; }
+    box.hidden = false; document.documentElement.classList.add("ch-lock"); box.classList.add("fab-win"); box.classList.remove("win-in"); void box.offsetWidth; box.classList.add("win-in"); clearTimeout(V.winT); V.winT = setTimeout(() => box.classList.remove("win-in"), 420); // l'effet d'ouverture ne joue qu'une fois (les écrans du Vestiaire sont redessinés en naviguant)
+   
     if (!V.pushed) { try { history.pushState({ hmChat: 1 }, ""); V.pushed = true; } catch (e) {} }
     if (rid && R(rid)) enterRoom(rid); else { V.room = null; render(); }
     fitVV();
@@ -20918,8 +20920,11 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (f && near) f.scrollTop = f.scrollHeight;
   }
   if (vv) { vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV); }
+  box.addEventListener("touchmove", e => { if (e.target === box) e.preventDefault(); }, { passive: false }); // voile autour de la fenêtre
+  box.addEventListener("wheel", e => { if (e.target === box) e.preventDefault(); }, { passive: false });
   box.addEventListener("focusin", e => { if (e.target.id === "ch-tx" && V.emo) { V.emo = null; const c = box.querySelector(".ch-emop"); if (c) c.remove(); const b = box.querySelector(".ch-emob"); if (b) { b.classList.remove("on"); b.innerHTML = IC.smile; b.setAttribute("aria-expanded", "false"); } } if (e.target.id === "ch-tx") setTimeout(fitVV, 60); setTimeout(fitVV, 350); });
-  function hide() { document.documentElement.classList.remove("ch-kb"); if (V.room) stopTyping(); watchTyping(null); box.style.top = ""; box.style.height = ""; box.style.bottom = ""; V.open = false; V.room = null; V.view = null; V.form = null; V.sheet = null; V.drop = false; V.plus = false; V.q = ""; box.hidden = true; box.innerHTML = ""; document.documentElement.classList.remove("ch-lock"); renderBtn(); }
+  function hide() { document.documentElement.classList.remove("ch-kb");
+    if (V.lockY != null) { const y = V.lockY, b = document.body.style; V.lockY = null; b.position = b.top = b.left = b.right = b.width = ""; window._chFabQuiet = Date.now(); scrollTo(0, y); requestAnimationFrame(() => { scrollTo(0, y); setTimeout(() => { window._chFabQuiet = Date.now(); scrollTo(0, y); }, 60); }); } if (V.room) stopTyping(); watchTyping(null); box.style.top = ""; box.style.height = ""; box.style.bottom = ""; V.open = false; V.room = null; V.view = null; V.form = null; V.sheet = null; V.drop = false; V.plus = false; V.q = ""; box.hidden = true; box.innerHTML = ""; document.documentElement.classList.remove("ch-lock"); renderBtn(); }
   const goHome = () => { const t = document.querySelector('.main-tab[data-tab="vote"]'); if (t && !t.classList.contains("active")) t.click(); };
   function closeChat() { if (V.room) markRead(V.room); const back = (V.pushed ? 1 : 0) + (V.pushed2 ? 1 : 0); V.pushed = V.pushed2 = false; const fromFab = V.fromFab; V.fromFab = false; hide(); if (!fromFab) goHome(); if (back) { V.skipPop = 1; try { history.go(-back); } catch (e) {} } }
   addEventListener("popstate", () => {
