@@ -569,6 +569,34 @@
   .hf-custom-ico { font-size: 34px; line-height: 1; display: block; position: relative; }
   .hf-custom-nm { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: center; line-height: 1.2; padding: 0 4px; max-width: 100%; overflow-wrap: break-word; word-break: break-word; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--sa); position: relative; }
   .hf-custom-ds { font-size: 8px; color: var(--text2); position: relative; }
+  /* 🪩 Jingle Bells disco */
+  .hf-custom-card[data-disco] { cursor: pointer; }
+  #hm-disco { position: fixed; inset: 0; z-index: 5000; overflow: hidden; opacity: 0; transition: opacity .5s ease; font-family: inherit; }
+  #hm-disco[hidden] { display: none; } #hm-disco.on { opacity: 1; } #hm-disco.up { opacity: 0; transition-delay: .3s; }
+  #hm-disco .dim { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 20%, rgba(20,8,40,.55), rgba(0,0,0,.82)); }
+  #hm-disco .beam { position: absolute; top: -40px; width: 300px; height: 130vh; transform-origin: 50% 0; mix-blend-mode: screen; filter: blur(6px); opacity: .55; }
+  #hm-disco .b1 { left: -60px; background: linear-gradient(180deg, rgba(255,45,149,.9), transparent 75%); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); animation: hdL 2.2s ease-in-out infinite alternate; }
+  #hm-disco .b2 { right: -60px; background: linear-gradient(180deg, rgba(0,187,255,.9), transparent 75%); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); animation: hdR 2.6s ease-in-out infinite alternate; }
+  #hm-disco .b3 { left: calc(50% - 150px); background: linear-gradient(180deg, rgba(237,255,0,.75), transparent 70%); clip-path: polygon(46% 0, 54% 0, 90% 100%, 10% 100%); animation: hdC 1.8s ease-in-out infinite alternate; }
+  @keyframes hdL { from { transform: rotate(-28deg); } to { transform: rotate(18deg); } } @keyframes hdR { from { transform: rotate(26deg); } to { transform: rotate(-20deg); } } @keyframes hdC { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  #hm-disco .ball { position: absolute; left: 50%; top: 0; width: 150px; margin-left: -75px; z-index: 3; transform: translateY(-260px); transition: transform 1.1s cubic-bezier(.3,1.35,.5,1); }
+  #hm-disco.on .ball { transform: translateY(calc(70px + env(safe-area-inset-top, 0px) + 6vh)); } #hm-disco.up .ball { transform: translateY(-260px); transition: transform .8s cubic-bezier(.6,0,.8,.4); }
+  #hm-disco .wire { position: absolute; left: 50%; bottom: 100%; width: 2px; height: 60vh; margin-left: -1px; background: linear-gradient(#777, #bbb); }
+  #hm-disco .sw { position: relative; animation: hdSwing 2.4s ease-in-out infinite; transform-origin: 50% -300px; } @keyframes hdSwing { 50% { transform: rotate(3deg); } }
+  #hm-disco .ball img { width: 150px; height: 150px; display: block; animation: hdGlint 1.4s steps(6) infinite; filter: drop-shadow(0 0 22px rgba(255,255,255,.45)); }
+  @keyframes hdGlint { 50% { filter: drop-shadow(0 0 30px rgba(255,220,255,.6)) hue-rotate(40deg) brightness(1.15); } }
+  #hm-disco .shine { position: absolute; inset: 18px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, transparent 0 14deg, rgba(255,255,255,.35) 14deg 18deg); mix-blend-mode: overlay; animation: hdRot 1.2s linear infinite; }
+  @keyframes hdRot { to { transform: rotate(360deg); } }
+  #hm-disco .spots { position: absolute; inset: -50%; z-index: 2; animation: hdRot 7s linear infinite; }
+  #hm-disco .spots i { position: absolute; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 10px 3px currentColor; opacity: .9; }
+  #hm-disco .title { position: absolute; left: 0; right: 0; top: calc(250px + env(safe-area-inset-top, 0px) + 6vh); z-index: 4; text-align: center; opacity: 0; transform: scale(.6); transition: opacity .4s .7s, transform .5s cubic-bezier(.3,1.6,.5,1) .7s; }
+  #hm-disco.on .title { opacity: 1; transform: none; } #hm-disco.up .title { opacity: 0; transition-delay: 0s; }
+  #hm-disco .title b { display: block; font-size: 44px; font-style: italic; font-weight: 800; text-transform: uppercase; line-height: 1; background: linear-gradient(90deg, #ff2d95, #f5c842, #00bbff, #edff00, #ff2d95); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hdRainbow 1.2s linear infinite; filter: drop-shadow(0 3px 0 rgba(0,0,0,.6)); }
+  @keyframes hdRainbow { to { background-position: 300% 0; } }
+  #hm-disco .title span { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; color: #fff; background: rgba(0,0,0,.45); border-radius: 999px; padding: 4px 12px; }
+  #hm-disco .floor { position: absolute; left: -10%; right: -10%; bottom: -60px; height: 260px; z-index: 1; background: radial-gradient(60% 60% at 50% 100%, rgba(255,45,149,.5), transparent 70%); animation: hdPulse .48s ease-in-out infinite alternate; }
+  @keyframes hdPulse { to { opacity: .35; transform: scaleX(1.08); } }
+  @media (prefers-reduced-motion: reduce) { #hm-disco .beam, #hm-disco .spots, #hm-disco .ball img, #hm-disco .shine, #hm-disco .sw, #hm-disco .floor, #hm-disco .title b { animation: none !important; } }
 
   /* Fenetre "choisir un haut fait" ouverte par le bouton ci-dessus */
   #customach-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; }
@@ -13210,7 +13238,7 @@ function openPlayerPanel(playerName) {
         const defi = CUSTOM_ACH_DEFS.find(d => d.id === defiId);
         if (!defi) return "";
         const tip = `${defi.name} — ${n} fois\n${defi.desc}`.replace(/"/g,'&quot;');
-        return `<div class="hf-custom-card" data-tip="${tip}">
+        return `<div class="hf-custom-card" data-tip="${tip}"${defiId === "jinglebells" ? ` data-disco="${n}" data-p="${playerName}" role="button" tabindex="0"` : ""}>
           <div class="hf-custom-glow"></div>
           <div class="hf-custom-ico">${defi.icon}</div>
           <div class="hf-custom-nm">${defi.name}</div>
@@ -21657,6 +21685,28 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     sl = null;
   };
   document.addEventListener("pointerup", end); document.addEventListener("pointercancel", e => { x0 = null; reset(); sl = null; });
+})();
+
+/* 🪩 easter egg « Jingle Bells » : sur la fiche d'un joueur qui l'a, toucher la tuile fait descendre une boule à facettes
+   et lance 5 s d'ambiance disco (faisceaux aux couleurs des équipes, reflets qui tournent, sol qui pulse). Toucher coupe la fête. */
+(function () {
+  let el = null, T = [], on = false;
+  const BALL = "https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/1faa9.webp", COLS = ["#ff2d95", "#00bbff", "#edff00", "#ffffff", "#b892ff", "#ff9f0a"];
+  function stop() { if (!on || !el) return; T.forEach(clearTimeout); T = []; el.classList.add("up"); T.push(setTimeout(() => { el.classList.remove("on", "up"); el.hidden = true; on = false; }, 800)); }
+  function party(who, n) {
+    if (on) return; on = true;
+    if (!el) { el = document.createElement("div"); el.id = "hm-disco"; el.setAttribute("aria-hidden", "true"); el.hidden = true; document.body.appendChild(el); el.addEventListener("click", stop); }
+    el.innerHTML = `<div class="dim"></div><div class="floor"></div><div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div>
+      <div class="spots">${Array.from({ length: 150 }, (_, i) => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;color:${COLS[i % 6]};background:${COLS[i % 6]};transform:scale(${(.5 + Math.random()).toFixed(2)})"></i>`).join("")}</div>
+      <div class="ball"><div class="sw"><span class="wire"></span><img src="${BALL}" alt="" data-noemo><span class="shine"></span></div></div>
+      <div class="title"><b>Jingle Bells</b><span>🪩 ${String(who).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])} · ${n} fois dans les grelots</span></div>`;
+    el.hidden = false; el.classList.remove("up"); void el.offsetWidth; el.classList.add("on");
+    if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {}
+    T.push(setTimeout(stop, 5000));
+  }
+  const fire = e => { const c = e.target.closest && e.target.closest(".hf-custom-card[data-disco]"); if (!c) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); party(c.dataset.p || "", c.dataset.disco || 1); };
+  document.addEventListener("click", fire); document.addEventListener("keydown", fire);
 })();
 
 /* ══════════ VIDÉOS DES BUTS (★ Options) : GoPro → montage Premiere ══════════
