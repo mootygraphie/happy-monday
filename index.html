@@ -19496,14 +19496,16 @@ function _svApply() {
     render(true);
   });
   // compte à rebours en direct + passage automatique à « fermé » + changement de lundi à minuit
+  let _cdPh = null;
   setInterval(() => {
     if (!_db) return;
     if (_svDate && _svTarget() !== _svDate) { watch(); render(true); return; }
     if (!panel.classList.contains("active") || !_svData || _svData.status !== "open") return;
     const l = left(), hv = document.getElementById("hm-cdv");
-    if (hv) { const mine = ((_svData.votes || {})[me()]); if (!hv.dataset.big && !mine && l <= 3 * 3600000 && l > 0) return render(true); hv.textContent = hmFmt(l, !!hv.dataset.big); if (l <= 0) return render(true); }
+    // passage sous les 3 h : un seul nouveau rendu (pas à chaque seconde, sinon les listes et champs ouverts se referment)
+    const ph = l > 0 && l <= 3 * 3600000 ? 1 : 0; if (ph !== _cdPh) { const was = _cdPh; _cdPh = ph; if (was !== null) return render(true); }
+    if (hv) { hv.textContent = hmFmt(l, !!hv.dataset.big); if (l <= 0) return render(true); }
     const v = document.getElementById("sv-cdv");
-    if (l <= 3 * 3600000 && l > 0 && !v) return render(true);
     if (v) { v.textContent = fmtCd(Math.max(0, l)); document.getElementById("sv-cd").classList.toggle("last", l < 600000); if (l <= 0) render(true); }
   }, 1000);
   window._svRender = () => { watch(); render(true); };
