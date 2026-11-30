@@ -17984,11 +17984,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     _showToast(toast); try { if (panel.classList.contains("active")) render(); } catch (e) {}
     return true;
   }
-  // 🐉 7 tapes rapprochées sur le dragon de l'en-tête
+  // 🐉 une tape sur le dragon de l'en-tête
   let dN = 0, dT = 0;
   document.addEventListener("click", e => { if (!e.target.closest || !e.target.closest("header .hdr-dragon")) return; const t = Date.now(); if (t - dT > 3000) dN = 0; dT = t; dN++;
     const d = e.target.closest("header .hdr-dragon"); d.classList.remove("hd-wig"); void d.offsetWidth; d.classList.add("hd-wig");
-    if (dN >= 7) { dN = 0; meNow(); if (ME && !_eggHas(ME, "dragon")) eggUnlock("dragon", "🐉 Haut fait secret débloqué : Dompteur de dragon"); } });
+    if (dN >= 1) { dN = 0; meNow(); if (ME && !_eggHas(ME, "dragon")) eggUnlock("dragon", "🐉 Haut fait secret débloqué : Dompteur de dragon"); } });
   // 🦉 ouvrir l'appli entre 3 h et 4 h du matin (heure de Paris) : une nuit blanche de plus, une fois par nuit
   // joueur connecté, même si l'onglet Vignettes n'a pas encore été ouvert
   function meNow() { if (!ME && typeof _accPlayer === "function") ME = _accPlayer() || null; return ME; }
