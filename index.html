@@ -223,6 +223,11 @@
   @media (max-width: 700px) { .bonnet-infirm-row { grid-template-columns: 1fr; } }
 
   .cdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px; vertical-align: middle; flex: none; }
+  .cr-md .mm.hasfil .sides { display: none; } .cr-md .mm.hasfil .mh { margin-bottom: 0; align-items: center; } .cr-md .mm.hasfil .nts { margin-top: 10px; }
+  .cr-md .mh .no { font-variant-numeric: tabular-nums; } .cr-md .mh .sc .w { font-weight: 800; } .cr-md .mh .sc .l { color: var(--text2); font-weight: 400; opacity: .75; }
+  .sq-pop .sq-poph > div { text-align: center; } .sq-pop .sq-psc { justify-content: center; font-size: 15px; margin-top: 8px; } .sq-pop .sq-psc em { font-size: 30px; margin: 0 8px; }
+  .sqf-i.gol { background: color-mix(in srgb, currentColor 0%, rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 9px 12px; }
+  .sq-mr .n { width: auto; min-width: 30px; display: grid; line-height: 1.1; } .sq-mr .n small { font-size: 9.5px; font-weight: 600; color: var(--text3); }
   .cr-fil { margin-left: auto; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .cdot.rouge { background: var(--rouge); }
   .cdot.vert  { background: var(--vert); }
@@ -11512,8 +11517,11 @@ function _crMatches(M) {
   return `<details class="cr-volet"><summary>Détails des matchs <span>· ${M.nM}</span></summary><div class="cr-md">${(M.s.matchs || []).map((m, i) => {
     const wa = m.scoreA > m.scoreB, wb = m.scoreB > m.scoreA, dr = !wa && !wb;
     const nt = (m.notables || []).map(n => ND[n.defiId] ? `<span>${ND[n.defiId].icon} ${_crEsc(ND[n.defiId].name)} · <b>${_crEsc(n.player)}</b></span>` : "").join("");
-    return `<div class="mm"><div class="mh"><span>Match ${i + 1}</span><b>${_crTL(m.eqA)} ${m.scoreA} – ${m.scoreB} ${_crTL(m.eqB)}</b><span class="mt">mi-temps ${m.mt1A || 0}–${m.mt1B || 0}</span>${(Array.isArray(m.log) ? m.log : Object.values(m.log || {})).some(e => e && e.k === "goal") ? `<button type="button" class="cr-fil" data-crfil="${_crEsc(M.s.date)}|${i}">💬 Fil du match</button>` : ""}</div>
-      <div class="sides">${side(m, "A", wa, dr)}${side(m, "B", wb, dr)}</div>${nt ? `<div class="nts">${nt}</div>` : ""}</div>`; }).join("")}</div></details>`;
+    // match saisi en direct : score, fil du match et faits notables (le détail est dans le fil) ; vainqueur en couleur
+    const LG = (Array.isArray(m.log) ? m.log : Object.values(m.log || {})).filter(Boolean), fil = LG.some(e => e.k === "goal" || e.k === "start"), st = (LG.find(e => e.k === "start") || {}).at;
+    const tm = (t, sc, w, home) => `<span class="${w ? "w" : dr ? "" : "l"}"${w ? ` style="color:${_crTV[t] || ""}"` : ""}>${home ? `${_crTL(t)} ${sc}` : `${sc} ${_crTL(t)}`}</span>`;
+    return `<div class="mm${fil ? " hasfil" : ""}"><div class="mh"><span class="no">${sqNum(i + 1)}${st ? ` · ${sqHM(st)}` : ""}</span><b class="sc">${tm(m.eqA, m.scoreA, wa, 1)} – ${tm(m.eqB, m.scoreB, wb)}</b>${fil ? "" : `<span class="mt">mi-temps ${m.mt1A || 0}–${m.mt1B || 0}</span>`}${fil ? `<button type="button" class="cr-fil" data-crfil="${_crEsc(M.s.date)}|${i}">💬 Fil du match</button>` : ""}</div>
+      <div class="sides">${side(m, "A", wa, dr)}${side(m, "B", wb, dr)}</div>${nt ? `<div class="nts">${nt}</div>` : ""}</div>`; }).reverse().join("")}</div></details>`;
 }
 // « Ta soirée » : le bilan du joueur connecté (s'il était présent) + 4 stats marrantes
 function _crMine(M) {
@@ -14405,16 +14413,23 @@ function sqMilestones(m, log) {
     return out;
   } catch (er) { return {}; }
 }
+// heure du coup d'envoi d'un match (journal), « 21:14 »
+function sqStartAt(m) { const L = sqLogOf(m), st = L.find(e => e && e.k === "start"); return (st && st.at) || ((L.find(e => e && e.at) || {}).at) || 0; }
+function sqHM(t) { return t ? new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""; }
+function sqNum(n) { return "#" + String(n).padStart(2, "0"); }
 function sqFilHTML(m, chrono, fresh) {
   let h = 1; const L = [], LOG = sqLogOf(m), MS = sqMilestones(m, LOG);
+  // minute de jeu : depuis le coup d'envoi (MT1) ou la reprise (MT2, l'événement « mi-temps » est noté au coup d'envoi de la 2e)
+  const t1 = (LOG.find(e => e && e.k === "start") || {}).at || 0, t2 = (LOG.find(e => e && e.k === "half") || {}).at || 0;
+  const min = (e, mt) => { const o = mt === 2 ? t2 : t1; return e.at && o && e.at >= o ? ` · ${Math.floor((e.at - o) / 60000) + 1}'` : ""; };
   LOG.forEach((e, i) => { let tx = sqComment(m, e, i); if (!tx) return; if (MS[i]) tx += `<span class="sqf-ms">${MS[i]}</span>`; if (e.k === "half") h = 2; const mt = e.k === "start" ? 1 : e.h || h;
     if (e.k === "start" || e.k === "half") { L.push(`<div class="sqf-i mid${i === fresh ? " fresh" : ""}"><div class="sqf-sep"><span>${e.k === "start" ? "COUP D'ENVOI" : "MI-TEMPS · " + sqE(e.sc)}</span></div><div class="sqf-x">${tx}</div></div>`); return; }
     const s = e.t || "A", col = sqC(sqEq(m, s));
-    L.push(`<div class="sqf-i ${s === "B" ? "away" : "home"}${e.k === "goal" ? " gol" : ""}${i === fresh ? " fresh" : ""}"><div class="sqf-h" style="color:${col}">${sqHead(e)}<small>MT${mt}</small></div><div class="sqf-x">${tx}</div></div>`); });
+    L.push(`<div class="sqf-i ${s === "B" ? "away" : "home"}${e.k === "goal" ? " gol" : ""}${i === fresh ? " fresh" : ""}"><div class="sqf-h" style="color:${col}">${sqHead(e)}<small>MT${mt}${min(e, mt)}</small></div><div class="sqf-x">${tx}</div></div>`); });
   if (!chrono) L.reverse();
   return `<div class="sqf">${L.join("")}</div>`; }
 function sqFilPopHTML(m, num, closeAttr) {
-  return `<div class="sq-pdim" ${closeAttr}></div><div class="sq-pop" role="dialog" aria-label="Fil du match"><div class="sq-poph"><div><span class="sq-k">Match ${num} · fil du match</span><div class="sq-psc">${dot(m.eqA)}<b>${sqTL(m.eqA)}</b><em>${m.scoreA != null ? m.scoreA : sqSc(m, "A")}–${m.scoreB != null ? m.scoreB : sqSc(m, "B")}</em><b>${sqTL(m.eqB)}</b>${dot(m.eqB)}</div></div><button class="sq-x" ${closeAttr} aria-label="Fermer">✕</button></div><div class="sq-popb">${sqFilHTML(m, true)}</div></div>`; }
+  return `<div class="sq-pdim" ${closeAttr}></div><div class="sq-pop" role="dialog" aria-label="Fil du match"><div class="sq-poph"><div><span class="sq-k">${sqNum(num)} · fil du match${sqStartAt(m) ? ` · ${sqHM(sqStartAt(m))}` : ""}</span><div class="sq-psc">${dot(m.eqA)}<b>${sqTL(m.eqA)}</b><em>${m.scoreA != null ? m.scoreA : sqSc(m, "A")}–${m.scoreB != null ? m.scoreB : sqSc(m, "B")}</em><b>${sqTL(m.eqB)}</b>${dot(m.eqB)}</div></div><button class="sq-x" ${closeAttr} aria-label="Fermer">✕</button></div><div class="sq-popb">${sqFilHTML(m, false)}</div></div>`; }
 // ── matchs de la soirée (validés partagés + brouillons locaux), dans l'ordre
 function sqAll() {
   const local = (_draft.matchs || []).map((m, i) => ({ m, i, id: m._id || "", kind: "local" }));
@@ -14432,7 +14447,7 @@ function sqHomeHTML() {
   const all = sqAll(), cur = all.find(x => x.kind === "local" && !(_liveValidatedMatchs || []).some(v => v._id === x.id));
   const nx = sqNext();
   const rows = all.map((x, n) => { const m = x.m, a = m.scoreA != null && x.kind === "shared" ? m.scoreA : sqSc(m, "A"), b = m.scoreB != null && x.kind === "shared" ? m.scoreB : sqSc(m, "B"), inprog = x.kind === "local";
-    return `<div class="sq-mr"><span class="n">${n + 1}</span><span class="t">${dot(m.eqA)}${sqTL(m.eqA)}<b>${a}–${b}</b>${sqTL(m.eqB)}${dot(m.eqB)}</span><button class="sq-rb" data-sq="pop" data-v="${sqE(x.id)}" aria-label="Voir le fil du match">${SQ_EYE}</button><button class="sq-rb pen${inprog ? " lv" : ""}" data-sq="${inprog ? "focus" : "openv"}" data-v="${inprog ? x.i : sqE(x.id)}" aria-label="${inprog ? "Reprendre" : "Modifier"}">${SQ_PEN}</button></div>`; }).join("");
+    return `<div class="sq-mr"><span class="n">${sqNum(n + 1)}${sqStartAt(m) ? `<small>${sqHM(sqStartAt(m))}</small>` : ""}</span><span class="t">${dot(m.eqA)}${sqTL(m.eqA)}<b>${a}–${b}</b>${sqTL(m.eqB)}${dot(m.eqB)}</span><button class="sq-rb" data-sq="pop" data-v="${sqE(x.id)}" aria-label="Voir le fil du match">${SQ_EYE}</button><button class="sq-rb pen${inprog ? " lv" : ""}" data-sq="${inprog ? "focus" : "openv"}" data-v="${inprog ? x.i : sqE(x.id)}" aria-label="${inprog ? "Reprendre" : "Modifier"}">${SQ_PEN}</button></div>`; }).reverse().join("");
   // direct pas encore lancé : on ne commence pas de match, on renvoie au bouton à glisser de l'étape Équipes
   if (!_draft.liveStartedAt && !all.length) return `<div class="sq-nolive"><span class="ic">🔴</span><b>Le direct n'est pas lancé</b><p>Pour commencer les matchs, va à l'étape Équipes et glisse le bouton « Confirmer les équipes et lancer le DIRECT ».</p><button type="button" class="saisie-btn primary" data-act="saisie-go-step" data-step="repartition">← Aller aux équipes</button></div>`;
   // direct lancé par erreur : tant qu'aucun match n'est commencé ni validé, on peut annuler le lancement
