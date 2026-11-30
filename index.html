@@ -3463,6 +3463,15 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 #panel-vote .sv-nm.me { color: var(--gold); }
 #panel-vote .sv-nm small { font-size: 10.5px; font-weight: 500; color: var(--dep); }
 #panel-vote .sv-tag { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text3); background: var(--bg2); border-radius: 4px; padding: 1px 5px; }
+#panel-vote .sv-row.occ { background: linear-gradient(90deg, rgba(79,195,247,.13), rgba(79,195,247,.02) 70%); box-shadow: inset 3px 0 0 #4fc3f7; padding-left: 10px; border-radius: 4px; }
+#panel-vote .sv-row.dep { background: linear-gradient(90deg, rgba(184,146,255,.15), rgba(184,146,255,.02) 70%); box-shadow: inset 3px 0 0 #b892ff; padding-left: 10px; border-radius: 4px; }
+#panel-vote .sv-row.occ .sv-tag { color: #4fc3f7; background: rgba(79,195,247,.14); }
+#panel-vote .sv-grp { margin: 14px 0 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); } #panel-vote .sv-grp span { color: var(--text3); font-weight: 600; }
+#panel-vote .sv-grp.occ { color: #4fc3f7; } #panel-vote .sv-grp.dep { color: #b892ff; }
+.hm .hm-line span.occ .cr-av { border-color: #4fc3f7 !important; box-shadow: 0 0 0 1px rgba(79,195,247,.5), 0 0 12px rgba(79,195,247,.55), 0 3px 8px rgba(0,0,0,.45); }
+.hm .hm-line span.dep .cr-av { border-color: #b892ff !important; box-shadow: 0 0 0 1px rgba(184,146,255,.5), 0 0 12px rgba(184,146,255,.6), 0 3px 8px rgba(0,0,0,.45); }
+.hm .hm-lg { display: flex; gap: 12px; font-size: 11px; color: var(--text2); margin: -4px 0 8px; } .hm .hm-lg span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text3); margin-right: 5px; vertical-align: 0; }
+.hm .hm-lg .occ::before { background: #4fc3f7; box-shadow: 0 0 6px #4fc3f7; } .hm .hm-lg .dep::before { background: #b892ff; box-shadow: 0 0 6px #b892ff; }
 #panel-vote .sv-tag.dep { color: var(--dep); background: color-mix(in srgb, var(--dep) 14%, transparent); }
 #panel-vote .sv-pill { display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--border2); background: var(--bg2); border-radius: 10px; padding: 6px 9px; font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--text2); }
 #panel-vote .sv-pill.P { background: rgba(46,204,113,.14); border-color: rgba(46,204,113,.45); color: var(--ok); }
@@ -19154,9 +19163,10 @@ function _svApply() {
     const tag = r.dep ? `<span class="sv-tag dep">Dép.</span>` : r.occ ? `<span class="sv-tag">Occ.</span>` : "";
     let ctl;
     if (sa && cycle && !r.dep) ctl = `<button class="sv-cyc ${r.v}" data-sv="cyc" data-n="${esc(r.n)}">${ST[r.v][0]} ${ST[r.v][1]}</button>`;
+    else if (sa && cycle) ctl = `<button class="sv-cyc X" data-sv="rmplus" data-id="${r.id}" aria-label="Retirer ${esc(r.n)}">🗑️ Retirer</button>`;
     else if (sa) ctl = `<span class="sv-ssel ${r.v}"><select data-svsel="${esc(r.n)}" data-id="${r.id || ""}" aria-label="Statut de ${esc(r.n)}">${(r.dep ? ["P"] : ["P", "A", "B", "N"]).map(k => `<option value="${k}"${r.v === k ? " selected" : ""}>${ST[k][0]} ${ST[k][1]}</option>`).join("")}${r.dep ? `<option value="X">🗑️ Retirer</option>` : ""}</select></span>`;
     else ctl = `<span class="sv-pill ${r.v}">${ST[r.v][0]} ${ST[r.v][1]}</span>${r.by === who && !closed() ? `<button class="sv-x" data-sv="rmplus" data-id="${r.id}" aria-label="Retirer ${esc(r.n)}">✕</button>` : ""}`;
-    return `<div class="sv-row"><span class="sv-nm${r.n === who ? " me" : ""}">${esc(r.n)}${tag}${r.by ? `<small>appelé par ${esc(r.by)}</small>` : ""}</span>${ctl}</div>`;
+    return `<div class="sv-row${grpK(r) ? " " + grpK(r) : ""}"><span class="sv-nm${r.n === who ? " me" : ""}">${esc(r.n)}${tag}${r.by ? `<small>appelé par ${esc(r.by)}</small>` : ""}</span>${ctl}</div>`;
   }
   function recapHTML() {
     const R = rows(), sa = isSA();
@@ -19178,13 +19188,15 @@ function _svApply() {
   function vPres() {
     const R = rows(), q = ui.pq.trim().toLowerCase();
     const F = [["all", "👥", R.length], ["P", "✅", R.filter(r => r.v === "P").length], ["A", "❌", R.filter(r => r.v === "A").length], ["B", "🤕", R.filter(r => r.v === "B").length], ["N", "❓", R.filter(r => r.v === "N").length]];
-    const L = R.filter(r => (ui.pf === "all" || r.v === ui.pf) && (!q || r.n.toLowerCase().includes(q))).sort((a, b) => (!!a.dep - !!b.dep) || (!!a.occ - !!b.occ) || a.n.localeCompare(b.n, "fr"));
+    const L = R.filter(r => (ui.pf === "all" || r.v === ui.pf) && (!q || r.n.toLowerCase().includes(q))).sort(grpSort);
+    const GT = { "": "Réguliers", occ: "Occasionnels", dep: "Dépanneurs" };
+    const list = L.map((r, i) => (i === 0 || grpK(L[i - 1]) !== grpK(r) ? `<div class="sv-grp ${grpK(r) || "reg"}">${GT[grpK(r)]} <span>${L.filter(x => grpK(x) === grpK(r)).length}</span></div>` : "") + rowHTML(r, true)).join("");
     return `<div class="sv-sec"><button class="sv-btn sec" data-sv="presClose">← Retour au vote</button>
       <span class="sv-st">👥 Présences · ${fdate(_svDate)}</span>
       <input class="sv-search" id="sv-pq" placeholder="Rechercher un joueur…" value="${esc(ui.pq)}" autocomplete="off">
       <div class="sv-filters">${F.map(([k, e, n]) => `<button class="sv-flt${ui.pf === k ? " on" : ""}" data-sv="pf" data-k="${k}">${e} <span>${n}</span></button>`).join("")}</div>
-      <div>${L.map(r => rowHTML(r, true)).join("") || `<p class="sv-lock">Personne.</p>`}</div>
-      ${depBlock("admin")}</div>`;
+      <div>${list || `<p class="sv-lock">Personne.</p>`}</div>
+      ${presAdd()}</div>`;
   }
   function vVote() {
     if (ui.pres && isSA()) return vPres();
@@ -19282,14 +19294,17 @@ function _svApply() {
   const HM_VC = { P: "var(--good)", A: "var(--bad)", B: "#f5c842", N: "var(--text3)" };
   const hmMe = (n, v, s, lbl) => `<span class="hm-me" style="--vc:${HM_VC[v]}" title="Toi · ${ST[v][1]}">${hmAv(n, s)}<i>${{ P: "✓", A: "✕", B: "✚", N: "?" }[v]}</i>${lbl ? `<em>Toi</em>` : ""}</span>`;
   const hmMine = () => { const who = me(), r = who && rows().find(x => x.n === who && !x.dep); return r ? r.v : null; };
+  // groupes : réguliers, puis occasionnels (bleu), puis dépanneurs (violet)
+  const grpK = r => r.dep ? "dep" : r.occ ? "occ" : "";
+  const grpSort = (a, b) => (!!a.dep - !!b.dep) || (!!a.occ - !!b.occ) || a.n.localeCompare(b.n, "fr");
   function hmFeuille(live) {
-    const R = rows(), who = me(), P = R.filter(r => r.v === "P").map(r => r.n).sort((a, b) => a.localeCompare(b, "fr"));
+    const R = rows(), who = me(), PR = R.filter(r => r.v === "P").sort(grpSort), P = PR.map(r => r.n), K = Object.fromEntries(PR.map(r => [r.n, grpK(r)]));
     const step = P.length ? Math.min(30, Math.floor(290 / P.length)) : 30; // tous sur une ligne : plus il y a de monde, plus les visages se chevauchent
     const meIn = !live && hmMine() === "P", L = meIn ? P.filter(n => n !== who) : P;
     const cursed = P.length === 11; // 11 = 6 contre 5 ou 4-4-3 : le nombre maudit du lundi
     return `<div class="hm-feuille${live ? "" : " closed"}${cursed ? " cursed" : ""}">${cursed ? `<div class="hm-skull" role="img" aria-label="Nombre maudit"><span class="sk">💀</span><span class="st">Nombre<br>maudit</span></div>` : ""}<div class="t"><span>Feuille de match${live ? " · en cours" : ""}</span>${live ? "" : `<span class="hm-stamp">Sondage<br>clos</span>`}</div>
       <b class="n">${P.length} <small>${live ? "présents pour l'instant" : "présents"}</small></b>
-      ${P.length ? `<div class="hm-line${meIn ? " has-me" : ""}" style="--st:${step - 40}px">${meIn ? hmMe(who, "P", 44, true) : ""}${L.map(n => `<span title="${esc(n)}">${hmAv(n, 40)}</span>`).join("")}</div>` : ""}
+      ${P.length ? `<div class="hm-line${meIn ? " has-me" : ""}" style="--st:${step - 40}px">${meIn ? hmMe(who, "P", 44, true) : ""}${L.map(n => `<span title="${esc(n)}${K[n] ? (K[n] === "dep" ? " · dépanneur" : " · occasionnel") : ""}"${K[n] ? ` class="${K[n]}"` : ""}>${hmAv(n, 40)}</span>`).join("")}</div>${PR.some(r => grpK(r)) ? `<div class="hm-lg"><span>Réguliers</span>${PR.some(r => r.occ) ? `<span class="occ">Occasionnels</span>` : ""}${PR.some(r => r.dep) ? `<span class="dep">Dépanneurs</span>` : ""}</div>` : ""}` : ""}
       ${live ? `<div class="hm-gauge"><i class="${P.length < 10 ? "lo" : P.length <= 15 ? "ok" : "hi"}" style="width:${Math.min(100, P.length / 15 * 100)}%"></i></div>` : ""}</div>`;
   }
   function hmOthers(closed) {
@@ -19308,6 +19323,18 @@ function _svApply() {
     return chips + `<div class="hm-dpick"><div class="hm-dres">${L.map(n => `<button type="button" data-sv="depPick" data-n="${esc(n)}">${hmAv(n, 26)}<span>${esc(n)}</span></button>`).join("")}
       <button type="button" class="newb2" data-sv="depNew" aria-expanded="${ui.dnew}">＋ Nouveau</button></div>
       ${ui.dnew ? `<div class="hm-dnew"><input type="text" id="sv-dq" placeholder="Son prénom" value="${esc(ui.dq)}" aria-label="Prénom du nouveau dépanneur" autocomplete="off"><button type="button" data-sv="depPick" data-n="${esc(ui.dq.trim())}"${ui.dq.trim() ? "" : " disabled"}>Appeler</button></div>` : ""}</div>`;
+  }
+  function presAdd() {
+    const R = rows(), taken = new Set(R.filter(r => r.v === "P").map(r => r.n));
+    const deps = ALL_PLAYERS.filter(p => _isDepanneur(p) && !taken.has(p)).sort((a, b) => a.localeCompare(b, "fr"));
+    const club = R.filter(r => !r.dep && r.v !== "P").sort(grpSort).map(r => r.n);
+    const chips = L => L.map(n => `<button type="button" data-sv="presAdd" data-n="${esc(n)}">${hmAv(n, 26)}<span>${esc(n)}</span></button>`).join("");
+    return `<div class="sv-dep"><div class="sv-dep-t">🧰 Ajouter un dépanneur</div><div class="hm-dpick">
+      ${deps.length ? `<div class="hm-dres">${chips(deps)}</div>` : ""}
+      <div class="hm-dres"><button type="button" class="newb2" data-sv="depNew" aria-expanded="${ui.dnew}">＋ Nouveau</button></div>
+      ${ui.dnew ? `<div class="hm-dnew"><input type="text" id="sv-dq" placeholder="Son prénom" value="${esc(ui.dq)}" aria-label="Prénom du nouveau dépanneur" autocomplete="off"><button type="button" data-sv="presAdd" data-n="${esc(ui.dq.trim())}"${ui.dq.trim() ? "" : " disabled"}>Ajouter</button></div>` : ""}
+      ${club.length ? `<div class="sv-dep-t" style="margin-top:4px">Ou passer un joueur du club en présent</div><div class="hm-dres">${chips(club)}</div>` : ""}
+    </div></div>`;
   }
   function hmVote() {
     const d = _svData, who = me(), mine = (d.votes || {})[who] || null, l = left();
@@ -19343,7 +19370,7 @@ function _svApply() {
       : tonight && canSaisie ? `<button type="button" class="hm-tile on" data-sv="goSaisie"><span>›</span><b>Ce soir</b><small>Aller à la Saisie</small></button>` : null;
     return hmHead("Prochaine session", _svDate)
       + (isSA() ? hmSA(`Sondage clos : <b>${nP} convoqué${nP > 1 ? "s" : ""}</b>. Tu peux encore corriger une présence.`, `${canSaisie && tonight ? `<button type="button" class="pri" data-sv="goSaisie">Aller à la Saisie</button>` : ""}<button type="button" data-sv="presOpen">Modifier les présences</button>`) : "")
-      + (tonight ? "" : `<div class="hm-jk${nP < 10 ? " low" : ""}">${nP < 10 ? `<p><b>${nP} présent${nP > 1 ? "s" : ""}</b> · il en manque ${10 - nP}. Les jokers sont encore possibles.</p>` : ""}<button type="button" class="hm-deplink" data-sv="plusOpen" aria-expanded="${ui.plus}">＋ Ajouter un joker</button>${hmDeps(true)}</div>`)
+      + (tonight ? "" : `<div class="hm-jk${nP < 10 ? " low" : ""}">${nP < 10 ? `<p><b>${nP} présent${nP > 1 ? "s" : ""}</b> · il en manque ${10 - nP}. Les dépanneurs sont encore possibles.</p>` : ""}<button type="button" class="hm-deplink" data-sv="plusOpen" aria-expanded="${ui.plus}">＋ Ajouter un dépanneur</button>${hmDeps(true)}</div>`)
       + hmFeuille(false) + hmOthers(true) + hmEv() + (liveOn || tonight ? hmTiles(first) : hmSep + hmRest()); // avant la soirée : « Et aussi » (récap, Ballon d'Or, Vignettes)
   }
   // Avant l'ouverture : sondage programmé le samedi à 9h (ouverture automatique par l'Action)
@@ -19453,6 +19480,14 @@ function _svApply() {
     else if (a === "edit") { ui.editing = true; ui.draft = (_svData.votes || {})[who] || null; }
     else if (a === "noedit") { ui.editing = false; ui.draft = null; }
     else if (a === "plusOpen") { ui.plus = !ui.plus; ui.depSel = ""; ui.depNew = ""; ui.dq = ""; if (ui.plus) setTimeout(() => document.getElementById("sv-dq")?.focus(), 0); }
+    else if (a === "presAdd" && sa) {
+      const n = (t.dataset.n || "").trim(); if (!n) return;
+      if (/[.#$\/\[\]]/.test(n)) { ui.err = `Le nom « ${n} » contient un caractère interdit ( . # $ / [ ] ).`; return render(true); }
+      const R = rows(); if (R.some(r => r.n === n && r.v === "P")) { ui.err = `${n} est déjà présent.`; return render(true); }
+      ui.dq = ""; ui.dnew = false; ui.err = "";
+      if (R.some(r => r.n === n && !r.dep)) return write(() => ref0().child("votes/" + n).set("P"), `${n} ajouté aux présents`);
+      return write(() => ref0().child("plus").push({ n, by: who }), `${n} ajouté comme dépanneur`);
+    }
     else if (a === "depAdd") {
       const n = ui.depSel === "__new" ? ui.depNew.trim() : ui.depSel; if (!n) return;
       if (/[.#$\/\[\]]/.test(n)) { ui.err = `Le nom « ${n} » contient un caractère interdit ( . # $ / [ ] ).`; return render(true); }
