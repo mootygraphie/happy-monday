@@ -2378,6 +2378,12 @@
   .sq-stand-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
   .sq-stand-head h4 { margin: 0; font-size: 15px; }
   .sq-stand-head button { background: none; border: none; color: var(--text2); font-size: 18px; cursor: pointer; padding: 2px 6px; }
+  .sq-nolive { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 22px 16px; border-radius: 16px; border: 1.5px dashed var(--border2); background: var(--bg2); }
+  .sq-nolive .ic { font-size: 28px; } .sq-nolive b { font-size: 16px; } .sq-nolive p { margin: 0 0 6px; color: var(--text2); font-size: 13.5px; max-width: 40ch; }
+  .sq-undo { margin-top: 18px; display: grid; justify-items: center; gap: 6px; text-align: center; }
+  .sq-undo button { border: 1px dashed var(--border2); background: none; color: var(--text2); border-radius: 12px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+  .sq-undo button:hover { color: var(--bad); border-color: var(--bad); }
+  .sq-undo small { font-size: 11.5px; color: var(--text3); max-width: 36ch; }
   .sq-note { font-size: 11.5px; color: var(--text3); font-style: italic; margin-top: 10px; }
 
   /* ── Vignettes (onglet) ── */
@@ -14349,8 +14355,13 @@ function sqHomeHTML() {
   const nx = sqNext();
   const rows = all.map((x, n) => { const m = x.m, a = m.scoreA != null && x.kind === "shared" ? m.scoreA : sqSc(m, "A"), b = m.scoreB != null && x.kind === "shared" ? m.scoreB : sqSc(m, "B"), inprog = x.kind === "local";
     return `<div class="sq-mr"><span class="n">${n + 1}</span><span class="t">${dot(m.eqA)}${sqTL(m.eqA)}<b>${a}–${b}</b>${sqTL(m.eqB)}${dot(m.eqB)}</span><button class="sq-rb" data-sq="pop" data-v="${sqE(x.id)}" aria-label="Voir le fil du match">${SQ_EYE}</button><button class="sq-rb pen${inprog ? " lv" : ""}" data-sq="${inprog ? "focus" : "openv"}" data-v="${inprog ? x.i : sqE(x.id)}" aria-label="${inprog ? "Reprendre" : "Modifier"}">${SQ_PEN}</button></div>`; }).join("");
+  // direct pas encore lancé : on ne commence pas de match, on renvoie au bouton à glisser de l'étape Équipes
+  if (!_draft.liveStartedAt && !all.length) return `<div class="sq-nolive"><span class="ic">🔴</span><b>Le direct n'est pas lancé</b><p>Pour commencer les matchs, va à l'étape Équipes et glisse le bouton « Confirmer les équipes et lancer le DIRECT ».</p><button type="button" class="saisie-btn primary" data-act="saisie-go-step" data-step="repartition">← Aller aux équipes</button></div>`;
+  // direct lancé par erreur : tant qu'aucun match n'est commencé ni validé, on peut annuler le lancement
+  const undo = _draft.liveStartedAt && !cur && !(_liveValidatedMatchs || []).length && !all.length
+    ? `<div class="sq-undo"><button type="button" data-sq="unlaunch">↩ Annuler le lancement de la soirée</button><small>Le direct s'arrête et on revient aux équipes. Possible tant qu'aucun match n'a commencé.</small></div>` : "";
   return `${sqStandHTML()}${cur ? `<button class="sq-btn" data-sq="focus" data-v="${cur.i}">▶ Reprendre le match ${all.indexOf(cur) + 1}</button>` : nx ? `<button class="sq-nx" data-sq="new"><span class="sq-k">⏭ Prochain match · ${sqE(nx.why)}</span><span class="r">${dot(nx.a)}<b>${sqTL(nx.a)}</b><em>vs</em>${dot(nx.b)}<b>${sqTL(nx.b)}</b><i>LANCER ›</i></span></button>` : `<p class="sq-hint">Il faut au moins 2 équipes (étape Équipes).</p>`}
-    <div class="sq-k" style="margin-top:4px">Matchs de la soirée</div>${rows || `<p class="sq-hint">Aucun match pour l'instant.</p>`}`; }
+    <div class="sq-k" style="margin-top:4px">Matchs de la soirée</div>${rows || `<p class="sq-hint">Aucun match pour l'instant.</p>`}${undo}`; }
 // ── lancement / mi-temps : une ligne gardien (et banc) par équipe
 function sqFitL(t, d) { return _playersOfTeam(t).filter(p => !sqOutGlobal(p) || d.back.includes(p)); }
 function sqNewDr(sel, edit) {
@@ -14552,6 +14563,14 @@ document.addEventListener("click", e => {
   switch (a) {
     case "exit": document.querySelector('.saisie-step-pill[data-step="repartition"]')?.click(); return;
     case "home": SQ.view = "home"; SQ.ex = null; break;
+    case "unlaunch": {
+      if (!confirm("Annuler le lancement de la soirée ?\n\nLe direct s'arrête pour tout le monde et tu reviens à l'étape Équipes. Les présences et les équipes sont gardées.")) return;
+      const key = _draft.liveKey;
+      Object.assign(_draft, { liveStartedAt: 0, liveKey: "", livePaused: false, matchs: [], step: "repartition" });
+      _saisieStep = "repartition"; _liveMatchForgetAll();
+      if (_db && key) _db.ref("pronos/" + key).remove().catch(() => {});
+      _saveDraft(); renderSaisie(); window.scrollTo({ top: 0, behavior: "smooth" }); _showToast("Lancement annulé : le direct est arrêté");
+      return; }
     case "new": { const nx = sqNext(); if (!nx) return; SQ.dr = sqNewDr([nx.a, nx.b]); SQ.view = "launch"; break; }
     case "lt": { const d = SQ.dr; if (d.sel.includes(v)) d.sel = d.sel.filter(t => t !== v); else { d.sel.push(v); if (d.sel.length > 2) d.sel.shift(); const f = sqFitL(v, d), g = sqLastGk(v); d.gk[v] = f.includes(g) ? g : ""; d.bn[v] = ""; d.jk[v] = d.jk[v] || []; } break; }
     case "lcancel": { const ed = SQ.dr && SQ.dr.edit; SQ.dr = null; SQ.sh = null; SQ.view = ed && m ? "match" : "home"; break; }
@@ -14860,8 +14879,8 @@ document.getElementById("saisie-content").addEventListener("click", e => {
     }
     _saisieStep = stepBtn.dataset.step; _saisieStandOpen = false; _saisiePicker = null; _saisieTeamSwap = null; _saisieNotableMatch = null; _saisieNotableStep = null; _saisieNotablePlayer = null;
     _draft.step = _saisieStep;
-    // le direct démarre quand les équipes sont validées (tous les présents ont une équipe, 2 équipes au moins)
-    if (_saisieStep === "matchs") { const pr = _presentList(), tm = new Set(pr.map(q => _draft.presences[q]?.equipe).filter(Boolean)); if (pr.length && pr.every(q => _draft.presences[q]?.equipe) && tm.size >= 2) { _liveMarkStarted(); _draft.livePaused = false; } }
+    // le direct ne démarre QUE par le bouton à glisser « Confirmer les équipes et lancer le DIRECT » (étape Équipes)
+    if (_saisieStep === "matchs" && window._sqLaunchNow) { window._sqLaunchNow = false; const pr = _presentList(), tm = new Set(pr.map(q => _draft.presences[q]?.equipe).filter(Boolean)); if (pr.length && pr.every(q => _draft.presences[q]?.equipe) && tm.size >= 2) { _liveMarkStarted(); _draft.livePaused = false; } }
     _saveDraft();
     renderSaisie(); window.scrollTo({top:0, behavior:"smooth"}); return;
   }
@@ -21559,7 +21578,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   const end = e => {
     if (x0 == null || !sl) return; const d = e.clientX - x0; x0 = null;
     if (d >= max - 8) { sl.classList.add("done"); sl.querySelector(".tx").innerHTML = "<b>● Direct lancé</b>"; if (navigator.vibrate) navigator.vibrate(20);
-      setTimeout(() => { document.querySelector('.saisie-step-pill[data-step="matchs"]')?.click(); if (typeof _saisieStep !== "undefined" && _saisieStep === "matchs") _showToast("Équipes confirmées : le direct est lancé !"); }, 250); }
+      setTimeout(() => { window._sqLaunchNow = true; document.querySelector('.saisie-step-pill[data-step="matchs"]')?.click(); window._sqLaunchNow = false; if (typeof _saisieStep !== "undefined" && _saisieStep === "matchs") _showToast("Équipes confirmées : le direct est lancé !"); }, 250); }
     else reset();
     sl = null;
   };
@@ -21900,7 +21919,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         ["Qui peut saisir la soirée ?", "Tous les joueurs connectés, le lundi dès 19h45 : pendant la soirée, le bouton du milieu du menu du bas devient « Saisie ». Pas besoin d'être super admin : n'importe quel joueur connecté peut tenir la feuille de match. La saisie s'enregistre toute seule (« ✓ Sauvegardé à … » en haut) : si l'appli se ferme, tu reprends exactement où tu en étais. « Enregistrer » force une sauvegarde, « Effacer » vide toute la saisie en cours (à éviter pendant la soirée).", "qui peut saisir saisie acces 19h45 sauvegarde enregistrer effacer", ["help/s-saisie-steps.jpg"]],
         ["Quelles sont les étapes de la saisie ?", "Quatre étapes, dans l'ordre : 1. Présences (qui est là ce soir), 2. Équipes (les couleurs), 3. Matchs (le direct, match par match), 4. Logistique (sac, maillots et clôture). Le menu déroulant en haut (« 1. Présences ▾ ») permet de passer d'une étape à l'autre, et les boutons « ← » / « → » en bas aussi. Rien n'est publié tant que la soirée n'est pas clôturée à l'étape 4.", "etapes saisie ordre presences equipes matchs logistique", ["help/s-saisie-steps.jpg"]],
         ["Étape 1 : comment faire les présences ?", "Les réponses du sondage sont reprises automatiquement. Les pastilles en haut filtrent la liste : tout le monde, présents ✅, absents ❌, blessés 🤕 et sans réponse ❓. Touche le bouton à droite d'un nom pour changer son statut (Présent, Absent, Blessé…). Quelqu'un vient sans être inscrit, ou un invité ? En bas, « Ajouter un dépanneur » : choisis-le dans la liste puis « Ajouter ». Quand la liste est juste, « Équipes → ».", "presences etape 1 filtre present absent depanneur ajouter invite", ["help/s-saisie-pres.jpg", "help/s-saisie-dep.jpg"]],
-        ["Étape 2 : comment faire les équipes ?", "« Générer les équipes » (dès 10 présents) répartit les présents en équipes équilibrées selon le coefficient de chaque joueur : 2 équipes jusqu'à 11 présents, 3 équipes à partir de 12. Le nombre s'affiche sous le bouton. Pour corriger, touche un joueur et choisis sa couleur ; « Réinitialiser » repart de zéro. Quand c'est bon, fais glisser le gros bouton rouge « Confirmer les équipes et lancer le DIRECT » jusqu'au bout : la saisie passe en plein écran et le direct démarre pour tout le monde dans l'appli.", "equipes etape 2 generer repartition couleur confirmer glisser direct", ["help/s-saisie-teams.jpg"]],
+        ["Étape 2 : comment faire les équipes ?", "« Générer les équipes » (dès 10 présents) répartit les présents en équipes équilibrées selon le coefficient de chaque joueur : 2 équipes jusqu'à 11 présents, 3 équipes à partir de 12. Le nombre s'affiche sous le bouton. Pour corriger, touche un joueur et choisis sa couleur ; « Réinitialiser » repart de zéro. Quand c'est bon, fais glisser le gros bouton rouge « Confirmer les équipes et lancer le DIRECT » jusqu'au bout : la saisie passe en plein écran et le direct démarre pour tout le monde dans l'appli. C'est le seul moyen de lancer le direct : passer à l'étape Matchs autrement ne lance rien, et l'étape Matchs le rappelle. Lancé par erreur ? Tant qu'aucun match n'a commencé, « ↩ Annuler le lancement de la soirée » (en bas de l'étape Matchs) arrête le direct et revient aux équipes, en gardant présences et équipes.", "equipes etape 2 generer repartition couleur confirmer glisser direct lancer annuler lancement", ["help/s-saisie-teams.jpg"]],
         ["Comment lancer un match ?", "En haut de l'étape Matchs, la carte « Prochain match » propose l'affiche et dit pourquoi (tirage, le gagnant reste, rotation). Touche « LANCER › ». Sur l'écran Nouveau match : les deux couleurs en haut (tu peux en changer), puis le gardien 🧤 de chaque équipe (repris du match précédent, touche pour changer) et, à 6 joueurs, qui commence sur le banc. « Coup d'envoi » lance le chrono et le direct.", "lancer match coup d envoi gardien couleurs prochain match banc", ["help/s-saisie-next.jpg", "help/s-saisie-setup.jpg"]],
         ["Comment saisir un but ?", "Pendant le match, chaque joueur a deux boutons à droite de son nom : l'étoile ⭐ (fait notable) et le ballon ⚽ (but). Touche le ballon du buteur, puis choisis le passeur dans la liste (ou « Sans passe »). Tu peux aussi ajouter un fait notable lié au but (reprise de volée, lucarne…). « ✓ Valider le but » met à jour le score et le direct pour tout le monde ; « Annuler le but » ferme sans rien enregistrer.", "saisir but buteur passeur sans passe valider ballon score", ["help/s-saisie-live.jpg", "help/s-saisie-goal.jpg"]],
         ["Comment saisir un fait notable, un CSC ou une blessure ?", "L'étoile ⭐ d'un joueur ajoute un fait notable hors but (poteau, gros arrêt, Jingle Bells…) : choisis-le puis « Valider ». Toucher le nom d'un joueur ouvre trois choix : CSC (but contre son camp, compté pour l'équipe adverse), Gants (il prend la place de gardien) et Blessé (il sort du match). Après une blessure, « ⋯ Actions › Joker » permet de faire entrer un joueur de l'équipe au repos pour compléter.", "fait notable etoile csc contre son camp blessure blesse gants gardien joker", ["help/s-saisie-player.jpg"]],
