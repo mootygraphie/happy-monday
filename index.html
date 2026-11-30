@@ -19327,13 +19327,11 @@ function _svApply() {
   function presAdd() {
     const R = rows(), taken = new Set(R.filter(r => r.v === "P").map(r => r.n));
     const deps = ALL_PLAYERS.filter(p => _isDepanneur(p) && !taken.has(p)).sort((a, b) => a.localeCompare(b, "fr"));
-    const club = R.filter(r => !r.dep && r.v !== "P").sort(grpSort).map(r => r.n);
     const chips = L => L.map(n => `<button type="button" data-sv="presAdd" data-n="${esc(n)}">${hmAv(n, 26)}<span>${esc(n)}</span></button>`).join("");
     return `<div class="sv-dep"><div class="sv-dep-t">🧰 Ajouter un dépanneur</div><div class="hm-dpick">
       ${deps.length ? `<div class="hm-dres">${chips(deps)}</div>` : ""}
       <div class="hm-dres"><button type="button" class="newb2" data-sv="depNew" aria-expanded="${ui.dnew}">＋ Nouveau</button></div>
       ${ui.dnew ? `<div class="hm-dnew"><input type="text" id="sv-dq" placeholder="Son prénom" value="${esc(ui.dq)}" aria-label="Prénom du nouveau dépanneur" autocomplete="off"><button type="button" data-sv="presAdd" data-n="${esc(ui.dq.trim())}"${ui.dq.trim() ? "" : " disabled"}>Ajouter</button></div>` : ""}
-      ${club.length ? `<div class="sv-dep-t" style="margin-top:4px">Ou passer un joueur du club en présent</div><div class="hm-dres">${chips(club)}</div>` : ""}
     </div></div>`;
   }
   function hmVote() {
