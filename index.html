@@ -2977,6 +2977,11 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 #panel-vignettes .vt-drow .h small { margin-left: auto; color: var(--text3); font-variant-numeric: tabular-nums; }
 #panel-vignettes .vt-drow .l { color: var(--text3); }
 #panel-vignettes .vt-drow .l span { color: var(--text2); }
+#panel-vignettes .vt-drow { position: relative; }
+#panel-vignettes .vt-drow.dim { opacity: .6; }
+#panel-vignettes .vt-drow .vt-rn { font-weight: 700; }
+#panel-vignettes .vt-dcancel { margin-top: 6px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text2); border-radius: 9px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+#panel-vignettes .vt-dcancel:hover { color: var(--text); }
 #panel-vignettes .vt-got { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle at 50% 40%, rgba(255,59,48,.16), transparent 60%), rgba(10,10,14,.97); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 22px; text-align: center; animation: vg-fadeIn .25s ease; }
 #panel-vignettes .vt-got h4 { margin: 0 0 4px; font-size: 24px; font-style: italic; text-transform: uppercase; color: #fff; }
 #panel-vignettes .vt-got > p { margin: 0 0 22px; font-size: 13px; color: var(--text2); max-width: 36ch; }
@@ -18716,16 +18721,17 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
           : `<div class="vt-warn">⚠️ Une des cartes n'est plus disponible en double. La proposition n'est plus valable.</div><div class="vt-acts one"><button class="vt-btn ghost" data-vt="refuse" data-id="${t.id}">Retirer</button></div>`}</div>`;
     }).join("");
   }
+  // Envoyées : même format compact que « Terminés » ; comme elles sont en cours, le nom des cartes est en gras, à la couleur de leur rareté
   function trSentHTML() {
     const L = trList().filter(t => t.from === ME && t.status === "wait" && !trExpired(t)).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!L.length) return `<div class="vt-none">Aucune proposition en attente. Les échanges acceptés, refusés ou expirés sont dans « Terminés ».</div>`;
-    return L.map(t => {
-      const gift = !t.get.length, exp = t.status === "wait" && trExpired(t), stale = t.status === "wait" && !exp && !trValid(t);
-      const [cls, lab] = t.status === "ok" ? ["ok", "Accepté"] : t.status === "ko" ? ["ko", "Refusé"] : t.status === "cancel" ? ["ko", "Annulé"] : exp ? ["ko", "Expiré"] : stale ? ["ko", "Caduque"] : ["wait", "En attente"];
-      return `<div class="vt-box${cls === "ko" ? " dim" : ""}"><div class="vt-who">${trAv(t.to)}<span><b>Pour ${t.to}</b><small>${gift ? "Don" : "Échange"}${t.status === "wait" && !exp && !stale ? " · " + trLeft(t) : ""}</small></span><span class="vt-st ${cls}">${lab}</span></div>
-        <div class="vt-swap">${trSide("Tu donnes", t.give, "")}<span class="arrow">${gift ? "🎁" : "⇄"}</span>${trSide("Tu reçois", t.get, "Rien (don)")}</div>
-        ${t.status === "wait" && !exp ? `<div class="vt-acts one"><button class="vt-btn ghost" data-vt="cancel" data-id="${t.id}">${stale ? "Retirer" : "Annuler la proposition"}</button></div>` : ""}</div>`;
-    }).join("");
+    const names = ks => ks.length ? ks.filter(k => BYK[k]).map(k => `<b class="vt-rn" style="color:var(--r${BYK[k].r})">${trLabel(k)}</b>`).join(", ") || "—" : "rien";
+    return `<div class="vt-done">${L.map(t => {
+      const gift = !t.get.length, stale = !trValid(t);
+      return `<div class="vt-drow${stale ? " dim" : ""}"><div class="h"><b>${gift ? "🎁" : "⇄"} ${t.to}</b><span class="vt-st ${stale ? "ko" : "wait"}">${stale ? "Caduque" : "En attente"}</span><small>${stale ? "" : trLeft(t)}</small></div>
+        <div class="l">Tu donnes : <span>${names(t.give)}</span></div>${gift ? "" : `<div class="l">Tu reçois : <span>${names(t.get)}</span></div>`}
+        <button class="vt-dcancel" data-vt="cancel" data-id="${t.id}">${stale ? "Retirer" : "Annuler"}</button></div>`;
+    }).join("")}</div>`;
   }
   // Terminés : format compact, juste les noms des cartes (pas d'aperçu)
   function trDoneHTML() {
