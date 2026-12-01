@@ -5401,6 +5401,41 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #chat .ch-lp-cf { width: 260px; } #chat .ch-lp-cf p { margin: 0; padding: 12px 15px 10px; font-size: 13px; color: var(--text2); line-height: 1.4; border-bottom: 1px solid var(--border); }
   #chat .ch-lp-cf .ch-lp-act.dg { font-weight: 700; } #chat .ch-lp-cf .ch-lp-act:not(.dg) { justify-content: center; color: var(--text2); }
   @keyframes chPop { from { opacity: 0; transform: scale(.92); } }
+  /* menu d'un message : feuille du bas (appui long) */
+  #chat .ch-bub { -webkit-touch-callout: none; }
+  @media (hover: none) { #chat .ch-bub { -webkit-user-select: none; user-select: none; } }
+  #chat .ch-bub.ch-press { transform: scale(.97); transition: transform .45s ease, box-shadow .45s ease; box-shadow: 0 0 0 3px rgba(255,255,255,.4); }
+  #chat .ch-msg.ch-lift .ch-bub { box-shadow: 0 0 0 2px rgba(255,255,255,.65), 0 12px 30px rgba(0,0,0,.5); }
+  #chat .ch-dots { position: absolute; top: 50%; right: -32px; margin-top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--bg3); color: var(--text2); font-size: 16px; line-height: 1; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 2; }
+  #chat .ch-msg.me .ch-dots { right: auto; left: -32px; }
+  @media (hover: hover) and (pointer: fine) { #chat .ch-msg:hover .ch-dots, #chat .ch-dots:focus-visible { opacity: 1; pointer-events: auto; } }
+  #chat .ch-sheet.ch-bs { align-items: flex-end; background: rgba(5,5,8,.38); backdrop-filter: none; -webkit-backdrop-filter: none; animation: chFade .15s ease-out; }
+  #chat .ch-bs-in { width: 100%; max-height: 80%; overflow-y: auto; overscroll-behavior: contain; background: var(--bg2); border-top: 1px solid var(--border2); border-radius: 22px 22px 0 0; padding: 6px 14px calc(14px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 40px rgba(0,0,0,.5); animation: chBsUp .26s cubic-bezier(.2,.9,.3,1); transition: transform .25s cubic-bezier(.2,.9,.3,1); touch-action: pan-x; }
+  @keyframes chBsUp { from { transform: translateY(100%); } }
+  #chat .ch-bs-in .ch-grab { margin: 2px auto 8px; cursor: grab; }
+  #chat .ch-bs-q { font-size: 13px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 0 10px; padding-left: 9px; border-left: 3px solid var(--gold); cursor: grab; }
+  #chat .ch-bs-q b { color: var(--text); }
+  #chat .ch-bs .ch-emo { justify-content: space-between; gap: 2px; background: var(--bg3); border: 1px solid var(--border); border-radius: 999px; padding: 4px 6px; margin-bottom: 10px; }
+  #chat .ch-bs .ch-emo button { width: 42px; height: 42px; font-size: 24px; }
+  #chat .ch-bs .ch-emo button[aria-pressed="true"] { background: var(--bg2); }
+  #chat .ch-bs .ch-emo .more { border: none; background: var(--bg2); color: var(--text2); display: grid; place-items: center; } #chat .ch-bs .ch-emo .more svg { width: 20px; height: 20px; }
+  #chat .ch-bs-acts { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; }
+  #chat .ch-bs-act { border: 0; border-radius: 14px; background: var(--bg3); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; padding: 11px 4px; display: grid; justify-items: center; gap: 5px; cursor: pointer; }
+  #chat .ch-bs-act svg { width: 21px; height: 21px; }
+  #chat .ch-bs-act.dg { color: #ff6b5e; }
+  #chat .ch-bs-cf p { margin: 0 0 10px; font-size: 13.5px; color: var(--text2); line-height: 1.4; }
+  #chat .ch-bs-cf > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #chat .ch-rxs-h { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 16px; cursor: grab; }
+  #chat .ch-rxs-t { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  #chat .ch-rxs-t button { flex: none; border: 1px solid var(--border2); background: none; color: var(--text2); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  #chat .ch-rxs-t button[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
+  #chat .ch-rxs-l { padding-top: 4px; }
+  #chat .ch-rxs-r { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 2px; font-size: 14.5px; }
+  #chat .ch-rxs-r .acm-av { width: 34px; height: 34px; }
+  #chat .ch-rxs-r .e { font-size: 20px; }
+  #chat .ch-rxs-me { border: 1px solid var(--border2); background: var(--bg3); color: var(--text); border-radius: 12px; padding: 4px 10px; font: inherit; font-size: 18px; display: flex; align-items: center; gap: 6px; cursor: pointer; } #chat .ch-rxs-me small { font-size: 12px; color: var(--text2); }
+  @media (prefers-reduced-motion: reduce) { #chat .ch-bs-in, #chat .ch-sheet.ch-bs { animation: none; } }
+
   @media (prefers-reduced-motion: reduce) { #chat .ch-lp-msg, #chat .ch-lp-acts, #chat .ch-lp .ch-emo, #chat .ch-replybar, #chat .ch-sheet.ch-lp { animation: none; } }
   #chat .ch-sw { display: flex; align-items: center; gap: 11px; border: 1px solid var(--border); background: var(--bg3); border-radius: 13px; padding: 11px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; color: var(--text); }
   #chat .ch-sw .grow { flex: 1; min-width: 0; }
@@ -20914,11 +20949,11 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const mine = m.by === p, r = R(V.room), q = m.reply;
     if (m.poll && typeof m.poll === "object") return pollMsgHTML(m, p, g, mine, r);
     const reacts = Object.entries(m.reacts || {}).map(([e, o]) => [e, Object.keys(o || {})]).filter(([, l]) => l.length);
-    return `<div class="ch-msg${mine ? " me" : ""}${g.first ? "" : " cont"}${g.last ? " last" : ""}" data-id="${m.id}"><span class="ch-swipe">↩️</span>${mine ? "" : g.last ? av(m.by) : `<span class="ch-avsp"></span>`}
+    return `<div class="ch-msg${mine ? " me" : ""}${g.first ? "" : " cont"}${g.last ? " last" : ""}" data-id="${m.id}"><span class="ch-swipe">↩️</span><button type="button" class="ch-dots" data-ch="sheetBtn" data-id="${m.id}" aria-label="Actions sur le message">⋯</button>${mine ? "" : g.last ? av(m.by) : `<span class="ch-avsp"></span>`}
       <div><div class="ch-bub" data-ch="sheet" data-id="${m.id}">${mine || !g.first || (r && r.dm) ? "" : `<span class="who" style="color:${ncol(m.by)}">${esc(m.by)}</span>`}${q ? `<div class="ch-quote" data-ch="goto" data-to="${esc(q.id)}"><b>${esc(q.by || "Infos Club")}</b>${esc(plain(q.text))}</div>` : ""}${m.img ? `<span class="ch-img" data-ch="img" data-id="${m.id}" style="aspect-ratio:${+m.img.w || 4} / ${+m.img.h || 3}"><img alt="Photo"${IMGS[m.id] ? ` src="${IMGS[m.id]}"` : ""}></span>` : ""}${Array.isArray(m.imgs) ? (m.imgs.length === 1
         ? `<span class="ch-img" data-ch="img" data-id="${m.id}_0" style="aspect-ratio:${+m.imgs[0].w || 4} / ${+m.imgs[0].h || 3}"><img alt="Photo"${IMGS[m.id + "_0"] ? ` src="${IMGS[m.id + "_0"]}"` : ""}></span>`
         : `<span class="ch-gal n${Math.min(m.imgs.length, 4)}">${m.imgs.map((x, i) => `<span class="ch-img" data-ch="img" data-id="${m.id}_${i}"><img alt="Photo ${i + 1}"${IMGS[m.id + "_" + i] ? ` src="${IMGS[m.id + "_" + i]}"` : ""}></span>`).join("")}</span>`) : ""}${m.file && m.file.name ? `<span class="ch-file" data-id="${m.id}">${fileIco(m.file.name, m.file.type)}<span class="fx"><b>${esc(m.file.name)}</b><small>${fileSize(+m.file.size || 0)}</small></span>${fileKind(m.file.name, m.file.type) === "audio" ? `<button type="button" data-ch="fileOpen" data-id="${m.id}" data-play="1">▶ Écouter</button>` : `<button type="button" data-ch="fileOpen" data-id="${m.id}">${fileKind(m.file.name, m.file.type) === "pdf" ? "Ouvrir" : "Télécharger"}</button>`}</span>` : ""}${m.gif && m.gif.u ? `<span class="ch-gif" style="aspect-ratio:${+m.gif.w || 1} / ${+m.gif.h || 1}"><img src="${esc(m.gif.u)}" alt="GIF" loading="lazy"></span>` : ""}${m.photoOnly ? "" : fmt(m.text || "", mine)}<span class="tm">${r && r.pinned && r.pinned.id === m.id ? "📌 " : ""}${hm(m.at || Date.now())}</span></div>
-      ${reacts.length ? `<div class="ch-reacts">${reacts.map(([e, l]) => `<button type="button" data-ch="react" data-id="${m.id}" data-e="${e}" aria-pressed="${l.includes(p)}" title="${esc(l.join(", "))}">${emoHTML(e)} ${l.length}</button>`).join("")}</div>` : ""}</div></div>`;
+      ${reacts.length ? `<div class="ch-reacts">${reacts.map(([e, l]) => `<button type="button" data-ch="rxs" data-id="${m.id}" data-e="${e}" aria-pressed="${l.includes(p)}" title="${esc(l.join(", "))}">${emoHTML(e)} ${l.length}</button>`).join("")}</div>` : ""}</div></div>`;
   }
   // ── Mini-sondages : chat/msgs/{salon}/{id} = { by, text, at, poll: { q, opts[], multi, voters, until }, votes: { joueur: { index: true } } }
   const pollDone = pl => !!(pl.until && Date.now() >= pl.until);
@@ -20932,10 +20967,10 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       return `<button type="button" class="ch-pl-o${on ? " on" : ""}${top ? " top" : ""}" data-ch="pvote" data-id="${m.id}" data-o="${k}"${done ? " disabled" : ""} aria-pressed="${on}">
         <span class="ck ${pl.multi ? "sq" : "rd"}" aria-hidden="true">${on ? "✓" : ""}</span><span class="tx"><span class="lb">${esc(o)}</span><span class="br"><i style="width:${n / max * 100}%"></i></span>${pl.voters !== false && n ? `<span class="vs">${who[k].sort((a, b) => a.localeCompare(b, "fr")).map(esc).join(", ")}</span>` : ""}</span><span class="nb">${n}<small>${pc}%</small></span></button>`; }).join("");
     const meta = [pl.multi ? "Plusieurs réponses possibles" : "Une seule réponse", pl.voters === false ? "Votes anonymes" : "Votes visibles", done ? "Vote terminé" : pl.until ? `Jusqu'au ${pollWhen(pl.until)}` : ""].filter(Boolean).join(" · ");
-    return `<div class="ch-msg${mine ? " me" : ""}${g.first ? "" : " cont"}${g.last ? " last" : ""}" data-id="${m.id}"><span class="ch-swipe">↩️</span>${mine ? "" : g.last ? av(m.by) : `<span class="ch-avsp"></span>`}
+    return `<div class="ch-msg${mine ? " me" : ""}${g.first ? "" : " cont"}${g.last ? " last" : ""}" data-id="${m.id}"><span class="ch-swipe">↩️</span><button type="button" class="ch-dots" data-ch="sheetBtn" data-id="${m.id}" aria-label="Actions sur le message">⋯</button>${mine ? "" : g.last ? av(m.by) : `<span class="ch-avsp"></span>`}
       <div><div class="ch-bub ch-pl" data-ch="sheet" data-id="${m.id}">${mine || !g.first ? "" : `<span class="who" style="color:${ncol(m.by)}">${esc(m.by)}</span>`}<span class="ch-pl-h">${IC.poll}<span>Sondage</span></span><b class="ch-pl-q">${esc(pl.q || "")}</b><small class="ch-pl-m">${meta}</small>
         <div class="ch-pl-l">${rows}</div><span class="ch-pl-f"><span>${nV} votant${nV > 1 ? "s" : ""}</span>${(mine || isSA()) && !done ? `<button type="button" data-ch="pclose" data-id="${m.id}">Clore le vote</button>` : ""}<span class="tm">${r && r.pinned && r.pinned.id === m.id ? "📌 " : ""}${hm(m.at || Date.now())}</span></span></div>
-      ${reacts.length ? `<div class="ch-reacts">${reacts.map(([e, l]) => `<button type="button" data-ch="react" data-id="${m.id}" data-e="${e}" aria-pressed="${l.includes(p)}" title="${esc(l.join(", "))}">${emoHTML(e)} ${l.length}</button>`).join("")}</div>` : ""}</div></div>`.replace(/>\s+</g, "><");
+      ${reacts.length ? `<div class="ch-reacts">${reacts.map(([e, l]) => `<button type="button" data-ch="rxs" data-id="${m.id}" data-e="${e}" aria-pressed="${l.includes(p)}" title="${esc(l.join(", "))}">${emoHTML(e)} ${l.length}</button>`).join("")}</div>` : ""}</div></div>`.replace(/>\s+</g, "><");
   }
   async function pollVote(id, k) {
     const r = R(V.room), p = me(), m = (msgs[r.id] || []).find(x => x.id === id); if (!m || !m.poll || !p) return;
@@ -21028,19 +21063,39 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>',
   };
   function sheetHTML() {
+    if (V.rxs) return rxsHTML();
     const m = (msgs[V.room] || []).find(x => x.id === V.sheet); if (!m) return "";
     const r = R(V.room), p = me(), mine = m.reacts || {}, pinned = !!(r.pinned && r.pinned.id === m.id), isMe = m.by === p;
     const nImg = m.img ? 1 : Array.isArray(m.imgs) ? m.imgs.length : 0;
-    const bub = `<div class="ch-bub">${isMe || (r && r.dm) ? "" : `<span class="who" style="color:${ncol(m.by)}">${esc(m.by)}</span>`}${m.reply ? `<div class="ch-quote"><b>${esc(m.reply.by || "Infos Club")}</b>${esc(plain(m.reply.text))}</div>` : ""}${nImg ? `<span class="ch-lp-ph">📷 ${nImg > 1 ? nImg + " photos" : "Photo"}</span>` : ""}${m.photoOnly ? "" : fmt(m.text || "", isMe)}<span class="tm">${hm(m.at || Date.now())}</span></div>`;
-    const act = (k, l, ic, cls) => `<button type="button" class="ch-lp-act${cls ? " " + cls : ""}" data-ch="${k}" data-id="${m.id}"><span>${l}</span>${ic}</button>`;
-    return `<div class="ch-sheet ch-lp${isMe ? " me" : ""}" data-ch="closeSheet"><div class="ch-lp-in" data-stop="1">
+    const q = `${nImg ? `📷 ${nImg > 1 ? nImg + " photos" : "Photo"} · ` : ""}${m.photoOnly ? "" : esc(plain(m.text || "")).slice(0, 120)}` || (m.poll ? `📊 ${esc(m.poll.q || "Sondage")}` : "");
+    const act = (k, l, ic, cls) => `<button type="button" class="ch-bs-act${cls ? " " + cls : ""}" data-ch="${k}" data-id="${m.id}">${ic}<span>${l}</span></button>`;
+    const acts = [act("replyTo", "Répondre", ICA.reply), m.text && !m.photoOnly ? act("copy", "Copier", ICA.copy) : "", isSA() && !r.dm ? act(pinned ? "unpin" : "pin", pinned ? "Désépingler" : "Épingler", ICA.pin) : "", isMe || (isSA() && !r.dm) ? act("delMsg", "Supprimer", ICA.trash, "dg") : ""].filter(Boolean);
+    return `<div class="ch-sheet ch-bs" data-ch="closeSheet"><div class="ch-bs-in" data-stop="1"><div class="ch-grab" data-bsgrab></div>
+      <div class="ch-bs-q"><b>${esc(isMe ? "Toi" : m.by)}</b> · ${q}</div>
       ${V.emoMore === m.id
         ? `<div class="ch-emoin"><input id="ch-emoin" autocomplete="off" enterkeyhint="done" placeholder="Choisis un émoji 😀" aria-label="Réagir avec un émoji du clavier"><button type="button" data-ch="emoLess" aria-label="Revenir aux émojis rapides">✕</button></div>`
         : `<div class="ch-emo">${EMO.map(e => `<button type="button" data-ch="react" data-id="${m.id}" data-e="${e}" aria-pressed="${!!(mine[e] && mine[e][p])}">${e}</button>`).join("")}<button type="button" class="more" data-ch="emoMore" data-id="${m.id}" aria-label="Choisir un autre émoji">${IC.plus}</button></div>`}
-      <div class="ch-lp-msg">${bub}</div>
-      ${(rx => rx.length ? `<div class="ch-lp-rx" aria-label="Réactions">${rx.map(([e, l]) => `<div class="r"><span class="e">${e}</span><span class="w">${l.map(n => n === p ? "<b>Toi</b>" : esc(n)).join(", ")}</span><span class="n">${l.length}</span></div>`).join("")}</div>` : "")(
-        Object.entries(m.reacts || {}).map(([e, o]) => [e, Object.keys(o || {}).filter(k => o[k]).sort((a, b) => (a === p) - (b === p) || a.localeCompare(b, "fr"))]).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length))}
-      ${V.confirmDel === m.id ? `<div class="ch-lp-acts ch-lp-cf"><p>Supprimer ce message${nImg ? " et sa photo" : ""} ? Il disparaîtra pour tout le monde.</p>${act("delMsg", "Supprimer pour tous", ICA.trash, "dg")}<button type="button" class="ch-lp-act" data-ch="cancelDel"><span>Annuler</span></button></div>` : `<div class="ch-lp-acts">${act("replyTo", "Répondre", ICA.reply)}${m.text && !m.photoOnly ? act("copy", "Copier", ICA.copy) : ""}${isSA() && !r.dm ? act(pinned ? "unpin" : "pin", pinned ? "Désépingler" : "Épingler", ICA.pin) : ""}${isMe || (isSA() && !r.dm) ? act("delMsg", "Supprimer", ICA.trash, "dg") : ""}</div>`}
+      ${V.confirmDel === m.id
+        ? `<div class="ch-bs-cf"><p>Supprimer ce message${nImg ? " et sa photo" : ""} ? Il disparaîtra pour tout le monde.</p><div><button type="button" class="ch-bs-act" data-ch="cancelDel"><span>Annuler</span></button>${act("delMsg", "Supprimer pour tous", ICA.trash, "dg")}</div></div>`
+        : `<div class="ch-bs-acts" style="--n:${acts.length}">${acts.join("")}</div>`}
+    </div></div>`;
+  }
+  function openSheet(id) {
+    if (!id || V.selMode) return;
+    V.sheet = id; V.rxs = null; V.confirmDel = null; V.emoMore = null; render();
+    try { const el = box.querySelector(`.ch-msg[data-id="${CSS.escape(id)}"]`), f = $("ch-feed"); if (el && f) { el.classList.add("ch-lift"); const top = el.offsetTop - 70; if (el.getBoundingClientRect().top < f.getBoundingClientRect().top + 10 || el.offsetHeight < f.clientHeight * .5) f.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); } } catch (er) {}
+  }
+  // détail des réactions : toucher une pastille sous la bulle (un onglet par émoji)
+  function rxsHTML() {
+    const m = (msgs[V.room] || []).find(x => x.id === V.rxs); if (!m) return "";
+    const p = me(), L = Object.entries(m.reacts || {}).map(([e, o]) => [e, Object.keys(o || {}).filter(k => o[k])]).filter(([, l]) => l.length).sort((a, b) => b[1].length - a[1].length);
+    if (!L.length) return "";
+    const all = L.flatMap(([e, l]) => l.map(n => [e, n])), tab = V.rxTab && L.some(([e]) => e === V.rxTab) ? V.rxTab : "*";
+    const rows = all.filter(([e]) => tab === "*" || e === tab).sort((a, b) => (a[1] === p) - (b[1] === p) || a[1].localeCompare(b[1], "fr"));
+    return `<div class="ch-sheet ch-bs" data-ch="closeSheet"><div class="ch-bs-in" data-stop="1"><div class="ch-grab" data-bsgrab></div>
+      <div class="ch-rxs-h"><b>Réactions</b><button type="button" class="ch-ib sq" data-ch="closeSheet" aria-label="Fermer">✕</button></div>
+      <div class="ch-rxs-t">${[["*", `Tous ${all.length}`], ...L.map(([e, l]) => [e, `${emoHTML(e)} ${l.length}`])].map(([k, l]) => `<button type="button" data-ch="rxTab" data-t="${esc(k)}" aria-pressed="${k === tab}">${l}</button>`).join("")}</div>
+      <div class="ch-rxs-l">${rows.map(([e, n]) => `<div class="ch-rxs-r">${av(n)}<b>${n === p ? "Toi" : esc(n)}</b>${n === p ? `<button type="button" class="ch-rxs-me" data-ch="react" data-id="${m.id}" data-e="${esc(e)}">${emoHTML(e)}<small>Retirer</small></button>` : `<span class="e">${emoHTML(e)}</span>`}</div>`).join("")}</div>
     </div></div>`;
   }
   function muteRow(id) {
@@ -21077,7 +21132,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const fScroll = $("ch-feed") ? $("ch-feed").scrollTop : null, sheetIn = box.querySelector(".ch-sheet-in"), sScroll = sheetIn ? sheetIn.scrollTop : 0;
     const r = V.room && R(V.room);
     if (V.room && !r) V.room = null;
-    box.innerHTML = `<div class="ch-in${V.room ? " wp-" + wp() : ""}" role="dialog" aria-modal="true" aria-label="Le Vestiaire">${V.room ? roomHTML() : V.view === "settings" ? settingsHTML() : V.view === "pick" ? pickHTML() : listHTML()}${V.room && V.sheet ? sheetHTML() : ""}${V.form ? formHTML() : ""}</div>`;
+    box.innerHTML = `<div class="ch-in${V.room ? " wp-" + wp() : ""}" role="dialog" aria-modal="true" aria-label="Le Vestiaire">${V.room ? roomHTML() : V.view === "settings" ? settingsHTML() : V.view === "pick" ? pickHTML() : listHTML()}${V.room && V.sheet || V.rxs ? sheetHTML() : ""}${V.form ? formHTML() : ""}</div>`;
     if (V.room) { renderFeed(fScroll == null); if (fScroll != null) { const f = $("ch-feed"); if (f && !V.stick) f.scrollTop = fScroll; } V.stick = false; }
     const si = box.querySelector(".ch-sheet-in"); if (si && sScroll) si.scrollTop = sScroll;
     if (fid) { const el = $(fid); if (el) { el.focus(); try { el.setSelectionRange(caret, caret); } catch (e) {} } }
@@ -21113,7 +21168,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   }
   function openChat(rid) {
     if (!enabled()) return;
-    V.open = true; V.form = null; V.sheet = null; V.drop = false;
+    V.open = true; V.form = null; V.sheet = null; V.rxs = null; V.drop = false;
     if (!V.lockY && V.lockY !== 0) { V.lockY = scrollY; const b = document.body.style; b.position = "fixed"; b.top = -V.lockY + "px"; b.left = "0"; b.right = "0"; b.width = "100%"; }
     box.hidden = false; document.documentElement.classList.add("ch-lock"); box.classList.add("fab-win"); box.classList.remove("win-in"); void box.offsetWidth; box.classList.add("win-in"); clearTimeout(V.winT); V.winT = setTimeout(() => box.classList.remove("win-in"), 420); // l'effet d'ouverture ne joue qu'une fois (les écrans du Vestiaire sont redessinés en naviguant)
    
@@ -21134,6 +21189,27 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   if (vv) { vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV); }
   box.addEventListener("touchmove", e => { if (e.target === box) e.preventDefault(); }, { passive: false }); // voile autour de la fenêtre
   box.addEventListener("wheel", e => { if (e.target === box) e.preventDefault(); }, { passive: false });
+  // menu d'un message : appui long (½ s) sur la bulle ; à la souris, clic droit ou « ⋯ » au survol
+  { let lpT = null, lpX = 0, lpY = 0, lpB = null, lpDone = 0;
+    const lpCancel = () => { clearTimeout(lpT); lpT = null; if (lpB) lpB.classList.remove("ch-press"); lpB = null; };
+    box.addEventListener("pointerdown", e => {
+      const b = e.target.closest(".ch-bub[data-ch='sheet']"); if (!b || e.button === 2 || V.selMode || e.target.closest(".ch-quote, .ch-img, a, button, input")) return;
+      lpCancel(); lpB = b; lpX = e.clientX; lpY = e.clientY; b.classList.add("ch-press");
+      lpT = setTimeout(() => { const id = b.dataset.id; lpCancel(); lpDone = Date.now(); if (navigator.vibrate) navigator.vibrate(12); openSheet(id); }, 480);
+    });
+    box.addEventListener("pointermove", e => { if (lpT && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) lpCancel(); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, lpCancel));
+    box.addEventListener("scroll", lpCancel, true);
+    box.addEventListener("contextmenu", e => { const b = e.target.closest(".ch-bub[data-ch='sheet']"); if (!b || V.selMode) return; e.preventDefault(); lpCancel(); if (Date.now() - lpDone > 600) openSheet(b.dataset.id); });
+    // le toucher qui suit l'appui long ne doit rien déclencher d'autre
+    box.addEventListener("click", e => { if (Date.now() - lpDone < 600 && e.target.closest(".ch-bub")) { e.stopPropagation(); e.preventDefault(); } }, true);
+    // feuille du bas : la tirer vers le bas la ferme
+    let gY = null, gEl = null;
+    box.addEventListener("pointerdown", e => { const g = e.target.closest("[data-bsgrab], .ch-bs-q, .ch-rxs-h"); if (!g || e.target.closest("button")) return; gEl = g.closest(".ch-bs-in"); gY = e.clientY; gEl.style.transition = "none"; });
+    box.addEventListener("pointermove", e => { if (gY == null || !gEl) return; gEl.style.transform = `translateY(${Math.max(0, e.clientY - gY)}px)`; });
+    const gEnd = e => { if (gY == null || !gEl) return; const d = (e.clientY || gY) - gY, el = gEl; gY = null; gEl = null; el.style.transition = ""; if (d > 90) { V.sheet = null; V.rxs = null; V.emoMore = null; render(); } else el.style.transform = ""; };
+    box.addEventListener("pointerup", gEnd); box.addEventListener("pointercancel", gEnd);
+  }
   box.addEventListener("focusin", e => { if (e.target.id === "ch-tx" && V.emo) { V.emo = null; const c = box.querySelector(".ch-emop"); if (c) c.remove(); const b = box.querySelector(".ch-emob"); if (b) { b.classList.remove("on"); b.innerHTML = IC.smile; b.setAttribute("aria-expanded", "false"); } } if (e.target.id === "ch-tx") setTimeout(fitVV, 60); setTimeout(fitVV, 350); });
   function hide() { document.documentElement.classList.remove("ch-kb");
     if (V.lockY != null) { const y = V.lockY, b = document.body.style; V.lockY = null; b.position = b.top = b.left = b.right = b.width = ""; window._chFabQuiet = Date.now(); scrollTo(0, y); requestAnimationFrame(() => { scrollTo(0, y); setTimeout(() => { window._chFabQuiet = Date.now(); scrollTo(0, y); }, 60); }); } if (V.room) stopTyping(); watchTyping(null); box.style.top = ""; box.style.height = ""; box.style.bottom = ""; V.open = false; V.room = null; V.view = null; V.form = null; V.sheet = null; V.drop = false; V.plus = false; V.q = ""; box.hidden = true; box.innerHTML = ""; document.documentElement.classList.remove("ch-lock"); renderBtn(); }
@@ -21147,7 +21223,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   });
   function enterRoom(id) {
     if (V.room && V.room !== id) markRead(V.room);
-    V.room = id; V.view = null; V.seen[id] = lastRead(id); V.reply = null; V.sugg = null; V.drop = false; V.sheet = null; V.confirmDel = null; V.plus = false;
+    V.room = id; V.view = null; V.seen[id] = lastRead(id); V.reply = null; V.sugg = null; V.drop = false; V.sheet = null; V.rxs = null; V.confirmDel = null; V.plus = false;
     push2(); if (isDM(id)) syncMsgs(); watchTyping(id);
     render(); renderFeed(true); markRead(id);
     if (!("ontouchstart" in window)) $("ch-tx")?.focus();
@@ -21263,7 +21339,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   }
   function flash(idv) { const el = box.querySelector(`.ch-msg[data-id="${CSS.escape(idv)}"], .ch-sys[data-id="${CSS.escape(idv)}"]`); if (!el) { toast("Message trop ancien pour être affiché."); return; } el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
   function openForm(mode) {
-    V.drop = false; V.sheet = null;
+    V.drop = false; V.sheet = null; V.rxs = null;
     const r = R(V.room);
     if (mode === "edit" && r && r.gen) V.form = { mode: "gen" };
     else V.form = mode === "new" ? { mode, emo: "💬", name: "", members: new Set([me()]) } : { mode, id: r.id, emo: r.emo || "💬", name: r.name, members: new Set(Object.keys(r.members || {})), members0: new Set(Object.keys(r.members || {})) };
@@ -21347,8 +21423,11 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     }
     if (a === "vote") { closeChat(); document.querySelector('.main-tab[data-tab="vote"]')?.click(); return; }
     if (!r) return;
-    if (a === "sheet") { if (e.target.closest(".ch-quote") || e.target.closest(".mention")) return; V.sheet = t.dataset.id; V.confirmDel = null; V.emoMore = null; return render(); }
-    if (a === "closeSheet") { V.sheet = null; V.emoMore = null; return render(); }
+    if (a === "sheet") return; // le menu s'ouvre par un appui long (ou « ⋯ » / clic droit à la souris)
+    if (a === "sheetBtn") return openSheet(t.dataset.id);
+    if (a === "rxs") { V.rxs = t.dataset.id; V.rxTab = t.dataset.e || "*"; V.sheet = null; return render(); }
+    if (a === "rxTab") { V.rxTab = t.dataset.t; return render(); }
+    if (a === "closeSheet") { V.sheet = null; V.rxs = null; V.emoMore = null; return render(); }
     if (a === "react") return doReact(t.dataset.id, t.dataset.e);
     if (a === "emoMore") { V.emoMore = t.dataset.id; render(); setTimeout(() => $("ch-emoin")?.focus(), 50); return; }
     if (a === "emoLess") { V.emoMore = null; return render(); }
@@ -21400,7 +21479,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   function doReact(mid, e) {
     const r = R(V.room), p = me(), m = r && (msgs[r.id] || []).find(x => x.id === mid); if (!m || !e) return;
     const has = !!(m.reacts && m.reacts[e] && m.reacts[e][p]);
-    V.sheet = null; V.emoMore = null; render();
+    V.sheet = null; V.rxs = null; V.emoMore = null; render();
     _db.ref(`${mP(r.id)}/${m.id}/reacts/${e}/${p}`).set(has ? null : true).catch(() => toast("Réaction non enregistrée."));
   }
   box.addEventListener("input", e => {
