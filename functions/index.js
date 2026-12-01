@@ -14,6 +14,7 @@ const { setGlobalOptions, logger } = require("firebase-functions/v2");
 const { defineSecret } = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const webpush = require("web-push");
+const crypto = require("crypto");
 
 admin.initializeApp();
 const VAPID_PRIVATE_KEY = defineSecret("VAPID_PRIVATE_KEY");
@@ -32,9 +33,18 @@ const getter = db => async p => (await db.child(p).get()).val();
 const mentionRe = name => new RegExp("@" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\wÀ-ÿ])");
 const tousRe = /@tous(?![\wÀ-ÿ])/i;
 
+// La clé est enregistrée au format PEM (celui du script Python de l'Action) : web-push veut la clé brute (32 octets, base64url).
+let rawKey = null;
+function vapidKey() {
+  if (rawKey) return rawKey;
+  const k = String(VAPID_PRIVATE_KEY.value() || "").trim().replace(/\\n/g, "\n");
+  rawKey = k.includes("BEGIN") ? crypto.createPrivateKey(k).export({ format: "jwk" }).d : k;
+  return rawKey;
+}
+
 /** Envoie à tous les appareils d'un joueur. Renvoie true si au moins un envoi a réussi. */
 async function send(db, player, subsOfPlayer, payload) {
-  webpush.setVapidDetails("https://mootygraphie.github.io", VAPID_PUBLIC, VAPID_PRIVATE_KEY.value());
+  webpush.setVapidDetails("https://mootygraphie.github.io", VAPID_PUBLIC, vapidKey());
   let ok = false;
   await Promise.all(Object.entries(subsOfPlayer || {}).map(async ([sid, s]) => {
     if (!s || !s.endpoint || !s.keys) return;
@@ -143,6 +153,10 @@ exports.test = onValueWritten(opts("pushTest/{p}"), async ev => {
   if (!t || t.done) return;
   const subsP = await get(`pushSubs/${p}`);
   const n = Object.keys(subsP || {}).length;
-  const ok = n ? await send(db, p, subsP, { title: "✅ Test réussi", body: "Tes notifications Happy Monday fonctionnent sur cet appareil.", url: "./", tag: `test-${t.at}` }) : false;
-  await ev.data.after.ref.set({ at: t.at || 0, done: Date.now(), sent: ok ? n : 0 });
+  try {
+    const ok = n ? await send(db, p, subsP, { title: "✅ Test réussi", body: "Tes notifications Happy Monday fonctionnent sur cet appareil.", url: "./", tag: `test-${t.at}` }) : false;
+    await ev.data.after.ref.set({ at: t.at || 0, done: Date.now(), sent: ok ? n : 0, via: "functions" });
+  } catch (e) { // la cause reste lisible dans la base (pushTest/{joueur}/err) pour le diagnostic
+    await ev.data.after.ref.set({ at: t.at || 0, done: Date.now(), sent: 0, via: "functions", err: String(e && e.message || e).slice(0, 200) });
+  }
 });
