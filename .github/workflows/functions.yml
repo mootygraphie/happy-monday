@@ -136,6 +136,18 @@ jobs:
               print("pushTest :", json.dumps(g("pushTest"), ensure_ascii=False))
               for p, d in sorted((g("pushSubs") or {}).items()):
                   print(p, {k: {"ok": v.get("ok"), "err": v.get("err")} for k, v in (d or {}).items() if isinstance(v, dict)})
+              # journal des fonctions Wallet (dernière heure) : erreurs et avertissements
+              print("compte de service :", cred.service_account_email)
+              print("walletPasses :", json.dumps(g("walletPasses"), ensure_ascii=False))
+              lc = service_account.Credentials.from_service_account_file(os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=["https://www.googleapis.com/auth/cloud-platform"]); lc.refresh(Request())
+              import datetime
+              since = (datetime.datetime.utcnow() - datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+              flt = f'resource.type="cloud_run_revision" AND resource.labels.service_name=~"^wallet" AND severity>=WARNING AND timestamp>="{since}"'
+              r = requests.post("https://logging.googleapis.com/v2/entries:list", headers={"Authorization": f"Bearer {lc.token}"},
+                  json={"resourceNames": ["projects/happy-monday-a2404"], "filter": flt, "orderBy": "timestamp desc", "pageSize": 30}, timeout=30)
+              print("journal Wallet :", r.status_code)
+              for e in (r.json().get("entries") or []):
+                  print(e.get("timestamp"), e.get("resource", {}).get("labels", {}).get("service_name"), e.get("severity"), (e.get("textPayload") or json.dumps(e.get("jsonPayload"), ensure_ascii=False))[:700])
           else:
               key = "pushScheduled" if rel.endswith("planif") else "pushFunctions"
               v = rel.startswith("activer")
