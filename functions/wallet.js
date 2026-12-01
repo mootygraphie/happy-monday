@@ -55,7 +55,7 @@ let TOK = null;
 async function token() {
   if (TOK && TOK.exp > Date.now() + 60000) return TOK.t;
   const k = sa(), now = Math.floor(Date.now() / 1000);
-  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+  const r = await fetch("https://oauth2.googleapis.com/token", { signal: AbortSignal.timeout(15000), method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt({ iss: k.client_email, scope: "https://www.googleapis.com/auth/wallet_object.issuer", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }, k.private_key) }) });
   const j = await r.json(); if (!j.access_token) throw new Error("jeton Wallet : " + JSON.stringify(j).slice(0, 200));
@@ -107,7 +107,11 @@ exports.walletPass = onCall({ region: "europe-west1", maxInstances: 3, memory: "
   catch (e) { // toute erreur est notée dans walletLog/_dernier (lu par le diagnostic)
     try { await rootDb().child("walletLog/_dernier").set({ at: Date.now(), ms: Date.now() - t0, code: e.code || "", err: String(e.stack || e.message || e).slice(0, 1500) }); } catch (x) {}
     if (e instanceof HttpsError) throw e;
-    throw new HttpsError("unavailable", "Google Wallet ne répond pas pour l'instant : réessaie plus tard.");
+    // super admin : la réponse exacte de Google est ajoutée au message, pour la corriger
+    let why = "";
+    try { const pl = req.auth && (await rootDb().child(`users/${req.auth.uid}/player`).get()).val();
+      if (pl && (await rootDb().child(`config/superAdmins/${pl}`).get()).val() === true) why = " [" + String(e.message || e).slice(0, 400) + "]"; } catch (x) {}
+    throw new HttpsError("unavailable", "Google Wallet ne répond pas pour l'instant : réessaie plus tard." + why);
   }
 });
 async function walletPassRun(req) {
@@ -123,9 +127,7 @@ async function walletPassRun(req) {
   if (!c) throw new HttpsError("failed-precondition", "Ta carte n'est pas encore prête : joue une soirée d'abord.");
   let id;
   try { id = await upsert(p, c, season); }
-  catch (e) { logger.error("walletPass", p, e.message);
-    try { await db.child(`walletLog/${p}`).set({ at: Date.now(), err: String(e.message || e).slice(0, 900) }); } catch (x) {} // lu par le diagnostic
-    throw new HttpsError("unavailable", "Google Wallet ne répond pas pour l'instant : réessaie plus tard."); }
+  catch (e) { logger.error("walletPass", p, e.message); throw e; }
   const now = Date.now(), first = !(await db.child(`eggs/${p}/papiers`).get()).exists();
   await db.update({ [`walletCards/${p}`]: { ...c, season, v: verOf(c), at: now }, [`walletPasses/${p}`]: { id, at: now }, ...(first ? { [`eggs/${p}/papiers`]: now } : {}) });
   const k = sa();
