@@ -114,7 +114,9 @@ exports.walletPass = onCall({ region: "europe-west1", maxInstances: 3, memory: "
   if (!c) throw new HttpsError("failed-precondition", "Ta carte n'est pas encore prête : joue une soirée d'abord.");
   let id;
   try { id = await upsert(p, c, season); }
-  catch (e) { logger.error("walletPass", p, e.message); throw new HttpsError("unavailable", "Google Wallet ne répond pas pour l'instant : réessaie plus tard."); }
+  catch (e) { logger.error("walletPass", p, e.message);
+    try { await db.child(`walletLog/${p}`).set({ at: Date.now(), err: String(e.message || e).slice(0, 900) }); } catch (x) {} // lu par le diagnostic
+    throw new HttpsError("unavailable", "Google Wallet ne répond pas pour l'instant : réessaie plus tard."); }
   const now = Date.now(), first = !(await db.child(`eggs/${p}/papiers`).get()).exists();
   await db.update({ [`walletCards/${p}`]: { ...c, season, v: verOf(c), at: now }, [`walletPasses/${p}`]: { id, at: now }, ...(first ? { [`eggs/${p}/papiers`]: now } : {}) });
   const k = sa();
