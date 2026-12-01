@@ -154,7 +154,7 @@ def main(fast=False):
 
     stats = {"envoyées": 0, "échecs": 0, "abonnements expirés": 0}
 
-    def send(player, title, body, url, tag):
+    def send(player, title, body, url, tag, quiet=False):
         """Renvoie True si c'est « réglé » (au moins un envoi réussi, ou plus aucun abonnement valide)."""
         ok = False
         items = list((subs.get(player) or {}).items())
@@ -166,7 +166,7 @@ def main(fast=False):
                 continue
             try:
                 webpush(subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]},
-                        data=json.dumps({"title": title, "body": body, "url": url, "tag": tag}),
+                        data=json.dumps({"title": title, "body": body, "url": url, "tag": tag, "quiet": quiet}),
                         vapid_private_key=keyfile, vapid_claims={"sub": VAPID_SUB}, ttl=6 * 3600)
                 stats["envoyées"] += 1
                 ok = True
@@ -553,8 +553,12 @@ def chat_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True, prefs
         msgs = fetch(f"{DB}/chat/msgs/{rid}.json?orderBy=%22$key%22&limitToLast=30") or {}
         L = sorted(((k, m) for k, m in msgs.items() if isinstance(m, dict)), key=lambda x: x[0])
         for p in members:
-            since = max(window, (done.get(p) or {}).get(rid) or 0, (reads.get(p) or {}).get(rid) or 0, (reads.get(p) or {}).get("_init") or 0)
-            new = [m for _, m in L if (m.get("at") or 0) > since and m.get("by") != p and m.get("sys") not in ("open", "club")]
+            read = max(window, (reads.get(p) or {}).get(rid) or 0, (reads.get(p) or {}).get("_init") or 0)
+            last_push = (done.get(p) or {}).get(rid) or 0
+            since = max(read, last_push)
+            keep = lambda m: m.get("by") != p and m.get("sys") not in ("open", "club")
+            new = [m for _, m in L if (m.get("at") or 0) > since and keep(m)]
+            unread = [m for _, m in L if (m.get("at") or 0) > read and keep(m)]  # tout ce qui n'est pas lu : cumulé dans la même notification
             if not new:
                 continue
             top = max(m.get("at") or 0 for m in new)
@@ -566,7 +570,9 @@ def chat_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True, prefs
                 mark_val(f"pushSent/chat/{p}/{rid}", top)
                 continue
             last = ment[-1] if ment else tous[-1] if tous else new[-1]
-            line = (last.get("text") or "") if last.get("sys") else f"{last.get('by')} : {last.get('text') or ''}"
+            fmt = lambda m: (m.get("text") or "") if m.get("sys") else f"{m.get('by')} : {m.get('text') or ''}"
+            # une seule notification par salon (même étiquette) qui se remplace : compteur de non-lus et derniers messages
+            line = fmt(last) if (ment or tous) else "\n".join(fmt(m)[:80] for m in unread[-3:])
             if ment and ment[-1].get("sys") == "bday":
                 title = "🎂 Joyeux anniversaire !"
             elif ment:
@@ -574,9 +580,11 @@ def chat_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True, prefs
             elif tous:
                 title = f"📣 {tous[-1].get('by')} → tous · {name}"
             else:
-                title = f"💬 {name}" + (f" · {len(new)} nouveaux messages" if len(new) > 1 else "")
-            print("Vestiaire :", p, rid, len(new), "mention" if ment else "")
-            if send(p, title[:60], line[:180], f"./?n=chat&r={rid}", f"chat-{rid}"):
+                title = f"💬 {name}" + (f" · {len(unread)} nouveaux messages" if len(unread) > 1 else "")
+            # sans mention, pas de nouvelle sonnerie si la notification précédente du salon date de moins de 10 min et n'est pas lue
+            quiet = not ment and not tous and last_push > read and now_ms - last_push < 10 * 60 * 1000
+            print("Vestiaire :", p, rid, len(new), "/", len(unread), "non lus", "mention" if ment else "", "discret" if quiet else "")
+            if send(p, title[:60], line[:240], f"./?n=chat&r={rid}", f"chat-{rid}", quiet):
                 mark_val(f"pushSent/chat/{p}/{rid}", top)
 
 
@@ -603,9 +611,13 @@ def dm_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True):
                 continue
             top = max(m.get("at") or 0 for m in new)
             who = new[-1].get("by") or c.get("with") or "?"
-            title = f"💬 {who}" + (f" · {len(new)} messages" if len(new) > 1 else "")
-            print("Messagerie :", p, "←", who, len(new))
-            if send(p, title[:60], (new[-1].get("text") or "")[:180], f"./?n=chat&r={quote('dm:' + k)}", f"dm-{k}"):
+            read = max(window, (reads.get(p) or {}).get("dm:" + k) or 0)
+            unread = [m for _, m in sorted(msgs.items()) if isinstance(m, dict) and (m.get("at") or 0) > read and m.get("by") != p]
+            last_push = (done.get(p) or {}).get(k) or 0
+            title = f"💬 {who}" + (f" · {len(unread)} messages" if len(unread) > 1 else "")
+            quiet = last_push > read and now_ms - last_push < 10 * 60 * 1000
+            print("Messagerie :", p, "←", who, len(new), "/", len(unread), "discret" if quiet else "")
+            if send(p, title[:60], "\n".join((m.get("text") or "")[:80] for m in unread[-3:])[:240], f"./?n=chat&r={quote('dm:' + k)}", f"dm-{k}", quiet):
                 mark_val(f"pushSent/dm/{p}/{k}", top)
 
 

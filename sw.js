@@ -13,6 +13,8 @@ self.addEventListener("push", e => {
     icon: "icons/icon-192.png",
     badge: "icons/favicon-64.png",
     tag: d.tag || undefined,
+    // même étiquette (un salon du Vestiaire) : la notification est remplacée ; elle sonne de nouveau sauf si « quiet »
+    renotify: !!d.tag && !d.quiet,
     data: { url: d.url || "./" },
   })));
 });
