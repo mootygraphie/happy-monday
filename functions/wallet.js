@@ -125,11 +125,13 @@ async function walletPassRun(req) {
   // la version publiée par les super admins fait foi ; sinon celle calculée par l'appli du joueur
   const pub = clean((await db.child(`vgCardInfo/${season}/${p}`).get()).val()), c = pub || clean(d.card);
   if (!c) throw new HttpsError("failed-precondition", "Ta carte n'est pas encore prête : joue une soirée d'abord.");
+  // données enregistrées AVANT la création du passe : Google télécharge les images (walletImg) pendant la création
+  await db.child(`walletCards/${p}`).set({ ...c, season, v: verOf(c), at: Date.now() });
   let id;
   try { id = await upsert(p, c, season); }
   catch (e) { logger.error("walletPass", p, e.message); throw e; }
   const now = Date.now(), first = !(await db.child(`eggs/${p}/papiers`).get()).exists();
-  await db.update({ [`walletCards/${p}`]: { ...c, season, v: verOf(c), at: now }, [`walletPasses/${p}`]: { id, at: now }, ...(first ? { [`eggs/${p}/papiers`]: now } : {}) });
+  await db.update({ [`walletPasses/${p}`]: { id, at: now }, ...(first ? { [`eggs/${p}/papiers`]: now } : {}) });
   const k = sa();
   const url = "https://pay.google.com/gp/v/save/" + jwt({ iss: k.client_email, aud: "google", typ: "savetowallet", iat: Math.floor(now / 1000),
     origins: ["https://mootygraphie.github.io"], payload: { genericObjects: [{ id }] } }, k.private_key);
@@ -144,7 +146,7 @@ exports.walletSync = onValueWritten({ ref: "/vgCardInfo/{season}/{player}", inst
   if (!(await db.child(`walletPasses/${player}`).get()).exists()) return;
   const cur = (await db.child(`walletCards/${player}`).get()).val();
   if (cur && cur.v === verOf(c) && cur.season === season) return;
-  try { await upsert(player, c, season); await db.child(`walletCards/${player}`).set({ ...c, season, v: verOf(c), at: Date.now() }); logger.info("passe Wallet mis à jour", player); }
+  try { await db.child(`walletCards/${player}`).set({ ...c, season, v: verOf(c), at: Date.now() }); await upsert(player, c, season); logger.info("passe Wallet mis à jour", player); }
   catch (e) { logger.error("walletSync", player, e.message); }
 });
 
