@@ -26,6 +26,7 @@ const CLASS_ID = () => `${ISSUER}.hmft_joueur_v1`;
 const objId = p => `${ISSUER}.p_${crypto.createHash("sha1").update(p).digest("hex").slice(0, 20)}`;
 const rootDb = () => (process.env.FUNCTIONS_EMULATOR === "true" ? admin.database() : admin.app().database(DB_URL)).ref();
 
+const CLUB = "Happy Monday Football Team";
 // Couleurs des raretés (mêmes que l'album)
 const RAR = {
   L: { n: "Légendaire", bg: "#3a2c06", acc: "#f5c842", fr: ["#9c6d05", "#ffe680", "#f5c842", "#fffbe6", "#d9a521", "#9c6d05"] },
@@ -70,8 +71,10 @@ const lv = v => ({ defaultValue: { language: "fr", value: v } });
 // ── Classe commune : rareté sous le prénom sur la carte ; dans le détail, la vignette d'abord
 async function ensureClass() {
   const id = CLASS_ID(), g = await api("GET", `/genericClass/${id}`);
-  if (g.status === 200) return;
-  const base = { id, issuerName: "Happy Monday Futsal Team" };
+  if (g.status === 200) { // classe existante : nom du club mis à jour si besoin
+    if (g.body && g.body.issuerName !== CLUB) await api("PATCH", `/genericClass/${id}`, { issuerName: CLUB });
+    return; }
+  const base = { id, issuerName: CLUB };
   const tpl = { classTemplateInfo: {
     cardTemplateOverride: { cardRowTemplateInfos: [{ oneItem: { item: { firstValue: { fields: [{ fieldPath: "object.textModulesData['rar']" }] } } } }] },
     detailsTemplateOverride: { detailsItemInfos: [{ item: { firstValue: { fields: [{ fieldPath: "object.imageModulesData['vig']" }] } } }] } } };
@@ -83,8 +86,8 @@ async function ensureClass() {
 function objectOf(p, c, season) {
   const R = RAR[c.r], v = verOf(c), q = `p=${encodeURIComponent(p)}&v=${v}`;
   return { id: objId(p), classId: CLASS_ID(), state: "ACTIVE",
-    logo: { sourceUri: { uri: SITE + "icons/icon-192.png" }, contentDescription: lv("Happy Monday Futsal Team") },
-    cardTitle: lv("Happy Monday Futsal Team"),
+    logo: { sourceUri: { uri: SITE + "icons/icon-192.png" }, contentDescription: lv(CLUB) },
+    cardTitle: lv(CLUB),
     header: lv(p),
     hexBackgroundColor: R.bg,
     textModulesData: [{ id: "rar", header: `Saison ${season}`, body: `★ ${R.n}` }],
