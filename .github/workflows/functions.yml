@@ -39,6 +39,22 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: API nécessaires au déploiement (Cloud Billing)
+        run: |
+          pip install -q "google-auth>=2.29,<3" requests
+          python - <<'PY'
+          import os, time, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          cred = service_account.Credentials.from_service_account_file(os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=["https://www.googleapis.com/auth/cloud-platform"])
+          cred.refresh(Request()); h = {"Authorization": f"Bearer {cred.token}"}
+          base = "https://serviceusage.googleapis.com/v1/projects/happy-monday-a2404/services/cloudbilling.googleapis.com"
+          st = requests.get(base, headers=h, timeout=20).json().get("state")
+          print("cloudbilling :", st)
+          if st != "ENABLED":
+              r = requests.post(base + ":enable", headers=h, timeout=60); print(r.status_code, r.text[:300]); r.raise_for_status()
+              time.sleep(60)  # le temps que l'activation se propage
+          PY
       - name: Clé d'envoi dans Secret Manager (seulement si elle a changé)
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
