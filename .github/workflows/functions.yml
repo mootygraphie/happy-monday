@@ -1,22 +1,25 @@
-# Déploie les Cloud Functions (functions/) : notifications instantanées du Vestiaire, de la Messagerie,
-# des messages des super admins et des tests. Lancé quand functions/ change sur main, ou à la main.
-# Compte de service : secret FIREBASE_SA. Clé d'envoi : secret VAPID_PRIVATE_KEY (copiée dans Secret Manager).
-# À la main, « activer » met config/pushFunctions à true (les fonctions prennent le relais de l'Action « push ») ;
-# « désactiver » le remet à false (retour immédiat à l'Action, sans redéployer).
+# Déploie les Cloud Functions :
+#   functions/     (Node.js) : notifications instantanées du Vestiaire, de la Messagerie, des messages des super admins, des tests
+#   functions-py/  (Python)  : notifications programmées, toutes les 5 min (même script que l'Action « push », send_push.py)
+# Lancé quand ces dossiers (ou send_push.py) changent sur main, ou à la main.
+# Compte de service : secret FIREBASE_SA. Clé d'envoi : secret VAPID_PRIVATE_KEY. Les deux sont copiés dans Secret Manager.
+# Relais (à la main) : « activer » / « desactiver » = instantanées (config/pushFunctions),
+# « activer-planif » / « desactiver-planif » = programmées (config/pushScheduled). Retour à l'Action en un clic, sans redéployer.
+# « diagnostic » : lecture seule des derniers tests et de l'état des abonnements, sans déployer.
 name: Cloud Functions
 
 on:
   push:
     branches: [main]
-    paths: ["functions/**", "firebase.json"]
+    paths: ["functions/**", "functions-py/**", "firebase.json", ".github/scripts/send_push.py"]
   workflow_dispatch:
     inputs:
       relais:
-        description: "Après le déploiement : activer (les fonctions envoient), désactiver (retour à l'Action push) ou rien"
+        description: "Après le déploiement"
         required: false
         default: "rien"
         type: choice
-        options: ["rien", "activer", "desactiver"]
+        options: ["rien", "activer", "desactiver", "activer-planif", "desactiver-planif", "diagnostic"]
 
 concurrency:
   group: functions
@@ -25,56 +28,75 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      DEPLOY: ${{ github.event.inputs.relais != 'diagnostic' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci
-        working-directory: functions
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Identifiants du compte de service
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
         run: |
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
-      - name: API nécessaires au déploiement (Cloud Billing)
-        run: |
           pip install -q "google-auth>=2.29,<3" requests
+      - name: Dépendances (Node.js et Python)
+        if: env.DEPLOY == 'true'
+        run: |
+          (cd functions && npm ci)
+          cp .github/scripts/send_push.py functions-py/send_push.py
+          python -m venv functions-py/venv
+          functions-py/venv/bin/pip install -q -r functions-py/requirements.txt
+      - name: API nécessaires au déploiement (Cloud Billing, Cloud Scheduler)
+        if: env.DEPLOY == 'true'
+        run: |
           python - <<'PY'
           import os, time, requests
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
           cred = service_account.Credentials.from_service_account_file(os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=["https://www.googleapis.com/auth/cloud-platform"])
           cred.refresh(Request()); h = {"Authorization": f"Bearer {cred.token}"}
-          base = "https://serviceusage.googleapis.com/v1/projects/happy-monday-a2404/services/cloudbilling.googleapis.com"
-          st = requests.get(base, headers=h, timeout=20).json().get("state")
-          print("cloudbilling :", st)
-          if st != "ENABLED":
-              r = requests.post(base + ":enable", headers=h, timeout=60); print(r.status_code, r.text[:300]); r.raise_for_status()
+          wait = False
+          for api in ("cloudbilling.googleapis.com", "cloudscheduler.googleapis.com"):
+              base = f"https://serviceusage.googleapis.com/v1/projects/happy-monday-a2404/services/{api}"
+              st = requests.get(base, headers=h, timeout=20).json().get("state")
+              print(api, ":", st)
+              if st != "ENABLED":
+                  r = requests.post(base + ":enable", headers=h, timeout=60); print(r.status_code, r.text[:300]); r.raise_for_status(); wait = True
+          if wait:
               time.sleep(60)  # le temps que l'activation se propage
           PY
-      - name: Clé d'envoi dans Secret Manager (seulement si elle a changé)
+      - name: Secrets dans Secret Manager (seulement s'ils ont changé)
+        if: env.DEPLOY == 'true'
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
         run: |
+          put() {
+            CUR=$(npx -y firebase-tools@13.29.1 functions:secrets:access "$1" --project happy-monday-a2404 2>/dev/null || true)
+            if [ "$CUR" != "$(cat "$2")" ]; then
+              npx -y firebase-tools@13.29.1 functions:secrets:set "$1" --data-file "$2" --project happy-monday-a2404 --force
+            else
+              echo "$1 déjà à jour."
+            fi
+          }
           printf '%s' "$VAPID_PRIVATE_KEY" > "$RUNNER_TEMP/vapid.txt"
-          CUR=$(npx -y firebase-tools@13.29.1 functions:secrets:access VAPID_PRIVATE_KEY --project happy-monday-a2404 2>/dev/null || true)
-          if [ "$CUR" != "$VAPID_PRIVATE_KEY" ]; then
-            npx -y firebase-tools@13.29.1 functions:secrets:set VAPID_PRIVATE_KEY --data-file "$RUNNER_TEMP/vapid.txt" --project happy-monday-a2404 --force
-          else
-            echo "Clé déjà à jour."
-          fi
+          put VAPID_PRIVATE_KEY "$RUNNER_TEMP/vapid.txt"
+          put FIREBASE_SA "$RUNNER_TEMP/sa.json"
           rm -f "$RUNNER_TEMP/vapid.txt"
       - name: Déployer les fonctions
+        if: env.DEPLOY == 'true'
         run: npx -y firebase-tools@13.29.1 deploy --only functions --project happy-monday-a2404 --force --non-interactive
-      - name: Relais (activer / désactiver)
+      - name: Relais ou diagnostic
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.relais != 'rien'
         env:
           RELAIS: ${{ github.event.inputs.relais }}
         run: |
-          pip install -q "google-auth>=2.29,<3" requests
           python - <<'PY'
           import json, os, requests
           from google.oauth2 import service_account
@@ -82,10 +104,19 @@ jobs:
           DB = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app"
           cred = service_account.Credentials.from_service_account_file(os.environ["GOOGLE_APPLICATION_CREDENTIALS"],
               scopes=["https://www.googleapis.com/auth/firebase.database", "https://www.googleapis.com/auth/userinfo.email"])
-          cred.refresh(Request())
-          v = os.environ["RELAIS"] == "activer"
-          r = requests.put(f"{DB}/config/pushFunctions.json", headers={"Authorization": f"Bearer {cred.token}"}, data=json.dumps(v), timeout=20)
-          print("config/pushFunctions =", r.text); r.raise_for_status()
+          cred.refresh(Request()); h = {"Authorization": f"Bearer {cred.token}"}
+          g = lambda p: requests.get(f"{DB}/{p}.json", headers=h, timeout=20).json()
+          rel = os.environ["RELAIS"]
+          if rel == "diagnostic":  # lecture seule
+              print("config/pushFunctions =", g("config/pushFunctions"), "· config/pushScheduled =", g("config/pushScheduled"))
+              print("pushTest :", json.dumps(g("pushTest"), ensure_ascii=False))
+              for p, d in sorted((g("pushSubs") or {}).items()):
+                  print(p, {k: {"ok": v.get("ok"), "err": v.get("err")} for k, v in (d or {}).items() if isinstance(v, dict)})
+          else:
+              key = "pushScheduled" if rel.endswith("planif") else "pushFunctions"
+              v = rel.startswith("activer")
+              r = requests.put(f"{DB}/config/{key}.json", headers=h, data=json.dumps(v), timeout=20)
+              print(f"config/{key} =", r.text); r.raise_for_status()
           PY
       - if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"

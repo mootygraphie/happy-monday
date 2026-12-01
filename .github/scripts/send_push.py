@@ -727,6 +727,16 @@ def watch(seconds):
 
 
 if __name__ == "__main__":
+    # Notifications programmées passées sur Firebase (config/pushScheduled = true) : l'Action ne fait plus rien,
+    # sauf un test demandé à la main (TEST_PLAYER) ou une simulation (DRY_RUN).
+    try:
+        if req("config/pushScheduled") is True and not os.environ.get("TEST_PLAYER", "").strip() and not DRY:
+            print("Notifications programmées envoyées par Firebase (config/pushScheduled) : rien à faire ici.")
+            sys.exit(0)
+    except SystemExit:
+        raise
+    except Exception as e:
+        print("Lecture de config/pushScheduled impossible :", type(e).__name__)
     try:
         main()
     except SystemExit:
