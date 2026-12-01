@@ -4824,18 +4824,26 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #chat { position: fixed; inset: 0; z-index: 2500; background: rgba(0,0,0,.6); display: flex; justify-content: center; overscroll-behavior: contain; }
   /* Vestiaire ouvert depuis la bulle : grande fenêtre, l'appli reste visible (assombrie) derrière */
   #chat.fab-win { padding: calc(64px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  /* la fenêtre s'arrête au-dessus de la bulle (qui sert à fermer) */
+  body.bn-on #chat.fab-win { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); } body:not(.bn-on) #chat.fab-win { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   #chat.fab-win .ch-in { border-radius: 22px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 60px rgba(0,0,0,.6); }
   #chat.fab-win .ch-hdr { padding-top: 10px; }
   #chat.fab-win.win-in .ch-in { animation: chWin .34s cubic-bezier(.2,.9,.25,1.05); transform-origin: calc(100% - 30px) 100%; }
   @keyframes chWin { from { transform: scale(.12); opacity: 0; } }
   html.ch-kb #chat.fab-win { padding: 6px 6px 6px; } /* clavier ouvert : toute la hauteur visible pour écrire */
-  @media (min-width: 760px) { #chat.fab-win { justify-content: flex-end; align-items: flex-end; padding: 80px 24px 24px; } #chat.fab-win .ch-in { max-width: 430px; height: min(720px, 100%); } }
+  @media (min-width: 760px) { #chat.fab-win { justify-content: flex-end; align-items: flex-end; padding: 80px 24px 24px; } body.bn-on #chat.fab-win { padding-bottom: 168px; } body:not(.bn-on) #chat.fab-win { padding-bottom: 96px; } #chat.fab-win .ch-in { max-width: 430px; height: min(720px, 100%); } }
   /* la bulle flottante (remplace le bouton 💬 de l'en-tête) */
   body.ch-on #chat-btn { display: none !important; }
   #ch-fab { position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 1200; width: 60px; height: 60px; transition: transform .3s ease, opacity .3s ease; }
   body:not(.bn-on) #ch-fab { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   #ch-fab[hidden] { display: none; }
   #ch-fab.off { opacity: 0; pointer-events: none; transform: scale(.6); }
+  /* Vestiaire ouvert : la bulle passe au-dessus de la fenêtre et devient ✕ */
+  #ch-fab.x { z-index: 2600; transform: rotate(90deg); } #ch-fab.x.off { transform: rotate(90deg) scale(.6); }
+  #ch-fab.x .bub svg, #ch-fab.x .bd, #ch-fab.x .pill, #ch-fab.x .glow { display: none; }
+  #ch-fab .bub::after { content: "✕"; position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: 26px; color: #fff; background: linear-gradient(#3a3a46, #24242c); box-shadow: 0 8px 18px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.14); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #ch-fab.x .bub::after { opacity: 1; }
+  #chat .ch-top.home h2 { padding-left: 6px; }
   #ch-fab.scr { transform: translateX(34px); opacity: .55; }
   #ch-fab .bub { position: relative; z-index: 2; width: 60px; height: 60px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   #ch-fab .bub svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
@@ -20595,12 +20603,15 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     fab.classList.add("drawer"); clearTimeout(fabT); fabT = setTimeout(() => fab.classList.remove("drawer"), 2000);
   }
   fab.addEventListener("click", e => { const b = e.target.closest("[data-chfab]"); if (!b) return;
+    if (V.open) { fab.classList.remove("x"); closeChat(); return; } // bulle en ✕ : ferme le Vestiaire
     const room = b.dataset.chfab === "pill" && fab.classList.contains("drawer") ? fabRoom : null; fab.classList.remove("drawer"); V.fromFab = true; openChat(room || undefined); });
   // pendant le défilement : à moitié rangée contre le bord et transparente ; le tiroir se referme
   addEventListener("scroll", () => { if (fab.hidden || Date.now() - (window._chFabQuiet || 0) < 400) return; fab.classList.add("scr"); fab.classList.remove("drawer"); clearTimeout(fabScrT); fabScrT = setTimeout(() => fab.classList.remove("scr"), 500); }, { passive: true });
   // écrans où la bulle gêne : Saisie, ouverture d'un booster, fenêtres plein écran
   setInterval(() => { const act = id => document.getElementById(id)?.classList.contains("active"), H = document.documentElement.classList;
-    const off = V.open || act("panel-saisie") || H.contains("bn-lock") || H.contains("ch-lock") || !!document.querySelector("#panel-vignettes .pack.open, #panel-vignettes > .wo, #panel-vignettes > .pz, #hm-tro, .cr-vpop, #bmenu.open, #player-panel.open, #vg-modal:not([hidden]), .ch-cf");
+    // Vestiaire ouvert : la bulle reste au-dessus de la fenêtre, en ✕, pour le refermer (cachée seulement clavier ouvert ou confirmation)
+    fab.classList.toggle("x", !!V.open);
+    const off = V.open ? (H.contains("ch-kb") || !!document.querySelector(".ch-cf")) : act("panel-saisie") || H.contains("bn-lock") || H.contains("ch-lock") || !!document.querySelector("#panel-vignettes .pack.open, #panel-vignettes > .wo, #panel-vignettes > .pz, #hm-tro, .cr-vpop, #bmenu.open, #player-panel.open, #vg-modal:not([hidden]), .ch-cf");
     fab.classList.toggle("off", !!off); }, 300);
   function refresh(full) {
     renderBtn();
@@ -20638,7 +20649,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     let body;
     if (tab === "rooms") body = q.length >= 2 ? searchHTML() : L.map(r => rowHTML(r)).join("") + (!openAll ? `<p class="ch-beta">Version d'essai : visible des super admins uniquement.</p>` : "");
     else { const F = q ? D.filter(r => norm(r.name).includes(q)) : D; body = F.map(r => rowHTML(r)).join("") || `<p class="ch-empty">${q ? "Personne à ce nom." : "Pas encore de message privé.<br>Touche ✎ pour écrire à un joueur."}</p>`; }
-    return `<div class="ch-top"><button type="button" class="ch-ib" data-ch="close" aria-label="Fermer le Vestiaire">${IC.back}</button><h2>Le <span>Vestiaire</span></h2><button type="button" class="ch-ib sq" data-ch="settingsView" aria-label="Réglages du Vestiaire">${IC_GEAR}</button></div>
+    return `<div class="ch-top home"><h2>Le <span>Vestiaire</span></h2><button type="button" class="ch-ib sq" data-ch="settingsView" aria-label="Réglages du Vestiaire">${IC_GEAR}</button></div>
       <div class="ch-tabs" role="tablist"><button type="button" role="tab" data-ch="tab" data-t="rooms" aria-selected="${tab === "rooms"}">Salons${nR ? `<span class="ch-tb">${nR}</span>` : ""}</button><button type="button" role="tab" data-ch="tab" data-t="dm" aria-selected="${tab === "dm"}">Messagerie${nD ? `<span class="ch-tb">${nD}</span>` : ""}</button></div>
       <label class="ch-search">${IC.search}<input id="ch-q" type="search" autocomplete="off" placeholder="${tab === "rooms" ? "Rechercher un message" : "Rechercher une personne"}" value="${esc(V.q)}"></label>
       <div class="ch-list">${body}</div>
@@ -21811,7 +21822,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Que se passe-t-il en fin de saison ?", "Les cartes sont figées le 31/07. Plus de boosters ni d'échanges jusqu'à l'ouverture du nouvel album, le 01/09.", "fin saison 31 juillet nouvel album septembre"]
       ]},
       { n: "07", ico: "💬", t: "Le Vestiaire", s: "Salons et messages privés", qa: [
-        ["Comment ouvrir le Vestiaire ?", "Touche la bulle rouge en bas à droite de l'écran, sur n'importe quelle page. Le Vestiaire s'ouvre en grande fenêtre par-dessus l'appli, avec deux onglets : Salons (les conversations de groupe, dont le Vestiaire général pour tout le club) et Messagerie (les messages privés). Pour le refermer, touche la flèche en haut à gauche ou à côté de la fenêtre : tu restes sur la page où tu étais. Le badge blanc compte les messages non lus (« @ » si on t'a mentionné) et un halo pulse tant qu'il en reste. La bulle se cache pendant la Saisie et l'ouverture d'un booster ; quand tu fais défiler, elle se range à moitié contre le bord.", "ouvrir vestiaire chat discussion bulle rouge bas droite", ["help/j-chat-btn.jpg", "help/j-chat-room.jpg"]],
+        ["Comment ouvrir le Vestiaire ?", "Touche la bulle rouge en bas à droite de l'écran, sur n'importe quelle page. Le Vestiaire s'ouvre en grande fenêtre par-dessus l'appli, avec deux onglets : Salons (les conversations de groupe, dont le Vestiaire général pour tout le club) et Messagerie (les messages privés). Pour le refermer, touche la bulle, devenue ✕, ou à côté de la fenêtre : tu restes sur la page où tu étais. Le badge blanc compte les messages non lus (« @ » si on t'a mentionné) et un halo pulse tant qu'il en reste. La bulle se cache pendant la Saisie et l'ouverture d'un booster ; quand tu fais défiler, elle se range à moitié contre le bord.", "ouvrir vestiaire chat discussion bulle rouge bas droite", ["help/j-chat-btn.jpg", "help/j-chat-room.jpg"]],
         ["Qu'est-ce qui sort de la bulle quand un message arrive ?", "Un petit tiroir avec la photo, le prénom et le début du message, pendant 2 secondes : tu le lis sans quitter la page. Touche le tiroir pour ouvrir directement la conversation, ou la bulle pour la liste des salons et des messages privés.", "tiroir apercu nouveau message bulle lire sans ouvrir"],
         ["Comment envoyer un message privé ?", "Onglet Messagerie, bouton ✎, puis choisis le joueur. Seuls vous deux voyez la conversation.", "message prive mp messagerie ecrire joueur vestiaire chat", ["help/j-chat-list.jpg"]],
         ["Comment envoyer une photo ?", "Bouton +, puis prends une photo ou choisis-en jusqu'à 10 dans la galerie.", "photo image galerie envoyer vestiaire chat message", ["help/j-chat-plus.jpg", "help/j-chat-plusmenu.jpg"]],
