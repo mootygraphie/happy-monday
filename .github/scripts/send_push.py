@@ -192,8 +192,13 @@ def main(fast=False):
                 print("échec", player, type(e).__name__, str(e)[:200])
         return ok or (items and expired == len(items))
 
+    # Firebase Cloud Functions actives (config/pushFunctions = true) : Vestiaire, Messagerie, messages des super admins
+    # et tests partent tout de suite depuis Firebase ; cette Action ne s'occupe plus que des notifications programmées.
+    fx = functions_on()
     # ── tests demandés depuis l'appli (Mon compte › Tester) : pushTest/{joueur} = {at}
     try:
+        if fx:
+            raise StopIteration
         for tp, tv in (req("pushTest") or {}).items():
             if not isinstance(tv, dict) or tv.get("done"):
                 continue
@@ -204,7 +209,8 @@ def main(fast=False):
             if not DRY:
                 req(f"pushTest/{tp}", "PUT", {"at": tv.get("at") or 0, "done": int(time.time() * 1000), "sent": stats["envoyées"] - before})
     except Exception as e:
-        print("Tests : erreur", type(e).__name__, str(e)[:200])
+        if not isinstance(e, StopIteration):
+            print("Tests : erreur", type(e).__name__, str(e)[:200])
 
     if test:
         if test not in subs:
@@ -222,8 +228,8 @@ def main(fast=False):
     # ── messages des super admins (file d'attente)
     supers = {}
     try:
-        queue = req("pushQueue") or {}
         supers = req("config/superAdmins") or {}
+        queue = {} if fx else (req("pushQueue") or {})
         for qid, q in queue.items():
             if not isinstance(q, dict) or q.get("sentAt"):
                 continue
@@ -529,9 +535,19 @@ def main(fast=False):
     print(stats)
 
 
+def functions_on():
+    """True quand les Cloud Functions envoient le Vestiaire, la Messagerie, les messages et les tests."""
+    try:
+        return req("config/pushFunctions") is True
+    except Exception:
+        return False
+
+
 def chat_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True, prefs=None):
     """Un push par salon et par personne, regroupant les messages arrivés depuis le dernier passage."""
     import re
+    if functions_on():
+        return
     open_all = req("config/chatOpen") is True
     rooms = req("chat/rooms") or {}
     rooms.setdefault("g", {})
@@ -591,6 +607,8 @@ def chat_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True, prefs
 def dm_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True):
     """Messagerie (messages privés) : un push par conversation et par destinataire."""
     from urllib.parse import quote
+    if functions_on():
+        return
     open_all = req("config/chatOpen") is True
     idx = req("chat/dmIdx") or {}
     reads = req("chat/read") or {}
@@ -678,6 +696,9 @@ def activity():
 def watch(seconds):
     """Reste éveillé ~9 min : regarde toutes les 15 s s'il se passe quelque chose et envoie aussitôt.
     cron-job.org relance l'Action toutes les 10 min : la surveillance est quasi continue."""
+    if functions_on():  # les Cloud Functions envoient déjà tout cela à la seconde : inutile de rester éveillé
+        print("Surveillance inutile : Cloud Functions actives.")
+        return
     end = time.time() + seconds
     try:
         prev = activity()
