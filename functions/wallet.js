@@ -62,7 +62,7 @@ async function token() {
   TOK = { t: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 }; return TOK.t;
 }
 async function api(method, url, body) {
-  const r = await fetch(API + url, { method, headers: { Authorization: "Bearer " + await token(), "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(API + url, { signal: AbortSignal.timeout(15000), method, headers: { Authorization: "Bearer " + await token(), "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text(); return { status: r.status, body: txt ? (() => { try { return JSON.parse(txt); } catch (e) { return txt; } })() : null };
 }
 const lv = v => ({ defaultValue: { language: "fr", value: v } });
@@ -101,7 +101,16 @@ async function upsert(p, c, season) {
 }
 
 /** Bouton « Ajouter à Google Wallet » de Mon compte. data = { action: "status" } ou { card, season } */
-exports.walletPass = onCall({ region: "europe-west1", maxInstances: 3, memory: "256MiB", timeoutSeconds: 30, secrets: [HM_SA] }, async req => {
+exports.walletPass = onCall({ region: "europe-west1", maxInstances: 3, memory: "256MiB", timeoutSeconds: 60, secrets: [HM_SA] }, async req => {
+  const t0 = Date.now();
+  try { return await walletPassRun(req); }
+  catch (e) { // toute erreur est notée dans walletLog/_dernier (lu par le diagnostic)
+    try { await rootDb().child("walletLog/_dernier").set({ at: Date.now(), ms: Date.now() - t0, code: e.code || "", err: String(e.stack || e.message || e).slice(0, 1500) }); } catch (x) {}
+    if (e instanceof HttpsError) throw e;
+    throw new HttpsError("unavailable", "Google Wallet ne répond pas pour l'instant : réessaie plus tard.");
+  }
+});
+async function walletPassRun(req) {
   const d = req.data || {};
   if (d.action === "status") return { on: !!ISSUER };
   if (!ISSUER) throw new HttpsError("failed-precondition", "La carte Wallet n'est pas encore disponible.");
@@ -123,7 +132,7 @@ exports.walletPass = onCall({ region: "europe-west1", maxInstances: 3, memory: "
   const url = "https://pay.google.com/gp/v/save/" + jwt({ iss: k.client_email, aud: "google", typ: "savetowallet", iat: Math.floor(now / 1000),
     origins: ["https://mootygraphie.github.io"], payload: { genericObjects: [{ id }] } }, k.private_key);
   return { url, egg: first };
-});
+}
 
 /** Cartes republiées par l'appli d'un super admin : passe mis à jour s'il existe et si quelque chose a changé. */
 exports.walletSync = onValueWritten({ ref: "/vgCardInfo/{season}/{player}", instance: INSTANCE, region: "europe-west1", maxInstances: 2, memory: "256MiB", timeoutSeconds: 60, secrets: [HM_SA] }, async ev => {
