@@ -24,11 +24,21 @@
     },
     "vignettes": {
       ".read": true,
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').exists()"
+      "$season": {
+        "$player": {
+          "pasted": {
+            ".write": "auth != null && root.child('users/' + auth.uid + '/player').val() === $player"
+          }
+        }
+      }
     },
     "vignettesBest": {
       ".read": true,
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').exists()"
+      "$season": {
+        "$player": {
+          ".write": "auth != null && root.child('users/' + auth.uid + '/player').val() === $player"
+        }
+      }
     },
     "reglement_2026_2027": {
       ".read": true,
@@ -59,8 +69,7 @@
       }
     },
     "vignettesLog": {
-      ".read": "auth != null",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').exists()"
+      ".read": "auth != null"
     },
     "config": {
       ".read": true,
@@ -90,6 +99,9 @@
         ".write": "auth != null && (auth.uid === $uid || (root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true))",
         "pseudo": {
           ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+        },
+        "player": {
+          ".validate": "newData.isString() && (newData.val() === data.val() || root.child('playerAccounts/' + newData.val()).val() === $uid || root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true)"
         }
       }
     },
@@ -357,6 +369,10 @@
       "$w": {
         ".write": "auth != null && !data.exists() && newData.child('by').val() === root.child('users/' + auth.uid + '/player').val()"
       }
+    },
+    "vgPool": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
     }
   }
 }
