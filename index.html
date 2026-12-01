@@ -2595,6 +2595,7 @@ html:has(#vg-modal:not([hidden])), html:has(#vg-modal:not([hidden])) body { over
 #panel-vignettes .cta:disabled { opacity: .4; cursor: default; }
 #panel-vignettes .hint { color: var(--text2); font-size: 13px; text-align: center; margin: 0; }
 #panel-vignettes .odds { color: var(--text3); font-size: 11.5px; text-align: center; max-width: 60ch; }
+#panel-vignettes .vg-opened { margin: -4px 0 0; min-height: 1.2em; color: var(--text2); font-size: 12.5px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
 #panel-vignettes .reveal { display: grid; grid-template-columns: repeat(5, minmax(0, 175px)); justify-content: center; gap: 18px 16px; width: 100%; padding-bottom: 10px; }
 @container app (max-width: 780px) {
 #panel-vignettes .reveal { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }
@@ -9402,7 +9403,7 @@ const _RW_CATS = [
   { id: "dep", ico: "🧰", lbl: "Dépanneurs", unit: "G/A par m.", note: "Uniquement les dépanneurs (min. 3 matchs). Ils ne figurent pas dans les autres classements." },
   { id: "bonnet", ico: "🫏", lbl: "Bonnet d'âne", unit: "abs." },
   { id: "infirm", ico: "🩼", lbl: "Infirmerie", unit: "soirées" },
-  { id: "vgcol", ico: "📒", lbl: "Collectionneurs", unit: "collées", vg: true, note: "Vignettes différentes collées dans l'album de la saison. Les doubles ne comptent pas, ni l'Équipement Vintage (réservé à certains joueurs)." },
+  { id: "vgcol", ico: "📒", lbl: "Collectionneurs", unit: "collées", vg: true, note: "Vignettes différentes collées dans l'album de la saison. Ne comptent pas : les doubles, les cartes pas encore collées, le Kit Vintage (réservé aux joueurs des débuts), les cartes d'anniversaire et les cartes Mythiques masquées. Les cartes offertes à tous comptent pour tout le monde." },
   { id: "vgtr", ico: "🔄", lbl: "Traders", unit: "cartes", vg: true, note: "Cartes des échanges acceptés. Total = données + reçues. Les cadeaux comptent comme des cartes données. Égalité : le plus d'échanges." },
   { id: "plomb", ico: "🪨", lbl: "Ballon de Plomb", unit: "G/A par m.", adm: true, note: "Le moins de G/A par match joué, minimum 10 matchs. Occasionnels et dépanneurs exclus." },
   { id: "calam", ico: "🌪️", lbl: "Calamity James", unit: "b./mi-t.", adm: true, note: "L'inverse du Prix Yachine : le plus de buts encaissés par mi-temps au but (puis le moins de clean sheets), avec le même seuil d'éligibilité." },
@@ -18040,8 +18041,15 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     return `<div class="vg-stock"><span class="vg-stock-n">${"🎁".repeat(st) || "—"}</span><span><b>${st} booster${st > 1 ? "s" : ""}</b> disponible${st > 1 ? "s" : ""} · ${next}</span></div>`;
   }
   const fdt = iso => { if (!iso) return ""; const [d, t] = iso.split("T"), [y, m, j] = d.split("-"); return `${+j} ${MOIS[+m - 1]} ${y}${t && t !== "00:00" ? " à " + t.replace(":", "h") : ""}`; };
+  // boosters ouverts cette saison : une entrée par booster dans vignettesLog/{saison}/{joueur}
+  let OPENED = null, openedFor = "";
+  const openedTxt = () => `${OPENED} booster${OPENED > 1 ? "s" : ""} ouvert${OPENED > 1 ? "s" : ""} cette saison`;
+  function loadOpened() {
+    const key = SEASON + "|" + ME; if (!ME || openedFor === key) return; openedFor = key;
+    _db.ref(`vignettesLog/${SEASON}/${ME}`).once("value").then(s => { OPENED = Object.values(s.val() || {}).filter(x => x && x.cards).length; const e = document.getElementById("vg-opened"); if (e) e.textContent = openedTxt(); }).catch(() => { openedFor = ""; });
+  }
   function renderPack() {
-    const st = document.getElementById("vg-stage"); if (!st) return;
+    const st = document.getElementById("vg-stage"); if (!st) return; try { loadOpened(); } catch (e) {}
     if (!VG_OPEN()) { const nx = _vgNextAlbum(SY); st.innerHTML = `<div class="vg-pause"><span>⏸️</span><b>Boosters en pause</b><p>La saison des vignettes ${SEASON} est terminée.${nx ? ` Le nouvel album ouvre le <b>${fdt(nx)}</b>.` : ""}</p></div>`; return; }
     const n = BOOST ? BOOST.stock : 0;
     st.innerHTML = `${stockLine()}<div class="pack-msg" id="vg-packmsg"></div>
@@ -18049,6 +18057,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         <div class="pack-body"></div><div class="pack-top"></div>
         <div class="pack-label"><span class="ball">⚽</span><b>Happy <span>Monday</span></b><div class="kinds">👤 🏅 📌</div><small>Booster · 5 cartes</small></div></button>
       <button class="cta" id="vg-open"${n < 1 ? " disabled" : ""}>${n < 1 ? "Plus de booster pour l'instant" : "Ouvrir un booster"}</button>
+      <p class="vg-opened" id="vg-opened">${OPENED == null ? "" : openedTxt()}</p>
       <p class="odds">3 joueurs, 1 haut fait, 1 fait notable. Chances par carte : légendaire 5 %, épique 12 %, rare 30 %, commune 53 %. Au moins une rare. Chaque joueur a 1 % de chance d'être une légende du Panthéon (mythique).</p>`;
     if (n >= 1) { document.getElementById("vg-pack").addEventListener("click", openPack); document.getElementById("vg-open").addEventListener("click", openPack); }
     else document.getElementById("vg-pack").addEventListener("click", forceTap);
@@ -18154,7 +18163,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     finally { huntBusy = false; setTimeout(() => b.remove(), 800); }
   }
   setInterval(huntTick, 1500);
-  // 🕹️ code secret ↑ ↑ ↓ ↓ ← → ← → (glissés sur l'Accueil, ou flèches du clavier) : appli en mode 8-bit pendant 10 minutes
+  // 🕹️ code secret ↑ ↑ ↓ ↓ ← → ← → (glissés sur n'importe quelle page, ou flèches du clavier) : appli en mode 8-bit pendant 10 minutes
   const KONAMI = "UUDDLRLR"; let kSeq = "", kT = 0, kX = 0, kY = 0, retroTm = 0;
   function kPush(d) { const t = Date.now(); if (t - kT > 2500) kSeq = ""; kT = t; kSeq = (kSeq + d).slice(-8); if (kSeq === KONAMI) { kSeq = ""; retroOn(true); } }
   function retroOff() { document.documentElement.classList.remove("hm-retro"); document.getElementById("hm-retro")?.remove(); clearTimeout(retroTm); try { localStorage.removeItem("hm_retro"); } catch (e) {} }
@@ -18166,9 +18175,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (found) { meNow(); if (ME && !_eggHas(ME, "oldschool")) eggUnlock("oldschool", "🕹️ Haut fait secret débloqué : Old School"); else _showToast("🕹️ Mode 8-bit : 10 minutes"); }
   }
   try { const u = +localStorage.getItem("hm_retro"); if (u > Date.now()) retroOn(false, u); } catch (e) {}
-  document.addEventListener("touchstart", e => { if (!e.target.closest || !e.target.closest("#panel-vote")) return; const t = e.touches[0]; kX = t.clientX; kY = t.clientY; }, { passive: true });
-  document.addEventListener("touchend", e => { if (!e.target.closest || !e.target.closest("#panel-vote")) return; const t = e.changedTouches[0], dx = t.clientX - kX, dy = t.clientY - kY;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return; kPush(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U")); }, { passive: true });
+  // glissés n'importe où dans l'appli (toutes les pages, même courtes), sauf dans les champs de saisie ;
+  // touchcancel compte aussi (le navigateur l'envoie parfois à la place de touchend quand la page défile)
+  let kLX = 0, kLY = 0, kOn = false;
+  document.addEventListener("touchstart", e => { const t = e.touches[0]; kOn = e.touches.length === 1 && !(e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")); kX = kLX = t.clientX; kY = kLY = t.clientY; }, { passive: true });
+  document.addEventListener("touchmove", e => { const t = e.touches[0]; kLX = t.clientX; kLY = t.clientY; }, { passive: true });
+  const kEnd = e => { if (!kOn) return; kOn = false; const t = e.changedTouches && e.changedTouches[0], x = t ? t.clientX : kLX, y = t ? t.clientY : kLY, dx = x - kX, dy = y - kY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return; kPush(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U")); };
+  document.addEventListener("touchend", kEnd, { passive: true }); document.addEventListener("touchcancel", kEnd, { passive: true });
   document.addEventListener("keydown", e => { if (/input|textarea|select/i.test((e.target.tagName || "")) || e.target.isContentEditable) return; const d = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" }[e.key]; if (d) kPush(d); });
 
   let opening = false;
@@ -18188,6 +18202,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       const res = await _db.ref(base() + "/cards").transaction(cur => { cur = cur || {}; cards.forEach(c => { cur[c.k] = (cur[c.k] || 0) + 1; }); return cur; });
       COL = withClub(res.snapshot.val() || COL, ME);
       saveBest();
+      if (OPENED != null) { OPENED++; const oe = document.getElementById("vg-opened"); if (oe) oe.textContent = openedTxt(); }
       _db.ref(`vignettesLog/${SEASON}/${ME}`).push({ at: firebase.database.ServerValue.TIMESTAMP, cards: cards.map(c => c.k) }).catch(() => {});
     } catch (e) {
       console.warn(e); opening = false;
@@ -18944,13 +18959,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   window._vgRank = () => {
     if (!albumsLoaded) return null;
     try { build(); } catch (e) {}
-    const keys = ALL.filter(c => !c.locked && c.k !== VINT_KEY && !c.egg).map(c => c.k), total = keys.length;
+    // comptent : tout l'album, y compris les cartes secrètes (Forceur, Dragon, Joker) ; pas le Kit Vintage ni les cartes d'anniversaire
+    const keys = [...new Set([...ALL.filter(c => !c.locked && c.k !== VINT_KEY && !c.egg).map(c => c.k), ...Object.keys(EGG_CARDS)])], total = keys.length;
     const fr = (a, b) => a[0].localeCompare(b[0], "fr");
     const vgcol = [];
     Object.entries(ALBUMS).forEach(([p, a]) => {
       if (p === TRK || !a || typeof a !== "object") return;
       const cards = withClub(Object.assign({}, a.cards || {}), p), past = a.pasted || {};
-      const n = keys.filter(k => cards[k] && (past[k] || CLUB_KEYS.includes(k))).length;
+      const n = keys.filter(k => cards[k] && (past[k] || CLUB_KEYS.includes(k) || EGG_CARDS[k])).length;
       if (n > CLUB_KEYS.length) vgcol.push([p, n, `${Math.round(n / Math.max(total, 1) * 100)} % de l'album · ${n}/${total}`]);
     });
     vgcol.sort((a, b) => b[1] - a[1] || fr(a, b));
@@ -21813,7 +21829,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment fonctionne le Ballon d'Or ?", "1 point par but, 2 points par passe décisive. Égalité : le plus de passes, puis le plus de matchs avec un but.", "ballon d or points calcul classement", ["help/j-recomp.jpg"]],
         ["Comment fonctionne le Prix Yachine ?", "Il récompense le gardien qui encaisse le moins de buts par mi-temps au but. Il faut un minimum de mi-temps, qui grandit avec la saison.", "yachine gardien prix buts encaisses"],
         ["Quels classements existent ?", "Dans Récomp., un menu déroulant passe d'un classement à l'autre : Ballon d'Or, Yachine, Buteurs, Passeurs, Défenseurs, Clean sheets, Link-up, Dépanneurs, Bonnet d'âne, Infirmerie, Collectionneurs, Traders et Généreux. Ta ligne reste visible même hors du podium.", "classements liste recompenses menu deroulant"],
-        ["Comment sont calculés Collectionneurs, Traders et Généreux ?", "Collectionneurs : vignettes différentes collées dans l'album (les doubles ne comptent pas). Traders : cartes données et reçues dans les échanges acceptés. Généreux : cartes données, cadeaux compris.", "collectionneurs traders genereux vignettes echanges classement"],
+        ["Comment sont calculés Collectionneurs, Traders et Généreux ?", "Collectionneurs : le nombre de vignettes différentes collées dans l'album de la saison. Ne comptent pas : les doubles (une carte en 3 exemplaires compte pour 1), les cartes encore dans la pochette tant qu'elles ne sont pas collées, le Kit Vintage (réservé aux joueurs des débuts), les cartes « Joyeux anniversaire » et les cartes Mythiques masquées par un super admin. Ces cartes sont aussi retirées du total, donc le pourcentage ne porte que sur les cartes que tout le monde peut avoir. Les cartes offertes à tous (logo, gymnase, certaines légendes) comptent pour tout le monde sans les coller : on entre dans le classement dès qu'on a collé une carte en plus. Traders : cartes données et reçues dans les échanges acceptés. Généreux : cartes données, cadeaux compris.", "collectionneurs traders genereux vignettes echanges classement"],
         ["Comment ouvrir la fiche d'un joueur ?", "Touche un nom ou une photo, presque partout dans l'appli (feuille de match, classements, Vestiaire…). Menu ☰ › Effectif affiche le trombinoscope du club, avec une recherche et des filtres. La fiche montre ses stats de la saison, sa forme récente, ses pastilles et ses hauts faits.", "fiche joueur effectif trombinoscope profil", ["help/j-effectif.jpg"]],
         ["Comment changer ma photo ?", "Les portraits sont gérés par les super admins : demande-leur, ils changent la photo et son cadrage directement depuis ta fiche.", "changer ma photo portrait vignette modifier"],
         ["Que veulent dire les pastilles sous le nom, sur une fiche ?", "La 1re donne le statut du joueur : Régulier (vert), Occasionnel (bleu), Dépanneur (violet) ou Inactif (gris). La 2e donne son année d'arrivée au club (« Au club depuis… »), ou « Membre fondateur » en doré pour Cédric, Guy et Tof. L'année n'est pas modifiable dans l'appli.", "pastille statut regulier occasionnel depanneur inactif annee arrivee club depuis anciennete fiche fondateur", ["help/j-fiche.jpg"]],
@@ -21823,7 +21839,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Qu'est-ce que le Panthéon ?", "Les légendes qui ont marqué l'histoire du club, en cartes Mythiques, dans la section « Le Panthéon » de l'Album. Selon la carte, elle est offerte à tous ou en jeu : dans ce cas elle sort très rarement d'un booster, avec sa propre animation de révélation.", "pantheon legendes mythiques", ["help/j-pantheon.jpg"]],
         ["C'est quoi l'encadré doré dans le fil du match ?", "Un palier de la saison vient de tomber : 10e, 20e, 25e, 50e but ou passe décisive… (« 🎯 40e but de la saison pour Jérémie ! »). Il s'affiche sous le but concerné, dans le fil du match en direct et dans la Saisie. Le compte se fait sur toute la saison, soirée en cours comprise.", "palier record fil match encadre dore 40e but passe saison"],
         ["C'est quoi le ballon caché ?", "Chaque mercredi à 10h, un petit ⚽ se cache sur un des onglets de l'appli (Sessions, Statistiques, Effectif, Récompenses ou Vignettes), et l'annonce tombe dans le Vestiaire général. Le premier qui le touche gagne un booster bonus (jusqu'à 6 en réserve) et la carte « Ballon trouvé » l'annonce à tout le monde dans le Vestiaire. Un seul gagnant par semaine : une fois trouvé, le ballon disparaît pour tous. Il ne se cache que pendant la saison des vignettes.", "ballon cache chasse mercredi booster bonus trouver vestiaire"],
-        ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert.", "boosters combien par jour pastille ouvrir", ["help/j-booster.jpg"]],
+        ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert. Sous le bouton « Ouvrir un booster », un compteur indique combien tu en as ouvert depuis le début de la saison.", "boosters combien par jour pastille ouvrir compteur ouverts", ["help/j-booster.jpg"]],
         ["Quelles sont les raretés ?", "Légendaire (1er de chaque section), Épique (2e), Rare (3e et 4e), Commune (les suivants) et Mythique (cartes du Club).", "rarete legendaire epique rare commune mythique", ["help/j-rarete.jpg"]],
         ["Comment sont rangés les joueurs ?", "Chaque joueur est rangé dans sa meilleure spécialité de la saison : Buteurs, Passeurs, Défenseurs, Gardiens (6 joueurs chacune), Guerriers (tous les autres) et Dépanneurs. Après chaque soirée, un joueur peut changer de section ou de rareté, mais une carte collée le reste.", "sections rangement specialite change", ["help/j-album.jpg"]],
         ["Comment offrir mes doubles ?", "Vignettes › 🔄 Échanges › « 🎁 Offrir mes doubles ». Chacun de tes doubles libres s'affiche avec les joueurs à qui il manque (filtre par prénom possible). Touche un joueur : la carte est déjà sélectionnée, il reste à appuyer sur « 🎁 Offrir cette carte ». Il la reçoit comme un échange, sans rien donner en retour, et a 3 jours pour accepter.", "offrir donner doubles cadeau manque joueur echange filtre"],
