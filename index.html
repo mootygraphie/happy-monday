@@ -3283,6 +3283,8 @@ html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(
   .acm-who b { display: block; font-size: 21px; font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1.1; }
   .acm-who .acm-ps { display: block; font-style: normal; font-size: 12px; color: var(--text3); }
   .acm-who em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--sa); }
+  .acm-gw { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 8px; border-radius: 24px; border: 0; background: #000; color: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; box-shadow: 0 0 0 1px #747775; }
+  .acm-gw svg { width: 22px; height: 22px; flex: none; } .acm-gw:disabled { opacity: .7; cursor: wait; }
   .acm-link2 { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
   .acm-link2 span { color: var(--text3); font-size: 18px; margin-left: auto; }
   .acm-acct .acm-cot { margin: 0; padding: 10px 14px; }
@@ -12448,6 +12450,7 @@ const ACH_DEFS = [
   { id:'nuit',     name:'Insomniaque',     icon:'🦉', tiers:[1], fixedTier:6,      hidden:true,  key:'nuit',           desc:v=>`${v} nuit${v>1?'s':''} blanche${v>1?'s':''} dans l'appli (entre 3 h et 4 h)` },
   { id:'oldschool',name:'Old School',      icon:'🕹️', tiers:[1], fixedTier:6,      hidden:true,  key:'oldschool',      desc:_=>`A trouvé le code secret` },
   { id:'panique',  name:'Pas de panique',  icon:'👽', tiers:[1], fixedTier:6,      hidden:true,  key:'panique',        desc:_=>`A vu le futur` },
+  { id:'papiers',  name:'Vos papiers !',   icon:'🪪', tiers:[1], fixedTier:6,      hidden:false, key:'papiers',        desc:_=>`A rangé sa carte de joueur dans son Google Wallet` },
 ];
 const ACH_TIER_NAMES = ['','Plomb','Bronze','Argent','Or','Émeraude','Diamant'];
 const ACH_ABOUT = {
@@ -12944,7 +12947,7 @@ function computeAchievementStats(playerName) {
            equipeTypeCount, equipeTypeSaisonCount, ballonDorCount,
            syndromePsg, cuillereBois, butArgent, revenantCount, demenageur,
            forceur: _eggHas(playerName, 'forceur') ? 1 : 0, dragon: _eggHas(playerName, 'dragon') ? 1 : 0, joker: _eggHas(playerName, 'joker') ? 1 : 0,
-           oldschool: _eggHas(playerName, 'oldschool') ? 1 : 0, panique: _eggHas(playerName, 'panique') ? 1 : 0, nuit: (((_EGGS || {})[playerName] || {}).nuit || {}).n || 0,
+           oldschool: _eggHas(playerName, 'oldschool') ? 1 : 0, panique: _eggHas(playerName, 'panique') ? 1 : 0, papiers: _eggHas(playerName, 'papiers') ? 1 : 0, nuit: (((_EGGS || {})[playerName] || {}).nuit || {}).n || 0,
            greffier: _greffierCount(playerName), recruteur: _recruteurCount(playerName),
            ...Object.fromEntries(SEASON_DEFS.map(sd => ["coll" + sd.sy, ((_VG_BEST[_vgSeasonKey(sd.sy)] || {})[playerName]) || 0])) };
 }
@@ -12967,7 +12970,8 @@ function renderAchievementsGrid(achSt) {
     const nameHtml=`<span class="ach-label">${ach.name}</span>`;
 
     const dots=(maxT>1)?`<div class="ach-dots">${Array.from({length:maxT},(_,i)=>`<div class="ach-dot${i<rawLv?' on':''}"></div>`).join('')}</div>`:'';
-    const countHtml=(ach.fixedTier&&ach.tiers.length===1&&ach.id!=='chelem'&&val>0)
+    // pas de nombre sur les hauts faits des easter eggs ni sur « Vos papiers ! »
+    const countHtml=(ach.fixedTier&&ach.tiers.length===1&&!['chelem','forceur','dragon','joker','nuit','oldschool','panique','papiers'].includes(ach.id)&&val>0)
       ?`<span style="font-size:12px;font-weight:800;opacity:.8;line-height:1;letter-spacing:-.01em">${val}</span>`:'';
 
     const tn=(ach.tierNames?ach.tierNames[rawLv-1]:null)||ACH_TIER_NAMES[lv]||`Niveau ${lv}`;
@@ -17130,6 +17134,30 @@ function _accPwd2State() { return !_acc.pwd2 ? ["", ""] : _acc.pwd2 === _acc.pwd
 const _accEsc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const _accProg = n => `<div class="acm-prog">${[1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
 
+/* Carte de joueur dans Google Wallet : bouton visible sur Android seulement, si la fonction serveur est
+   configurée et si le joueur a une carte dans l'album de la saison. Le serveur (walletPass) crée le passe,
+   renvoie le lien Google, et débloque le haut fait « Vos papiers ! ». Le passe se met à jour tout seul. */
+const _hmIsAndroid = /Android/i.test(navigator.userAgent || "");
+let _hmWalletOn = null, _hmWalletBusy = false;
+function _hmWalletCall(data) { return firebase.app().functions("europe-west1").httpsCallable("walletPass")(data).then(r => r.data); }
+function _hmWalletCard(p) { try { const c = window._vgPCard && window._vgPCard(p); return c && !c.pan && c.st && c.st.pres ? c : null; } catch (e) { return null; } }
+function _hmWalletHTML(p) {
+  if (!_hmIsAndroid || !p || typeof firebase === "undefined" || !firebase.functions) return "";
+  if (_hmWalletOn === null) { _hmWalletOn = false; _hmWalletCall({ action: "status" }).then(r => { _hmWalletOn = !!(r && r.on); if (_hmWalletOn && typeof _acc !== "undefined" && _acc.view === "me") _accRender(); }).catch(() => {}); return ""; }
+  if (!_hmWalletOn || !_hmWalletCard(p)) return "";
+  return `<button type="button" class="acm-gw" onclick="_hmWalletAdd(this)"${_hmWalletBusy ? " disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#4285f4"/><rect x="2" y="8" width="20" height="11" rx="3" fill="#34a853"/><rect x="2" y="11" width="20" height="8" rx="3" fill="#fbbc04"/><rect x="2" y="14" width="20" height="5" rx="3" fill="#ea4335"/></svg>${_hmWalletBusy ? "Préparation de ta carte…" : "Ajouter à Google Wallet"}</button>`;
+}
+async function _hmWalletAdd(btn) {
+  const p = _accPlayer(), c = _hmWalletCard(p); if (!c || _hmWalletBusy) return;
+  _hmWalletBusy = true; btn.disabled = true; btn.lastChild.textContent = "Préparation de ta carte…";
+  try {
+    const s = {}; ["ATT", "PAS", "DEF", "VIC", "FID", "GAR"].forEach(k => { s[k] = Math.round((c.s || {})[k] || 0); });
+    const r = await _hmWalletCall({ card: { r: c.r, o: Math.round(c.o || 0), t: c.t || "", s }, season: window._vgSeason || "" });
+    if (r && r.egg) { try { _EGGS = Object.assign({}, _EGGS, { [p]: Object.assign({}, _EGGS[p], { papiers: Date.now() }) }); } catch (e) {} _showToast("🪪 Haut fait débloqué : Vos papiers !"); }
+    if (r && r.url) setTimeout(() => { location.href = r.url; }, r.egg ? 900 : 0);
+  } catch (e) { _showToast(e && e.message && !/internal/i.test(e.code || "") ? e.message : "Google Wallet ne répond pas : réessaie dans un instant."); }
+  _hmWalletBusy = false; btn.disabled = false; btn.lastChild.textContent = "Ajouter à Google Wallet";
+}
 function _accRender(keepFocus) {
   const body = document.getElementById("acm-body");
   const fid = keepFocus && document.activeElement && body.contains(document.activeElement) ? document.activeElement.id : null;
@@ -17145,7 +17173,7 @@ function _accRender(keepFocus) {
     h = `<div class="acm-acct">
       <div class="acm-who">${_accAvHTML(p, "", true)}<span><small>Mon compte</small><b>${p}</b>${(_accProfile && _accProfile.pseudo) || (_accUser && _accUser.email) ? `<i class="acm-ps">@${_accEsc((_accProfile && _accProfile.pseudo) || _accUser.email.split("@")[0])}</i>` : ""}${_accIsSuper ? `<em>★ Super admin</em>` : ""}</span></div>
       ${_accSaisieBlocked() ? `<p class="acm-sub" style="margin:0">⏸️ Saisie indisponible : ta fiche est Dépanneur ou Inactif cette saison.</p>` : ""}
-      <button class="acm-link2" data-a="fiche">👤 Voir ma fiche joueur<span>›</span></button>
+      <button class="acm-link2" data-a="fiche">👤 Voir ma fiche joueur<span>›</span></button>${_hmWalletHTML(p)}
       <div class="acm-sec">Cotisation</div>
       ${_accNoCotis(_accPlayer()) && !a.paid ? `<div class="acm-cot ok"><span><b>Cotisation ${cl}</b></span><span class="st">Pas de cotisation</span></div>` : a.paid === undefined ? _hmLd() : `<div class="acm-cot ${a.paid ? "ok" : "due"}"><span><b>Cotisation ${cl}</b></span><span class="st">${a.paid ? "✓ Payée" : "À payer"}</span></div>`}
       <div class="acm-sec">Compte</div>
@@ -17544,7 +17572,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const fdate = s => { const [y, m, d] = (s || "").split("-"); return d ? `${+d} ${MOIS[+m - 1]}` : ""; };
   const ini = n => _saisieInitials(n);
   const SY = _vgSeason(), VG_OPEN = () => _vgOpen(SY);
-  const SEASON = `${SY}-${String((SY + 1) % 100).padStart(2, "0")}`;
+  const SEASON = `${SY}-${String((SY + 1) % 100).padStart(2, "0")}`; window._vgSeason = SEASON;
   const SEASON_LABEL = `Saison ${SY}-${SY + 1}`;
 
   /* ═════════ calcul des cartes ═════════ */
@@ -17870,7 +17898,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const vgCall = async (name, data) => (await firebase.app().functions("europe-west1").httpsCallable(name)(data || {})).data;
   const vgErr = e => (e && e.message && !/internal|INTERNAL/.test(e.code || "") ? e.message : "Action impossible pour l'instant : vérifie ta connexion et réessaie.");
   // Liste des cartes tirables (vgPool/{saison}) publiée par l'appli d'un super admin : le serveur tire dedans.
-  let poolSent = "", poolT = null;
+  let poolSent = "", poolT = null, infoSent = "";
   function publishPool() {
     if (!vgSA() || !_db || !ALL.length) return;
     clearTimeout(poolT); poolT = setTimeout(() => {
@@ -17880,6 +17908,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         if (!Object.keys(pool.p).length || !Object.keys(pool.h).length || !Object.keys(pool.n).length || ALL.length < 30) return; // album pas encore complet : on ne publie rien
         const j = JSON.stringify(pool); if (j === poolSent) return;
         _db.ref(`vgPool/${SEASON}`).once("value").then(sn => { if (JSON.stringify(sn.val()) === j) { poolSent = j; return; } return _db.ref(`vgPool/${SEASON}`).set(pool).then(() => { poolSent = j; }); }).catch(() => {});
+        // cartes des joueurs (rareté, note, poste, stats) : les passes Google Wallet se mettent à jour à partir d'ici
+        const info = {}; ALL.filter(c => c.ty === "p" && !c.pan && c.st && c.st.pres).forEach(c => { const st = {}; ["ATT", "PAS", "DEF", "VIC", "FID", "GAR"].forEach(k => { st[k] = Math.round((c.s || {})[k] || 0); }); info[c.n] = { r: c.r, o: Math.round(c.o || 0), t: c.t || "", s: st }; });
+        const ji = JSON.stringify(info);
+        if (ji !== infoSent && Object.keys(info).length) _db.ref(`vgCardInfo/${SEASON}`).once("value").then(sn => { const cur = sn.val() || {}, up = {};
+          Object.keys(info).forEach(n => { if (JSON.stringify(cur[n]) !== JSON.stringify(info[n])) up[n] = info[n]; });
+          return Object.keys(up).length ? _db.ref(`vgCardInfo/${SEASON}`).update(up).then(() => { infoSent = ji; }) : (infoSent = ji); }).catch(() => {});
       } catch (e) {}
     }, 2500);
   }
