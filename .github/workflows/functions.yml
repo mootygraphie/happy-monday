@@ -63,7 +63,7 @@ jobs:
           cred = service_account.Credentials.from_service_account_file(os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=["https://www.googleapis.com/auth/cloud-platform"])
           cred.refresh(Request()); h = {"Authorization": f"Bearer {cred.token}"}
           wait = False
-          for api in ("cloudbilling.googleapis.com", "cloudscheduler.googleapis.com"):
+          for api in ("cloudbilling.googleapis.com", "cloudscheduler.googleapis.com", "walletobjects.googleapis.com"):
               base = f"https://serviceusage.googleapis.com/v1/projects/happy-monday-a2404/services/{api}"
               st = requests.get(base, headers=h, timeout=20).json().get("state")
               print(api, ":", st)

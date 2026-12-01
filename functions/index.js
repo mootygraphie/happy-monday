@@ -329,3 +329,9 @@ exports.vgTrade = onCall(callOpts, async req => {
     rootDb().child(`vignettesLog/${S.key}/${T.from}`).push({ at, trade: id, with: me, got: T.get, gave: T.give })]);
   return { got: out.got, T, cards: ((res.snapshot.val() || {})[me] || {}).cards || {} };
 });
+
+// ── Carte de joueur dans Google Wallet (Android) : voir wallet.js
+const W = require("./wallet");
+exports.walletPass = W.walletPass;
+exports.walletSync = W.walletSync;
+exports.walletImg = W.walletImg;
