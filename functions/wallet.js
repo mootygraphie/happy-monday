@@ -24,7 +24,7 @@ const DB_URL = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedat
 const INSTANCE = process.env.HM_DB_INSTANCE || "happy-monday-a2404-default-rtdb";
 const CLASS_ID = () => `${ISSUER}.hmft_joueur_v1`;
 const objId = p => `${ISSUER}.p_${crypto.createHash("sha1").update(p).digest("hex").slice(0, 20)}`;
-const rootDb = () => (process.env.FUNCTIONS_EMULATOR === "true" ? admin.database() : admin.database(DB_URL)).ref();
+const rootDb = () => (process.env.FUNCTIONS_EMULATOR === "true" ? admin.database() : admin.app().database(DB_URL)).ref();
 
 // Couleurs des raretés (mêmes que l'album)
 const RAR = {

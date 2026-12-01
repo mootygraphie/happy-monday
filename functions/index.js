@@ -176,7 +176,7 @@ const NOON_FROM = Math.round(Date.parse("2026-11-28T00:00:00Z") / 86400000);
 const TR_MAX = 3, TR_TTL = 3 * 86400000, TRK = "_trades";
 // base explicite (europe-west1) ; dans l'émulateur, celle qu'il fournit
 const DB_URL = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app";
-const rootDb = () => (process.env.FUNCTIONS_EMULATOR === "true" ? admin.database() : admin.database(DB_URL)).ref();
+const rootDb = () => (process.env.FUNCTIONS_EMULATOR === "true" ? admin.database() : admin.app().database(DB_URL)).ref();
 
 function parisParts(t = Date.now()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
