@@ -229,6 +229,7 @@ function pickOf(pool, ty, r) {
   return null;
 }
 exports.vgOpen = onCall(callOpts, async req => {
+  if (req.data && req.data.ping) return { ok: true }; // réveil (appli ouverte) : rien d'autre
   const me = await playerOf(req), S = await season();
   if (!S.open) throw new HttpsError("failed-precondition", "La saison des vignettes est terminée.");
   const pool = (await rootDb().child(`vgPool/${S.key}`).get()).val();
@@ -285,6 +286,7 @@ exports.vgGift = onCall(callOpts, async req => {
 // ── échanges : proposer, accepter, refuser, annuler
 const keyOk = k => typeof k === "string" && /^[a-z]:[^.#$/[\]]{1,60}$/.test(k);
 exports.vgTrade = onCall(callOpts, async req => {
+  if (req.data && req.data.ping) return { ok: true }; // réveil (appli ouverte) : rien d'autre
   const me = await playerOf(req), d = req.data || {}, S = await season();
   if (!S.open) throw new HttpsError("failed-precondition", "Les échanges de la saison sont terminés.");
   const R = rootDb().child(`vignettes/${S.key}`);
