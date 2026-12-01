@@ -2238,6 +2238,8 @@
   .sq-xq { width: 32px; height: 32px; border-radius: 50%; background: var(--sqk2) !important; color: var(--text2) !important; font-size: 13px; flex: none; }
   .sq-stepsel { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; background: var(--sqk2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23a3a3b0' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1px solid rgba(255,255,255,.12); border-radius: 11px; color: #fff; font: inherit; font-weight: 700; font-size: 13px; padding: 8px 28px 8px 10px; }
   .sq-live { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: .08em; color: #ff6b5e; padding: 5px 8px; border-radius: 8px; background: rgba(255,59,48,.12); white-space: nowrap; }
+  .sq-lvbtn.idle i { animation: none; opacity: .6; }
+  .sq-root .sq-lvbtn { color: #ff6b5e; }
   .sq-lvbtn { cursor: pointer; border: 1px solid rgba(255,59,48,.45) !important; } .sq-lvbtn span { font-size: 13px; margin-left: 1px; line-height: 1; }
   #sq-lvv { position: fixed; inset: 0; z-index: 950; background: var(--bg, #0b0b10); display: flex; flex-direction: column; }
   #sq-lvv[hidden] { display: none; }
@@ -14404,7 +14406,7 @@ function sqAll() {
   return [...shared, ...local].sort((a, b) => (a.id || "~").localeCompare(b.id || "~"));
 }
 function sqTop(live) {
-  return `<div class="sq-top"><button class="sq-xq" data-sq="exit" aria-label="Quitter le plein écran">✕</button><select class="sq-stepsel" aria-label="Étape de la saisie">${_SAISIE_STEPS.map((st, i) => `<option value="${st.key}"${st.key === _saisieStep ? " selected" : ""}>${i + 1}. ${st.icon} ${st.label}</option>`).join("")}</select>${live ? `<button type="button" class="sq-live sq-lvbtn" data-sqlv aria-label="Voir le direct sans quitter la saisie"><i></i>DIRECT<span aria-hidden="true">›</span></button>` : ""}</div>`; }
+  return `<div class="sq-top"><button class="sq-xq" data-sq="exit" aria-label="Quitter le plein écran">✕</button><select class="sq-stepsel" aria-label="Étape de la saisie">${_SAISIE_STEPS.map((st, i) => `<option value="${st.key}"${st.key === _saisieStep ? " selected" : ""}>${i + 1}. ${st.icon} ${st.label}</option>`).join("")}</select>${live || (typeof _draft !== "undefined" && _draft && _draft.liveStartedAt) ? `<button type="button" class="sq-live sq-lvbtn${live ? "" : " idle"}" data-sqlv aria-label="Voir le direct sans quitter la saisie"><i></i>DIRECT<span aria-hidden="true">›</span></button>` : ""}</div>`; }
 function sqStandHTML() {
   const done = sqDone(); if (!done.length) return "";
   const st = _sfmStandings(done);
