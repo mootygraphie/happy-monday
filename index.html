@@ -5534,6 +5534,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
 </head>
 <body>
 
@@ -17764,6 +17765,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     buildSections();
     if (!vOwn) { const lk = { ...VINT, locked: true }; BYK[VINT_KEY] = lk; const club = SECS.find(x => x.id === "club"); if (club) { club.items.push(lk); lk.no = club.items.length; } }
     EGGC.filter(c => !c.own).forEach(c => { const lk = { ...c, locked: true }; BYK[c.k] = lk; const hf = SECS.find(x => x.id === "hf"); if (hf) { hf.items.push(lk); lk.no = hf.items.length; } });
+    publishPool();
   }
 
   /* ═════════ rendu d'une carte ═════════ */
@@ -17864,6 +17866,23 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   let ME = null, COL = {}, PASTED = new Set(), BOOST = null, loadedFor = null, loading = false, loadErr = "", boostRef = null;
   // jamais d'écriture sans fiche : le chemin est toujours celui d'un joueur précis
   const base = () => { if (!ME) throw new Error("vignettes : aucune fiche"); return `vignettes/${SEASON}/${ME}`; };
+  // Cartes et boosters : écrits uniquement par le serveur (Cloud Functions vgSync, vgOpen, vgHunt, vgGift, vgTrade).
+  const vgCall = async (name, data) => (await firebase.app().functions("europe-west1").httpsCallable(name)(data || {})).data;
+  const vgErr = e => (e && e.message && !/internal|INTERNAL/.test(e.code || "") ? e.message : "Action impossible pour l'instant : vérifie ta connexion et réessaie.");
+  // Liste des cartes tirables (vgPool/{saison}) publiée par l'appli d'un super admin : le serveur tire dedans.
+  let poolSent = "", poolT = null;
+  function publishPool() {
+    if (!vgSA() || !_db || !ALL.length) return;
+    clearTimeout(poolT); poolT = setTimeout(() => {
+      try {
+        const by = ty => Object.fromEntries(["L", "E", "R", "C"].map(r => [r, ALL.filter(c => c.ty === ty && c.r === r && !c.egg).map(c => c.k)]).filter(([, L]) => L.length));
+        const pool = { p: by("p"), h: by("h"), n: by("n"), pan: ALL.filter(c => c.r === "M" && !c.locked && c.k !== VINT_KEY && !CLUB_KEYS.includes(c.k)).map(c => c.k) };
+        if (!Object.keys(pool.p).length || !Object.keys(pool.h).length || !Object.keys(pool.n).length || ALL.length < 30) return; // album pas encore complet : on ne publie rien
+        const j = JSON.stringify(pool); if (j === poolSent) return;
+        _db.ref(`vgPool/${SEASON}`).once("value").then(sn => { if (JSON.stringify(sn.val()) === j) { poolSent = j; return; } return _db.ref(`vgPool/${SEASON}`).set(pool).then(() => { poolSent = j; }); }).catch(() => {});
+      } catch (e) {}
+    }, 2500);
+  }
   function parisDay() {
     const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(_liveNow()));
     return Math.round(Date.parse(p + "T00:00:00Z") / 86400000);
@@ -17882,14 +17901,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   }
   async function syncBoosters(root) {
     if (!VG_OPEN()) { BOOST = (await _db.ref(root + "/boosters").once("value")).val(); return; } // saison finie : plus de crédit
-    const today = parisDay();
-    const res = await _db.ref(root + "/boosters").transaction(b => {
-      if (!b) return { stock: 5, ...boostMark(), welcome: true }; // 5 boosters offerts à l'ouverture de l'album
-      const mk = boostMark();
-      if (b.day === mk.day && b.lastDay === mk.lastDay && b.last === mk.last) return; // rien à créditer
-      return { ...b, stock: boostStock(b), ...mk };
-    });
-    BOOST = res.snapshot.val();
+    // crédit (minuit, midi, 5 offerts à l'ouverture) calculé par le serveur
+    try { const r = await vgCall("vgSync"); BOOST = r.boosters || BOOST; }
+    catch (e) { console.warn("vgSync", e); BOOST = (await _db.ref(root + "/boosters").once("value")).val(); }
   }
   async function loadMine() {
     if (loading || !ME) return; loading = true; loadErr = "";
@@ -18265,8 +18279,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     try {
       const r = await _db.ref("hunt/" + huntWk).transaction(cur => cur ? undefined : { by: ME, at: firebase.database.ServerValue.TIMESTAMP });
       if (!r.committed) { _showToast(`⚽ Raté, ${(r.snapshot.val() || {}).by || "quelqu'un"} a été plus rapide. Rendez-vous mercredi à 10h pour le prochain !`); return; }
-      const res = await _db.ref(base() + "/boosters").transaction(x => ({ ...(x || {}), stock: Math.min(6, boostStock(x) + 1), ...boostMark() }));
-      BOOST = res.snapshot.val() || BOOST;
+      const hr = await vgCall("vgHunt", { wk: huntWk });
+      BOOST = hr.boosters || BOOST;
       if (typeof window._chatSys === "function") window._chatSys("hunt", `⚽ ${ME} a déniché le ballon caché de la semaine : +1 booster bonus. Un nouveau ballon se cache mercredi à 10h.`);
       _showToast("⚽ Bien vu ! Tu as trouvé le ballon caché : +1 booster bonus");
       try { if (panel.classList.contains("active")) renderPack(); } catch (e) {}
@@ -18353,25 +18367,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const pack = document.getElementById("vg-pack");
     if (!pack || opening) return;
     opening = true; pack.disabled = true; document.getElementById("vg-open").disabled = true;
-    let ok = false;
-    try { ok = await consumeBooster(); } catch (e) { console.warn(e); }
-    if (!ok) { opening = false; _showToast("Pas de booster disponible pour l'instant."); renderPack(); return; }
-    if (!_eggHas(ME, "joker")) { try { const L = (await _db.ref(`vignettesLog/${SEASON}/${ME}`).once("value")).val() || {}, n = Object.values(L).filter(x => x && x.cards).length + 1;
-      if (n >= 100) { pack.classList.add("vg-upside"); await new Promise(r => setTimeout(r, 1100)); await eggUnlock("joker", "🃏 Haut fait secret débloqué : Le Joker"); pack.classList.remove("vg-upside"); } } catch (e) {} }
-    const cards = drawPack();
+    let res = null;
+    try { res = await vgCall("vgOpen"); }
+    catch (e) { console.warn("vgOpen", e); opening = false; _showToast(vgErr(e)); renderPack(); return; }
+    if (res.boosters) BOOST = res.boosters;
+    if (res.opened != null) { OPENED = res.opened; const oe = document.getElementById("vg-opened"); if (oe) oe.textContent = openedTxt(); }
+    if (!_eggHas(ME, "joker") && res.opened >= 100) { try { pack.classList.add("vg-upside"); await new Promise(r => setTimeout(r, 1100)); await eggUnlock("joker", "🃏 Haut fait secret débloqué : Le Joker"); pack.classList.remove("vg-upside"); } catch (e) {} }
+    const keys = res.cards || [];
+    if (keys.some(k => !BYK[k])) { buildSig = ""; build(); }
+    const cards = keys.map(k => BYK[k]).filter(Boolean).sort((a, b) => RO[b.r] - RO[a.r]);
     const isNew = [], seen = new Set();
     cards.forEach((c, i) => { isNew[i] = !COL[c.k] && !seen.has(c.k); seen.add(c.k); });
-    try {
-      const res = await _db.ref(base() + "/cards").transaction(cur => { cur = cur || {}; cards.forEach(c => { cur[c.k] = (cur[c.k] || 0) + 1; }); return cur; });
-      COL = withClub(res.snapshot.val() || COL, ME);
-      saveBest();
-      if (OPENED != null) { OPENED++; const oe = document.getElementById("vg-opened"); if (oe) oe.textContent = openedTxt(); }
-      _db.ref(`vignettesLog/${SEASON}/${ME}`).push({ at: firebase.database.ServerValue.TIMESTAMP, cards: cards.map(c => c.k) }).catch(() => {});
-    } catch (e) {
-      console.warn(e); opening = false;
-      _showToast("Enregistrement impossible : vérifie ta connexion. Ton booster n'est pas perdu si tu réessaies plus tard.");
-      return;
-    }
+    keys.forEach(k => { COL[k] = (COL[k] || 0) + 1; });
+    saveBest();
     pack.classList.add("shake");
     const hasL = !single() && cards.some((c, i) => c.r === "L" && isNew[i]);
     if (hasL) { pack.classList.add("big", "has-L"); document.getElementById("vg-packmsg").textContent = "✨ Quelque chose brille dans ce booster…"; }
@@ -18671,8 +18679,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       for (const [id, g] of todo) {
         buildSig = ""; build(); const c0 = BYK[g.k]; if (!c0) continue;
         // la carte entre dans l'album (non « collée » : elle se colle à la prochaine ouverture, comme après un booster)
-        await _db.ref(`vignettes/${SEASON}/${who}/cards`).transaction(cur => { cur = cur || {}; cur[g.k] = (cur[g.k] || 0) + 1; return cur; });
-        await _db.ref(`vgGifts/${who}/${id}/done`).set(firebase.database.ServerValue.TIMESTAMP);
+        if (who !== ME) continue;
+        await vgCall("vgGift", { id });
         if (who === ME) COL[g.k] = (COL[g.k] || 0) + 1;
         const c = Object.assign({}, c0, { gift: g.msg || "Un cadeau du club" });
         panel.classList.add("vg-fxonly");
@@ -18985,10 +18993,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (!give.every(k => nOf(ME, k) >= 2)) { _showToast("Une de tes cartes n'est plus en double."); renderTrades(); return; }
     TR.busy = true;
     try {
-      await _db.ref(`vignettes/${SEASON}/${TRK}`).push({ from: ME, to: n, give, get, at: firebase.database.ServerValue.TIMESTAMP, status: "wait" });
+      await vgCall("vgTrade", { action: "propose", to: n, give, get });
       _showToast(get.length ? `Proposition envoyée à ${n}` : `🎁 Cadeau envoyé à ${n}`);
       Object.assign(TR, { sub: "env", partner: null, q: "", gSel: [], rSel: [] });
-    } catch (e) { console.warn(e); _showToast("Envoi impossible : vérifie ta connexion."); }
+    } catch (e) { console.warn(e); _showToast(vgErr(e)); }
     TR.busy = false; renderTrades();
   }
   async function trAccept(id) {
@@ -18996,44 +19004,23 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const me = ME; let out = null;
     TR.busy = true;
     try {
-      const res = await _db.ref(`vignettes/${SEASON}`).transaction(root => {
-        out = null;
-        if (!root) return root; // valeur locale pas encore connue : Firebase relance avec la vraie
-        const T = root[TRK] && root[TRK][id];
-        if (!T || T.to !== me || T.status !== "wait") { out = "gone"; return; }
-        if (_liveNow() > (T.at || 0) + TR_TTL) { out = "exp"; return; }
-        const give = T.give || [], get = T.get || [];
-        const A = root[T.from] && root[T.from].cards, B = root[me] && root[me].cards;
-        if (!A || !B || !give.every(k => (A[k] || 0) >= 2) || !get.every(k => (B[k] || 0) >= 2)) { out = "stale"; return; }
-        const got = give.map(k => [k, !B[k]]);
-        give.forEach(k => { A[k]--; B[k] = (B[k] || 0) + 1; });
-        get.forEach(k => { B[k]--; A[k] = (A[k] || 0) + 1; });
-        T.status = "ok"; T.doneAt = _liveNow();
-        out = { got, T };
-        return root;
-      });
-      if (res.committed && out && out.got) {
-        const v = res.snapshot.val() || {};
-        if (v[me] && v[me].cards) COL = v[me].cards;
+      let r = null;
+      try { r = await vgCall("vgTrade", { action: "accept", id }); }
+      catch (e) { _showToast(vgErr(e)); r = null; }
+      if (r && r.got) {
+        if (r.cards) COL = withClub(r.cards, me);
         saveBest(); refreshProg();
-        const T = out.T, at = firebase.database.ServerValue.TIMESTAMP;
-        _db.ref(`vignettesLog/${SEASON}/${me}`).push({ at, trade: id, with: T.from, got: T.give || [], gave: T.get || [] }).catch(() => {});
-        _db.ref(`vignettesLog/${SEASON}/${T.from}`).push({ at, trade: id, with: me, got: T.get || [], gave: T.give || [] }).catch(() => {});
-        const gift = !(T.get || []).length, nb = (T.give || []).length;
-        trGot(gift ? "Cadeau reçu !" : "Échange réussi !", `${T.from} ${gift ? "t'a offert" : "t'a donné"} ${nb > 1 ? `ces ${nb} cartes` : "cette carte"}. Les nouvelles t'attendent dans l'album.`, out.got);
-      } else _showToast(out === "stale" ? "Une des cartes n'est plus disponible : échange impossible." : out === "exp" ? "Cette proposition a expiré." : "Cette proposition n'est plus valable.");
+        const T = r.T || {}, gift = !(T.get || []).length, nb = (T.give || []).length;
+        trGot(gift ? "Cadeau reçu !" : "Échange réussi !", `${T.from} ${gift ? "t'a offert" : "t'a donné"} ${nb > 1 ? `ces ${nb} cartes` : "cette carte"}. Les nouvelles t'attendent dans l'album.`, r.got);
+      }
     } catch (e) { console.warn(e); _showToast("Échange impossible : vérifie ta connexion et réessaie."); }
     TR.busy = false; renderTrades(); trBadge();
   }
   async function trSetStatus(id, status, who) {
     TR.busy = true;
     try {
-      await _db.ref(`vignettes/${SEASON}/${TRK}/${id}`).transaction(t => {
-        if (!t) return t;
-        if (t.status !== "wait" || t[who] !== ME) return;
-        return { ...t, status, doneAt: _liveNow() };
-      });
-    } catch (e) { console.warn(e); _showToast("Action impossible : vérifie ta connexion."); }
+      await vgCall("vgTrade", { action: status === "ko" ? "refuse" : "cancel", id });
+    } catch (e) { console.warn(e); _showToast(vgErr(e)); }
     TR.busy = false; renderTrades(); trBadge();
   }
   function trClick(el) {
