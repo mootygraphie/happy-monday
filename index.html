@@ -5536,7 +5536,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
 </head>
 <body>
 
@@ -17147,6 +17147,12 @@ function _hmWalletHTML(p) {
   if (!_hmWalletOn || !_hmWalletCard(p)) return "";
   return `<button type="button" class="acm-gw" onclick="_hmWalletAdd(this)"${_hmWalletBusy ? " disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#4285f4"/><rect x="2" y="8" width="20" height="11" rx="3" fill="#34a853"/><rect x="2" y="11" width="20" height="8" rx="3" fill="#fbbc04"/><rect x="2" y="14" width="20" height="5" rx="3" fill="#ea4335"/></svg>${_hmWalletBusy ? "Préparation de ta carte…" : "Ajouter à Google Wallet"}</button>`;
 }
+// Réveille les fonctions des vignettes peu après l'ouverture de l'appli (joueur connecté) : le premier booster
+// ou le premier passage sur Vignettes ne subit plus le démarrage à froid du serveur. Crédite aussi les boosters du jour.
+setTimeout(function _hmWarm(n) { try {
+  if (typeof _accPlayer !== "function" || !_accPlayer() || !firebase.functions) { if ((n || 0) < 10) setTimeout(() => _hmWarm((n || 0) + 1), 3000); return; }
+  firebase.app().functions("europe-west1").httpsCallable("vgSync")({}).catch(() => {});
+} catch (e) {} }, 5000);
 async function _hmWalletAdd(btn) {
   const p = _accPlayer(), c = _hmWalletCard(p); if (!c || _hmWalletBusy) return;
   _hmWalletBusy = true; btn.disabled = true; btn.lastChild.textContent = "Préparation de ta carte…";
@@ -17950,7 +17956,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       if (boostRef) boostRef.off();
       boostRef = _db.ref(root + "/boosters");
       boostRef.on("value", snap => { if (snap.val() && ME === me) BOOST = snap.val(); });
-      await syncBoosters(root);
+      // l'album s'affiche tout de suite avec le stock connu ; le crédit du serveur (vgSync) arrive ensuite sans bloquer
+      BOOST = v.boosters || BOOST;
+      const st0 = BOOST && BOOST.stock;
+      syncBoosters(root).then(() => { if (ME === me && loadedFor === me && !opening && (BOOST && BOOST.stock) !== st0) { try { if (panel.classList.contains("active")) render(); } catch (e) {} } }).catch(() => {});
       if (ME === me) { loadedFor = me; saveBest(); }
     } catch (e) { console.warn("vignettes:", e); loadErr = "Impossible de charger ton album. Vérifie ta connexion et réessaie."; }
     loading = false; render();
