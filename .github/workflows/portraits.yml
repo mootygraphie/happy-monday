@@ -40,6 +40,24 @@ jobs:
                       if f.lower().startswith("pantheon_") and not f.endswith(".json")], key=lambda x: x["n"].lower())
           json.dump(L, open("portraits/pantheon.json", "w"), ensure_ascii=False)
           PY
+      # Silhouettes détourées (portraits/holo/) : seulement pour les portraits nouveaux ou modifiés.
+      # L'outil de détourage n'est installé que s'il y a quelque chose à faire.
+      - name: Silhouettes a refaire ?
+        id: holo
+        run: python .github/scripts/holo_portraits.py --check
+      - name: Cache du modele de detourage
+        if: steps.holo.outputs.need == '1'
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.u2net
+          key: u2net-human-seg-v1
+      - name: Detourer les nouveaux portraits
+        if: steps.holo.outputs.need == '1'
+        env:
+          U2NET_HOME: /home/runner/.u2net
+        run: |
+          pip install "rembg[cpu]==2.0.88"
+          python .github/scripts/holo_portraits.py
       - name: Enregistrer et republier
         env:
           GH_TOKEN: ${{ github.token }}

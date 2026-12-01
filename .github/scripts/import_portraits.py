@@ -89,6 +89,9 @@ def main():
             else:
                 raise SystemExit("Envoi sur GitHub impossible : on reessaiera au prochain passage.")
             subprocess.run(["gh", "api", "-X", "POST", f"repos/{os.environ.get('GITHUB_REPOSITORY', 'mootygraphie/happy-monday')}/pages/builds"], cwd=ROOT)
+            # un envoi fait par l'Action ne relance pas les autres Actions : on lance « Reduire les portraits »
+            # (silhouettes détourées des nouveaux portraits)
+            subprocess.run(["gh", "workflow", "run", "portraits.yml", "--ref", "main"], cwd=ROOT)
     for qid, r in results.items():
         requests.patch(f"{DB}/portraitQueue/{qid}.json", headers=h, data=json.dumps(r), timeout=20)
     for name, c in crops.items():
