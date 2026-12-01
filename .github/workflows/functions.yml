@@ -92,6 +92,29 @@ jobs:
       - name: Déployer les fonctions
         if: env.DEPLOY == 'true'
         run: npx -y firebase-tools@13.29.1 deploy --only functions --project happy-monday-a2404 --force --non-interactive
+      - name: Nettoyage automatique des images de construction (évite des frais de stockage)
+        if: env.DEPLOY == 'true'
+        run: |
+          python - <<'PY'
+          import os, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          cred = service_account.Credentials.from_service_account_file(os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=["https://www.googleapis.com/auth/cloud-platform"])
+          cred.refresh(Request()); h = {"Authorization": f"Bearer {cred.token}"}
+          # images de plus d'un jour supprimées (les fonctions en ligne n'en ont plus besoin), les 2 plus récentes gardées
+          pol = {"cleanupPolicies": {
+              "supprimer-anciennes": {"id": "supprimer-anciennes", "action": "DELETE", "condition": {"tagState": "ANY", "olderThan": "86400s"}},
+              "garder-recentes": {"id": "garder-recentes", "action": "KEEP", "mostRecentVersions": {"keepCount": 2}}},
+              "cleanupPolicyDryRun": False}
+          for loc in ("europe-west1", "europe", "eu", "us"):
+              url = f"https://artifactregistry.googleapis.com/v1/projects/happy-monday-a2404/locations/{loc}/repositories"
+              for repo in (requests.get(url, headers=h, timeout=20).json().get("repositories") or []):
+                  name = repo["name"]
+                  if "gcf-artifacts" not in name and not name.endswith("/gcf"):
+                      continue
+                  r = requests.patch(f"https://artifactregistry.googleapis.com/v1/{name}?updateMask=cleanupPolicies,cleanupPolicyDryRun", headers=h, json=pol, timeout=30)
+                  print(name, "→ nettoyage automatique :", r.status_code, r.text[:200] if r.status_code >= 300 else "ok")
+          PY
       - name: Relais ou diagnostic
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.relais != 'rien'
         env:

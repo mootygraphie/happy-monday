@@ -160,3 +160,172 @@ exports.test = onValueWritten(opts("pushTest/{p}"), async ev => {
     await ev.data.after.ref.set({ at: t.at || 0, done: Date.now(), sent: 0, via: "functions", err: String(e && e.message || e).slice(0, 200) });
   }
 });
+
+/* ══════════ Vignettes côté serveur (anti-triche) ══════════
+   Tout ce qui ajoute, retire ou déplace des cartes passe par ces fonctions : crédit et ouverture des boosters
+   (tirage fait ici), bonus du ballon caché, cadeaux du club, propositions et réponses aux échanges.
+   Les règles de la base interdisent ensuite aux téléphones d'écrire eux-mêmes les cartes et les boosters.
+   Liste des cartes tirables : vgPool/{saison} = { p|h|n: { L|E|R|C: [clés] }, pan: [clés] }, publiée par
+   l'appli d'un super admin (mêmes calculs que l'album). Mêmes chances que l'appli : 3 joueurs, 1 haut fait,
+   1 fait notable ; légendaire 5 %, épique 12 %, rare 30 %, commune 53 % ; au moins une rare ; 1 % de légende. */
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { ServerValue } = require("firebase-admin/database");
+const SEASON_DEFAULTS = { 2026: { start: "2026-08-24", end: "2027-07-19", tradesEnd: "2027-07-31T23:59", albumStart: "2026-09-01T00:00" } };
+const ODDS = [["L", .05], ["E", .12], ["R", .30], ["C", .53]];
+const NOON_FROM = Math.round(Date.parse("2026-11-28T00:00:00Z") / 86400000);
+const TR_MAX = 3, TR_TTL = 3 * 86400000, TRK = "_trades";
+// base explicite (europe-west1) ; dans l'émulateur, celle qu'il fournit
+const DB_URL = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app";
+const rootDb = () => (process.env.FUNCTIONS_EMULATOR === "true" ? admin.database() : admin.database(DB_URL)).ref();
+
+function parisParts(t = Date.now()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  return { iso: `${p.year}-${p.month}-${p.day}T${p.hour === "24" ? "00" : p.hour}:${p.minute}`, day: Math.round(Date.parse(`${p.year}-${p.month}-${p.day}T00:00:00Z`) / 86400000), half: +p.hour >= 12 ? 1 : 0 };
+}
+const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0);
+function boostStock(b, P) { if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || P.day, 0); return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, credN(P.day, P.half) - base)); }
+const boostMark = P => ({ day: P.day, lastDay: P.day, last: credN(P.day, P.half) });
+
+/** Saison d'album en cours (mêmes règles que l'appli) : clé « 2026-27 » et ouverte ou non. */
+async function season() {
+  const cfg = (await rootDb().child("config/seasons").get()).val() || {}, P = parisParts();
+  const all = {}; [...new Set([...Object.keys(SEASON_DEFAULTS), ...Object.keys(cfg)])].forEach(k => { all[k] = { ...(SEASON_DEFAULTS[k] || {}), ...(cfg[k] || {}) }; });
+  const defs = Object.entries(all).map(([sy, v]) => ({ sy: +sy, ...v })).filter(x => x.start && x.end).sort((a, b) => a.sy - b.sy);
+  const started = defs.filter(x => (x.albumStart || x.start) <= P.iso), cur = started.length ? started[started.length - 1] : defs[0];
+  const sy = cur ? cur.sy : new Date().getFullYear();
+  return { key: `${sy}-${String((sy + 1) % 100).padStart(2, "0")}`, open: !cur || !cur.tradesEnd || P.iso <= cur.tradesEnd, P };
+}
+/** Joueur connecté (fiche liée au compte). */
+async function playerOf(req) {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Connecte-toi d'abord.");
+  const p = (await rootDb().child(`users/${req.auth.uid}/player`).get()).val();
+  if (!p || typeof p !== "string") throw new HttpsError("permission-denied", "Aucune fiche liée à ce compte.");
+  return p;
+}
+const callOpts = { region: "europe-west1", maxInstances: 5, memory: "256MiB", timeoutSeconds: 30 };
+
+// ── crédit des boosters (minuit et midi, heure de Paris ; 5 offerts à l'ouverture de l'album)
+exports.vgSync = onCall(callOpts, async req => {
+  const me = await playerOf(req), S = await season(), ref = rootDb().child(`vignettes/${S.key}/${me}/boosters`);
+  if (!S.open) return { boosters: (await ref.get()).val(), open: false, season: S.key };
+  const res = await ref.transaction(b => {
+    if (!b) return { stock: 5, ...boostMark(S.P), welcome: true };
+    const mk = boostMark(S.P);
+    if (b.day === mk.day && b.lastDay === mk.lastDay && b.last === mk.last) return; // rien à créditer
+    return { ...b, stock: boostStock(b, S.P), ...mk };
+  });
+  return { boosters: res.snapshot.val(), open: true, season: S.key };
+});
+
+// ── ouvrir un booster : retire 1 booster, tire 5 cartes, les ajoute à l'album et au journal
+const rnd = n => crypto.randomInt(0, n);
+const roll = () => { let x = crypto.randomInt(0, 1e6) / 1e6; for (const [r, p] of ODDS) { if ((x -= p) < 0) return r; } return "C"; };
+function pickOf(pool, ty, r) {
+  const order = ["L", "E", "R", "C"], i = order.indexOf(r), T = (pool && pool[ty]) || {};
+  for (const rr of [r, ...order.slice(i + 1), ...order.slice(0, i).reverse()]) {
+    const L = T[rr] || [];
+    if (L.length) return { k: L[rnd(L.length)], r: rr };
+  }
+  return null;
+}
+exports.vgOpen = onCall(callOpts, async req => {
+  const me = await playerOf(req), S = await season();
+  if (!S.open) throw new HttpsError("failed-precondition", "La saison des vignettes est terminée.");
+  const pool = (await rootDb().child(`vgPool/${S.key}`).get()).val();
+  if (!pool || !pool.p) throw new HttpsError("unavailable", "Boosters momentanément indisponibles. Réessaie dans un instant.");
+  let consumed = false;
+  const bRes = await rootDb().child(`vignettes/${S.key}/${me}/boosters`).transaction(b => {
+    consumed = false;
+    const stock = boostStock(b, S.P);
+    if (stock < 1) return;
+    consumed = true;
+    return { ...(b || {}), stock: stock - 1, ...boostMark(S.P) };
+  });
+  if (!bRes.committed || !consumed) throw new HttpsError("failed-precondition", "Pas de booster disponible pour l'instant.");
+  const pan = Array.isArray(pool.pan) ? pool.pan : [];
+  const out = ["p", "p", "p", "h", "n"].map(t => t === "p" && pan.length && crypto.randomInt(0, 100) < 1 ? { k: pan[rnd(pan.length)], r: "M" } : pickOf(pool, t, roll())).filter(Boolean);
+  if (!out.some(c => c.r !== "C")) { const x = pickOf(pool, "p", crypto.randomInt(0, 100) < 25 ? "E" : "R"); if (x) out[0] = x; }
+  const keys = out.map(c => c.k);
+  try {
+    if (keys.length !== 5) throw new Error("tirage incomplet");
+    await rootDb().child(`vignettes/${S.key}/${me}/cards`).transaction(cur => { cur = cur || {}; keys.forEach(k => { cur[k] = (cur[k] || 0) + 1; }); return cur; });
+    await rootDb().child(`vignettesLog/${S.key}/${me}`).push({ at: ServerValue.TIMESTAMP, cards: keys });
+  } catch (e) { // le booster n'est jamais perdu : on le rend
+    logger.error("vgOpen", me, String(e));
+    await rootDb().child(`vignettes/${S.key}/${me}/boosters/stock`).transaction(n => (n || 0) + 1);
+    throw new HttpsError("internal", "Ouverture impossible pour l'instant : ton booster t'a été rendu.");
+  }
+  const opened = Object.values((await rootDb().child(`vignettesLog/${S.key}/${me}`).get()).val() || {}).filter(x => x && x.cards).length;
+  return { cards: keys, boosters: bRes.snapshot.val(), opened, season: S.key };
+});
+
+// ── ballon caché trouvé : +1 booster bonus (6 au maximum), une seule fois par ballon
+exports.vgHunt = onCall(callOpts, async req => {
+  const me = await playerOf(req), wk = String((req.data || {}).wk || "");
+  if (!/^[\w-]{1,20}$/.test(wk)) throw new HttpsError("invalid-argument", "Ballon inconnu.");
+  const h = await rootDb().child(`hunt/${wk}`).transaction(x => { if (x === null) return null; if (x.by !== me || x.credited) return; return { ...x, credited: Date.now() }; }); // null : valeur pas encore connue, Firebase relance
+  if (!h.committed || !(h.snapshot.val() || {}).credited) throw new HttpsError("failed-precondition", "Ce ballon n'est pas à toi, ou son bonus a déjà été donné.");
+  const S = await season();
+  const res = await rootDb().child(`vignettes/${S.key}/${me}/boosters`).transaction(x => ({ ...(x || {}), stock: Math.min(6, boostStock(x, S.P) + 1), ...boostMark(S.P) }));
+  return { boosters: res.snapshot.val() };
+});
+
+// ── cadeau du club (vgGifts/{joueur}/{id}, préparé par un super admin) : la carte entre dans l'album
+exports.vgGift = onCall(callOpts, async req => {
+  const me = await playerOf(req), id = String((req.data || {}).id || "");
+  if (!/^[\w-]{1,40}$/.test(id)) throw new HttpsError("invalid-argument", "Cadeau inconnu.");
+  let k = null;
+  const g = await rootDb().child(`vgGifts/${me}/${id}`).transaction(x => { k = null; if (x === null) return null; if (!x.k || x.done) return; k = x.k; return { ...x, done: Date.now() }; });
+  if (!g.committed || !k) throw new HttpsError("failed-precondition", "Ce cadeau a déjà été reçu.");
+  const S = await season();
+  await rootDb().child(`vignettes/${S.key}/${me}/cards`).transaction(cur => { cur = cur || {}; cur[k] = (cur[k] || 0) + 1; return cur; });
+  return { k };
+});
+
+// ── échanges : proposer, accepter, refuser, annuler
+const keyOk = k => typeof k === "string" && /^[a-z]:[^.#$/[\]]{1,60}$/.test(k);
+exports.vgTrade = onCall(callOpts, async req => {
+  const me = await playerOf(req), d = req.data || {}, S = await season();
+  if (!S.open) throw new HttpsError("failed-precondition", "Les échanges de la saison sont terminés.");
+  const R = rootDb().child(`vignettes/${S.key}`);
+  if (d.action === "propose") {
+    const to = String(d.to || ""), give = Array.isArray(d.give) ? d.give : [], get = Array.isArray(d.get) ? d.get : [];
+    if (!to || to === me || !give.length || give.length > TR_MAX || get.length > TR_MAX || ![...give, ...get].every(keyOk)) throw new HttpsError("invalid-argument", "Proposition invalide.");
+    const mine = (await R.child(`${me}/cards`).get()).val() || {};
+    if (!give.every(k => (mine[k] || 0) >= 2)) throw new HttpsError("failed-precondition", "Une de tes cartes n'est plus en double.");
+    const ref = await R.child(TRK).push({ from: me, to, give, get, at: ServerValue.TIMESTAMP, status: "wait" });
+    return { id: ref.key };
+  }
+  const id = String(d.id || "");
+  if (!/^[\w-]{1,40}$/.test(id)) throw new HttpsError("invalid-argument", "Échange inconnu.");
+  if (d.action === "refuse" || d.action === "cancel") {
+    const who = d.action === "refuse" ? "to" : "from", status = d.action === "refuse" ? "ko" : "cancel";
+    const r = await R.child(`${TRK}/${id}`).transaction(t => { if (t === null) return null; if (t.status !== "wait" || t[who] !== me) return; return { ...t, status, doneAt: Date.now() }; });
+    if (!r.committed || !r.snapshot.exists() || (r.snapshot.val() || {}).status !== status) throw new HttpsError("failed-precondition", "Cette proposition n'est plus valable.");
+    return { ok: true };
+  }
+  if (d.action !== "accept") throw new HttpsError("invalid-argument", "Action inconnue.");
+  let out = null;
+  const res = await R.transaction(root => {
+    out = null;
+    if (!root) return root;
+    const T = root[TRK] && root[TRK][id];
+    if (!T || T.to !== me || T.status !== "wait") { out = "gone"; return; }
+    if (Date.now() > (T.at || 0) + TR_TTL) { out = "exp"; return; }
+    const give = T.give || [], get = T.get || [];
+    const A = root[T.from] && root[T.from].cards, B = root[me] && root[me].cards;
+    if (!A || !B || !give.every(k => (A[k] || 0) >= 2) || !get.every(k => (B[k] || 0) >= 2)) { out = "stale"; return; }
+    const got = give.map(k => [k, !B[k]]);
+    give.forEach(k => { A[k]--; B[k] = (B[k] || 0) + 1; });
+    get.forEach(k => { B[k]--; A[k] = (A[k] || 0) + 1; });
+    T.status = "ok"; T.doneAt = Date.now();
+    out = { got, T: { from: T.from, give, get } };
+    return root;
+  });
+  if (!res.committed || !out || !out.got) throw new HttpsError("failed-precondition", out === "stale" ? "Une des cartes n'est plus disponible : échange impossible." : out === "exp" ? "Cette proposition a expiré." : "Cette proposition n'est plus valable.");
+  const at = ServerValue.TIMESTAMP, T = out.T;
+  await Promise.all([
+    rootDb().child(`vignettesLog/${S.key}/${me}`).push({ at, trade: id, with: T.from, got: T.give, gave: T.get }),
+    rootDb().child(`vignettesLog/${S.key}/${T.from}`).push({ at, trade: id, with: me, got: T.get, gave: T.give })]);
+  return { got: out.got, T, cards: ((res.snapshot.val() || {})[me] || {}).cards || {} };
+});
