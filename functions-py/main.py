@@ -13,21 +13,21 @@ from firebase_functions import scheduler_fn, options
 from firebase_functions.params import SecretParam
 
 VAPID_PRIVATE_KEY = SecretParam("VAPID_PRIVATE_KEY")
-FIREBASE_SA = SecretParam("FIREBASE_SA")
+HM_SA = SecretParam("HM_SA")  # le compte de service (un nom de secret ne peut pas commencer par FIREBASE_)
 
 
 @scheduler_fn.on_schedule(
     schedule="*/5 * * * *",
     timezone=scheduler_fn.Timezone("Europe/Paris"),
     region="europe-west1",
-    secrets=[VAPID_PRIVATE_KEY, FIREBASE_SA],
+    secrets=[VAPID_PRIVATE_KEY, HM_SA],
     memory=options.MemoryOption.MB_512,
     timeout_sec=300,
     max_instances=1,  # jamais deux passages en même temps
 )
 def planifie(event: scheduler_fn.ScheduledEvent) -> None:
     os.environ["VAPID_PRIVATE_KEY"] = VAPID_PRIVATE_KEY.value
-    os.environ["FIREBASE_SA"] = FIREBASE_SA.value
+    os.environ["FIREBASE_SA"] = HM_SA.value
     os.environ["HM_IN_FUNCTION"] = "1"
     import send_push
     if send_push.req("config/pushScheduled") is not True:
