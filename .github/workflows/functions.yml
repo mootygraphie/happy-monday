@@ -109,6 +109,7 @@ jobs:
           rel = os.environ["RELAIS"]
           if rel == "diagnostic":  # lecture seule
               print("config/pushFunctions =", g("config/pushFunctions"), "· config/pushScheduled =", g("config/pushScheduled"))
+              print("pushHeartbeat :", json.dumps(g("pushHeartbeat"), ensure_ascii=False))
               print("pushTest :", json.dumps(g("pushTest"), ensure_ascii=False))
               for p, d in sorted((g("pushSubs") or {}).items()):
                   print(p, {k: {"ok": v.get("ok"), "err": v.get("err")} for k, v in (d or {}).items() if isinstance(v, dict)})

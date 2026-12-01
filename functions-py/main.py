@@ -29,11 +29,22 @@ def planifie(event: scheduler_fn.ScheduledEvent) -> None:
     os.environ["VAPID_PRIVATE_KEY"] = VAPID_PRIVATE_KEY.value
     os.environ["FIREBASE_SA"] = HM_SA.value
     os.environ["HM_IN_FUNCTION"] = "1"
+    import time
     import send_push
-    if send_push.req("config/pushScheduled") is not True:
+    actif = send_push.req("config/pushScheduled") is True
+    pouls = {"at": int(time.time() * 1000), "actif": actif, "ok": True}
+    if not actif:
         print("Notifications programmées : l'Action GitHub garde la main (config/pushScheduled pas à true).")
+    else:
+        try:
+            send_push.main()
+        except SystemExit as e:  # le script s'arrête proprement par sys.exit (ex. clé manquante)
+            print("Arrêt :", e)
+            pouls.update(ok=False, err=str(e)[:200])
+        except Exception as e:
+            pouls.update(ok=False, err=f"{type(e).__name__} {str(e)[:180]}")
+            raise
+        finally:
+            send_push.req("pushHeartbeat/planif", "PUT", pouls)
         return
-    try:
-        send_push.main()
-    except SystemExit as e:  # le script s'arrête proprement par sys.exit (ex. clé manquante)
-        print("Arrêt :", e)
+    send_push.req("pushHeartbeat/planif", "PUT", pouls)  # preuve que la fonction tourne et accède à la base
