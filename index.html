@@ -17151,7 +17151,10 @@ function _hmWalletHTML(p) {
 // ou le premier passage sur Vignettes ne subit plus le démarrage à froid du serveur. Crédite aussi les boosters du jour.
 setTimeout(function _hmWarm(n) { try {
   if (typeof _accPlayer !== "function" || !_accPlayer() || !firebase.functions) { if ((n || 0) < 10) setTimeout(() => _hmWarm((n || 0) + 1), 3000); return; }
-  firebase.app().functions("europe-west1").httpsCallable("vgSync")({}).catch(() => {});
+  const fx = firebase.app().functions("europe-west1");
+  fx.httpsCallable("vgSync")({}).catch(() => {});                 // crédit des boosters du jour
+  fx.httpsCallable("vgOpen")({ ping: true }).catch(() => {});     // ouverture de booster prête
+  fx.httpsCallable("vgTrade")({ ping: true }).catch(() => {});    // échanges prêts
 } catch (e) {} }, 5000);
 async function _hmWalletAdd(btn) {
   const p = _accPlayer(), c = _hmWalletCard(p); if (!c || _hmWalletBusy) return;
