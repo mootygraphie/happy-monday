@@ -2462,6 +2462,78 @@
 @keyframes vg-flow { to { background-position: 240% 0; } }
 #panel-vignettes .gem { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 45%); z-index: 6; display: flex; align-items: center; gap: .3em; white-space: nowrap; font-size: .62em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: .35em .9em; border-radius: 1em; color: #111; background: var(--rc); box-shadow: 0 .2em .6em rgba(0,0,0,.6); }
 #panel-vignettes .r-L .gem { background: linear-gradient(90deg,#d9a521,#fff3b0,#f5c842); }
+/* ── 👽 mode hologramme de l'Effectif ── */
+#joueurs-content .hg { display: none; }
+#joueurs-content.h2g2 { background: radial-gradient(120% 40% at 50% 0%, #06233a, #050b14 70%); border-radius: 18px; position: relative; }
+#joueurs-content.h2g2::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(rgba(73,227,255,.07) 1px, transparent 1px) 0 0 / 100% 34px, linear-gradient(90deg, rgba(73,227,255,.07) 1px, transparent 1px) 0 0 / 34px 100%; -webkit-mask-image: linear-gradient(transparent 8%, #000 35%); mask-image: linear-gradient(transparent 8%, #000 35%); }
+#joueurs-content.h2g2 .eff-hd h2 { color: #c9f6ff; text-shadow: 0 0 14px rgba(73,227,255,.7); }
+#joueurs-content.h2g2 .eff-search { border-color: rgba(73,227,255,.6); box-shadow: 0 0 0 3px rgba(73,227,255,.14), 0 0 22px rgba(73,227,255,.25); }
+#joueurs-content.h2g2 .eff-cc { overflow: visible; aspect-ratio: 3 / 5.2; border: 0; background: none; perspective: 520px; }
+#joueurs-content.h2g2 .eff-cc .eff-ph { inset: auto 0 0 0; height: 44%; border-radius: 11px; border: 2px solid #49e3ff; transform-origin: 50% 100%; transform: rotateX(64deg) translateY(10%) scale(.96); box-shadow: 0 0 18px rgba(73,227,255,.8), inset 0 0 12px rgba(73,227,255,.5); animation: hg-lay .8s cubic-bezier(.3,1.2,.4,1) both; }
+@keyframes hg-lay { from { transform: none; } }
+#joueurs-content.h2g2 .eff-cc > .v, #joueurs-content.h2g2 .eff-cc > b { opacity: 0; }
+#joueurs-content.h2g2 .hg { display: block; position: absolute; left: -2%; right: -2%; bottom: 20%; height: 74%; pointer-events: none; z-index: 2; transform-origin: 50% 100%; animation: hg-in .7s cubic-bezier(.2,1.3,.4,1) .45s both; }
+@keyframes hg-in { from { transform: scaleY(.02); opacity: 0; } }
+.hg::after, .hgb-h::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -6px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(160,245,255,.9), rgba(73,227,255,.35) 60%, transparent); }
+.hg-beam { position: absolute; left: 6%; right: 6%; bottom: 0; height: 100%; background: linear-gradient(0deg, rgba(73,227,255,.38), rgba(73,227,255,.06) 75%, transparent); clip-path: polygon(18% 100%, 82% 100%, 100% 0, 0 0); filter: blur(3px); }
+.hg-fig { position: absolute; left: 4%; right: 4%; top: 0; bottom: 0; animation: hg-float 3.2s ease-in-out infinite; }
+.hg-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: grayscale(1) sepia(1) hue-rotate(150deg) saturate(3.2) brightness(1.18) contrast(1.05) drop-shadow(0 0 1.5px #9ff3ff) drop-shadow(0 0 4px #49e3ff) drop-shadow(0 0 10px rgba(73,227,255,.8)); opacity: .92; animation: hg-flick 4s steps(1) infinite; }
+.hg-fig::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(170,245,255,.35) 2px 3px); -webkit-mask: var(--m) 50% 100% / contain no-repeat; mask: var(--m) 50% 100% / contain no-repeat; animation: hg-scan 2.4s linear infinite; }
+.hg-fig.nf img { object-fit: cover; object-position: 50% 25%; -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 42%, #000 50%, transparent 78%); mask-image: radial-gradient(ellipse 46% 52% at 50% 42%, #000 50%, transparent 78%); }
+.hg-fig.nf::after { display: none; }
+.hg-tag { position: absolute; left: 0; right: 0; bottom: -29%; text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #c9f6ff; text-shadow: 0 0 6px #49e3ff, 0 0 12px #49e3ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes hg-float { 50% { transform: translateY(-5px); } }
+@keyframes hg-flick { 0%, 47%, 49%, 84%, 100% { opacity: .92; } 48% { opacity: .45; } 83% { opacity: .75; } }
+@keyframes hg-scan { to { background-position: 0 30px; } }
+#hg-sweep { position: fixed; inset: 0; z-index: 2400; pointer-events: none; }
+#hg-sweep i { position: absolute; left: 0; right: 0; top: -12%; height: 12%; background: linear-gradient(transparent, rgba(73,227,255,.55), rgba(255,255,255,.9) 52%, rgba(73,227,255,.45), transparent); animation: hg-sweep 1.2s cubic-bezier(.5,0,.5,1) forwards; }
+@keyframes hg-sweep { 90% { opacity: 1; } to { top: 105%; opacity: 0; } }
+#hg-quit { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 1250; border: 1px solid rgba(73,227,255,.6); background: rgba(4,20,32,.94); color: #c9f6ff; font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; border-radius: 999px; padding: 9px 14px; white-space: nowrap; cursor: pointer; box-shadow: 0 0 18px rgba(73,227,255,.35); }
+#hg-quit[hidden] { display: none; }
+#hg-quit span { font-variant-numeric: tabular-nums; color: #7dffb2; }
+#hg-big { position: fixed; inset: 0; z-index: 2300; display: grid; place-items: center; background: radial-gradient(90% 60% at 50% 70%, rgba(8,40,62,.97), rgba(3,8,14,.98)); opacity: 0; transition: opacity .3s; }
+#hg-big.on { opacity: 1; }
+.hgb-x { position: absolute; right: max(14px, env(safe-area-inset-right, 0px)); top: calc(14px + env(safe-area-inset-top, 0px)); z-index: 4; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(73,227,255,.6); background: rgba(4,20,32,.8); color: #c9f6ff; font-size: 18px; cursor: pointer; }
+.hgb-st { position: relative; width: min(390px, 100vw); height: min(600px, 92vh); }
+.hgb-in { position: absolute; left: 0; right: 0; top: 6px; text-align: center; color: #c9f6ff; text-shadow: 0 0 10px #49e3ff; }
+.hgb-in b { display: block; font-size: 24px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.hgb-in span { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.hgb-z { position: absolute; left: -26px; right: 70px; top: 64px; bottom: 0; perspective: 700px; }
+.hgb-c { position: absolute; left: 44px; right: 44px; bottom: 40px; height: 190px; border-radius: 16px; overflow: hidden; border: 2px solid #49e3ff; transform: rotateX(68deg); box-shadow: 0 0 30px rgba(73,227,255,.9), inset 0 0 20px rgba(73,227,255,.5); }
+.hgb-c .pf, .hgb-c .pf-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hgb-h { position: absolute; left: -34px; right: -34px; bottom: 88px; height: 470px; z-index: 2; animation: hgb-turn 6s ease-in-out infinite; }
+.hgb-h .hg-beam { left: 4%; right: 4%; }
+@keyframes hgb-turn { 0%, 100% { transform: rotateY(-20deg); } 50% { transform: rotateY(20deg); } }
+.hgb-ring { position: absolute; left: 50%; bottom: 62px; width: 190px; height: 56px; margin-left: -95px; border-radius: 50%; border: 2px solid rgba(73,227,255,.6); box-shadow: 0 0 24px rgba(73,227,255,.7); transform: rotateX(70deg); }
+.hgb-hud { position: absolute; right: 10px; top: 196px; z-index: 5; width: 140px; color: #bff4ff; padding: 12px 10px 10px; background: linear-gradient(160deg, rgba(6,34,52,.72), rgba(4,18,30,.5)); border: 1px solid rgba(73,227,255,.55); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); opacity: 0; transform: translateX(16px); transition: opacity .4s .25s, transform .4s .25s; }
+#hg-big.on .hgb-hud { opacity: 1; transform: none; }
+.hgb-hud .hk { font-size: 9px; letter-spacing: .18em; opacity: .75; display: flex; justify-content: space-between; }
+.hgb-hud .hk i { font-style: normal; color: #7dffb2; animation: hg-flick 1.2s steps(1) infinite; }
+.hgb-hud .ovr { display: flex; align-items: baseline; gap: 6px; margin: 6px 0 2px; }
+.hgb-hud .ovr b { font-size: 34px; font-weight: 800; line-height: 1; text-shadow: 0 0 12px #49e3ff; }
+.hgb-hud .ovr span, .hgb-hud .pos { font-size: 9.5px; letter-spacing: .14em; opacity: .85; }
+.hgb-hud .pos { margin-bottom: 8px; }
+.hgb-hud .row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 22px; align-items: center; gap: 5px; font-size: 10px; margin: 5px 0; }
+.hgb-hud .bar { height: 5px; background: rgba(73,227,255,.15); position: relative; overflow: hidden; }
+.hgb-hud .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #1fb9e0, #9ff3ff); box-shadow: 0 0 8px #49e3ff; transition: width .9s cubic-bezier(.2,.9,.3,1); }
+.hgb-hud .row em { font-style: normal; text-align: right; font-weight: 800; }
+.hgb-hud .ft { margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(73,227,255,.4); font-size: 9px; letter-spacing: .12em; opacity: .8; display: grid; gap: 2px; }
+/* carte de rareté Spatiale */
+#panel-vignettes .card.sp { --rc: #49e3ff; --cc: #49e3ff; --frame: linear-gradient(120deg,#1b2a6b,#49e3ff 18%,#c6a8ff 34%,#e8fbff 48%,#7c3aed 64%,#49e3ff 80%,#1b2a6b); --glow: 0 0 1.6em rgba(73,227,255,.8), 0 0 3em rgba(124,58,237,.45); }
+#panel-vignettes .card.sp .face { animation: vg-flow 5s linear infinite, sp-halo 3.4s ease-in-out infinite; }
+@keyframes sp-halo { 50% { box-shadow: 0 0 2.4em rgba(73,227,255,1), 0 0 4.5em rgba(124,58,237,.7), 0 .5em 1.4em rgba(0,0,0,.6); } }
+#panel-vignettes .card.sp .front .face-in { background: radial-gradient(80% 55% at 30% 25%, rgba(124,58,237,.55), transparent 70%), radial-gradient(70% 50% at 80% 75%, rgba(6,182,212,.45), transparent 70%), radial-gradient(.09em .09em at 20% 30%, #fff, transparent), radial-gradient(.09em .09em at 70% 20%, #fff, transparent), radial-gradient(.12em .12em at 85% 45%, #fff, transparent), radial-gradient(.09em .09em at 35% 70%, #fff, transparent), radial-gradient(.09em .09em at 60% 88%, #fff, transparent), radial-gradient(.09em .09em at 12% 85%, #fff, transparent), #050816; }
+#panel-vignettes .card.sp .front .face-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(0deg, transparent 0 .2em, rgba(160,240,255,.07) .2em .26em); }
+#panel-vignettes .card.sp .band { color: #9ff3ff; }
+#panel-vignettes .card.sp .med { background: radial-gradient(circle at 40% 35%, rgba(73,227,255,.35), rgba(20,30,70,.9) 70%); box-shadow: 0 0 0 .1em rgba(159,243,255,.8), 0 0 1.4em rgba(73,227,255,.9), inset 0 0 1.2em rgba(73,227,255,.6); }
+#panel-vignettes .card.sp .med::after { content: ""; position: absolute; left: -1.3em; right: -1.3em; top: 50%; height: 1.7em; margin-top: -.85em; border-radius: 50%; border: .1em solid rgba(245,200,66,.75); transform: rotate(-16deg); box-shadow: 0 0 .5em rgba(245,200,66,.5); pointer-events: none; }
+#panel-vignettes .card.sp .med span { filter: drop-shadow(0 0 .4em rgba(73,227,255,.9)); }
+#panel-vignettes .card.sp .cname { color: #e9fbff; text-shadow: 0 0 .6em #49e3ff; }
+#panel-vignettes .card.sp .cdesc { color: #bfe9f5; }
+#panel-vignettes .card.sp .gem { background: linear-gradient(90deg, #9ff3ff, #c6a8ff, #9ff3ff); background-size: 200% 100%; color: #04121c; box-shadow: 0 0 .9em rgba(73,227,255,.8); animation: sp-gem 3s linear infinite; }
+@keyframes sp-gem { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .hg-fig, .hg-fig img, .hg-fig::after, .hgb-h, #panel-vignettes .card.sp .face, #panel-vignettes .card.sp .gem { animation: none; } #joueurs-content.h2g2 .eff-cc .eff-ph, #joueurs-content.h2g2 .hg { animation: none; } }
+
 #panel-vignettes .r-E .gem { background: linear-gradient(90deg,#8657f2,#e9dcff,#b892ff); }
 #panel-vignettes .holo { position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0; mix-blend-mode: color-dodge;
   background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,.6) 38%, rgba(255,214,90,.4) 46%, rgba(120,220,255,.35) 54%, rgba(220,150,255,.3) 60%, transparent 74%); background-size: 260% 260%; background-position: var(--hx, 0%) var(--hy, 0%); }
@@ -8632,7 +8704,7 @@ const MHF_CAT_BY_ID = {
   fidele:'Présence', sac:'Présence', maillots:'Présence', greffier:'Présence', recruteur:'Présence', assidu:'Présence', comete:'Présence',
   mvp:'Distinctions', soiree:'Distinctions', remontada:'Distinctions', chelem:'Distinctions',
   gardienAssist:'Distinctions', chilavert:'Distinctions', willgrigg:'Distinctions', mesutozil:'Distinctions', patron:'Distinctions', mercenaire:'Distinctions', butargent:'Distinctions', revenant:'Distinctions', demenageur:'Distinctions', equipetype:'Distinctions', totsaison:'Distinctions', bdor:'Distinctions', legende:'Distinctions',
-  forceur:'Secrets', dragon:'Secrets', joker:'Secrets', nuit:'Secrets', oldschool:'Secrets', bonnet:'Secrets', infirm:'Secrets', pois:'Secrets', fantome:'Secrets', zerovic:'Secrets', toutnul:'Secrets', psg:'Secrets', cuillere:'Secrets',
+  forceur:'Secrets', dragon:'Secrets', joker:'Secrets', panique:'Secrets', nuit:'Secrets', oldschool:'Secrets', bonnet:'Secrets', infirm:'Secrets', pois:'Secrets', fantome:'Secrets', zerovic:'Secrets', toutnul:'Secrets', psg:'Secrets', cuillere:'Secrets',
 };
 
 let _mhf = null;
@@ -12063,6 +12135,7 @@ function renderJoueurs() {
     ${body}</div>`;
   if (focused) { const el = document.getElementById("eff-q"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
   window._effRow = rowOf; window._effGroups = GRP; window._effSA = SA;
+  if (window._h2g2Deco) window._h2g2Deco(container);
 }
 // ── Effectif : interactions (installées une seule fois)
 (function () {
@@ -12071,7 +12144,7 @@ function renderJoueurs() {
   const ACT = { R: "to-roster", O: "to-joker", D: "to-absent", I: "to-inactif" };
   const grpOf = n => INACTIFS.has(n) ? "I" : ABSENTS.has(n) ? "D" : JOKERS.has(n) ? "O" : "R";
   const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  C.addEventListener("input", e => { if (e.target.id === "eff-q") { _effStat.q = e.target.value; renderJoueurs(); } });
+  C.addEventListener("input", e => { if (e.target.id === "eff-q") { if (window._h2g2Try && window._h2g2Try(e.target.value)) { e.target.value = ""; _effStat.q = ""; e.target.blur(); renderJoueurs(); return; } _effStat.q = e.target.value; renderJoueurs(); } });
   C.addEventListener("change", e => {
     if (e.target.id === "eff-f") { _effStat.f = e.target.value; renderJoueurs(); }
     if (e.target.id === "eff-s") { _effStat.k = e.target.value; _effStat.dir = -1; renderJoueurs(); }
@@ -12338,6 +12411,7 @@ const ACH_DEFS = [
   { id:'joker',    name:'Le Joker',        icon:'🃏', tiers:[1], fixedTier:6,      hidden:true,  key:'joker',          desc:_=>`100 boosters ouverts dans la saison` },
   { id:'nuit',     name:'Insomniaque',     icon:'🦉', tiers:[1], fixedTier:6,      hidden:true,  key:'nuit',           desc:v=>`${v} nuit${v>1?'s':''} blanche${v>1?'s':''} dans l'appli (entre 3 h et 4 h)` },
   { id:'oldschool',name:'Old School',      icon:'🕹️', tiers:[1], fixedTier:6,      hidden:true,  key:'oldschool',      desc:_=>`A trouvé le code secret` },
+  { id:'panique',  name:'Pas de panique',  icon:'👽', tiers:[1], fixedTier:6,      hidden:true,  key:'panique',        desc:_=>`A vu le futur` },
 ];
 const ACH_TIER_NAMES = ['','Plomb','Bronze','Argent','Or','Émeraude','Diamant'];
 const ACH_ABOUT = {
@@ -12346,6 +12420,7 @@ const ACH_ABOUT = {
   joker:      'La patience paie.',
   nuit:       'Le club ne dort jamais.',
   oldschool:  'Comme en 1986.',
+  panique:    'La réponse est 42.',
   buteur:     'Buts marqués',
   passeur:    'Assists',
   ga:         'G/A cumulés (buts + passes)',
@@ -12833,7 +12908,7 @@ function computeAchievementStats(playerName) {
            equipeTypeCount, equipeTypeSaisonCount, ballonDorCount,
            syndromePsg, cuillereBois, butArgent, revenantCount, demenageur,
            forceur: _eggHas(playerName, 'forceur') ? 1 : 0, dragon: _eggHas(playerName, 'dragon') ? 1 : 0, joker: _eggHas(playerName, 'joker') ? 1 : 0,
-           oldschool: _eggHas(playerName, 'oldschool') ? 1 : 0, nuit: (((_EGGS || {})[playerName] || {}).nuit || {}).n || 0,
+           oldschool: _eggHas(playerName, 'oldschool') ? 1 : 0, panique: _eggHas(playerName, 'panique') ? 1 : 0, nuit: (((_EGGS || {})[playerName] || {}).nuit || {}).n || 0,
            greffier: _greffierCount(playerName), recruteur: _recruteurCount(playerName),
            ...Object.fromEntries(SEASON_DEFS.map(sd => ["coll" + sd.sy, ((_VG_BEST[_vgSeasonKey(sd.sy)] || {})[playerName]) || 0])) };
 }
@@ -17476,7 +17551,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   // Pour les autres : visible en gris dans l'album, sans animation, et non comptée dans leur total.
   const VINT_KEY = "g:vintage", VINT_OWN = new Set(["Boris", "Sylvain", "Guy", "Cédric", "Mahdi", "Raph P", "Ben", "JB", "Houari", "Tof", "Pierre-Olivier", "Yassir"]);
   // cartes des easter eggs : légendaires, seulement pour qui a trouvé le secret (ni booster ni échange)
-  const EGG_CARDS = { "h:forceur": "forceur", "h:dragon": "dragon", "h:joker": "joker" }, EGG_KEY = "h:forceur";
+  const EGG_CARDS = { "h:forceur": "forceur", "h:dragon": "dragon", "h:joker": "joker", "h:panique": "panique" }, EGG_KEY = "h:forceur";
   const withClub = (c, who) => { c = c || {}; CLUB_KEYS.forEach(k => { if (!c[k]) c[k] = 1; }); if (VINT_OWN.has(who) && !c[VINT_KEY]) c[VINT_KEY] = 1; Object.entries(EGG_CARDS).forEach(([k, id]) => { if (_eggHas(who, id) && !c[k]) c[k] = 1; }); Object.keys(((_EGGS || {})[who] || {}).bday || {}).forEach(y => { if (!c["b:" + y]) c["b:" + y] = 1; }); return c; }; // cartes du club
   // Panthéon : anciens joueurs qui ont marqué le club. Chaque photo portraits/Pantheon_<Prénom>
   // ajoute une carte (liste portraits/pantheon.json, tenue à jour par l'Action des portraits).
@@ -17614,7 +17689,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       if (!h.length) return;
       h.sort((x, y) => y[1] - x[1] || y[4] - x[4] || x[0].localeCompare(y[0], "fr"));
       const cat = MHF_CAT_BY_ID[a.id] || "";
-      HF.push({ k: "h:" + a.id, ty: "h", id: a.id, nm: a.name, ic: a.icon, cat, sec: !!a.hidden, ab: (typeof ACH_ABOUT !== "undefined" && ACH_ABOUT[a.id]) || "", h, r: h.length === 1 ? "L" : h.length <= 3 ? "E" : h.length <= 10 ? "R" : "C" });
+      HF.push({ k: "h:" + a.id, ty: "h", id: a.id, nm: a.name, ic: a.icon, cat, sec: !!a.hidden, sp: a.id === "panique", ab: (typeof ACH_ABOUT !== "undefined" && ACH_ABOUT[a.id]) || "", h, r: h.length === 1 ? "L" : h.length <= 3 ? "E" : h.length <= 10 ? "R" : "C" });
     });
     // ── faits notables (tous, même jamais réalisés)
     const occ = {}, seen = new Set();
@@ -17658,7 +17733,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
 
   /* ═════════ rendu d'une carte ═════════ */
   const twinkles = r => r === "L" || r === "M" ? `<div class="twinkle">${[[12, 18, 0], [78, 10, .7], [86, 58, 1.3], [16, 70, 1.8], [52, 40, 1]].map(([x, y, d]) => `<i style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join("")}</div>` : "";
-  const gem = c => `<div class="gem">${c.r === "L" || c.r === "M" ? "★ " : c.r === "E" ? "◆ " : ""}${RL[c.r]}</div>`; // « Mythique » = cartes du Club
+  const gem = c => c.sp ? `<div class="gem">✦ Spatiale</div>` : `<div class="gem">${c.r === "L" || c.r === "M" ? "★ " : c.r === "E" ? "◆ " : ""}${RL[c.r]}</div>`; // « Mythique » = cartes du Club
   const teamName = t => TEAM_LABEL[t] || "";
   const pDate = d => { const [y, m, j] = String(d || "").split("-"); return y ? `${j} · ${m} · ${y}` : ""; };
   function frontHTML(c, lazy) {
@@ -17730,13 +17805,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (c.ty === "h" && lockedSecret(c)) {
       return `<div class="face-in bk"><div class="bk-h"><b>🤫 Haut fait secret</b><span>${c.h.length} détent.</span></div>
         <div class="bk-row"><span>Ce haut fait est secret. Débloque-le pour découvrir son nom, comment l'obtenir et qui l'a déjà.</span></div>
-        <div class="bk-f">Haut fait secret · ${RL[c.r]}</div></div>`;
+        <div class="bk-f">Haut fait secret · ${c.sp ? "Spatiale" : RL[c.r]}</div></div>`;
     }
     if (c.ty === "h") {
       const max = 7, rows = c.h.slice(0, max).map(([n, dl, tn, d]) => `<div class="bk-row" title="${String(d).replace(/"/g, "&quot;")}">${whoHTML(n)}<span class="tier t${dl}">${tn}</span></div>`).join("");
       return `<div class="face-in bk"><div class="bk-h"><b>${c.ic} ${c.nm}</b><span>${c.h.length} détent.</span></div>${rows}
         ${c.h.length > max ? `<div class="bk-more">+ ${c.h.length - max} autre${c.h.length - max > 1 ? "s" : ""}</div>` : ""}
-        <div class="bk-f">${c.sec ? "Haut fait secret · " : ""}${RL[c.r]}</div></div>`;
+        <div class="bk-f">${c.sec ? "Haut fait secret · " : ""}${c.sp ? "Spatiale" : RL[c.r]}</div></div>`;
     }
     const rows = c.o.slice(0, 8).map(([n, d]) => `<div class="bk-row">${whoHTML(n)}<b>${fdate(d)}</b></div>`).join("");
     return `<div class="face-in bk"><div class="bk-h"><b>${c.ic} ${c.nm}</b><span>${c.o.length ? c.o.length + " fois" : "Inédit"}</span></div>
@@ -17746,7 +17821,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   // album (carte et emplacement). Il se révèle dès que ce joueur le débloque à son tour.
   function lockedSecret(c) { return c.ty === "h" && c.sec && !(ME && c.h.some(x => x[0] === ME)); }
   const hfStyle = c => c.ty === "h" ? ` style="--cc:var(${CATVAR[c.cat] || "--hf-secret"})"` : "";
-  const cardHTML = (c, lazy) => `<div class="card r-${c.r} ty-${c.ty}${c.locked ? " locked" : ""}${c.hid ? " vg-hid" : ""} t-${c.team || ""}"${hfStyle(c)} data-k="${c.k}">${c.hid ? `<span class="vg-hidov" aria-hidden="true"></span>${gem(c).replace('class="gem"', 'class="gem vg-hidgem"')}` : ""}${c.hid ? `<span class="vg-hidb" role="button" tabindex="0" data-vgshow="${c.k}" title="Masquée aux joueurs : toucher pour la montrer" aria-label="Masquée aux joueurs : montrer la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a16 16 0 0 1-3.2 3.9M6.2 6.9C3.9 8.6 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.4-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>` : ""}<div class="card-in">
+  const cardHTML = (c, lazy) => `<div class="card r-${c.r} ty-${c.ty}${c.sp && !c.locked ? " sp" : ""}${c.locked ? " locked" : ""}${c.hid ? " vg-hid" : ""} t-${c.team || ""}"${hfStyle(c)} data-k="${c.k}">${c.hid ? `<span class="vg-hidov" aria-hidden="true"></span>${gem(c).replace('class="gem"', 'class="gem vg-hidgem"')}` : ""}${c.hid ? `<span class="vg-hidb" role="button" tabindex="0" data-vgshow="${c.k}" title="Masquée aux joueurs : toucher pour la montrer" aria-label="Masquée aux joueurs : montrer la carte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a16 16 0 0 1-3.2 3.9M6.2 6.9C3.9 8.6 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.4-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>` : ""}<div class="card-in">
       <div class="face front">${frontHTML(c, lazy)}</div><div class="face back">${backHTML(c)}</div></div></div>`;
   const coverHTML = () => `<div class="face-in"><span class="ball">⚽</span><b>Happy <span>Monday</span></b><small>${SEASON_LABEL.replace("Saison ", "Saison ")}</small></div>`;
 
@@ -17929,7 +18004,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       w.className = "wo"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Carte légendaire");
       w.innerHTML = `<div class="wo-rays"></div><div class="wo-flash"></div><div class="wo-ring"></div>
         <div class="wo-kicker">${c.pan ? "🏛️ Panthéon" : TYPE[c.ty]}</div><div class="wo-card">${cardHTML(c)}</div>
-        <div class="wo-title">★ ${c.r === "M" ? "Mythique" : "Légendaire"} ★</div><div class="wo-sub">Touche pour continuer</div>`;
+        <div class="wo-title">${c.sp ? "✦ Spatiale ✦" : `★ ${c.r === "M" ? "Mythique" : "Légendaire"} ★`}</div><div class="wo-sub">Touche pour continuer</div>`;
       fxRoot().appendChild(w);
       let rain;
       setTimeout(() => {
@@ -18185,6 +18260,58 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return; kPush(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U")); };
   document.addEventListener("touchend", kEnd, { passive: true }); document.addEventListener("touchcancel", kEnd, { passive: true });
   document.addEventListener("keydown", e => { if (/input|textarea|select/i.test((e.target.tagName || "")) || e.target.isContentEditable) return; const d = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" }[e.key]; if (d) kPush(d); });
+
+  // 👽 « H2G2 » dans la recherche de l'Effectif : les vignettes se couchent et les joueurs apparaissent en hologrammes
+  // (10 minutes, ou « Quitter ») ; la première fois, haut fait secret « Pas de panique » et sa carte Spatiale.
+  const HG_LS = "hm_h2g2";
+  let hgUntil = 0, hgT = null;
+  try { hgUntil = +localStorage.getItem(HG_LS) || 0; } catch (e) {}
+  const hgOn = () => hgUntil > Date.now();
+  const hgEsc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const hgUrl = n => `portraits/holo/${encodeURIComponent(n)}.webp`;
+  function hgTick() {
+    const l = Math.max(0, hgUntil - Date.now()), b = document.getElementById("hg-quit");
+    if (!l) return hgOff();
+    if (b) { b.querySelector("span").textContent = `${Math.floor(l / 60000)}:${String(Math.floor(l / 1000) % 60).padStart(2, "0")}`; b.hidden = !document.getElementById("panel-joueurs")?.classList.contains("active"); }
+  }
+  function hgPill() {
+    if (!document.getElementById("hg-quit")) { document.body.insertAdjacentHTML("beforeend", `<button type="button" id="hg-quit">◆ HOLOGRAMMES · <span>10:00</span> · QUITTER</button>`); document.getElementById("hg-quit").addEventListener("click", hgOff); }
+    clearInterval(hgT); hgT = setInterval(hgTick, 1000); hgTick();
+  }
+  function hgOff() {
+    hgUntil = 0; try { localStorage.removeItem(HG_LS); } catch (e) {} clearInterval(hgT);
+    document.getElementById("hg-quit")?.remove(); document.getElementById("hg-big")?.remove();
+    try { renderJoueurs(); } catch (e) {}
+  }
+  function hgStart() {
+    const first = !hgOn(); hgUntil = Date.now() + 10 * 60000; try { localStorage.setItem(HG_LS, String(hgUntil)); } catch (e) {}
+    if (first) { const sw = document.createElement("div"); sw.id = "hg-sweep"; sw.innerHTML = "<i></i>"; document.body.appendChild(sw); setTimeout(() => sw.remove(), 1500); }
+    setTimeout(() => { try { renderJoueurs(); } catch (e) {} }, first ? 350 : 0);
+    hgPill();
+    meNow();
+    if (ME && !_eggHas(ME, "panique")) setTimeout(() => eggUnlock("panique", "👽 Haut fait secret débloqué : Pas de panique"), 2600);
+  }
+  window._h2g2Try = v => { if (String(v || "").replace(/\s+/g, "").toLowerCase() !== "h2g2") return false; hgStart(); return true; };
+  window._h2g2Deco = C => {
+    const on = hgOn(); C.classList.toggle("h2g2", on); if (!on) return;
+    C.querySelectorAll(".eff-cc").forEach(b => { if (b.querySelector(".hg")) return; const n = b.dataset.effp || "";
+      b.insertAdjacentHTML("beforeend", `<span class="hg" aria-hidden="true"><span class="hg-beam"></span><span class="hg-fig" style="--m:url('${hgUrl(n)}')"><img src="${hgUrl(n)}" alt="" data-n="${hgEsc(n)}" onerror="this.onerror=null;this.parentNode.classList.add('nf');this.src=portraitUrl(this.dataset.n)"></span><span class="hg-tag">${hgEsc(n)}</span></span>`); });
+  };
+  window._vgPCard = n => { try { if (!BYK["p:" + n]) build(); } catch (e) {} return BYK["p:" + n] || null; };
+  function hgBig(n) {
+    document.getElementById("hg-big")?.remove();
+    const c = window._vgPCard(n), row = window._effRow ? window._effRow(n) : null, S = c && c.s ? ["ATT", "PAS", "DEF", "VIC", "FID", "GAR"].map(k => [k, Math.round(c.s[k] || 0)]) : [];
+    const o = document.createElement("div"); o.id = "hg-big"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", n);
+    o.innerHTML = `<button type="button" class="hgb-x" aria-label="Fermer">✕</button><div class="hgb-st"><div class="hgb-in"><b>${hgEsc(n)}</b><span>${hgEsc((c && c.t) || "")}${row ? ` · ${row.taux || 0}% de présence` : ""}</span></div>
+      <div class="hgb-z"><div class="hgb-ring"></div><div class="hgb-h"><span class="hg-beam"></span><span class="hg-fig" style="--m:url('${hgUrl(n)}')"><img src="${hgUrl(n)}" alt="" data-n="${hgEsc(n)}" onerror="this.onerror=null;this.parentNode.classList.add('nf');this.src=portraitUrl(this.dataset.n)"></span></div><div class="hgb-c"><span class="pf">${portraitImg(n)}</span></div></div>
+      ${c ? `<div class="hgb-hud"><div class="hk"><span>ANALYSE</span><i>● LIVE</i></div><div class="ovr"><b>${Math.round(c.o || 0)}</b><span>NOTE</span></div><div class="pos">${hgEsc((c.t || "").toUpperCase())}</div>${S.map(([k, v]) => `<div class="row"><span>${k}</span><span class="bar"><i data-w="${v}"></i></span><em>${v}</em></div>`).join("")}<div class="ft">${row ? `<span>PRÉSENCE ${row.taux || 0}%</span>` : ""}<span>SIGNAL 98,6 %</span></div></div>` : ""}</div>`;
+    o.addEventListener("click", e => { if (e.target === o || e.target.closest(".hgb-x")) o.remove(); });
+    document.body.appendChild(o);
+    requestAnimationFrame(() => requestAnimationFrame(() => { o.classList.add("on"); o.querySelectorAll(".bar i").forEach(b => { b.style.width = b.dataset.w + "%"; }); }));
+  }
+  document.getElementById("joueurs-content")?.addEventListener("click", e => { if (!hgOn()) return; const c = e.target.closest(".eff-cc"); if (!c) return; e.stopImmediatePropagation(); e.preventDefault(); hgBig(c.dataset.effp); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("hg-big")?.remove(); });
+  if (hgOn()) { hgPill(); setTimeout(() => { try { renderJoueurs(); } catch (e) {} }, 0); }
 
   let opening = false;
   async function openPack() {
@@ -22084,8 +22211,10 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     else { const t = document.getElementById("hm-news"); if (t) { d = t.dataset.date || ""; items = t.innerHTML; } }
     items = items.replace(/<li data-sa(?:="")?>([\s\S]*?)<\/li>/g, (_, x) => sa ? `<li>★ ${x}</li>` : "");
     const MO = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"], [dd, mm] = d.split("/");
+    // numéro de version vX.NN (nouvelle version repérée, sinon celle installée)
+    const vm = (nu ? window._hmUpdTxt : document.head.innerHTML).match(/<meta name="hm-ver" content="(\d+\.\d+)"/), ver = vm ? "v" + vm[1] : "";
     const o = document.createElement("div"); o.className = "ch-cf hm-news";
-    o.innerHTML = `<div class="ch-cf-in" role="dialog" aria-modal="true" aria-label="Quoi de neuf ?"><button type="button" class="hm-news-x" data-k="0" aria-label="Fermer">✕</button><b>Quoi de neuf ?</b><p>${d ? `${nu ? "Nouvelle version" : "Version"} du ${+dd} ${MO[+mm - 1] || ""}` : ""}${nu ? ` · <span class="hm-news-new">disponible</span>` : ""}</p>${/<li/.test(items) ? `<ul>${items}</ul>` : `<p>Pas de nouveauté particulière dans cette version.</p>`}${nu ? `<div class="ch-cf-act"><button type="button" class="ok" data-k="upd">Mettre à jour</button></div>` : `<p class="hm-news-ok">Ta version est à jour ✓</p>`}</div>`;
+    o.innerHTML = `<div class="ch-cf-in" role="dialog" aria-modal="true" aria-label="Quoi de neuf ?"><button type="button" class="hm-news-x" data-k="0" aria-label="Fermer">✕</button><b>Quoi de neuf ?</b><p>${ver ? `${nu ? "Nouvelle version" : "Version"} ${ver}` : d ? `${nu ? "Nouvelle version" : "Version"} du ${+dd} ${MO[+mm - 1] || ""}` : ""}${nu ? ` · <span class="hm-news-new">disponible</span>` : ""}</p>${/<li/.test(items) ? `<ul>${items}</ul>` : `<p>Pas de nouveauté particulière dans cette version.</p>`}${nu ? `<div class="ch-cf-act"><button type="button" class="ok" data-k="upd">Mettre à jour</button></div>` : `<p class="hm-news-ok">Ta version est à jour ✓</p>`}</div>`;
     o.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-k]");
       if (b && b.dataset.k === "upd") { b.disabled = true; b.textContent = "Mise à jour…"; window._hmUpdate(); return; }
       if (e.target === o || b) o.remove(); });
