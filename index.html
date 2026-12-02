@@ -18306,7 +18306,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   // ⚽ chasse au ballon : chaque mercredi à 10h (heure de Paris), un petit ballon est caché sur un écran de l'appli, jusqu'au mercredi suivant 10h.
   // Le premier qui le touche gagne un booster bonus (hunt/{lundi} = { by, at }, écrit une seule fois) ; l'annonce part dans le Vestiaire.
   const HUNT_SPOTS = ["panel-session", "panel-dashboard", "panel-joueurs", "panel-stats", "panel-vignettes"];
-  let HUNT = null, huntWk = "", huntBusy = false;
+  let HUNT = null, huntWk = "", huntBusy = false, huntRetryAt = 0;
   const huntWeek = () => { const d = parisDay(), h = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date(_liveNow()));
     let k = ((d + 3) % 7 - 2 + 7) % 7; if (k === 0 && h < 10) k = 7; // jours depuis le dernier mercredi 10h
     return new Date((d - k) * 86400000).toISOString().slice(0, 10); };
@@ -18315,6 +18315,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const wk = huntWeek(); if (wk < "2026-12-02") return; // premier ballon : mercredi 2 décembre 2026 à 10h
     if (wk !== huntWk) { if (huntWk) _db.ref("hunt/" + huntWk).off(); huntWk = wk; HUNT = undefined; _db.ref("hunt/" + wk).on("value", sn => { HUNT = sn.val(); huntTick(); }, () => {}); }
     const old = document.querySelector(".hm-hunt:not(.got)");
+    // trouvé par moi mais bonus pas encore crédité (connexion coupée, serveur indisponible) : on redemande au serveur, sans fin de partie perdue
+    if (HUNT && HUNT.by === ME && !HUNT.credited && !huntBusy && Date.now() - huntRetryAt > 60000) { huntRetryAt = Date.now();
+      vgCall("vgHunt", { wk: huntWk }).then(hr => { BOOST = hr.boosters || BOOST; _showToast("⚽ Ton booster bonus du ballon caché est arrivé !"); try { if (panel.classList.contains("active")) renderPack(); } catch (e) {} }).catch(() => {}); }
     if (HUNT !== null) { if (old) old.remove(); return; } // déjà trouvé (ou pas encore chargé)
     const h = [...wk].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), host = document.getElementById(HUNT_SPOTS[h % HUNT_SPOTS.length]);
     if (!host || (old && host.contains(old))) return; if (old) old.remove();
@@ -18328,10 +18331,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     try {
       const r = await _db.ref("hunt/" + huntWk).transaction(cur => cur ? undefined : { by: ME, at: firebase.database.ServerValue.TIMESTAMP });
       if (!r.committed) { _showToast(`⚽ Raté, ${(r.snapshot.val() || {}).by || "quelqu'un"} a été plus rapide. Rendez-vous mercredi à 10h pour le prochain !`); return; }
-      const hr = await vgCall("vgHunt", { wk: huntWk });
-      BOOST = hr.boosters || BOOST;
+      let hr = null; huntRetryAt = Date.now();
+      try { hr = await vgCall("vgHunt", { wk: huntWk }); } catch (e) { console.warn("vgHunt", e); }
+      if (hr && hr.boosters) BOOST = hr.boosters;
       if (typeof window._chatSys === "function") window._chatSys("hunt", `⚽ ${ME} a déniché le ballon caché de la semaine : +1 booster bonus. Un nouveau ballon se cache mercredi à 10h.`);
-      _showToast("⚽ Bien vu ! Tu as trouvé le ballon caché : +1 booster bonus");
+      _showToast(hr ? "⚽ Bien vu ! Tu as trouvé le ballon caché : +1 booster bonus" : "⚽ Bien vu ! Le ballon est à toi : ton booster bonus arrive dans un instant");
       try { if (panel.classList.contains("active")) renderPack(); } catch (e) {}
     } catch (e) { console.warn(e); b.classList.remove("got"); _showToast("Non enregistré : vérifie ta connexion."); }
     finally { huntBusy = false; setTimeout(() => b.remove(), 800); }
