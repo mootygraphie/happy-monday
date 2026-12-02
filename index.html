@@ -17958,7 +17958,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       // garde le stock de boosters synchronisé (autre téléphone, nouveau jour) et en cache local
       if (boostRef) boostRef.off();
       boostRef = _db.ref(root + "/boosters");
-      boostRef.on("value", snap => { if (snap.val() && ME === me) BOOST = snap.val(); });
+      boostRef.on("value", snap => { if (snap.val() && ME === me) { BOOST = snap.val(); if (!opening && document.getElementById("vg-pack")) { try { renderPack(); } catch (e) {} } } });
       // l'album s'affiche tout de suite avec le stock connu ; le crédit du serveur (vgSync) arrive ensuite sans bloquer
       BOOST = v.boosters || BOOST;
       const st0 = BOOST && BOOST.stock;
@@ -18204,8 +18204,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     // pickOf ne tire jamais de Mythique (rareté M absente de ses listes) : seul le 1 % ci-dessus en donne une
     return out.sort((a, b) => RO[b.r] - RO[a.r]);
   }
+  // stock affiché = même calcul que la pastille du menu et que le serveur (crédits de minuit et midi compris) :
+  // le booster est ouvrable dès que la pastille l'annonce, sans attendre ni actualiser
+  const stockNow = () => !BOOST ? 0 : VG_OPEN() ? boostStock(BOOST) : (BOOST.stock || 0);
   function stockLine() {
-    const st = BOOST ? BOOST.stock : 0;
+    const st = stockNow();
     let ms = msToParisMidnight(); if (parisDay() >= NOON_FROM && !parisHalf()) ms -= 12 * 3600000; // prochain crédit : midi ou minuit
     const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
     const next = st >= 5 ? "Réserve pleine (5 maximum)" : `+1 booster dans ${h ? h + " h " : ""}${m} min`;
@@ -18222,7 +18225,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   function renderPack() {
     const st = document.getElementById("vg-stage"); if (!st) return; try { loadOpened(); } catch (e) {}
     if (!VG_OPEN()) { const nx = _vgNextAlbum(SY); st.innerHTML = `<div class="vg-pause"><span>⏸️</span><b>Boosters en pause</b><p>La saison des vignettes ${SEASON} est terminée.${nx ? ` Le nouvel album ouvre le <b>${fdt(nx)}</b>.` : ""}</p></div>`; return; }
-    const n = BOOST ? BOOST.stock : 0;
+    const n = stockNow();
     st.innerHTML = `${stockLine()}<div class="pack-msg" id="vg-packmsg"></div>
       <button class="pack" id="vg-pack" aria-label="${n < 1 ? "Booster vide" : "Ouvrir le booster"}"${n < 1 ? " aria-disabled=\"true\" style=\"opacity:.45;filter:grayscale(.6)\"" : ""}>
         <div class="pack-body"></div><div class="pack-top"></div>
@@ -18440,7 +18443,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     box.querySelector(".vg-progbar i").style.width = `${owned / ALL.length * 100}%`;
     box.querySelector(".vg-prog-r").innerHTML = ["M", "L", "E", "R", "C"].map(r => { const all = ALL.filter(c => c.r === r); return `<span class="${r}"><b>${all.filter(c => COL[c.k]).length}/${all.length}</b>${RL[r]}</span>`; }).join("");
   }
-  const againBtn = () => `<button class="cta" data-vg="again">${BOOST && BOOST.stock > 0 ? `Ouvrir un autre booster (${BOOST.stock})` : "Retour"}</button>`;
+  const againBtn = () => `<button class="cta" data-vg="again">${stockNow() > 0 ? `Ouvrir un autre booster (${stockNow()})` : "Retour"}</button>`;
   function showReveal(cards, isNew) {
     const st = document.getElementById("vg-stage");
     st.innerHTML = `<p class="hint">Touche les cartes pour les retourner. Les dos qui brillent cachent une carte rare.</p>
@@ -18481,7 +18484,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       document.getElementById("vg-carL").disabled = idx <= 0 || busy;
       document.getElementById("vg-carR").disabled = idx >= last || busy;
       const nb = document.getElementById("vg-carNext"); nb.disabled = busy;
-      nb.textContent = idx === last ? (BOOST && BOOST.stock > 0 ? `Ouvrir un autre booster (${BOOST.stock})` : "Terminer") : "Carte suivante ›";
+      nb.textContent = idx === last ? (stockNow() > 0 ? `Ouvrir un autre booster (${stockNow()})` : "Terminer") : "Carte suivante ›";
       dots.forEach((d, i) => { d.className = i === idx ? "on" : seen.has(i) ? "seen" : ""; });
     };
     const go = async i => {
@@ -19137,7 +19140,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   // le compte change (connexion, déconnexion) : on recharge l'album de la bonne fiche
   window.renderVignettes = () => { watchTrades(); if (panel.classList.contains("active")) render(); };
   _accReady.then(() => watchTrades()).catch(() => {});
-  window._vgOnShow = () => { render(); };
+  window._vgOnShow = () => { render();
+    try { if (ME && BOOST && VG_OPEN() && boostStock(BOOST) > (BOOST.stock || 0)) vgCall("vgSync").then(r => { if (r && r.boosters) BOOST = r.boosters; }).catch(() => {}); } catch (e) {} };
   // Menu du bas : boosters à ouvrir (5 offerts tant que l'album n'est pas ouvert) et échanges reçus
   window._vgInfo = () => {
     if (!watchFor || !albumsLoaded) return null;
