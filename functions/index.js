@@ -183,7 +183,10 @@ function parisParts(t = Date.now()) {
   return { iso: `${p.year}-${p.month}-${p.day}T${p.hour === "24" ? "00" : p.hour}:${p.minute}`, day: Math.round(Date.parse(`${p.year}-${p.month}-${p.day}T00:00:00Z`) / 86400000), half: +p.hour >= 12 ? 1 : 0 };
 }
 const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0);
-function boostStock(b, P) { if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || P.day, 0); return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, credN(P.day, P.half) - base)); }
+// 🎆 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un, sans plafond (même calcul dans l'appli)
+const NY_CRED = credN(Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), 0), NY_GIFT = 5;
+function boostStock(b, P) { if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || P.day, 0), now = credN(P.day, P.half), ny = base < NY_CRED && now >= NY_CRED ? 1 : 0;
+  return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, now - base - ny)) + ny * NY_GIFT; }
 const boostMark = P => ({ day: P.day, lastDay: P.day, last: credN(P.day, P.half) });
 
 /** Saison d'album en cours (mêmes règles que l'appli) : clé « 2026-27 » et ouverte ou non. */
@@ -267,7 +270,7 @@ exports.vgHunt = onCall(callOpts, async req => {
   const h = await rootDb().child(`hunt/${wk}`).transaction(x => { if (x === null) return null; if (x.by !== me || x.credited) return; return { ...x, credited: Date.now() }; }); // null : valeur pas encore connue, Firebase relance
   if (!h.committed || !(h.snapshot.val() || {}).credited) throw new HttpsError("failed-precondition", "Ce ballon n'est pas à toi, ou son bonus a déjà été donné.");
   const S = await season();
-  const res = await rootDb().child(`vignettes/${S.key}/${me}/boosters`).transaction(x => ({ ...(x || {}), stock: Math.min(6, boostStock(x, S.P) + 1), ...boostMark(S.P) }));
+  const res = await rootDb().child(`vignettes/${S.key}/${me}/boosters`).transaction(x => { const cur = boostStock(x, S.P); return { ...(x || {}), stock: Math.max(cur, Math.min(6, cur + 1)), ...boostMark(S.P) }; });
   return { boosters: res.snapshot.val() };
 });
 

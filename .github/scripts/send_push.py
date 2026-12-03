@@ -496,6 +496,8 @@ def main(fast=False):
     NOON_FROM = (datetime.date(2026, 11, 28) - datetime.date(1970, 1, 1)).days
     def cred_n(d, h):  # n° du dernier crédit (minuit, puis midi à partir de NOON_FROM) : même calcul que l'appli
         return d + ((d - NOON_FROM + h) if d >= NOON_FROM else 0)
+    # 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un (même calcul que l'appli et le serveur)
+    NY_CRED = cred_n((datetime.date(2027, 1, 1) - datetime.date(1970, 1, 1)).days, 0)
     def do_boost():
         pm = now.hour == 18
         if now.hour != 10 and not pm:
@@ -526,11 +528,14 @@ def main(fast=False):
             if any(isinstance(e, dict) and e.get("cards") and (e.get("at") or 0) >= since for e in (logs.get(p) or {}).values()):
                 continue
             base = b.get("last") if b.get("lastDay") == b.get("day") and b.get("last") is not None else cred_n(b.get("day") or day, 0)
-            stock = min(5, (b.get("stock") or 0) + max(0, cred_n(day, 1 if pm else 0) - base))
+            cur = cred_n(day, 1 if pm else 0)
+            ny = 1 if base < NY_CRED <= cur else 0
+            stock = min(max(5, b.get("stock") or 0), (b.get("stock") or 0) + max(0, cur - base - ny)) + ny * 5
             if stock > 0:
                 print("Boosters :", p, stock, "(18h)" if pm else "(10h)")
                 mark(f"pushSent/boost/{slot}/{p}")
-                auto_send(p, "🎁 Ton nouveau booster est disponible !", "Ouvre-le dans Vignettes." if stock == 1 else f"{stock} boosters t'attendent dans Vignettes.", "./?n=vg#vignettes", f"boost-{slot}")
+                title = "🎆 Bonne année ! Le club t'offre 5 boosters" if ny else "🎁 Ton nouveau booster est disponible !"
+                auto_send(p, title, "Ouvre-le dans Vignettes." if stock == 1 else f"{stock} boosters t'attendent dans Vignettes.", "./?n=vg#vignettes", f"boost-{slot}")
     block("Boosters", do_boost)
     print(stats)
 

@@ -17979,7 +17979,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const NOON_FROM = Math.round(Date.parse("2026-11-28T00:00:00Z") / 86400000);
   function parisHalf() { return +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date(_liveNow())) >= 12 ? 1 : 0; }
   const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0);
-  function boostStock(b) { const d = parisDay(); if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || d, 0); return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, credN(d, parisHalf()) - base)); } // stock > 5 possible grâce au ballon caché (6 max)
+  // 🎆 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un, sans plafond (même calcul que le serveur)
+  const NY_CRED = credN(Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), 0), NY_GIFT = 5;
+  function boostStock(b) { const d = parisDay(); if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || d, 0), now = credN(d, parisHalf()), ny = base < NY_CRED && now >= NY_CRED ? 1 : 0;
+    return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, now - base - ny)) + ny * NY_GIFT; } // stock > 5 possible : ballon caché (6 max), 1er janvier
   const boostMark = () => { const d = parisDay(); return { day: d, lastDay: d, last: credN(d, parisHalf()) }; };
   function msToParisMidnight() {
     const now = _liveNow(), parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(now)).split(":").map(Number);
@@ -22576,127 +22579,174 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
 })();
 </script>
 <!-- 🎆 1er janvier : animation de Nouvel An à l'ouverture de l'appli (une fois par appareil et par an).
-     Tableau d'affichage où l'année bascule (2026 → 2027), feux d'artifice rouge et or, « Bonne année » au prénom du joueur.
-     Pour la voir un autre jour : ajouter ?ny à l'adresse. -->
+     Versions (window._nyV) : « board » tableau d'affichage, « stade » stade de nuit, « mosaic » mosaïque des joueurs.
+     Pour la voir un autre jour : ajouter ?ny à l'adresse (?ny=stade, ?ny=mosaic pour une version précise). -->
 <style>
-  #ny-ov { position: fixed; inset: 0; z-index: 6000; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 80% at 50% 30%, #1b2050 0%, #0b0d24 55%, #05060f 100%); color: #fff; opacity: 0; transition: opacity .5s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #ny-ov { position: fixed; inset: 0; z-index: 6000; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 80% at 50% 30%, #1b2050 0%, #0b0d24 55%, #05060f 100%); color: #fff; opacity: 0; transition: opacity .5s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   #ny-ov.on { opacity: 1; } #ny-ov.out { opacity: 0; pointer-events: none; }
-  #ny-ov canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #ny-ov .ny-in { position: relative; display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; max-width: 520px; }
-  #ny-ov .ny-dr { width: 92px; height: auto; filter: brightness(0) invert(1) drop-shadow(0 0 16px rgba(255,59,48,.8)); opacity: 0; animation: ny-up .6s ease .1s forwards; }
-  #ny-ov .ny-board { display: flex; gap: 8px; opacity: 0; animation: ny-up .6s cubic-bezier(.2,1.3,.4,1) .25s forwards; }
+  #ny-ov canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+  #ny-ov .ny-in { position: relative; z-index: 3; display: grid; justify-items: center; gap: 14px; padding: 24px; text-align: center; max-width: 520px; }
+  #ny-ov .ny-t { margin: 6px 0 0; color: #fff; font-size: clamp(30px, 8vw, 46px); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.4), 0 0 24px rgba(255,59,48,.6); opacity: 0; }
+  #ny-ov .ny-t span { color: #ff3b30; }
+  #ny-ov .ny-s { margin: 0; font-size: 15px; line-height: 1.45; color: #c9cbe0; max-width: 34ch; opacity: 0; }
+  #ny-ov .ny-gift { margin: 0; padding: 8px 14px; border-radius: 12px; font-size: 14px; font-weight: 800; color: #241c04; background: linear-gradient(110deg, #c9971c, #f5c842 42%, #fff6d0 50%, #f5c842 58%, #c9971c); background-size: 250% 100%; opacity: 0; }
+  #ny-ov.done .ny-gift { animation: ny-up .6s ease .4s forwards, ny-shine 2.6s linear 1s infinite; }
+  @keyframes ny-shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+  #ny-ov .ny-go { margin-top: 4px; border: 0; border-radius: 14px; padding: 13px 26px; font: inherit; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(160deg, #ff2b1c, #e30b0b 60%); box-shadow: 0 8px 22px rgba(227,11,11,.45); cursor: pointer; opacity: 0; }
+  #ny-ov.done .ny-t { animation: ny-up .6s cubic-bezier(.2,1.3,.4,1) forwards; }
+  #ny-ov.done .ny-s { animation: ny-up .6s ease .25s forwards; }
+  #ny-ov.done .ny-go { animation: ny-up .6s ease .6s forwards; }
+  @keyframes ny-up { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+
+  /* ── 1 · Tableau d'affichage : grand dragon, l'année bascule sur un tableau de score doré */
+  #ny-ov .ny-dr { width: min(58vw, 240px); height: auto; margin-bottom: -6px; filter: brightness(0) invert(1) drop-shadow(0 0 22px rgba(255,59,48,.85)); opacity: 0; animation: ny-drin .9s cubic-bezier(.2,1.4,.4,1) .1s forwards; }
+  #ny-ov.done .ny-dr { animation: ny-roar 1s ease; opacity: 1; }
+  @keyframes ny-drin { from { opacity: 0; transform: translateY(40px) scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes ny-roar { 30% { transform: scale(1.08) rotate(-2deg); filter: brightness(0) invert(1) drop-shadow(0 0 40px rgba(255,90,0,1)); } }
+  #ny-ov .ny-board { display: flex; gap: 8px; opacity: 0; animation: ny-up .6s cubic-bezier(.2,1.3,.4,1) .35s forwards; }
   #ny-ov .ny-d { position: relative; width: min(19vw, 84px); height: min(26vw, 116px); border-radius: 12px; overflow: hidden; background: linear-gradient(#1a1a24 0 49.5%, #0f0f15 50.5%); box-shadow: inset 0 0 0 2px rgba(245,200,66,.35), 0 10px 24px rgba(0,0,0,.6); }
   #ny-ov .ny-d::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0,0,0,.7); }
   #ny-ov .ny-col { display: flex; flex-direction: column; transition: transform .8s cubic-bezier(.6,-.2,.3,1.3); }
-  #ny-ov .ny-col i { display: grid; place-items: center; height: min(26vw, 116px); font-style: italic; font-weight: 900; font-size: min(19vw, 86px); line-height: 1; background: linear-gradient(180deg, #fff6d0, #f5c842 55%, #a07818); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #ny-ov .ny-col i, #ny-ov .ny-gold { font-style: italic; font-weight: 900; background: linear-gradient(180deg, #fff6d0, #f5c842 55%, #a07818); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #ny-ov .ny-col i { display: grid; place-items: center; height: min(26vw, 116px); font-size: min(19vw, 86px); line-height: 1; }
   #ny-ov .ny-d.roll .ny-col { transform: translateY(-50%); }
   #ny-ov .ny-d.roll { animation: ny-glow 1.2s ease .5s; }
-  #ny-ov .ny-t { margin: 6px 0 0; color: #fff; font-size: clamp(30px, 8vw, 46px); font-weight: 900; font-style: italic; text-transform: uppercase; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.4), 0 0 24px rgba(255,59,48,.6); opacity: 0; }
-  #ny-ov .ny-t span { color: #ff3b30; }
-  #ny-ov .ny-s { margin: 0; font-size: 15px; color: #c9cbe0; max-width: 34ch; opacity: 0; }
-  #ny-ov .ny-go { margin-top: 8px; border: 0; border-radius: 14px; padding: 13px 26px; font: inherit; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(160deg, #ff2b1c, #e30b0b 60%); box-shadow: 0 8px 22px rgba(227,11,11,.45); cursor: pointer; opacity: 0; }
-  #ny-ov.done .ny-t { animation: ny-up .6s cubic-bezier(.2,1.3,.4,1) forwards; }
-  #ny-ov.done .ny-s { animation: ny-up .6s ease .25s forwards; }
-  #ny-ov.done .ny-go { animation: ny-up .6s ease .5s forwards; }
-  @keyframes ny-up { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
   @keyframes ny-glow { 40% { box-shadow: inset 0 0 0 2px #f5c842, 0 0 40px rgba(245,200,66,.9); } }
-  /* version « But » : le ballon file dans les filets, le filet se gonfle, 2027 s'allume au-dessus */
-  #ny-ov .ny-goal { position: relative; width: min(78vw, 300px); height: min(40vw, 150px); margin-top: 26px; border: 6px solid #fff; border-bottom: 0; border-radius: 6px 6px 0 0; box-shadow: 0 0 18px rgba(255,255,255,.25); opacity: 0; animation: ny-up .5s ease .1s forwards; }
-  #ny-ov .ny-net { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 1.5px, transparent 1.5px 13px), repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 1.5px, transparent 1.5px 13px); transform-origin: 50% 0; }
-  #ny-ov .ny-goal.hit .ny-net { animation: ny-net .7s cubic-bezier(.2,1.6,.4,1); }
-  #ny-ov .ny-goal.hit { animation: ny-up .5s ease .1s forwards, ny-post .35s ease; }
-  @keyframes ny-net { 30% { transform: scale(1.06, 1.12) translateY(6px); } }
-  @keyframes ny-post { 30% { transform: translateX(-4px) rotate(-1deg); } 60% { transform: translateX(4px) rotate(1deg); } }
-  #ny-ov .ny-ball { position: absolute; left: 50%; top: 100%; font-size: 46px; line-height: 1; transform: translate(-50%, 170px) scale(1.5); animation: ny-kick .9s cubic-bezier(.3,.6,.4,1) .35s forwards; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
-  @keyframes ny-kick { 60% { transform: translate(-90%, -40px) scale(.9) rotate(400deg); } 100% { transform: translate(-50%, -95px) scale(.62) rotate(720deg); } }
-  #ny-ov .ny-big { font-style: italic; font-weight: 900; font-size: min(22vw, 96px); line-height: .95; background: linear-gradient(180deg, #fff6d0, #f5c842 55%, #a07818); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(245,200,66,.55)); opacity: 0; transform: scale(.3); transition: opacity .3s, transform .6s cubic-bezier(.2,1.6,.4,1); }
-  #ny-ov .ny-big.on { opacity: 1; transform: none; }
-  #ny-ov .ny-but { position: absolute; left: 0; right: 0; top: 34%; font-weight: 900; font-style: italic; font-size: 54px; text-shadow: 0 4px 0 rgba(0,0,0,.4), 0 0 26px #ff3b30; opacity: 0; }
-  #ny-ov .ny-but.on { animation: ny-but 1.1s ease forwards; }
-  @keyframes ny-but { 0% { opacity: 0; transform: scale(.3) rotate(-8deg); } 25% { opacity: 1; transform: scale(1.15) rotate(-4deg); } 75% { opacity: 1; transform: scale(1) rotate(-4deg); } 100% { opacity: 0; transform: scale(1.4); } }
-  /* version « Dragon » : le dragon du club traverse l'écran et écrit l'année avec son feu */
-  #ny-ov .ny-fly { position: relative; width: min(84vw, 340px); height: min(46vw, 180px); filter: drop-shadow(0 0 18px rgba(255,120,0,.45)); }
-  #ny-ov .ny-fly .ny-drg { position: absolute; left: 2%; top: 0; width: 42%; filter: brightness(0) invert(1) drop-shadow(0 0 16px rgba(255,90,0,.9)); animation: ny-drg 1.2s cubic-bezier(.3,.7,.3,1) forwards; }
-  @keyframes ny-drg { from { transform: translate(-120%, -60%) rotate(-18deg) scale(.6); opacity: 0; } to { transform: translate(0, -14%) rotate(-6deg); opacity: 1; } }
-  #ny-ov .ny-fly .ny-flame { position: absolute; left: 30%; top: 30%; height: 70px; width: 0; border-radius: 50%; background: radial-gradient(ellipse at 0 50%, #fff3b0, #ffb300 20%, #ff4a00 50%, rgba(200,0,0,0) 75%); filter: blur(2px); }
-  #ny-ov .ny-fly.fire .ny-flame { animation: ny-flame 1s ease-out forwards; }
-  @keyframes ny-flame { 70% { width: 72%; opacity: 1; } 100% { width: 78%; opacity: 0; } }
-  #ny-ov .ny-fly .ny-big { position: absolute; right: 0; bottom: 0; opacity: 1; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path .9s ease; background: linear-gradient(180deg, #fff3b0, #ffb300 45%, #ff4a00); -webkit-background-clip: text; background-clip: text; filter: none; }
-  #ny-ov .ny-fly.fire .ny-big { clip-path: inset(0 0 0 0); }
-  @media (prefers-reduced-motion: reduce) { #ny-ov *, #ny-ov { animation-duration: .01s !important; transition-duration: .01s !important; } }
+
+  /* ── 2 · Stade de nuit : projecteurs, tribunes qui font la ola, écran géant qui compte 3-2-1 */
+  #ny-ov.stade { background: linear-gradient(#04050d 0%, #0b1030 45%, #0e2a1c 78%, #0a1f15 100%); }
+  #ny-ov .ny-beam { position: absolute; z-index: 1; bottom: 30%; width: 70%; height: 130%; background: linear-gradient(to top, rgba(220,235,255,.32), rgba(220,235,255,0) 85%); clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0); transform-origin: 50% 100%; filter: blur(4px); }
+  #ny-ov .ny-beam.l { left: -20%; animation: ny-sweepL 4s ease-in-out infinite alternate; } #ny-ov .ny-beam.r { right: -20%; animation: ny-sweepR 4.6s ease-in-out infinite alternate; }
+  @keyframes ny-sweepL { from { transform: rotate(18deg); } to { transform: rotate(-26deg); } }
+  @keyframes ny-sweepR { from { transform: rotate(-18deg); } to { transform: rotate(26deg); } }
+  #ny-ov .ny-pitch { position: absolute; z-index: 1; left: -10%; right: -10%; bottom: 0; height: 30%; background: repeating-linear-gradient(90deg, #14532d 0 40px, #166534 40px 80px); transform: perspective(300px) rotateX(48deg); transform-origin: 50% 100%; }
+  #ny-ov .ny-crowd { position: absolute; z-index: 1; left: 0; right: 0; bottom: 21%; display: grid; gap: 2px; }
+  #ny-ov .ny-row { display: flex; justify-content: center; gap: 3px; }
+  #ny-ov .ny-fan { position: relative; width: 16px; height: 22px; flex: none; animation: ny-ola 2.2s ease-in-out infinite; animation-delay: var(--d); }
+  #ny-ov .ny-fan::before { content: ""; position: absolute; left: 4px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #05060c; }
+  #ny-ov .ny-fan::after { content: ""; position: absolute; left: 1px; top: 8px; width: 14px; height: 14px; border-radius: 6px 6px 0 0; background: var(--sc); }
+  #ny-ov .ny-fan i { position: absolute; left: 6px; top: -5px; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px #fff; opacity: 0; animation: ny-flash 1.4s steps(1) infinite; animation-delay: var(--f); }
+  #ny-ov.done .ny-fan i { animation-duration: .5s; }
+  @keyframes ny-ola { 0%, 70%, 100% { transform: none; } 82% { transform: translateY(-12px); } }
+  @keyframes ny-flash { 0%, 88% { opacity: 0; } 90% { opacity: 1; } }
+  #ny-ov .ny-screen { position: relative; width: min(84vw, 340px); aspect-ratio: 16 / 8; border-radius: 10px; border: 6px solid #1c1c24; background: radial-gradient(circle, rgba(255,255,255,.07) 0 1px, transparent 1.4px) 0 0 / 5px 5px, #030308; box-shadow: 0 0 0 2px #333, 0 0 50px rgba(80,120,255,.35); display: grid; place-items: center; overflow: hidden; opacity: 0; animation: ny-up .6s ease .2s forwards; }
+  #ny-ov .ny-screen::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px); pointer-events: none; }
+  #ny-ov .ny-screen b { position: absolute; font-style: italic; font-weight: 900; font-size: min(22vw, 92px); line-height: 1; color: #ff3b30; text-shadow: 0 0 18px #ff3b30, 0 0 40px rgba(255,59,48,.6); opacity: 0; }
+  #ny-ov .ny-screen b.on { animation: ny-led .62s ease forwards; }
+  #ny-ov .ny-screen b.yr { color: transparent; text-shadow: none; }
+  #ny-ov .ny-screen b.yr.on { animation: ny-ledin .5s cubic-bezier(.2,1.5,.4,1) forwards; filter: drop-shadow(0 0 16px rgba(245,200,66,.9)); }
+  #ny-ov .ny-screen small { position: absolute; bottom: 8px; font-size: 11px; font-weight: 800; letter-spacing: .2em; color: #f5c842; opacity: 0; }
+  #ny-ov.done .ny-screen small { opacity: 1; animation: ny-blink 1s steps(2) infinite; }
+  @keyframes ny-led { 0% { opacity: 0; transform: scale(1.6); } 25% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(.8); } }
+  @keyframes ny-ledin { from { opacity: 0; transform: scale(2.2); } to { opacity: 1; transform: none; } }
+  @keyframes ny-blink { 50% { opacity: .2; } }
+  #ny-ov.stade .ny-in { align-self: start; margin-top: 7vh; }
+
+  /* ── 3 · Mosaïque : les photos des joueurs volent et dessinent 2026, puis le 6 se réarrange en 7 */
+  #ny-ov .ny-mos { position: relative; }
+  #ny-ov .ny-tile { position: absolute; left: 0; top: 0; width: var(--c); height: var(--c); border-radius: 22%; overflow: hidden; background: #22222f center 25% / cover; box-shadow: 0 0 0 1.5px rgba(255,255,255,.35), 0 4px 10px rgba(0,0,0,.5); transition: transform 1s cubic-bezier(.2,1,.3,1), opacity .5s, box-shadow .4s; will-change: transform; }
+  #ny-ov .ny-tile.gold { box-shadow: 0 0 0 2px #f5c842, 0 0 14px rgba(245,200,66,.9); }
+  @media (prefers-reduced-motion: reduce) { #ny-ov *, #ny-ov { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 <script>
 (function () {
   const paris = () => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(x => [x.type, x.value]));
-  const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  // root : où poser l'écran (document.body dans l'appli) ; name : prénom du joueur connecté, ou rien
-  // v : « board » (tableau d'affichage), « goal » (but dans les filets) ou « dragon » (le dragon écrit l'année)
-  window._nyShow = function (root, name, year, v) {
-    root = root || document.body; year = +year || +paris().year; v = v || window._nyV || "board";
+  const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  // chiffres en 3 × 5 cases pour la mosaïque
+  const FONT = { 0: "111101101101111", 1: "010110010010111", 2: "111001111100111", 3: "111001111001111", 4: "101101111001001", 5: "111100111001111", 6: "111100111101111", 7: "111001010010010", 8: "111101111101111", 9: "111101111001111" };
+  // o = { name, year, v, gift, pics } ; root = où poser l'écran (document.body dans l'appli)
+  window._nyShow = function (root, o) {
+    o = o || {}; root = root || document.body;
+    const year = +o.year || +paris().year, v = o.v || window._nyV || "board", name = o.name || "";
     root.querySelector("#ny-ov")?.remove();
     const from = String(year - 1), to = String(year), reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dr = document.querySelector("header .hdr-dragon, .ny-dragon-src");
-    const ov = document.createElement("div"); ov.id = "ny-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", `Bonne année ${to}`);
-    ov.innerHTML = `<canvas aria-hidden="true"></canvas><div class="ny-in">${dr && v !== "dragon" ? `<img class="ny-dr" src="${dr.src}" alt="">` : ""}
-      ${v === "goal" ? `<div class="ny-big" aria-label="${to}">${to}</div><div class="ny-goal"><div class="ny-net"></div><span class="ny-ball" aria-hidden="true">⚽</span></div><div class="ny-but" aria-hidden="true">BUT !</div>`
-      : v === "dragon" ? `<div class="ny-fly">${dr ? `<img class="ny-drg" src="${dr.src}" alt="">` : ""}<span class="ny-flame"></span><div class="ny-big" aria-label="${to}">${to}</div></div>`
-      : `<div class="ny-board" aria-label="${to}">${to.split("").map((c, i) => `<span class="ny-d${c !== from[i] ? " roll" : ""}"><span class="ny-col"><i>${from[i]}</i><i>${c}</i></span></span>`).join("").replace(/ roll/g, " ny-r")}</div>`}
+    const ov = document.createElement("div"); ov.id = "ny-ov"; ov.className = v; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", `Bonne année ${to}`);
+    let hero = "", scene = "";
+    if (v === "stade") {
+      const cols = ["#e30b0b", "#ff3fa4", "#f2e600", "#22b8ff", "#ffffff"], rows = [16, 18, 20];
+      scene = `<div class="ny-beam l"></div><div class="ny-beam r"></div><div class="ny-pitch"></div><div class="ny-crowd">${rows.map((n, r) => `<div class="ny-row">${Array.from({ length: n }, (_, i) => `<span class="ny-fan" style="--d:${(i / n * 2.2).toFixed(2)}s;--sc:${cols[(i * 7 + r * 3) % cols.length]};--f:${(Math.random() * 1.4).toFixed(2)}s">${Math.random() < .35 ? "<i></i>" : ""}</span>`).join("")}</div>`).join("")}</div>`;
+      hero = `<div class="ny-screen"><b>3</b><b>2</b><b>1</b><b class="yr ny-gold">${to}</b><small>HAPPY MONDAY · ${to}</small></div>`;
+    } else if (v === "mosaic") {
+      hero = `<div class="ny-mos" aria-label="${to}"></div>`;
+    } else {
+      hero = `${dr ? `<img class="ny-dr" src="${dr.src}" alt="">` : ""}<div class="ny-board" aria-label="${to}">${to.split("").map((c, i) => `<span class="ny-d${c !== from[i] ? " ny-r" : ""}"><span class="ny-col"><i>${from[i]}</i><i>${c}</i></span></span>`).join("")}</div>`;
+    }
+    ov.innerHTML = `${scene}<canvas aria-hidden="true"></canvas><div class="ny-in">${hero}
       <p class="ny-t">Bonne année${name ? ` <span>${esc(name)}</span>` : ""} !</p>
       <p class="ny-s">Tout le Happy Monday te souhaite une belle année ${to}. On se retrouve lundi sur le terrain ⚽</p>
+      ${o.gift ? `<p class="ny-gift">🎁 Le club t'offre 5 boosters : ils t'attendent dans Vignettes</p>` : ""}
       <button type="button" class="ny-go">C'est parti</button></div>`;
     root.appendChild(ov);
+    // ── feux d'artifice
     const cv = ov.querySelector("canvas"), cx = cv.getContext("2d");
-    let W = 0, H = 0, P = [], raf = 0, live = true, t0 = performance.now(), nextB = 0;
+    let W = 0, H = 0, P = [], raf = 0, live = true, nextB = 0, auto = 0;
     const size = () => { const r = ov.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
-    // couleurs des feux : rouge et or ; pour le but, les couleurs des trois équipes
-    const COLS = v === "goal" ? [["#ff3fa4", "#ffc2e2"], ["#f2e600", "#fffab0"], ["#22b8ff", "#bfeaff"], ["#ffffff", "#f5c842"]] : [["#ff2b1c", "#ff8a7a"], ["#f5c842", "#fff3c0"], ["#ffffff", "#ffe68a"], ["#ff6a00", "#ffd24a"]];
-    const burst = (x, y, big) => { const c = COLS[Math.floor(Math.random() * COLS.length)], n = big ? 120 : 70, sp = big ? 6.5 : 4.6;
-      for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (.35 + Math.random() * .75); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dec: .010 + Math.random() * .012, col: c[i % 2], s: 1.4 + Math.random() * 1.6 }); } };
+    const COLS = v === "stade" ? [["#ff3fa4", "#ffc2e2"], ["#f2e600", "#fffab0"], ["#22b8ff", "#bfeaff"], ["#ff2b1c", "#ffffff"]] : [["#ff2b1c", "#ff8a7a"], ["#f5c842", "#fff3c0"], ["#ffffff", "#ffe68a"], ["#ff6a00", "#ffd24a"]];
+    const burst = (x, y, big) => { const c = COLS[Math.floor(Math.random() * COLS.length)], n = big ? 130 : 70, sp = big ? 6.8 : 4.6;
+      for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = sp * (.35 + Math.random() * .75); P.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, dec: .010 + Math.random() * .012, col: c[i % 2], s: 1.4 + Math.random() * 1.6 }); } };
     const loop = now => {
       if (!live) return;
       cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "rgba(0,0,0,.22)"; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = "lighter";
-      const el = now - t0;
-      if (el > 1500 && now > nextB && el < 9000) { burst(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .4), false); nextB = now + 380 + Math.random() * 520; }
+      if (auto && now > nextB && now - auto < 8000) { burst(W * (.12 + Math.random() * .76), H * (.08 + Math.random() * .38), false); nextB = now + 360 + Math.random() * 520; }
       P = P.filter(p => p.life > 0);
       for (const p of P) { p.vx *= .985; p.vy = p.vy * .985 + .06; p.x += p.vx; p.y += p.vy; p.life -= p.dec; cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 7); cx.fill(); }
       cx.globalAlpha = 1; raf = requestAnimationFrame(loop);
     };
     size(); addEventListener("resize", size);
     requestAnimationFrame(() => ov.classList.add("on"));
-    const T = [];
-    const at = (sel, dx, dy) => { const b = ov.querySelector(sel).getBoundingClientRect(), o = ov.getBoundingClientRect(); return [b.left - o.left + b.width * dx, b.top - o.top + b.height * dy]; };
-    const fin = () => ov.classList.add("done");
-    if (v === "goal") {
-      // le ballon entre dans les filets, le filet se gonfle, « BUT ! », puis 2027 s'allume au-dessus des cages
-      T.push(setTimeout(() => { ov.querySelector(".ny-goal").classList.add("hit"); ov.querySelector(".ny-but").classList.add("on"); burst(...at(".ny-goal", .5, .4), true); burst(...at(".ny-goal", .15, .2), false); burst(...at(".ny-goal", .85, .2), false); }, reduced ? 0 : 1250));
-      T.push(setTimeout(() => { ov.querySelector(".ny-big").classList.add("on"); burst(...at(".ny-big", .5, .3), true); fin(); }, reduced ? 0 : 2100));
-    } else if (v === "dragon") {
-      // le dragon arrive, crache son feu, et l'année apparaît dans les flammes
-      T.push(setTimeout(() => { ov.querySelector(".ny-fly").classList.add("fire"); }, reduced ? 0 : 1150));
-      T.push(setTimeout(() => { burst(...at(".ny-big", .8, .3), true); burst(...at(".ny-big", .2, .2), false); fin(); }, reduced ? 0 : 2100));
+    const T = [], at = (sel, dx, dy) => { const b = ov.querySelector(sel).getBoundingClientRect(), r = ov.getBoundingClientRect(); return [b.left - r.left + b.width * dx, b.top - r.top + b.height * dy]; };
+    const later = (f, t) => T.push(setTimeout(f, reduced ? 0 : t));
+    const fin = () => { ov.classList.add("done"); auto = performance.now(); };
+    if (v === "stade") {
+      // compte à rebours sur l'écran géant, puis l'année explose au-dessus du stade
+      const B = ov.querySelectorAll(".ny-screen b");
+      [0, 1, 2].forEach(i => later(() => B[i].classList.add("on"), 700 + i * 650));
+      later(() => { B[3].classList.add("on"); burst(...at(".ny-screen", .2, .1), true); burst(...at(".ny-screen", .8, .1), true); burst(W * .5, H * .12, true); fin(); }, 2650);
+    } else if (v === "mosaic") {
+      // 2026 se forme avec les photos des joueurs, puis le 6 se réarrange en 7
+      const m = ov.querySelector(".ny-mos"), c = Math.max(14, Math.min(Math.floor((ov.clientWidth - 60) / 17.5), 30)), g = Math.round(c * .18), step = c + g;
+      const dig = (d, k) => [...FONT[d]].map((x, i) => x === "1" ? [k * 4 * step + (i % 3) * step, Math.floor(i / 3) * step] : null).filter(Boolean);
+      m.style.width = (15 * step - g) + "px"; m.style.height = (5 * step - g) + "px"; m.style.setProperty("--c", c + "px");
+      const pics = o.pics && o.pics.length ? o.pics : [null];
+      let nT = 0;
+      const mk = (x, y) => { const t = document.createElement("span"); t.className = "ny-tile"; const p = pics[nT++ % pics.length]; if (p) t.style.backgroundImage = `url("${p}")`;
+        const a = Math.random() * Math.PI * 2, d = 500 + Math.random() * 300; t.style.transform = `translate(${x + Math.cos(a) * d}px, ${y + Math.sin(a) * d}px) rotate(${(Math.random() - .5) * 720}deg) scale(.4)`; t.style.opacity = "0"; m.appendChild(t); return t; };
+      const place = (t, x, y, delay) => { t.style.transitionDelay = delay + "s"; t.style.transform = `translate(${x}px, ${y}px)`; t.style.opacity = "1"; };
+      const fixed = [], next = dig(to[3], 3);
+      [0, 1, 2].forEach(k => dig(from[k], k).forEach(([x, y]) => fixed.push([mk(x, y), x, y])));
+      const lastT = dig(from[3], 3).map(([x, y]) => [mk(x, y), x, y]);
+      requestAnimationFrame(() => requestAnimationFrame(() => [...fixed, ...lastT].forEach(([t, x, y], i) => place(t, x, y, reduced ? 0 : .15 + i * .022))));
+      later(() => { // le 6 devient 7 : les cases en trop s'envolent, les autres glissent à leur nouvelle place
+        lastT.forEach(([t], i) => { t.style.transitionDelay = (i * .03) + "s"; if (i < next.length) { t.style.transform = `translate(${next[i][0]}px, ${next[i][1]}px)`; t.classList.add("gold"); } else { t.style.transform = `translate(${next[0][0] + 280}px, ${-240 - Math.random() * 200}px) rotate(300deg) scale(.3)`; t.style.opacity = "0"; } });
+      }, 2500);
+      later(() => { fixed.forEach(([t]) => t.classList.add("gold")); burst(...at(".ny-mos", .9, .3), true); burst(...at(".ny-mos", .3, .1), true); fin(); }, 3400);
     } else {
-      // l'année bascule, grosse gerbe d'or, puis le texte
-      T.push(setTimeout(() => { ov.querySelectorAll(".ny-r").forEach(d => d.classList.add("roll")); }, reduced ? 0 : 1100));
-      T.push(setTimeout(() => { burst(...at(".ny-board", .9, .1), true); burst(...at(".ny-board", .1, .05), true); fin(); }, reduced ? 0 : 1800));
+      // l'année bascule, le dragon rugit, grosse gerbe d'or, puis le texte
+      later(() => ov.querySelectorAll(".ny-r").forEach(d => d.classList.add("roll")), 1200);
+      later(() => { burst(...at(".ny-board", .9, .1), true); burst(...at(".ny-board", .1, .05), true); fin(); }, 1900);
     }
-    if (!reduced) raf = requestAnimationFrame(loop); else ov.classList.add("done");
+    if (!reduced) raf = requestAnimationFrame(loop); else fin();
     const close = () => { if (!live) return; live = false; T.forEach(clearTimeout); cancelAnimationFrame(raf); removeEventListener("resize", size); ov.classList.add("out"); setTimeout(() => ov.remove(), 550); };
     ov.addEventListener("click", e => { if (e.target.closest(".ny-go") || ov.classList.contains("done")) close(); });
-    T.push(setTimeout(close, 14000));
+    T.push(setTimeout(close, 16000));
     return close;
   };
   // Dans l'appli : le 1er janvier (heure de Paris), une seule fois par appareil, quand l'écran de chargement a disparu.
   if (!document.getElementById("loading-screen")) return;
-  const force = /[?&#]ny\b/.test(location.search + location.hash), p = paris(), key = "hm_ny_" + p.year;
+  const qm = (location.search + location.hash).match(/[?&#]ny(?:=(\w+))?/), p = paris(), key = "hm_ny_" + p.year;
   let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) {}
-  if (!force && (p.month !== "01" || p.day !== "01" || seen)) return;
+  if (!qm && (p.month !== "01" || p.day !== "01" || seen)) return;
   let n = 0;
   const wait = () => {
     const ld = document.getElementById("loading-screen"), ready = !ld || ld.style.display === "none" || n > 40;
     const who = typeof _accPlayer === "function" ? _accPlayer() : null;
     if (!ready || (!who && n < 12)) { n++; return setTimeout(wait, 250); }
-    try { localStorage.setItem(key, "1"); } catch (e) {}
-    setTimeout(() => window._nyShow(document.body, who), 400);
+    if (!qm) try { localStorage.setItem(key, "1"); } catch (e) {}
+    // photos des joueurs pour la mosaïque
+    let pics = [];
+    try { pics = ALL_PLAYERS.filter(n => !(typeof _PORTRAIT_MISSING !== "undefined" && _PORTRAIT_MISSING.has(n))).map(n => portraitUrl(n, (typeof _PORTRAIT_FOUND !== "undefined" && _PORTRAIT_FOUND[n]) || 0)).sort(() => Math.random() - .5); } catch (e) {}
+    setTimeout(() => window._nyShow(document.body, { name: who, v: (qm && qm[1]) || undefined, gift: !!who && p.year === "2027", pics }), 400);
   };
   setTimeout(wait, 600);
 })();
