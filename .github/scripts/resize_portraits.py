@@ -1,7 +1,8 @@
-"""Reduit les portraits trop grands du dossier portraits/ a 900 px de large.
+"""Reduit les portraits trop grands du dossier portraits/ a 720 px de large (assez pour la carte
+agrandie sur un telephone, et environ deux fois plus leger qu a 900 px).
 
 Le format et le nom du fichier sont conserves (Boris.png reste Boris.png), seule la taille
-change. Les images deja a 900 px ou moins ne sont pas touchees, donc le script peut tourner
+change. Les images deja a 720 px ou moins ne sont pas touchees, donc le script peut tourner
 a chaque depot sans rien refaire. Lance par .github/workflows/portraits.yml, ou a la main :
     python3 .github/scripts/resize_portraits.py
 """
@@ -9,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-MAX_WIDTH = 900
+MAX_WIDTH = 720
 FOLDER = Path(__file__).resolve().parents[2] / "portraits"
 EXTS = {".png", ".jpeg", ".jpg", ".webp"}
 
@@ -38,9 +39,9 @@ for path in sorted(FOLDER.iterdir()):
         small = im.resize((MAX_WIDTH, height), Image.LANCZOS)
         ext = path.suffix.lower()
         if ext in (".jpeg", ".jpg"):
-            small.convert("RGB").save(path, "JPEG", quality=85, optimize=True, progressive=True)
+            small.convert("RGB").save(path, "JPEG", quality=80, optimize=True, progressive=True)
         elif ext == ".webp":
-            small.save(path, "WEBP", quality=85)
+            small.save(path, "WEBP", quality=80)
         else:
             small.save(path, "PNG", optimize=True)
     changed.append(f"{path.name}: {before // 1024} Ko -> {path.stat().st_size // 1024} Ko")
