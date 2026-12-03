@@ -2873,6 +2873,32 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 #panel-vignettes .sec-head.mini { padding: 10px 26px; margin-bottom: 18px; }
 #panel-vignettes .sec-head.mini h2 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #panel-vignettes .stk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px; }
+/* vue Grille de l'album */
+#panel-vignettes .vg-amode { display: flex; gap: 2px; width: max-content; margin: 0 auto 16px; padding: 3px; border-radius: 40px; background: var(--bg2); border: 1px solid var(--border); }
+#panel-vignettes .vg-amode button { border: none; background: none; border-radius: 40px; padding: 7px 16px; font: inherit; font-size: 13px; font-weight: 700; color: var(--text2); cursor: pointer; }
+#panel-vignettes .vg-amode button[aria-selected="true"] { background: var(--bg3); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+#panel-vignettes .vg-gtools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+#panel-vignettes .vg-gsearch { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 40px; background: var(--bg2); border: 1.5px solid var(--border2); }
+#panel-vignettes .vg-gsearch:focus-within { border-color: var(--red, #ff3b30); }
+#panel-vignettes .vg-gsearch span { font-size: 14px; opacity: .7; }
+#panel-vignettes .vg-gsearch input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--text); font: inherit; font-size: 16px; padding: 10px 0; }
+#panel-vignettes .vg-gfil { display: flex; gap: 6px; flex-wrap: wrap; }
+#panel-vignettes .vg-gfil button { border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); border-radius: 40px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+#panel-vignettes .vg-gfil button b { font-weight: 800; color: var(--text3); font-variant-numeric: tabular-nums; }
+#panel-vignettes .vg-gfil button[aria-pressed="true"] { background: #e30b0b; border-color: #e30b0b; color: #fff; } #panel-vignettes .vg-gfil button[aria-pressed="true"] b { color: rgba(255,255,255,.8); }
+#panel-vignettes .vg-gsec { margin-bottom: 14px; padding: 16px; border-radius: 18px; background: var(--bg2); border: 1px solid var(--border); }
+#panel-vignettes .vg-gsec-h { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: baseline; margin-bottom: 16px; }
+#panel-vignettes .vg-gsec-h b { font-size: 17px; font-weight: 800; font-style: italic; text-transform: uppercase; }
+#panel-vignettes .vg-gsec-h span { font-size: 13px; color: var(--text3); font-variant-numeric: tabular-nums; }
+#panel-vignettes .vg-gsec-h i { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: var(--bg3); overflow: hidden; }
+#panel-vignettes .vg-gsec-h u { display: block; height: 100%; background: var(--sc); }
+#panel-vignettes .vg-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px 10px; }
+@media (min-width: 760px) { #panel-vignettes .vg-ggrid { grid-template-columns: repeat(auto-fill, minmax(122px, 1fr)); } }
+#panel-vignettes .vg-ggrid .stk-empty { overflow: hidden; }
+#panel-vignettes .vg-ggrid .stk-empty .wm { font-size: 56px; }
+#panel-vignettes .vg-ggrid .stk-empty .no { font-size: 20px; }
+#panel-vignettes .vg-ggrid .stk-empty .nm2 { font-size: 11.5px; }
+#panel-vignettes .vg-gnone { padding: 28px 12px; text-align: center; color: var(--text2); border-radius: 18px; background: var(--bg2); border: 1px dashed var(--border2); }
 #panel-vignettes .book.single .stk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 #panel-vignettes .stk { position: relative; border: none; padding: 0; background: none; cursor: pointer; text-align: left; transition: transform .2s; }
 #panel-vignettes .stk:hover { transform: translateY(-3px) rotate(-.6deg); }
@@ -17600,6 +17626,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   /* ═════════ calcul des cartes ═════════ */
   let ALL = [], BYK = {}, PLAYERS = [], NTEAM = {}, buildSig = "";
   let CLUB_KEYS = ["g:logo", "g:gymnase"];
+  // vue de l'album : « book » (livre, par défaut) ou « grid » (grille), retenue sur l'appareil
+  let AMODE = (() => { try { return localStorage.getItem("hm_vg_view") === "grid" ? "grid" : "book"; } catch (e) { return "book"; } })(), AQ = "", AF = "all";
   // Cartes Mythiques importées depuis l'appli (★) : vgMyth/{id} = { sec: "club" | "pan", nm, sub, file } ;
   // vgHidden/{clé de carte} = true : carte Mythique masquée aux joueurs (les super admins la voient, grisée).
   // vgMode/{clé de carte} = "all" (offerte à tous) | "play" (en jeu : boosters et échanges). Par défaut :
@@ -18180,10 +18208,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       <section id="vg-booster"${tab === "booster" ? "" : " hidden"}><div class="stage" id="vg-stage"></div></section>
       <section id="vg-album"${tab === "album" ? "" : " hidden"}>
         <div class="drops-top"><div class="sel"><select id="vg-season" aria-label="Choisir l'album"><option selected>📗 ${SEASON_LABEL} · en cours · ${owned}/${ALL.length}</option><option disabled>🔒 Saison ${SY + 1}-${SY + 2} · à la rentrée</option></select></div></div>
+        <div class="vg-amode" role="tablist" aria-label="Vue de l'album"><button type="button" role="tab" data-vgview="book" aria-selected="${AMODE === "book"}">📖 Livre</button><button type="button" role="tab" data-vgview="grid" aria-selected="${AMODE === "grid"}">▦ Grille</button></div>
+        <div id="vg-bookv"${AMODE === "grid" ? " hidden" : ""}>
         <div class="secs" id="vg-secs"></div>
         <div class="book-wrap"><button class="nav-btn prev" id="vg-prev" aria-label="Page précédente">‹</button><div class="book" id="vg-book"></div><button class="nav-btn next" id="vg-next" aria-label="Page suivante">›</button></div>
         <div class="drops-bottom"><div class="sel"><select id="vg-secsel" aria-label="Aller à une section de l'album"></select></div></div>
         <div class="vg-foot"><span id="vg-pginfo"></span><span class="swipe">Glisse ou utilise les flèches pour tourner les pages</span></div>
+        </div>
+        <div id="vg-grid"${AMODE === "grid" ? "" : " hidden"}></div>
       </section>
       <section id="vg-trades"${tab === "trades" ? "" : " hidden"}></section>
       <details class="vg-legend"><summary>Comment ça marche ?</summary><p><b>Catégories.</b> Chaque joueur va dans sa meilleure spécialité (Buteur, Passeur, Défenseur, Gardien selon le Prix Yachine), 6 par catégorie ; les autres sont Guerriers, les Dépanneurs gardent leur catégorie. <b>Raretés.</b> Joueurs : selon le rang dans la catégorie (1er légendaire, 2e épique, 3e et 4e rares, puis communes) ; Guerriers et Dépanneurs classés à la note générale. Hauts faits : selon le nombre de détenteurs (un seul = légendaire). Faits notables : selon le nombre de fois où ils ont été réalisés (jamais réalisé = légendaire). <b>Notes.</b> ATT = buts par match, PAS = passes par match, DEF = buts encaissés par l'équipe quand il joue, VIC = points par match, FID = soirées jouées, GAR = buts encaissés par mi-temps au but, classées de 42 à 98 parmi les joueurs de la saison. <b>Sections.</b> Réguliers et Occasionnels se répartissent à parts égales entre Buteurs, Passeurs, Défenseurs, Murailles et Guerriers (ceux qui n'ont pas encore joué et les stats les plus moyennes) ; buts et passes comptent à moitié par match, à moitié au total, la fidélité départage. Les Dépanneurs ont leur section. Les cartes évoluent avec les stats jusqu'en fin de saison. Ton album est enregistré sous ta fiche joueur. <b>Échanges.</b> Seulement des doubles, 3 cartes maximum de chaque côté, rareté libre, dons permis. Une proposition expire au bout de 3 jours.</p></details>`;
@@ -18594,6 +18626,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   }
   const spreadStart = i => single() ? i : i - (i % 2);
   const ownedN = () => ALL.filter(c => COL[c.k]).length;
+  // une case de l'album (livre ou grille) : carte collée, nouvelle à coller, grisée, aperçu super admin ou emplacement vide
+  const slotHTML = c => c.locked ? `<button class="stk" data-k="${c.k}" aria-label="${c.nm} (grisée)">${cardHTML(c, true)}</button>` : !COL[c.k] && c.r === "M" && vgSA() ? `<button class="stk vg-saprev" data-k="${c.k}" aria-label="Aperçu super admin : ${c.n || c.nm}">${cardHTML(c, true)}</button>` : COL[c.k] && (PASTED.has(c.k) || !hideNew)
+      ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${c.k}" aria-label="Vignette ${c.no} : ${c.n || c.nm}">${cardHTML(c, true)}${COL[c.k] > 1 ? `<span class="count">×${COL[c.k]}</span>` : ""}</button>`
+      : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${c.ty === "p" ? "👤" : lockedSecret(c) ? "🤫" : c.ic}</span><span class="no">N° ${String(c.no).padStart(2, "0")}</span><span class="nm2">${lockedSecret(c) ? "🤫 Secret" : (c.n || c.nm)}</span><span class="rt">${RL[c.r]}</span></div>`;
   function pageHTML(p, i, side) {
     const cls = `page ${side}`, foot = label => `<div class="pg-num"><span>${label}</span><b>${i + 1}</b></div>`;
     if (!p) return `<div class="${cls} blank-pg"></div>`;
@@ -18605,9 +18641,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (p.kind === "myth") return `<div class="${cls}" style="--sc:#f5c542"><div class="sec-head"><small>★ Super admin</small><h2>✨ Cartes Mythiques</h2><p>Ajoute une légende au Panthéon ou une carte du Club</p></div><div class="stk-grid"><button type="button" class="vg-imp" data-vgimp><span class="pl">+</span><b>Importer une carte Mythique</b><small>Panthéon ou Club</small></button></div>${foot("Mythiques")}</div>`;
     const s = p.s;
     const head = `<div class="sec-head"><small>${p.first ? "Section" : "Section · suite"}</small><h2>${s.ic} ${s.t}</h2><p>${s.sub}</p></div>`;
-    const slots = p.items.map(c => c.locked ? `<button class="stk" data-k="${c.k}" aria-label="${c.nm} (grisée)">${cardHTML(c, true)}</button>` : !COL[c.k] && c.r === "M" && vgSA() ? `<button class="stk vg-saprev" data-k="${c.k}" aria-label="Aperçu super admin : ${c.n || c.nm}">${cardHTML(c, true)}</button>` : COL[c.k] && (PASTED.has(c.k) || !hideNew)
-      ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${c.k}" aria-label="Vignette ${c.no} : ${c.n || c.nm}">${cardHTML(c, true)}${COL[c.k] > 1 ? `<span class="count">×${COL[c.k]}</span>` : ""}</button>`
-      : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${c.ty === "p" ? "👤" : lockedSecret(c) ? "🤫" : c.ic}</span><span class="no">N° ${String(c.no).padStart(2, "0")}</span><span class="nm2">${lockedSecret(c) ? "🤫 Secret" : (c.n || c.nm)}</span><span class="rt">${RL[c.r]}</span></div>`).join("");
+    const slots = p.items.map(slotHTML).join("");
     const fill = Array.from({ length: per() - p.items.length }, () => `<div class="stk-blank"></div>`).join("");
     return `<div class="${cls}" style="--sc:${s.col}">${head}<div class="stk-grid">${slots}${fill}</div>${foot(s.t)}</div>`;
   }
@@ -18632,6 +18666,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     b.style.minHeight = _pgH.h + "px"; // la grille étire ses pages jusqu'à cette hauteur
   }
   function renderAlbum(opts = {}) {
+    const gv = AMODE === "grid", bv = document.getElementById("vg-bookv"), gr = document.getElementById("vg-grid");
+    if (bv) bv.hidden = gv; if (gr) gr.hidden = !gv;
+    document.querySelectorAll("#vg-album [data-vgview]").forEach(x => x.setAttribute("aria-selected", x.dataset.vgview === AMODE));
+    if (gv) { renderGrid(); return; }
     const b = document.getElementById("vg-book"); if (!b) return;
     PAGES = buildPages();
     hideNew = !!opts.hideNew;
@@ -18646,6 +18684,27 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       if (fresh.length) { fresh.forEach(k => PASTED.add(k)); _db.ref(base() + "/pasted").update(Object.fromEntries(fresh.map(k => [k, true]))).catch(() => {}); }
     }
     updateNav();
+  }
+  /* ═════════ VUE GRILLE ═════════
+     Toutes les cartes à la suite, section par section, sans tourner les pages.
+     Filtres : toutes, collées, manquantes, doubles ; recherche par nom (les secrets pas encore trouvés restent cachés). */
+  const gNorm = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const gName = c => lockedSecret(c) && !COL[c.k] ? "" : (c.n || c.nm || "");
+  const gFil = (c, f) => { const n = COL[c.k] || 0; return f === "all" || (f === "own" ? n > 0 : f === "miss" ? !n : n > 1); };
+  function renderGrid() {
+    const g = document.getElementById("vg-grid"); if (!g) return;
+    const FL = [["all", "Toutes"], ["own", "Collées"], ["miss", "Manquantes"], ["dup", "Doubles"]];
+    const items = SECS.flatMap(x => x.items);
+    if (!document.getElementById("vg-gq")) g.innerHTML = `<div class="vg-gtools"><label class="vg-gsearch"><span aria-hidden="true">🔍</span><input id="vg-gq" type="search" placeholder="Chercher un nom" autocomplete="off" aria-label="Chercher une carte par nom" value="${AQ.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}"></label><div class="vg-gfil" role="group" aria-label="Filtrer les cartes"></div></div><div id="vg-gsecs"></div>`;
+    g.querySelector(".vg-gfil").innerHTML = FL.map(([k, l]) => `<button type="button" data-vgf="${k}" aria-pressed="${AF === k}">${l} <b>${items.filter(c => gFil(c, k)).length}</b></button>`).join("");
+    const q = gNorm(AQ.trim());
+    const secs = SECS.map(x => ({ x, its: x.items.filter(c => gFil(c, AF) && (!q || gNorm(gName(c)).includes(q))) })).filter(o => o.its.length);
+    document.getElementById("vg-gsecs").innerHTML = secs.length ? secs.map(({ x, its }) => { const got = x.items.filter(c => COL[c.k]).length;
+      return `<section class="vg-gsec" style="--sc:${x.col}"><div class="vg-gsec-h"><b>${x.ic} ${x.t}</b><span>${got} / ${x.items.length}</span><i><u style="width:${got / x.items.length * 100}%"></u></i></div><div class="vg-ggrid">${its.map(slotHTML).join("")}</div></section>`; }).join("")
+      : `<div class="vg-gnone">${AF === "dup" && !q ? "Aucune carte en double pour l'instant." : AF === "miss" && !q ? "Album complet. Bravo !" : "Aucune carte ne correspond."}</div>`;
+    // les nouvelles vignettes se « collent » ici aussi, comme dans le livre
+    const fresh = [...document.querySelectorAll("#vg-gsecs .stk.new")].map(x => x.dataset.k);
+    if (fresh.length) { fresh.forEach(k => PASTED.add(k)); _db.ref(base() + "/pasted").update(Object.fromEntries(fresh.map(k => [k, true]))).catch(() => {}); }
   }
   function updateNav() {
     const step = single() ? 1 : 2;
@@ -19128,6 +19187,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       else if (a.dataset.vg === "again") renderPack();
       return;
     }
+    const vw = e.target.closest("[data-vgview]");
+    if (vw) { AMODE = vw.dataset.vgview; try { localStorage.setItem("hm_vg_view", AMODE); } catch (er) {} renderAlbum(); return; }
+    const vf = e.target.closest("[data-vgf]"); if (vf) { AF = vf.dataset.vgf; renderGrid(); return; }
+    const gs = e.target.closest("#vg-grid .stk"); if (gs) { openModal(gs.dataset.k); return; }
     if (e.target.closest("#vg-prev")) { turn(-1); return; }
     if (e.target.closest("#vg-next")) { turn(1); return; }
     const g = e.target.closest("#vg-secs [data-go], #vg-book [data-go]"); if (g) { goTo(+g.dataset.go); return; }
@@ -19136,6 +19199,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   });
   panel.addEventListener("change", e => { if (e.target.id === "vg-secsel") goTo(+e.target.value); });
   panel.addEventListener("input", e => {
+    if (e.target.id === "vg-gq") { AQ = e.target.value; renderGrid(); return; }
     if (e.target.id !== "vt-q") return;
     TR.q = e.target.value; const c = e.target.selectionStart;
     renderTrades();
