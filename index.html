@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.13">
+<meta name="hm-ver" content="2.14">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -5820,7 +5820,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 </div>
 
 <template id="hm-news" data-date="04/12/2026"></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.13</span> · 04/12/2026 - 06:44</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.14</span> · 04/12/2026 - 06:44</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -18509,6 +18509,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   /* ═════════ 🎄 calendrier de Noël : les cases 1 à 8 s'ouvrent ici comme un booster normal ═════════ */
   let XM_BACK = false, XM_DRY = null; // XM_DRY : copie de l'album pendant un essai, remise ensuite
   const xmBack = () => { XM_BACK = false; if (XM_DRY) { COL = XM_DRY; XM_DRY = null; refreshProg(); } renderPack(); if (window._xmOpen) window._xmOpen(); };
+  window._vgBingoGift = async res => { // 🎄 case cadeau du bingo : la Mythique tirée par le serveur (fonction vgBingo)
+    if (res && res.k) { COL[res.k] = (COL[res.k] || 0) + 1; PASTED.delete(res.k); buildSig = ""; try { build(); refreshProg(); } catch (e) {}
+      const c = BYK[res.k]; if (c) { await revealAnywhere(c, c.pan ? pantheonReveal : legendary); _showToast(`🎁 ${c.n || c.nm} rejoint ton album !`); } else _showToast("🎁 Case cadeau : une carte Mythique rejoint ton album !"); }
+    else if (res && res.booster) _showToast("🎁 Case cadeau : tu as déjà toutes les Mythiques, un booster en plus t'attend.");
+  };
   window._vgXmas = async (n, res) => {
     for (let i = 0; i < 60 && !(ME && document.getElementById("vg-pack")); i++) { if (tab !== "booster") { tab = "booster"; render(); } await new Promise(r => setTimeout(r, 150)); }
     if (res.cards) { // case 1 à 8 : l'ouverture de booster habituelle, avec les cartes tirées par le serveur
@@ -20186,6 +20191,7 @@ function _svApply() {
             ${srow("__seasons", "Paramètres saison", "Dates de la saison, ouverture de l'album")}
             ${srow("__tro", "Nuit des Trophées", "La présentation de fin de saison, avec son lien public")}
             <button type="button" class="bm-row" data-bm="__pronos" aria-pressed="${pr}"><span class="grow">Pronostics <small>· ${pr ? "activés" : "désactivés"}</small><span class="bm-desc">Le vote des pronos pendant les matchs</span></span><span class="sw"></span></button>
+            <button type="button" class="bm-row" data-bm="__bingo" aria-pressed="${!!(window._bgo && window._bgo.on)}"><span class="grow">Bingo de Noël <small>· ${window._bgo && window._bgo.on ? "activé ce soir" : "désactivé"}</small><span class="bm-desc">Une grille pour chaque présent dans En direct</span></span><span class="sw"></span></button>
           </div></div>`;
         return;
       }
@@ -20269,6 +20275,7 @@ function _svApply() {
           if (k === "__opts") { optsOpen = !optsOpen; renderMenu(); return; }
           if (k === "__sa") { saOpen = true; renderMenu(); return; }
           if (k === "__saback") { saOpen = false; renderMenu(); return; }
+          if (k === "__bingo") { window._bgo && window._bgo.toggle(); setTimeout(renderMenu, 700); return; }
           if (k === "__pronos" && saOpen) { $("footer-pronos-btn")?.click(); setTimeout(renderMenu, 900); return; } // on reste dans le sous-menu
           if (k === "__pref") { const pw = window._pwa; if (pw) { pw.setPref(m.dataset.k, !pw.prefs()[m.dataset.k]); } setTimeout(renderMenu, 300); return; }
           if (k === "__seasons") { close(); render(); if (window._seasonsAdmin) window._seasonsAdmin(); return; }
@@ -22983,5 +22990,289 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
 })();
 </script>
 
+<!-- 🎄 Bingo de Noël : grille de chaque présent dans « En direct », interrupteur dans ★ Options (super admins), cases cochées par les super admins.
+     config/bingo = { on, date, pres: { joueur: true }, done: { case: { t: "20h14", at } }, ctr: { t, at } } ; la case cadeau : fonction vgBingo (une Mythique manquante, une fois par joueur et par soirée). -->
+<style>
+  .bgo-card { position: relative; background: linear-gradient(160deg, color-mix(in srgb, #c8102e 16%, var(--bg2)), var(--bg2) 55%); border-color: color-mix(in srgb, #c8102e 40%, var(--border)); }
+  .bgo-card .lv-card-t b { color: var(--text); font-size: 13px; letter-spacing: .04em; }
+  .bgo-wrap { position: relative; }
+  .bgo-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .bgo .cell { position: relative; aspect-ratio: 1 / 1.1; border: 0; border-radius: 10px; padding: 0; font: inherit; cursor: pointer; display: grid; place-items: center; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .bgo .cell.pl { background: linear-gradient(150deg, #2b2b38, #55556a 45%, #2b2b38); }
+  .bgo .cell.pl .pf-img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 7px; object-fit: cover; object-position: 50% 18%; }
+  .bgo .cell.em { background: radial-gradient(circle at 50% 35%, #ffffff, #ecebf2 70%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .bgo .cell.em .ic { width: 70%; height: 70%; display: grid; place-items: center; font-size: 30px; line-height: 1; }
+  .bgo .cell .ic img, .bgo .cell .ic .emo { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0,0,0,.25)); }
+  .bgo .cell.ctr { background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.6), transparent 42%), linear-gradient(135deg, #8a6512, #f5c842 35%, #fff3c0 50%, #f5c842 65%, #8a6512); box-shadow: 0 0 0 2px #fff3c0, 0 0 18px rgba(245,200,66,.7); }
+  .bgo .cell.ctr .ic { width: 62%; height: 62%; display: grid; place-items: center; font-size: 28px; }
+  .bgo .cell.ctr .lk { position: absolute; right: 3px; bottom: 2px; font-size: 14px; z-index: 1; }
+  .bgo .cell.ctr:not(.on) { animation: bgoCtr 1.8s ease-in-out infinite; }
+  @keyframes bgoCtr { 50% { box-shadow: 0 0 0 2px #fff3c0, 0 0 30px rgba(245,200,66,1); } }
+  .bgo .cell.hole { background: repeating-linear-gradient(135deg, #3a3a48 0 8px, #2e2e3a 8px 16px); cursor: default; }
+  .bgo .cell::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: rgba(8,8,12,.62); opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .bgo .cell.on::before { opacity: 1; }
+  .bgo .cell.on.inl::before { background: rgba(200,16,46,.72); }
+  .bgo .cell .mk { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.3) rotate(var(--rot)); }
+  .bgo .cell.on .mk { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--sc)) rotate(var(--rot)); }
+  .bgo .cell .mk::before { content: ""; width: 84%; height: 84%; background: var(--stamp) center / contain no-repeat; opacity: .95; }
+  .bgo .cell.on.thump { overflow: visible; z-index: 5; animation: bgoPress .5s ease .36s; }
+  .bgo .cell.on.thump .mk { animation: bgoDrop .58s cubic-bezier(.5,0,.85,.35) both; }
+  .bgo .cell.on.thump .mk::before { animation: bgoDropsh .58s cubic-bezier(.5,0,.85,.35) both; }
+  .bgo .cell.on.thump::before { animation: bgoVeil .58s ease-in both; }
+  @keyframes bgoDrop {
+    0% { opacity: 0; transform: translate(calc(var(--dx) - 14px), calc(var(--dy) - 30px)) rotate(calc(var(--rot) + 24deg)) scale(calc(var(--sc) * 3.6)); filter: blur(1px); }
+    15% { opacity: .95; }
+    62% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(calc(var(--sc) * .88)); filter: blur(0); }
+    78% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(calc(var(--sc) * 1.06)); }
+    100% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(var(--sc)); filter: blur(0); } }
+  @keyframes bgoDropsh { 0% { filter: brightness(.22) drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(30px 55px 14px rgba(0,0,0,.55)); } 50% { filter: brightness(.3) drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(5px 10px 4px rgba(0,0,0,.45)); } 62%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(255,255,255,0)) drop-shadow(0 0 0 rgba(0,0,0,0)); } }
+  @keyframes bgoVeil { 0% { opacity: 0; } 60% { opacity: .55; } 64%, 100% { opacity: 1; } }
+  @keyframes bgoPress { 30% { transform: scale(.9); } }
+  .bgo .inkdot { position: absolute; z-index: 6; width: 5px; height: 5px; border-radius: 50%; background: #fff; pointer-events: none; animation: bgoInk .55s cubic-bezier(.15,.7,.4,1) forwards; }
+  @keyframes bgoInk { to { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
+  .bgo .cell.no { animation: bgoNo .35s ease; }
+  @keyframes bgoNo { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .bgo .lines { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; overflow: visible; }
+  .bgo .lines line { stroke: #f5c842; stroke-width: 6; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(245,200,66,.9)); opacity: .9; stroke-dasharray: 400; stroke-dashoffset: 400; animation: bgoLine .6s ease forwards; }
+  @keyframes bgoLine { to { stroke-dashoffset: 0; } }
+  .bgo .star { position: absolute; z-index: 7; font-size: 17px; pointer-events: none; filter: drop-shadow(0 0 6px #f5c842); transform: translate(-50%, -50%); animation: bgoStar .5s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes bgoStar { from { transform: translate(-50%, -50%) scale(0) rotate(-90deg); } }
+  .bgo-hint { margin: 0; font-size: 12.5px; color: var(--text2); text-align: center; }
+  .bgo-score { color: var(--sa) !important; font-weight: 700 !important; }
+  @media (prefers-reduced-motion: reduce) { .bgo .cell.on.thump .mk, .bgo .cell.on.thump .mk::before, .bgo .cell.on.thump::before, .bgo .cell.on.thump, .bgo .lines line { animation: none; stroke-dashoffset: 0; } }
+
+  /* plein écran : Bingo ! et ce que cachait une case */
+  .bgo-pop { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 24px; background: rgba(5,5,8,.7); animation: bgoFade .2s ease; }
+  .bgo-pop .in { text-align: center; padding: 22px 18px; border-radius: 22px; background: rgba(14,14,20,.96); border: 2px solid var(--sa); box-shadow: 0 0 50px rgba(245,200,66,.5); animation: bgoBoom .5s cubic-bezier(.2,1.6,.4,1) both; max-width: 300px; }
+  .bgo-pop .in b { display: block; font-size: 44px; font-weight: 900; font-style: italic; text-transform: uppercase; color: var(--sa); line-height: 1; margin-bottom: 6px; }
+  .bgo-pop .in span { color: var(--text2); font-size: 14px; }
+  .bgo-pop i { position: fixed; z-index: 3001; width: 8px; height: 5px; border-radius: 1px; pointer-events: none; animation: bgoConf 1.2s cubic-bezier(.15,.7,.4,1) forwards; }
+  @keyframes bgoConf { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+  @keyframes bgoBoom { from { transform: scale(.3); opacity: 0; } }
+  @keyframes bgoFade { from { opacity: 0; } }
+  .bgo-rev .rc { width: min(100%, 260px); border-radius: 18px; overflow: hidden; background: var(--bg2); border: 1px solid var(--border2); box-shadow: 0 20px 40px rgba(0,0,0,.6); animation: bgoBoom .35s cubic-bezier(.2,1.5,.4,1) both; text-align: center; }
+  .bgo-rev .ri { aspect-ratio: 1; display: grid; place-items: center; position: relative; }
+  .bgo-rev .ri.pl { background: linear-gradient(150deg, #2b2b38, #55556a 45%, #2b2b38); }
+  .bgo-rev .ri.pl .pf-img { position: absolute; inset: 4px 4px 0; width: calc(100% - 8px); height: calc(100% - 4px); object-fit: cover; object-position: 50% 18%; border-radius: 14px 14px 0 0; }
+  .bgo-rev .ri.em { background: radial-gradient(circle at 50% 35%, #fff, #ecebf2 70%); font-size: 90px; }
+  .bgo-rev .ri.em .emo, .bgo-rev .ri.em img { width: 58%; height: 58%; object-fit: contain; }
+  .bgo-rev .rc b { display: block; padding: 14px 14px 2px; font-size: 17px; line-height: 1.25; }
+  .bgo-rev .rc small { display: block; padding: 0 14px 14px; color: var(--text3); font-size: 12.5px; }
+
+  /* bloc des super admins, sous la grille */
+  .bgo-adm { background: var(--sa-bg); border-color: var(--sa-border); }
+  .bgo-adm .lv-card-t > span:first-child { color: var(--sa); }
+  .bgo-btns { display: grid; gap: 7px; }
+  .bgo-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 1px solid var(--sa-border); border-radius: 12px; padding: 12px; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--text); background: color-mix(in srgb, var(--sa) 10%, var(--bg3)); cursor: pointer; }
+  .bgo-btn.main { background: linear-gradient(110deg, #c9971c, #f5c842 45%, #ffe78a 55%, #f5c842); color: #241c04; border: 0; }
+  .bgo-btn:disabled { opacity: .5; cursor: default; }
+  .bgo-feed { display: grid; gap: 6px; }
+  .bgo-feed .it { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 11px; background: var(--bg3); font-size: 13.5px; }
+  .bgo-feed .it.gold { background: color-mix(in srgb, var(--sa) 14%, var(--bg3)); border: 1px solid var(--sa-border); }
+  .bgo-feed .it .pf-img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; flex: none; }
+  .bgo-feed .it span { flex: 1; } .bgo-feed .it em { font-style: normal; color: var(--text3); font-size: 12px; }
+  .bgo-feed .empty { font-size: 13px; color: var(--text3); }
+
+  /* feuille « Cocher ce qui arrive » */
+  .bgo-sheet { position: fixed; inset: 0; z-index: 2500; display: flex; align-items: flex-end; background: rgba(0,0,0,.55); animation: bgoFade .2s ease; }
+  .bgo-sheet .sh { width: 100%; max-height: 86%; display: flex; flex-direction: column; background: var(--bg2); border-radius: 22px 22px 0 0; border-top: 1px solid var(--sa-border); animation: bgoUp .28s cubic-bezier(.2,.9,.3,1); }
+  @keyframes bgoUp { from { transform: translateY(100%); } }
+  .bgo-sheet .hd { padding: 10px 16px 10px; border-bottom: 1px solid var(--border); }
+  .bgo-sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border2); margin: 0 auto 10px; }
+  .bgo-sheet .hd div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .bgo-sheet .hd b { font-size: 18px; font-style: italic; text-transform: uppercase; font-weight: 800; color: var(--sa); }
+  .bgo-sheet .hd button { border: 0; background: var(--bg3); color: var(--text2); width: 34px; height: 34px; border-radius: 50%; font-size: 15px; cursor: pointer; }
+  .bgo-sheet .hd p { margin: 4px 0 0; font-size: 12.5px; color: var(--text2); }
+  .bgo-sheet .ls { overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 26px; display: grid; gap: 6px; }
+  .bgo-sheet .gh { font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); margin: 8px 4px 2px; }
+  .bgo-ev { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--bg3); border-radius: 13px; padding: 7px 10px 7px 7px; font: inherit; color: var(--text); cursor: pointer; }
+  .bgo-ev .th { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #fff, #ecebf2 70%); font-size: 24px; }
+  .bgo-ev .th .pf-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+  .bgo-ev .th .emo, .bgo-ev .th img:not(.pf-img) { width: 76%; height: 76%; object-fit: contain; }
+  .bgo-ev .tx { font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .bgo-ev small { font-size: 12px; color: var(--text3); white-space: nowrap; }
+  .bgo-ev[aria-pressed="true"] { border-color: var(--sa-border); background: color-mix(in srgb, var(--sa) 12%, var(--bg3)); }
+  .bgo-ev[aria-pressed="true"] small { color: var(--sa); font-weight: 700; }
+</style>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const em = ch => window._emo ? window._emo.html(esc(ch)) : esc(ch);
+  // Les cases (texte visible des seuls super admins ; les joueurs ne voient que l'image)
+  const EV = [
+    ["Ben rate une passe et s'excuse", "Ben"], ["Boris ne redescend pas pour défendre", "Boris"], ["PO fait un extérieur du pied", "Pierre-Olivier"], ["JB tire du pointu", "JB"],
+    ["Cédric dit « Oh oui ! »", "Cédric"], ["Renaud dit « Chacun le sien »", "Renaud"], ["Guy souffle", "Guy"], ["Morgane tente une reprise de volée impossible", "Morgane"],
+    ["Loïc rate une reprise de volée", "Loïc"], ["Jérémie joue sans casquette", "Jérémie"], ["Tof nous appelle « les choupis »", "Tof"], ["Houari fait un petit pont", "Houari"],
+    ["Godefroy parle tactique", "Godefroy"], ["Sylvain marque du pied gauche", "Sylvain"], ["Raph fait un arrêt de fou", "Raph P"], ["Ludo marque du droit", "Ludo"], ["Mahdi dribble 3 joueurs sur une action", "Mahdi"],
+    ["Un gardien réalise un arrêt incroyable", null, "🧤"], ["Un poteau incroyable", null, "🥅"], ["Un retour défensif incroyable", null, "🦸"], ["Un but de plus de 10 mètres", null, "🚀"],
+    ["Un gardien fait une passe décisive", null, "🤝"], ["Un but est marqué de la tête", null, "🤕"], ["Un retourné acrobatique", null, "🤸"], ["Un but contre son camp", null, "🙈"],
+    ["Quelqu'un tombe tout seul", null, "🍌"], ["Une lucarne", null, "🎯"], ["Un gardien marque", null, "🥳"], ["Une remontada", null, "🔥"], ["Un bonnet de Noël sur le terrain", null, "🎅"], ["Un tir dans la lune", null, "🌙"]
+  ].map(([t, p, i]) => ({ t, p, i }));
+  const CTR = -1, HOLE = -2, STAMP = "bingo/st-dragon-";
+  const LINES = [...[0, 1, 2, 3, 4].map(r => [0, 1, 2, 3, 4].map(c => r * 5 + c)), ...[0, 1, 2, 3, 4].map(c => [0, 1, 2, 3, 4].map(r => r * 5 + c)), [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]];
+  const rng = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return () => (h = Math.imul(h ^ (h >>> 15), 2246822519) + 3266489917 >>> 0) / 4294967296; };
+  const shuf = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const LOOK = i => { const r = rng("look" + i); return { v: Math.floor(r() * 4), rot: Math.round(-32 + r() * 64), dx: Math.round(-8 + r() * 16), dy: Math.round(-8 + r() * 16), sc: (.86 + r() * .22).toFixed(2) }; };
+
+  // ── État partagé : config/bingo (lecture pour tous, écriture des super admins)
+  const BG = { on: false, date: "", pres: null, done: {}, ctr: null };
+  let last = null, loaded = false, prevDone = new Set(), prevCtr = false, seenLines = null, seenFor = null;
+  const ref = () => _db && _db.ref("config/bingo");
+  if (typeof _db !== "undefined" && _db) _db.ref("config/bingo").on("value", s => {
+    const v = s.val() || {};
+    BG.on = v.on === true; BG.date = v.date || ""; BG.pres = v.pres || null; BG.done = v.done || {}; BG.ctr = v.ctr || null;
+    after();
+  });
+  const me = () => (typeof _accProfile !== "undefined" && _accProfile && _accProfile.player) || null;
+  const isSA = () => typeof _accIsSuper !== "undefined" && _accIsSuper;
+  const livePres = () => { const d = typeof _liveDraft !== "undefined" && _liveDraft; return d ? Object.entries(d.presences || {}).filter(([, v]) => v && v.statut === "Présent").map(([k]) => k) : []; };
+  // les présents de la soirée, figés à l'activation (une grille ne bouge plus ensuite) ; sinon ceux de la Saisie
+  const present = () => BG.pres ? Object.keys(BG.pres) : livePres();
+  const nowHM = () => { const d = new Date(); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, "0")}`; };
+  const isDone = i => i === CTR ? !!BG.ctr : BG.done[i] != null;
+  const tOf = i => (BG.done[i] && BG.done[i].t) || "";
+  const order = () => Object.keys(BG.done).map(Number).sort((a, b) => ((BG.done[a] || {}).at || 0) - ((BG.done[b] || {}).at || 0));
+
+  // Grille d'un joueur : 12 cases sur des présents (jamais sur lui-même) + 12 emojis en damier, la case cadeau au centre
+  function grid(p) {
+    const P = present(), key = BG.date + "|" + P.slice().sort().join(","), r = rng(p + key);
+    const pe = shuf(r, EV.map((e, i) => i).filter(i => EV[i].p && P.includes(EV[i].p) && EV[i].p !== p)).slice(0, 12);
+    const ge = shuf(r, EV.map((e, i) => i).filter(i => EV[i].i)).slice(0, 12), flip = r() < .5;
+    return [...Array(25).keys()].map(k => k === 12 ? CTR : ((Math.floor(k / 5) + k % 5) % 2 === 0) !== flip ? (pe.pop() ?? HOLE) : (ge.pop() ?? HOLE));
+  }
+  const linesOf = g => LINES.filter(l => l.every(k => g[k] !== HOLE && isDone(g[k])));
+
+  // ── Carte « Bingo de Noël » dans En direct
+  function cardHTML() {
+    const p = me(); if (!BG.on || !p || !present().includes(p)) return "";
+    const g = grid(p), L = linesOf(g), n = g.filter(i => i !== HOLE && isDone(i)).length, pos = last == null ? -1 : g.indexOf(last), OLD = L.filter(l => !l.includes(pos)), INL = new Set(OLD.flat());
+    const cell = (i, k) => {
+      if (i === HOLE) return `<div class="cell hole"></div>`;
+      const l = LOOK(i), st = `--stamp:url(${STAMP}${l.v}.png);--rot:${l.rot}deg;--dx:${l.dx}%;--dy:${l.dy}%;--sc:${l.sc}`, on = isDone(i), cls = `${on ? " on" : ""}${INL.has(k) ? " inl" : ""}${i === last ? " thump" : ""}`;
+      if (i === CTR) return `<button type="button" class="cell ctr${cls}" data-bgo="${CTR}" style="${st}" aria-label="Case cadeau"><span class="ic">${em("🎁")}</span>${on ? "" : `<span class="lk">🔒</span>`}<span class="mk"></span></button>`;
+      const e = EV[i];
+      return `<button type="button" class="cell ${e.p ? "pl" : "em"}${cls}" data-bgo="${i}" style="${st}" aria-label="${on ? "Case tamponnée : touche pour voir" : "Case mystère"}">${e.p ? portraitImg(e.p) : `<span class="ic">${em(e.i)}</span>`}<span class="mk"></span></button>`;
+    };
+    return `<div class="lv-card bgo bgo-card" id="bgo-card"><div class="lv-card-t"><span><b>🎄 Bingo de Noël</b></span><span class="bgo-score">${L.length ? `🎉 ${L.length} ligne${L.length > 1 ? "s" : ""}` : `${n} / 25`}</span></div>
+      <div class="bgo-wrap"><div class="bgo-grid">${g.map(cell).join("")}</div><svg class="lines" aria-hidden="true"></svg></div>
+      <p class="bgo-hint">Ta grille est secrète. Une case tamponnée : touche-la pour voir ce qu'elle cachait. Une ligne = des chocolats 🍫</p></div>`;
+  }
+  // ── Bloc des super admins
+  // lignes dans l'ordre d'arrivée : on rejoue les cases cochées dans l'ordre (même résultat sur tous les téléphones)
+  function feed() {
+    const P = present(), G = Object.fromEntries(P.map(p => [p, grid(p)])), seen = {}, out = [], on = new Set(), ctrAt = BG.ctr ? BG.ctr.at || 0 : Infinity;
+    const steps = order().map(i => [i, BG.done[i].at || 0, BG.done[i].t]); if (BG.ctr) steps.push([CTR, ctrAt, BG.ctr.t]); steps.sort((a, b) => a[1] - b[1]);
+    const done = i => on.has(i);
+    steps.forEach(([i, , t]) => { on.add(i); P.forEach(p => { if (seen[p]) return; if (LINES.some(l => l.every(k => G[p][k] !== HOLE && done(G[p][k])))) { seen[p] = 1; out.push({ p, at: t }); } }); });
+    return out.map(f => ({ ...f, k: linesOf(G[f.p]).length })).filter(f => f.k);
+  }
+  function admHTML() {
+    if (!isSA() || !BG.on) return "";
+    const F = feed(), n = Object.keys(BG.done).length;
+    return `<div class="lv-card bgo bgo-adm"><div class="lv-card-t"><span>★ Bingo · admins</span><span>${n} case${n > 1 ? "s" : ""} cochée${n > 1 ? "s" : ""}</span></div>
+      <div class="bgo-btns"><button type="button" class="bgo-btn main" data-bgo-a="sheet">✅ Cocher ce qui arrive</button>
+      <button type="button" class="bgo-btn" data-bgo-a="ctr"${BG.ctr ? " disabled" : ""}>${BG.ctr ? `🎁 Case cadeau débloquée à ${esc(BG.ctr.t || "")}` : "🎁 Débloquer la case cadeau"}</button></div>
+      <div class="lv-card-t" style="margin-top:2px"><span>Lignes complètes</span><span>dans l'ordre d'arrivée</span></div>
+      <div class="bgo-feed">${F.length ? F.map((f, j) => `<div class="it${j < 3 ? " gold" : ""}">${portraitImg(f.p)}<span><b>${esc(f.p)}</b> ${f.k > 1 ? `· ${f.k} lignes` : "· 1 ligne"}${j < 3 ? ` · <b>${j ? j + 1 + "ᵉ" : "1er"}</b>` : ""}</span><em>${esc(f.at || "")}</em></div>`).join("") : `<div class="empty">Personne n'a encore de ligne.</div>`}</div></div>`;
+  }
+  function inject() {
+    const w = document.querySelector("#live-content .lv-wrap"); if (!w) return;
+    w.querySelectorAll(".bgo").forEach(x => x.remove());
+    const head = w.querySelector(".lv-head"); if (!head) return;
+    head.insertAdjacentHTML("afterend", cardHTML() + admHTML());
+    const card = $("bgo-card"); if (!card) return;
+    const g = grid(me()), L = linesOf(g), pos = last == null ? -1 : g.indexOf(last), OLD = L.filter(l => !l.includes(pos)), th = card.querySelector(".cell.thump");
+    requestAnimationFrame(() => draw(card, OLD, false));
+    if (OLD.length < L.length) setTimeout(() => { const c = $("bgo-card"); if (!c) return; const cs = c.querySelectorAll(".bgo-grid .cell"); L.flat().forEach(k => cs[k] && cs[k].classList.add("inl")); draw(c, L, true); }, th && !reduced() ? 600 : 0);
+    if (th && !reduced()) setTimeout(() => { if (!th.isConnected) return; for (let k = 0; k < 10; k++) { const d = document.createElement("i"); d.className = "inkdot"; const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 26; d.style.cssText = `left:50%;top:50%;margin:-2.5px 0 0 -2.5px;--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px`; th.appendChild(d); setTimeout(() => d.remove(), 600); } }, 340);
+  }
+  function draw(card, L, anim) {
+    const svg = card.querySelector(".lines"), cs = [...card.querySelectorAll(".bgo-grid .cell")], wrap = card.querySelector(".bgo-wrap"); if (!svg || !cs.length) return; const r0 = svg.getBoundingClientRect();
+    const c = i => { const r = cs[i].getBoundingClientRect(); return [r.left - r0.left + r.width / 2, r.top - r0.top + r.height / 2]; };
+    svg.innerHTML = L.map(l => { const [a, b] = [c(l[0]), c(l[4])], dx = (b[0] - a[0]) * .06, dy = (b[1] - a[1]) * .06; return `<line x1="${a[0] - dx}" y1="${a[1] - dy}" x2="${b[0] + dx}" y2="${b[1] + dy}"${anim ? "" : ' style="animation:none;stroke-dashoffset:0"'}/>`; }).join("");
+    wrap.querySelectorAll(".star").forEach(x => x.remove());
+    L.forEach(l => l.forEach((i, k) => { const [x, y] = c(i), st = document.createElement("span"); st.className = "star"; st.textContent = "⭐"; st.style.cssText = `left:${x + cs[i].offsetWidth * .32}px;top:${y - cs[i].offsetHeight * .32}px;${anim ? `animation-delay:${k * .06}s` : "animation:none"}`; wrap.appendChild(st); }));
+  }
+  function pop(html, cls, ms) {
+    document.querySelector(".bgo-pop")?.remove();
+    const b = document.createElement("div"); b.className = "bgo-pop bgo " + (cls || ""); b.innerHTML = html; document.body.appendChild(b);
+    b.addEventListener("click", () => b.remove()); if (ms) setTimeout(() => b.remove(), ms); return b;
+  }
+  function celebrate(k) {
+    if (reduced()) return pop(`<div class="in"><b>Bingo !</b><span>${k === 1 ? "Une ligne ! Les admins sont prévenus 🍫" : `${k}ᵉ ligne !`}</span></div>`, "", 2200);
+    const b = pop(`<div class="in"><b>Bingo !</b><span>${k === 1 ? "Une ligne ! Les admins sont prévenus 🍫" : `${k}ᵉ ligne !`}</span></div>`, "", 2400);
+    for (let i = 0; i < 46; i++) { const c = document.createElement("i"); const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 170; c.style.cssText = `left:50%;top:45%;background:${["#e30b0b", "#f5c842", "#fff", "#34c77b"][i % 4]};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--r:${Math.random() * 720}deg`; b.appendChild(c); }
+  }
+  function reveal(i) {
+    const e = EV[i];
+    pop(`<div class="rc"><div class="ri ${e.p ? "pl" : "em"}">${e.p ? portraitImg(e.p) : em(e.i)}</div><b>${esc(e.t)}</b><small>Tamponnée à ${esc(tOf(i))} · touche pour fermer</small></div>`, "bgo-rev");
+  }
+  // ── Feuille des super admins : la liste des cases, seulement celles des présents
+  function sheet() {
+    document.querySelector(".bgo-sheet")?.remove();
+    const P = present(), row = i => { const e = EV[i], on = BG.done[i] != null; return `<button type="button" class="bgo-ev" data-bgo-t="${i}" aria-pressed="${on}"><span class="th">${e.p ? portraitImg(e.p) : em(e.i)}</span><span class="tx">${esc(e.t)}</span><small>${on ? "✓ " + esc(tOf(i)) : ""}</small></button>`; };
+    const pl = EV.map((e, i) => i).filter(i => EV[i].p && P.includes(EV[i].p)), gn = EV.map((e, i) => i).filter(i => EV[i].i);
+    const s = document.createElement("div"); s.className = "bgo-sheet bgo";
+    s.innerHTML = `<div class="sh" role="dialog" aria-label="Cocher ce qui arrive"><div class="hd"><div class="grab"></div><div><b>★ Ce qui arrive</b><button type="button" data-bgo-a="close" aria-label="Fermer">✕</button></div><p>Touche une case quand ça se produit : le tampon tombe chez tous ceux qui l'ont. Touche encore pour annuler.</p></div>
+      <div class="ls"><div class="gh">Joueurs présents ce soir · ${pl.length}</div>${pl.map(row).join("")}<div class="gh">Le jeu · ${gn.length}</div>${gn.map(row).join("")}</div></div>`;
+    document.body.appendChild(s);
+  }
+  const refreshSheet = () => { const s = document.querySelector(".bgo-sheet"); if (!s) return; s.querySelectorAll("[data-bgo-t]").forEach(b => { const i = +b.dataset.bgoT, on = BG.done[i] != null; b.setAttribute("aria-pressed", on); b.querySelector("small").textContent = on ? "✓ " + tOf(i) : ""; }); };
+
+  const stamp = () => ({ t: nowHM(), at: firebase.database.ServerValue.TIMESTAMP });
+  const fail = () => typeof _showToast === "function" && _showToast("Pas enregistré : réessaie.");
+  function tick(i) {
+    if (!isSA() || !ref()) return;
+    if (!BG.pres && livePres().length) ref().child("pres").set(Object.fromEntries(livePres().map(x => [x, true]))).catch(() => {}); // grilles figées dès la première case
+    ref().child("done/" + i).set(BG.done[i] != null ? null : stamp()).catch(fail);
+  }
+  function unlockCtr() { if (!isSA() || !ref() || BG.ctr) return; ref().child("ctr").set(stamp()).catch(fail); }
+  // après chaque changement : tampon qui tombe, lignes, Bingo !, case cadeau
+  function after() {
+    const p = me(), mine = p && present().includes(p) && BG.on ? grid(p) : null, now = new Set(Object.keys(BG.done).map(Number));
+    if (loaded && mine) { const nw = order().filter(i => !prevDone.has(i) && mine.includes(i)); if (nw.length) last = nw[nw.length - 1]; if (BG.ctr && !prevCtr) last = CTR; }
+    prevDone = now; prevCtr = !!BG.ctr;
+    const before = loaded && seenFor === p && mine ? seenLines : null, lines = mine ? linesOf(mine).length : 0; seenLines = lines; seenFor = mine ? p : null;
+    if (document.getElementById("panel-live")?.classList.contains("active")) inject();
+    last = null; refreshSheet(); loaded = true;
+    if (before != null && lines > before) setTimeout(() => celebrate(lines), reduced() ? 0 : 1250);
+    if (BG.on && BG.ctr && mine) gift();
+  }
+  // case cadeau : une Mythique manquante, tirée par le serveur (une seule fois par joueur et par soirée)
+  let giving = false;
+  async function gift() {
+    const k = "hm_bingo_gift_" + BG.date + "_" + me();
+    try { if (localStorage.getItem(k)) return; } catch (e) {}
+    if (giving) return; giving = true;
+    try {
+      const r = (await firebase.app().functions("europe-west1").httpsCallable("vgBingo")({})).data || {};
+      try { localStorage.setItem(k, "1"); } catch (e) {}
+      if (!r.already) setTimeout(() => window._vgBingoGift ? window._vgBingoGift(r) : null, reduced() ? 0 : 900);
+    } catch (e) { console.warn("bingo cadeau:", e); }
+    giving = false;
+  }
+  // ★ Options : allumer / éteindre pour la soirée (les présents sont figés à l'allumage)
+  function toggle() {
+    if (!isSA() || !ref()) return;
+    if (BG.on) { ref().child("on").set(false).catch(fail); return; }
+    const d = typeof _liveDraft !== "undefined" && _liveDraft, date = (d && (d.date || d.liveKey)) || (typeof _liveTodayKey === "function" ? _liveTodayKey() : ""), P = livePres();
+    const same = BG.date === date && Object.keys(BG.done).length;
+    const v = same ? { on: true } : { on: true, date, pres: P.length ? Object.fromEntries(P.map(x => [x, true])) : null, done: null, ctr: null };
+    ref().update(v).then(() => typeof _showToast === "function" && _showToast(P.length || same ? "🎄 Bingo activé pour ce soir" : "🎄 Bingo activé : les grilles apparaîtront avec les présents de la Saisie")).catch(fail);
+  }
+  window._bgo = { get on() { return BG.on; }, toggle };
+
+  document.addEventListener("click", e => {
+    const a = e.target.closest("[data-bgo-a]");
+    if (a) { const k = a.dataset.bgoA; if (k === "sheet") sheet(); else if (k === "close") document.querySelector(".bgo-sheet")?.remove(); else if (k === "ctr") unlockCtr(); return; }
+    if (e.target.classList.contains("bgo-sheet")) { e.target.remove(); return; }
+    const t = e.target.closest("[data-bgo-t]"); if (t) { tick(+t.dataset.bgoT); return; }
+    const c = e.target.closest("[data-bgo]"); if (c) { const i = +c.dataset.bgo; if (i >= 0 && isDone(i)) reveal(i); else { c.classList.remove("no"); void c.offsetWidth; c.classList.add("no"); } }
+  });
+  // la carte se reconstruit à chaque rendu de En direct
+  const base = renderLive; renderLive = function () { base.apply(this, arguments); inject(); };
+})();
+</script>
 </body>
 </html>

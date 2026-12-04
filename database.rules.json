@@ -90,6 +90,9 @@
       },
       "arrivees": {
         ".write": "auth != null && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      },
+      "bingo": {
+        ".write": "auth != null && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
       }
     },
     "users": {
@@ -384,6 +387,13 @@
     "vgPool": {
       ".read": "auth != null",
       ".write": "auth != null && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+    },
+    "bingoGift": {
+      "$d": {
+        "$p": {
+          ".read": "auth != null && (root.child('users/' + auth.uid + '/player').val() === $p || root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true)"
+        }
+      }
     }
   }
 }

@@ -316,6 +316,40 @@ exports.vgXmas = onCall(callOpts, async req => {
   } catch (e) { await undo(e); }
 });
 
+// ── 🎄 Bingo de Noël : la case cadeau du centre, débloquée par un super admin pendant la soirée (config/bingo/ctr).
+// Chaque présent de la soirée (config/bingo/pres) reçoit une fois une carte Mythique qu'il n'a pas (sinon un booster en plus).
+// Une seule fois par joueur et par soirée : bingoGift/{date}/{joueur}.
+exports.vgBingo = onCall(callOpts, async req => {
+  const me = await playerOf(req), S = await season();
+  const bg = (await rootDb().child("config/bingo").get()).val() || {};
+  if (bg.on !== true || !bg.ctr || !bg.date) throw new HttpsError("failed-precondition", "La case cadeau n'est pas encore débloquée.");
+  const pres = bg.pres || (await rootDb().child("config/draft/presences").get()).val() || {};
+  const ok = bg.pres ? pres[me] === true : !!(pres[me] && pres[me].statut === "Présent");
+  if (!ok) throw new HttpsError("permission-denied", "La case cadeau est réservée aux présents de la soirée.");
+  const date = String(bg.date).replace(/[^0-9-]/g, "").slice(0, 10), mark = rootDb().child(`bingoGift/${date}/${me}`);
+  let first = false;
+  await mark.transaction(x => { first = false; if (x) return; first = true; return { at: Date.now() }; });
+  if (!first) return { already: true };
+  try {
+    const pool = (await rootDb().child(`vgPool/${S.key}`).get()).val() || {};
+    const cardsRef = rootDb().child(`vignettes/${S.key}/${me}/cards`), mine = (await cardsRef.get()).val() || {};
+    const miss = (Array.isArray(pool.pan) ? pool.pan : []).filter(k => !mine[k]);
+    if (!miss.length) {
+      await rootDb().child(`vignettes/${S.key}/${me}/boosters`).transaction(b => ({ ...(b || {}), stock: boostStock(b, S.P) + 1, ...boostMark(S.P) }));
+      await mark.update({ booster: true });
+      return { booster: true };
+    }
+    const k = miss[rnd(miss.length)];
+    await cardsRef.transaction(cur => { cur = cur || {}; cur[k] = (cur[k] || 0) + 1; return cur; });
+    await rootDb().child(`vignettesLog/${S.key}/${me}`).push({ at: ServerValue.TIMESTAMP, gift: k, bingo: date });
+    await mark.update({ k });
+    return { k };
+  } catch (e) { // rien n'est perdu : le joueur pourra réessayer
+    logger.error("vgBingo", me, String(e)); await mark.remove();
+    throw new HttpsError("internal", "Case cadeau indisponible pour l'instant : réessaie dans un instant.");
+  }
+});
+
 // ── ballon caché trouvé : +1 booster bonus (6 au maximum), une seule fois par ballon
 exports.vgHunt = onCall(callOpts, async req => {
   const me = await playerOf(req), wk = String((req.data || {}).wk || "");
