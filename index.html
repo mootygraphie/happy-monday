@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.15">
+<meta name="hm-ver" content="2.16">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -5820,7 +5820,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 </div>
 
 <template id="hm-news" data-date="04/12/2026"></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.15</span> · 04/12/2026 - 11:16</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.16</span> · 04/12/2026 - 11:19</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -23170,7 +23170,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     return out.map(f => ({ ...f, k: linesOf(G[f.p]).length })).filter(f => f.k);
   }
   function admHTML() {
-    if (!isSA() || !BG.on) return "";
+    if (!isSA() || !BG.on || !shown().includes(me())) return "";
     const F = feed(), n = Object.keys(BG.done).length;
     return `<div class="lv-card bgo bgo-adm"><div class="lv-card-t"><span>★ Bingo · admins</span><span>${n} case${n > 1 ? "s" : ""} cochée${n > 1 ? "s" : ""}</span></div>
       <div class="bgo-btns"><button type="button" class="bgo-btn main" data-bgo-a="sheet">✅ Cocher ce qui arrive</button>
@@ -23224,12 +23224,13 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
 
   const stamp = () => ({ t: nowHM(), at: firebase.database.ServerValue.TIMESTAMP });
   const fail = () => typeof _showToast === "function" && _showToast("Pas enregistré : réessaie.");
+  const canAdm = () => isSA() && shown().includes(me());
   function tick(i) {
-    if (!isSA() || !ref()) return;
+    if (!canAdm() || !ref()) return;
     if (!BG.pres && livePres().length) ref().child("pres").set(Object.fromEntries(livePres().map(x => [x, true]))).catch(() => {}); // grilles figées dès la première case
     ref().child("done/" + i).set(BG.done[i] != null ? null : stamp()).catch(fail);
   }
-  function unlockCtr() { if (!isSA() || !ref() || BG.ctr) return; ref().child("ctr").set(stamp()).catch(fail); }
+  function unlockCtr() { if (!canAdm() || !ref() || BG.ctr) return; ref().child("ctr").set(stamp()).catch(fail); }
   // après chaque changement : tampon qui tombe, lignes, Bingo !, case cadeau
   function after() {
     const p = me(), mine = p && shown().includes(p) && BG.on ? grid(p) : null, now = new Set(Object.keys(BG.done).map(Number));
