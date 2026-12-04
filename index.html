@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.12">
+<meta name="hm-ver" content="2.13">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -5210,6 +5210,9 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #chat .ch-emopick { display: flex; flex-wrap: wrap; gap: 6px; }
   #chat .ch-emopick button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border2); background: var(--bg3); font-size: 20px; cursor: pointer; }
   #chat .ch-emopick button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-bg); }
+  #chat .ch-emopick .ch-emoplus { border-style: dashed; color: var(--text2); font-size: 22px; }
+  #chat .ch-emopick .ch-emoplus[aria-expanded="true"] { border-color: var(--gold); color: var(--gold); }
+  #chat .ch-femo { margin-top: 8px; }
   #chat .ch-quick { display: flex; gap: 6px; }
   #chat .ch-quick button { border: 1px solid var(--border2); background: var(--bg3); border-radius: 9px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text2); }
   #chat .ch-mlist { display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
@@ -5817,7 +5820,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 </div>
 
 <template id="hm-news" data-date="04/12/2026"></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.12</span> · 04/12/2026 - 06:44</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.13</span> · 04/12/2026 - 06:44</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -21260,7 +21263,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       <div class="ch-fh"><b>${f.mode === "new" ? "Nouveau salon" : "Paramètres du salon"}</b><button type="button" data-ch="closeForm" aria-label="Fermer">✕</button></div>
       ${f.mode === "edit" ? muteRow(f.id) + `<div class="ch-flab">Messages</div><div class="ch-tools"><button type="button" data-ch="selStart">☑️ Sélectionner des messages</button><button type="button" class="dang" data-ch="flush">🧹 Vider le salon</button></div>` : ""}
       <div class="ch-flab">Icône</div>
-      <div class="ch-emopick">${REMO.map(e => `<button type="button" data-ch="fEmo" data-e="${e}" aria-pressed="${f.emo === e}">${e}</button>`).join("")}</div>
+      <div class="ch-emopick">${(REMO.includes(f.emo) ? REMO : [f.emo, ...REMO]).map(e => `<button type="button" data-ch="fEmo" data-e="${esc(e)}" aria-pressed="${f.emo === e}">${esc(e)}</button>`).join("")}<button type="button" class="ch-emoplus" data-ch="fEmoKbd" aria-expanded="${!!f.kbd}" aria-label="Choisir un autre émoji">＋</button></div>
+      ${f.kbd ? `<div class="ch-emoin ch-femo"><input id="ch-femoin" autocomplete="off" enterkeyhint="done" placeholder="Choisis un émoji 😀" aria-label="Icône du salon : n'importe quel émoji du clavier"><button type="button" data-ch="fEmoKbd" aria-label="Fermer">✕</button></div>` : ""}
       <div class="ch-flab">Nom</div>
       <input class="ch-fin" id="ch-fname" maxlength="28" placeholder="Ex. Tournoi de Noël" value="${esc(f.name)}" autocomplete="off">
       <div class="ch-flab">Membres <span id="ch-fcount">${n} sélectionné${n > 1 ? "s" : ""}</span></div>
@@ -21559,7 +21563,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (a === "selMsg") { const id = t.dataset.id; V.sel.has(id) ? V.sel.delete(id) : V.sel.add(id); renderComp(); return renderFeed(); }
     if (a === "selDel") return delSelected();
     if (a === "flush") return flushRoom();
-    if (a === "fEmo") { V.form.emo = t.dataset.e; return render(); }
+    if (a === "fEmo") { V.form.emo = t.dataset.e; V.form.kbd = false; return render(); }
+    if (a === "fEmoKbd") { V.form.kbd = !V.form.kbd; render(); if (V.form.kbd) $("ch-femoin")?.focus(); return; }
     if (a === "fAll") { V.form.members = new Set(accounts); return render(); }
     if (a === "fNone") { V.form.members = new Set([p]); return render(); }
     if (a === "fSave") return saveForm();
@@ -21632,6 +21637,11 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     _db.ref(`${mP(r.id)}/${m.id}/reacts/${e}/${p}`).set(has ? null : true).catch(() => toast("Réaction non enregistrée."));
   }
   box.addEventListener("input", e => {
+    if (e.target.id === "ch-femoin" && V.form) { // icône du salon : le premier émoji tapé au clavier
+      const em = firstEmoji(e.target.value);
+      if (em) { V.form.emo = em; V.form.kbd = false; e.target.blur(); render(); } else if (e.target.value.trim()) { e.target.value = ""; toast("Choisis un émoji (touche 😀 du clavier)."); }
+      return;
+    }
     if (e.target.id !== "ch-emoin") return;
     const em = firstEmoji(e.target.value);
     if (em) { e.target.blur(); doReact(V.emoMore, em); } else if (e.target.value.trim()) { e.target.value = ""; toast("Choisis un émoji (touche 😀 du clavier)."); }
