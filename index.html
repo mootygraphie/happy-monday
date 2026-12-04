@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.14">
+<meta name="hm-ver" content="2.15">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -5820,7 +5820,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 </div>
 
 <template id="hm-news" data-date="04/12/2026"></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.14</span> · 04/12/2026 - 06:44</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.15</span> · 04/12/2026 - 11:16</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -23129,6 +23129,8 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   const livePres = () => { const d = typeof _liveDraft !== "undefined" && _liveDraft; return d ? Object.entries(d.presences || {}).filter(([, v]) => v && v.statut === "Présent").map(([k]) => k) : []; };
   // les présents de la soirée, figés à l'activation (une grille ne bouge plus ensuite) ; sinon ceux de la Saisie
   const present = () => BG.pres ? Object.keys(BG.pres) : livePres();
+  // qui voit une grille : les présents de la Saisie en ce moment (un retardataire en a une, un joueur passé absent la perd)
+  const shown = () => { const L = livePres(); return L.length ? L : present(); };
   const nowHM = () => { const d = new Date(); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, "0")}`; };
   const isDone = i => i === CTR ? !!BG.ctr : BG.done[i] != null;
   const tOf = i => (BG.done[i] && BG.done[i].t) || "";
@@ -23145,7 +23147,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
 
   // ── Carte « Bingo de Noël » dans En direct
   function cardHTML() {
-    const p = me(); if (!BG.on || !p || !present().includes(p)) return "";
+    const p = me(); if (!BG.on || !p || !shown().includes(p)) return "";
     const g = grid(p), L = linesOf(g), n = g.filter(i => i !== HOLE && isDone(i)).length, pos = last == null ? -1 : g.indexOf(last), OLD = L.filter(l => !l.includes(pos)), INL = new Set(OLD.flat());
     const cell = (i, k) => {
       if (i === HOLE) return `<div class="cell hole"></div>`;
@@ -23161,7 +23163,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   // ── Bloc des super admins
   // lignes dans l'ordre d'arrivée : on rejoue les cases cochées dans l'ordre (même résultat sur tous les téléphones)
   function feed() {
-    const P = present(), G = Object.fromEntries(P.map(p => [p, grid(p)])), seen = {}, out = [], on = new Set(), ctrAt = BG.ctr ? BG.ctr.at || 0 : Infinity;
+    const P = shown(), G = Object.fromEntries(P.map(p => [p, grid(p)])), seen = {}, out = [], on = new Set(), ctrAt = BG.ctr ? BG.ctr.at || 0 : Infinity;
     const steps = order().map(i => [i, BG.done[i].at || 0, BG.done[i].t]); if (BG.ctr) steps.push([CTR, ctrAt, BG.ctr.t]); steps.sort((a, b) => a[1] - b[1]);
     const done = i => on.has(i);
     steps.forEach(([i, , t]) => { on.add(i); P.forEach(p => { if (seen[p]) return; if (LINES.some(l => l.every(k => G[p][k] !== HOLE && done(G[p][k])))) { seen[p] = 1; out.push({ p, at: t }); } }); });
@@ -23230,7 +23232,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   function unlockCtr() { if (!isSA() || !ref() || BG.ctr) return; ref().child("ctr").set(stamp()).catch(fail); }
   // après chaque changement : tampon qui tombe, lignes, Bingo !, case cadeau
   function after() {
-    const p = me(), mine = p && present().includes(p) && BG.on ? grid(p) : null, now = new Set(Object.keys(BG.done).map(Number));
+    const p = me(), mine = p && shown().includes(p) && BG.on ? grid(p) : null, now = new Set(Object.keys(BG.done).map(Number));
     if (loaded && mine) { const nw = order().filter(i => !prevDone.has(i) && mine.includes(i)); if (nw.length) last = nw[nw.length - 1]; if (BG.ctr && !prevCtr) last = CTR; }
     prevDone = now; prevCtr = !!BG.ctr;
     const before = loaded && seenFor === p && mine ? seenLines : null, lines = mine ? linesOf(mine).length : 0; seenLines = lines; seenFor = mine ? p : null;

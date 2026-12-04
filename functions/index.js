@@ -323,8 +323,10 @@ exports.vgBingo = onCall(callOpts, async req => {
   const me = await playerOf(req), S = await season();
   const bg = (await rootDb().child("config/bingo").get()).val() || {};
   if (bg.on !== true || !bg.ctr || !bg.date) throw new HttpsError("failed-precondition", "La case cadeau n'est pas encore débloquée.");
-  const pres = bg.pres || (await rootDb().child("config/draft/presences").get()).val() || {};
-  const ok = bg.pres ? pres[me] === true : !!(pres[me] && pres[me].statut === "Présent");
+  // présent = « Présent » dans la Saisie de la soirée ; à défaut, la liste figée à l'activation
+  const live = (await rootDb().child("config/draft/presences").get()).val() || {};
+  const isLive = Object.values(live).some(v => v && v.statut === "Présent");
+  const ok = isLive ? !!(live[me] && live[me].statut === "Présent") : !!(bg.pres && bg.pres[me] === true);
   if (!ok) throw new HttpsError("permission-denied", "La case cadeau est réservée aux présents de la soirée.");
   const date = String(bg.date).replace(/[^0-9-]/g, "").slice(0, 10), mark = rootDb().child(`bingoGift/${date}/${me}`);
   let first = false;
