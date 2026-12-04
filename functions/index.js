@@ -182,7 +182,9 @@ function parisParts(t = Date.now()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
   return { iso: `${p.year}-${p.month}-${p.day}T${p.hour === "24" ? "00" : p.hour}:${p.minute}`, day: Math.round(Date.parse(`${p.year}-${p.month}-${p.day}T00:00:00Z`) / 86400000), half: +p.hour >= 12 ? 1 : 0 };
 }
-const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0);
+// 🎄 25 décembre 2026 : ni le booster de minuit ni celui de midi (le calendrier de Noël les remplace) ; même calcul dans l'appli
+const XMAS_DAY = Math.round(Date.parse("2026-12-25T00:00:00Z") / 86400000);
+const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0) - (d > XMAS_DAY ? 2 : d === XMAS_DAY ? 1 + (h ? 1 : 0) : 0);
 // 🎆 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un, sans plafond (même calcul dans l'appli)
 const NY_CRED = credN(Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), 0), NY_GIFT = 5;
 function boostStock(b, P) { if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || P.day, 0), now = credN(P.day, P.half), ny = base < NY_CRED && now >= NY_CRED ? 1 : 0;
@@ -231,6 +233,12 @@ function pickOf(pool, ty, r) {
   }
   return null;
 }
+function drawKeys(pool) {
+  const pan = Array.isArray(pool.pan) ? pool.pan : [];
+  const out = ["p", "p", "p", "h", "n"].map(t => t === "p" && pan.length && crypto.randomInt(0, 100) < 1 ? { k: pan[rnd(pan.length)], r: "M" } : pickOf(pool, t, roll())).filter(Boolean);
+  if (!out.some(c => c.r !== "C")) { const x = pickOf(pool, "p", crypto.randomInt(0, 100) < 25 ? "E" : "R"); if (x) out[0] = x; }
+  return out.map(c => c.k);
+}
 exports.vgOpen = onCall(callOpts, async req => {
   if (req.data && req.data.ping) return { ok: true }; // réveil (appli ouverte) : rien d'autre
   const me = await playerOf(req), S = await season();
@@ -246,10 +254,7 @@ exports.vgOpen = onCall(callOpts, async req => {
     return { ...(b || {}), stock: stock - 1, ...boostMark(S.P) };
   });
   if (!bRes.committed || !consumed) throw new HttpsError("failed-precondition", "Pas de booster disponible pour l'instant.");
-  const pan = Array.isArray(pool.pan) ? pool.pan : [];
-  const out = ["p", "p", "p", "h", "n"].map(t => t === "p" && pan.length && crypto.randomInt(0, 100) < 1 ? { k: pan[rnd(pan.length)], r: "M" } : pickOf(pool, t, roll())).filter(Boolean);
-  if (!out.some(c => c.r !== "C")) { const x = pickOf(pool, "p", crypto.randomInt(0, 100) < 25 ? "E" : "R"); if (x) out[0] = x; }
-  const keys = out.map(c => c.k);
+  const keys = drawKeys(pool);
   try {
     if (keys.length !== 5) throw new Error("tirage incomplet");
     await rootDb().child(`vignettes/${S.key}/${me}/cards`).transaction(cur => { cur = cur || {}; keys.forEach(k => { cur[k] = (cur[k] || 0) + 1; }); return cur; });
@@ -261,6 +266,54 @@ exports.vgOpen = onCall(callOpts, async req => {
   }
   const opened = Object.values((await rootDb().child(`vignettesLog/${S.key}/${me}`).get()).val() || {}).filter(x => x && x.cards).length;
   return { cards: keys, boosters: bRes.snapshot.val(), opened, season: S.key };
+});
+
+// ── 🎄 calendrier de Noël 2026 (25 au 31 décembre) : 9 cases à ouvrir dans l'ordre.
+// Cases 1 à 8 : un booster chacune (tiré comme un booster normal, sans toucher au stock).
+// Case 9 : une carte Mythique que le joueur n'a pas, au hasard (sinon un booster en plus).
+// Avancement : xmas/2026/{joueur} = { n: dernière case ouverte }.
+const XMAS = { from: "2026-12-25", to: "2026-12-31" };
+exports.vgXmas = onCall(callOpts, async req => {
+  const me = await playerOf(req), S = await season(), day = S.P.iso.slice(0, 10), open = day >= XMAS.from && day <= XMAS.to;
+  // essai à blanc (super admin, hors des dates) : même parcours, rien n'est donné, avancement dans xmas/test/{joueur}
+  const dry = !open && (await rootDb().child(`config/superAdmins/${me}`).get()).val() === true;
+  if (!open && !dry) throw new HttpsError("failed-precondition", "Le calendrier de Noël n'est pas ouvert.");
+  const ref = rootDb().child(`xmas/${dry ? "test" : "2026"}/${me}`);
+  const n = Number((req.data || {}).n);
+  if (!Number.isInteger(n) || n < 1 || n > 9) throw new HttpsError("invalid-argument", "Case inconnue.");
+  const pool = (await rootDb().child(`vgPool/${S.key}`).get()).val();
+  if (!pool || !pool.p) throw new HttpsError("unavailable", "Calendrier momentanément indisponible. Réessaie dans un instant.");
+  let ok = false;
+  const t = await ref.transaction(x => { ok = false; const c = (x && x.n) || 0; if (c !== n - 1) return; ok = true; return { n, at: Date.now() }; });
+  if (!t.committed || !ok) throw new HttpsError("failed-precondition", "Ouvre les cases dans l'ordre, de 1 à 9.");
+  const undo = async e => { logger.error("vgXmas", me, n, String(e)); await ref.set(n > 1 ? { n: n - 1, at: Date.now() } : null); throw new HttpsError("internal", "Ouverture impossible pour l'instant : la case est restée fermée."); };
+  const cardsRef = rootDb().child(`vignettes/${S.key}/${me}/cards`);
+  if (dry) { // essai : tirage montré, rien n'est écrit ; à la case 9 on repart de zéro
+    if (n < 9) return { n, cards: drawKeys(pool), dry: true };
+    const mine = (await cardsRef.get()).val() || {}, miss = (Array.isArray(pool.pan) ? pool.pan : []).filter(k => !mine[k]);
+    await ref.remove();
+    return miss.length ? { n, k: miss[rnd(miss.length)], dry: true } : { n, booster: true, dry: true };
+  }
+  if (n < 9) {
+    const keys = drawKeys(pool);
+    try {
+      if (keys.length !== 5) throw new Error("tirage incomplet");
+      await cardsRef.transaction(cur => { cur = cur || {}; keys.forEach(k => { cur[k] = (cur[k] || 0) + 1; }); return cur; });
+      await rootDb().child(`vignettesLog/${S.key}/${me}`).push({ at: ServerValue.TIMESTAMP, cards: keys, xmas: n });
+    } catch (e) { await undo(e); }
+    return { n, cards: keys };
+  }
+  try {
+    const mine = (await cardsRef.get()).val() || {}, miss = (Array.isArray(pool.pan) ? pool.pan : []).filter(k => !mine[k]);
+    if (!miss.length) { // déjà toutes les Mythiques : un booster en plus
+      await rootDb().child(`vignettes/${S.key}/${me}/boosters`).transaction(b => ({ ...(b || {}), stock: boostStock(b, S.P) + 1, ...boostMark(S.P) }));
+      return { n, booster: true };
+    }
+    const k = miss[rnd(miss.length)];
+    await cardsRef.transaction(cur => { cur = cur || {}; cur[k] = (cur[k] || 0) + 1; return cur; });
+    await rootDb().child(`vignettesLog/${S.key}/${me}`).push({ at: ServerValue.TIMESTAMP, gift: k, xmas: 9 });
+    return { n, k };
+  } catch (e) { await undo(e); }
 });
 
 // ── ballon caché trouvé : +1 booster bonus (6 au maximum), une seule fois par ballon

@@ -495,7 +495,9 @@ def main(fast=False):
     # passage raté = rien pour ce créneau
     NOON_FROM = (datetime.date(2026, 11, 28) - datetime.date(1970, 1, 1)).days
     def cred_n(d, h):  # n° du dernier crédit (minuit, puis midi à partir de NOON_FROM) : même calcul que l'appli
-        return d + ((d - NOON_FROM + h) if d >= NOON_FROM else 0)
+        # 25 décembre 2026 : ni minuit ni midi (le calendrier de Noël les remplace)
+        x = (datetime.date(2026, 12, 25) - datetime.date(1970, 1, 1)).days
+        return d + ((d - NOON_FROM + h) if d >= NOON_FROM else 0) - (2 if d > x else (1 + h) if d == x else 0)
     # 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un (même calcul que l'appli et le serveur)
     NY_CRED = cred_n((datetime.date(2027, 1, 1) - datetime.date(1970, 1, 1)).days, 0)
     def do_boost():
