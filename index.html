@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.16">
+<meta name="hm-ver" content="2.17">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -5820,7 +5820,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 </div>
 
 <template id="hm-news" data-date="04/12/2026"></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.16</span> · 04/12/2026 - 11:19</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.17</span> · 04/12/2026 - 11:19</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -23116,12 +23116,12 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   const LOOK = i => { const r = rng("look" + i); return { v: Math.floor(r() * 4), rot: Math.round(-32 + r() * 64), dx: Math.round(-8 + r() * 16), dy: Math.round(-8 + r() * 16), sc: (.86 + r() * .22).toFixed(2) }; };
 
   // ── État partagé : config/bingo (lecture pour tous, écriture des super admins)
-  const BG = { on: false, date: "", pres: null, done: {}, ctr: null };
+  const BG = { on: false, date: "", pres: null, done: {}, ctr: null, seed: "" };
   let last = null, loaded = false, prevDone = new Set(), prevCtr = false, seenLines = null, seenFor = null;
   const ref = () => _db && _db.ref("config/bingo");
   if (typeof _db !== "undefined" && _db) _db.ref("config/bingo").on("value", s => {
     const v = s.val() || {};
-    BG.on = v.on === true; BG.date = v.date || ""; BG.pres = v.pres || null; BG.done = v.done || {}; BG.ctr = v.ctr || null;
+    BG.on = v.on === true; BG.date = v.date || ""; BG.pres = v.pres || null; BG.done = v.done || {}; BG.ctr = v.ctr || null; BG.seed = v.seed || "";
     after();
   });
   const me = () => (typeof _accProfile !== "undefined" && _accProfile && _accProfile.player) || null;
@@ -23138,7 +23138,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
 
   // Grille d'un joueur : 12 cases sur des présents (jamais sur lui-même) + 12 emojis en damier, la case cadeau au centre
   function grid(p) {
-    const P = present(), key = BG.date + "|" + P.slice().sort().join(","), r = rng(p + key);
+    const P = present(), key = BG.date + BG.seed + "|" + P.slice().sort().join(","), r = rng(p + key);
     const pe = shuf(r, EV.map((e, i) => i).filter(i => EV[i].p && P.includes(EV[i].p) && EV[i].p !== p)).slice(0, 12);
     const ge = shuf(r, EV.map((e, i) => i).filter(i => EV[i].i)).slice(0, 12), flip = r() < .5;
     return [...Array(25).keys()].map(k => k === 12 ? CTR : ((Math.floor(k / 5) + k % 5) % 2 === 0) !== flip ? (pe.pop() ?? HOLE) : (ge.pop() ?? HOLE));
@@ -23174,7 +23174,8 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     const F = feed(), n = Object.keys(BG.done).length;
     return `<div class="lv-card bgo bgo-adm"><div class="lv-card-t"><span>★ Bingo · admins</span><span>${n} case${n > 1 ? "s" : ""} cochée${n > 1 ? "s" : ""}</span></div>
       <div class="bgo-btns"><button type="button" class="bgo-btn main" data-bgo-a="sheet">✅ Cocher ce qui arrive</button>
-      <button type="button" class="bgo-btn" data-bgo-a="ctr"${BG.ctr ? " disabled" : ""}>${BG.ctr ? `🎁 Case cadeau débloquée à ${esc(BG.ctr.t || "")}` : "🎁 Débloquer la case cadeau"}</button></div>
+      <button type="button" class="bgo-btn" data-bgo-a="ctr"${BG.ctr ? " disabled" : ""}>${BG.ctr ? `🎁 Case cadeau débloquée à ${esc(BG.ctr.t || "")}` : "🎁 Débloquer la case cadeau"}</button>
+      <button type="button" class="bgo-btn" data-bgo-a="reset">↺ Réinitialiser les grilles</button></div>
       <div class="lv-card-t" style="margin-top:2px"><span>Lignes complètes</span><span>dans l'ordre d'arrivée</span></div>
       <div class="bgo-feed">${F.length ? F.map((f, j) => `<div class="it${j < 3 ? " gold" : ""}">${portraitImg(f.p)}<span><b>${esc(f.p)}</b> ${f.k > 1 ? `· ${f.k} lignes` : "· 1 ligne"}${j < 3 ? ` · <b>${j ? j + 1 + "ᵉ" : "1er"}</b>` : ""}</span><em>${esc(f.at || "")}</em></div>`).join("") : `<div class="empty">Personne n'a encore de ligne.</div>`}</div></div>`;
   }
@@ -23261,14 +23262,22 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     if (BG.on) { ref().child("on").set(false).catch(fail); return; }
     const d = typeof _liveDraft !== "undefined" && _liveDraft, date = (d && (d.date || d.liveKey)) || (typeof _liveTodayKey === "function" ? _liveTodayKey() : ""), P = livePres();
     const same = BG.date === date && Object.keys(BG.done).length;
-    const v = same ? { on: true } : { on: true, date, pres: P.length ? Object.fromEntries(P.map(x => [x, true])) : null, done: null, ctr: null };
+    const v = same ? { on: true } : { on: true, date, pres: P.length ? Object.fromEntries(P.map(x => [x, true])) : null, done: null, ctr: null, seed: null };
     ref().update(v).then(() => typeof _showToast === "function" && _showToast(P.length || same ? "🎄 Bingo activé pour ce soir" : "🎄 Bingo activé : les grilles apparaîtront avec les présents de la Saisie")).catch(fail);
+  }
+  // tout décocher et retirer de nouvelles grilles pour les présents de la Saisie (la Mythique déjà reçue ne se redonne pas)
+  function reset() {
+    if (!canAdm() || !ref()) return;
+    if (!confirm("Réinitialiser le bingo ? Toutes les cases sont décochées et chaque présent reçoit une nouvelle grille.")) return;
+    const P = livePres();
+    ref().update({ done: null, ctr: null, seed: String(Date.now()).slice(-6), pres: P.length ? Object.fromEntries(P.map(x => [x, true])) : (BG.pres || null) })
+      .then(() => typeof _showToast === "function" && _showToast("↺ Grilles réinitialisées")).catch(fail);
   }
   window._bgo = { get on() { return BG.on; }, toggle };
 
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-bgo-a]");
-    if (a) { const k = a.dataset.bgoA; if (k === "sheet") sheet(); else if (k === "close") document.querySelector(".bgo-sheet")?.remove(); else if (k === "ctr") unlockCtr(); return; }
+    if (a) { const k = a.dataset.bgoA; if (k === "sheet") sheet(); else if (k === "close") document.querySelector(".bgo-sheet")?.remove(); else if (k === "ctr") unlockCtr(); else if (k === "reset") reset(); return; }
     if (e.target.classList.contains("bgo-sheet")) { e.target.remove(); return; }
     const t = e.target.closest("[data-bgo-t]"); if (t) { tick(+t.dataset.bgoT); return; }
     const c = e.target.closest("[data-bgo]"); if (c) { const i = +c.dataset.bgo; if (i >= 0 && isDone(i)) reveal(i); else { c.classList.remove("no"); void c.offsetWidth; c.classList.add("no"); } }
