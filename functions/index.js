@@ -268,11 +268,11 @@ exports.vgOpen = onCall(callOpts, async req => {
   return { cards: keys, boosters: bRes.snapshot.val(), opened, season: S.key };
 });
 
-// ── 🎄 calendrier de Noël 2026 (25 au 31 décembre) : 9 cases à ouvrir dans l'ordre.
+// ── 🎄 calendrier de Noël 2026 (le 25 décembre seulement) : 9 cases à ouvrir dans l'ordre.
 // Cases 1 à 8 : un booster chacune (tiré comme un booster normal, sans toucher au stock).
 // Case 9 : une carte Mythique que le joueur n'a pas, au hasard (sinon un booster en plus).
 // Avancement : xmas/2026/{joueur} = { n: dernière case ouverte }.
-const XMAS = { from: "2026-12-25", to: "2026-12-31" };
+const XMAS = { from: "2026-12-25", to: "2026-12-25" }; // le 25 décembre seulement
 exports.vgXmas = onCall(callOpts, async req => {
   const me = await playerOf(req), S = await season(), day = S.P.iso.slice(0, 10), open = day >= XMAS.from && day <= XMAS.to;
   // essai à blanc (super admin, hors des dates) : même parcours, rien n'est donné, avancement dans xmas/test/{joueur}
