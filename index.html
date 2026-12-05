@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.21">
+<meta name="hm-ver" content="2.22">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -5592,7 +5592,11 @@ const HM_SHIELD = "M12 10H88L85 76L50 100L15 76Z";
 const HM_LETTERS = `<g transform="translate(19 37) scale(.1026)"><path d="M9.89,29.67H0V0h39.56v80.26l59.34,10.45V0h29.68v168.14h9.88v29.67h-39.56v-76.86q-36.17-6.78-59.34-10.46v87.32H9.89v-92.69l-9.89-1.69v-29.96l9.89,1.7V29.67Z"/><path d="M154.29,29.67V0h39.56v13q9.6-1.7,38.57-6.78t35.75-6.22v13q9.04-1.41,37.72-6.5,28.68-5.09,36.32-6.5v168.14h9.89v29.67h-39.57V35.32l-44.64,7.92v154.57h-29.39V35.32l-44.65,7.92v154.57h-29.67V29.67H154.29Z"/><path d="M371.03,73.47l9.89,1.7V29.67h-9.89V0h98.9l29.67,29.67v29.67h-29.67v-29.67h-59.34v50.59l59.34,10.45v30.24l-59.34-10.46v57.65h9.89v29.67h-49.45v-29.67h9.89v-63.02l-9.89-1.69V73.47Z"/><path d="M525.32,29.67h-49.46V0h113.6l14.98,14.69v14.98h-49.45v138.47h9.89v29.67h-49.45v-29.67h9.89V29.67Z"/></g>`; // lettres fournies par le club (HMFT_seul.svg, 604×198)
 const HM_CREST = `<svg class="lg" viewBox="0 0 100 112" aria-hidden="true"><path class="lg-o" d="${HM_SHIELD}"/><path class="lg-b" d="${HM_SHIELD}"/><path class="lg-f" d="${HM_SHIELD}"/><g class="lg-l">${HM_LETTERS}</g></svg>`;
 </script>
-<script>if(localStorage.getItem('hmft_theme')==='light')document.documentElement.classList.add('light');</script>
+<script>if(localStorage.getItem('hmft_theme')==='light')document.documentElement.classList.add('light');
+// compte déjà connecté sur ce téléphone : on n'affiche aucun onglet tant que l'Accueil n'est pas prêt (jamais « Sessions » une seconde)
+try{if(localStorage.getItem('hm_home')==='1'&&!location.hash)document.documentElement.classList.add('hm-boot');}catch(e){}
+setTimeout(function(){document.documentElement.classList.remove('hm-boot');},6000);</script>
+<style>html.hm-boot .tab-panel{visibility:hidden!important}</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -5838,7 +5842,7 @@ const HM_CREST = `<svg class="lg" viewBox="0 0 100 112" aria-hidden="true"><path
 </div>
 
 <template id="hm-news" data-date="04/12/2026"></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.21</span> · 05/12/2026 - 08:22</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.22</span> · 05/12/2026 - 08:24</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -17059,8 +17063,10 @@ function _accInit() {
       } catch (e) { console.warn("profil compte:", e); }
     }
     _accAuthKnown = true;
+    try { if (_accUser && _accProfile && _accProfile.player) localStorage.setItem("hm_home", "1"); else localStorage.removeItem("hm_home"); } catch (e) {}
     _accApplyRole();
     _accReadyResolve();
+    if (window._hmBootRoute) window._hmBootRoute(); // compte connu après le démarrage
     if (u && _accOpenAfterLogin) {
       // connexion manuelle : fiche en plein écran, ou choix de la fiche si le compte n'en a pas encore
       _accOpenAfterLogin = false; _acc.busy = false;
@@ -22552,11 +22558,17 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   await _accReady; // compte joueur deja connecte sur ce telephone ? (role "compte" / super admin)
 
   const _hash = location.hash.slice(1);
-  if (!_hash) _accReady.then(() => setTimeout(() => {
-    if (!(_accUser && _accProfile) || !document.getElementById("panel-session")?.classList.contains("active") || window.scrollY > 40) return;
-    const lv = document.getElementById("live-tab-btn");
-    document.querySelector(`.main-tab[data-tab="${lv && lv.style.display !== "none" ? "live" : "vote"}"]`)?.click();
-  }, 200)).catch(() => {});
+  // compte connecté : l'Accueil (ou En direct pendant une soirée) est l'onglet par défaut, quoi qu'il arrive.
+  // Si le compte se confirme après coup (réseau lent), on y bascule dès qu'il est connu.
+  window._hmBootRoute = () => {
+    const show = () => document.documentElement.classList.remove("hm-boot");
+    if (!location.hash.slice(1) && _accUser && _accProfile && document.getElementById("panel-session")?.classList.contains("active") && window.scrollY < 40) {
+      const lv = document.getElementById("live-tab-btn");
+      document.querySelector(`.main-tab[data-tab="${lv && lv.style.display !== "none" ? "live" : "vote"}"]`)?.click();
+      requestAnimationFrame(show);
+    } else if (_accAuthKnown || !document.documentElement.classList.contains("hm-boot")) show();
+  };
+  window._hmBootRoute();
   const _storedRole = sessionStorage.getItem("hmft_role");
   let _loadSaisie = false;
   if (_hash === "saisie") {
