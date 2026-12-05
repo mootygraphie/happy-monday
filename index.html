@@ -1116,14 +1116,23 @@
   .saisie-dep-row input { flex: 1 1 160px; min-width: 0; }
   .saisie-joker-add input { flex: 1; max-width: 220px; }
 
-  .saisie-auto-teams { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0 4px; }
-  .saisie-auto-teams-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .saisie-auto-teams { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 14px 0 16px; }
+  .saisie-auto-teams-row { display: flex; align-items: stretch; justify-content: center; gap: 6px; flex-wrap: nowrap; width: 100%; }
+  .saisie-auto-teams-row .saisie-auto-teams-btn { flex: 0 1 auto; min-width: 0; padding: 8px 12px; white-space: nowrap; }
   .saisie-auto-teams-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--gold-border); border-radius: 10px; padding: 7px 14px; background: var(--gold-bg); color: var(--gold); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .15s, opacity .15s; }
   .saisie-auto-teams-btn:hover { background: var(--gold-border); }
   .saisie-auto-teams-btn:disabled { background: var(--bg3); color: var(--text3); border-color: var(--border2); cursor: not-allowed; }
   .saisie-auto-teams-btn.reset { background: var(--bg3); color: var(--text2); border-color: var(--border2); }
   .saisie-auto-teams-btn.reset:hover { background: var(--bg2); }
   .saisie-auto-teams-note { font-size: 11px; color: var(--text3); }
+  .saisie-auto-teams-lbl { font-size: 12.5px; font-weight: 700; color: var(--text2); }
+  .saisie-auto-teams-btn.on { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .saisie-bilan { width: 100%; max-width: 420px; border-radius: 12px; background: var(--bg); border: 1px solid var(--sa-border, var(--border2)); padding: 10px 12px; display: grid; gap: 6px; font-size: 12.5px; }
+  .saisie-bilan .t { display: flex; justify-content: space-between; font-weight: 700; color: var(--text2); } .saisie-bilan .t span:first-child { color: var(--sa, var(--gold)); }
+  .saisie-bilan .bar { display: grid; grid-template-columns: 54px minmax(0, 1fr) 34px; align-items: center; gap: 8px; }
+  .saisie-bilan .bar span { color: var(--text2); } .saisie-bilan .bar b { text-align: right; font-variant-numeric: tabular-nums; }
+  .saisie-bilan .bar div { height: 6px; border-radius: 3px; background: var(--bg3); overflow: hidden; } .saisie-bilan .bar div i { display: block; height: 100%; border-radius: 3px; background: var(--c); }
+  .saisie-bilan .ok { color: #5fd38d; } .saisie-bilan .ko { color: var(--bad, #e74c3c); }
 
   /* Repartition : zones teintees par equipe, avatars a initiales, selection directe */
   .saisie-repart-hint { font-size: 12.5px; color: var(--text2); text-align: center; margin: 0 0 14px; }
@@ -13786,10 +13795,145 @@ function _saisieAutoAssignTeams() {
   _saveDraft();
   renderSaisie();
 }
+/* ── Générer les équipes : 🎲 au hasard ou 📊 la répartition la plus équilibrée ──
+   📊 n'a aucune part de hasard : force d'une équipe = somme des coefficients de ses joueurs
+   (_playerCoefficient) + bonus/malus des duos, trios et quatuors qui gagnent (ou perdent) plus
+   que prévu quand ils jouent ensemble. On teste toutes les répartitions possibles (ou, au-delà
+   de ~3 millions, une recherche locale déterministe) et on garde les 5 où l'écart de force entre
+   équipes est le plus petit ; à égalité, celles où les postes sont le mieux répartis.
+   Retoucher 📊 avec les mêmes présents passe à la répartition suivante. */
+let _saisieGen = null; // { mode: "r"|"b", key, top: [...], k }
+function _saisieTeamSetup(present) {
+  const teamCount = present.length >= 12 ? 3 : 2;
+  const benched = teamCount === 3 ? null : _saisieNextBenchedColor();
+  const colors = teamCount === 3 ? ["Rouge", "Vert", "Bleue"] : ["Rouge", "Vert", "Bleue"].filter(c => c !== benched);
+  const sizes = colors.map((_, i) => Math.floor(present.length / teamCount) + (i < present.length % teamCount ? 1 : 0));
+  return { teamCount, colors, sizes };
+}
+function _saisieShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// groupes de 2 à 4 présents qui ont joué ensemble : écart entre leur taux de victoire commun et ce qu'on attendait d'eux
+function _saisieGroupSynergy(present) {
+  const idx = Object.fromEntries(present.map((p, i) => [p, i])), G = {}, ind = {};
+  const sub = (arr, k, st = 0, cur = [], out = []) => { if (cur.length === k) { out.push(cur.slice()); return out; } for (let i = st; i < arr.length; i++) { cur.push(arr[i]); sub(arr, k, i + 1, cur, out); cur.pop(); } return out; };
+  (SESSIONS || []).forEach(sess => (sess.matchs || []).forEach((m, mi) => {
+    if (m.scoreA == null || m.scoreB == null) return;
+    ["A", "B"].forEach(sd => {
+      const col = m["eq" + sd]; if (!col) return;
+      const me = sd === "A" ? (m.scoreA || 0) : (m.scoreB || 0), op = sd === "A" ? (m.scoreB || 0) : (m.scoreA || 0), w = me > op ? 1 : me === op ? .5 : 0;
+      const team = present.filter(p => { const x = sess.presences && sess.presences[p]; return x && x.statut === "Présent" && x.equipe === col && !_isPlayerOutForSessionMatch(sess, p, mi); }).map(p => idx[p]).sort((a, b) => a - b);
+      team.forEach(i => { const o = ind[i] = ind[i] || [0, 0]; o[0]++; o[1] += w; });
+      for (let k = 2; k <= Math.min(4, team.length); k++) sub(team, k).forEach(g => { const key = g.join(","), o = G[key] = G[key] || [0, 0]; o[0]++; o[1] += w; });
+    });
+  }));
+  const MIN = { 2: 8, 3: 6, 4: 5 }, out = [];
+  Object.entries(G).forEach(([key, [n, w]]) => {
+    const g = key.split(",").map(Number); if (n < MIN[g.length]) return;
+    const exp = g.reduce((s, i) => s + (ind[i] ? ind[i][1] / ind[i][0] : .5), 0) / g.length, d = w / n - exp;
+    if (Math.abs(d) < .08) return; // trop proche de l'attendu : pas un vrai effet de groupe
+    out.push({ g, d, n, wr: w / n, bonus: Math.max(-8, Math.min(8, d * 30 * (g.length - 1) * Math.min(1, n / 15))) });
+  });
+  return out;
+}
+let _saisieBalCache = null;
+function _saisieBalanceData(present) {
+  const ck = present.join("|") + "#" + (SESSIONS || []).length; if (_saisieBalCache && _saisieBalCache.k === ck) return _saisieBalCache.v;
+  const v = _saisieBalanceData0(present); _saisieBalCache = { k: ck, v }; return v;
+}
+function _saisieBalanceData0(present) {
+  const statsMap = {}; computePlayerStats().forEach(r => { statsMap[r.name] = r; });
+  const prof = _computePlayerProfiles(), POS = ["Attaquant", "Milieu", "Défenseur"];
+  return { coef: present.map(p => _playerCoefficient(p, statsMap).total), pos: present.map(p => POS.indexOf(prof[p] && prof[p].position)), groups: _saisieGroupSynergy(present) };
+}
+function _saisieBestSplits(present, sizes) {
+  const n = present.length, T = sizes.length, D = _saisieBalanceData(present);
+  const byMax = Array.from({ length: n }, () => []), byAll = Array.from({ length: n }, () => []); D.groups.forEach(x => { byMax[Math.max(...x.g)].push(x); x.g.forEach(j => byAll[j].push(x)); });
+  let byI = byMax; // exhaustif : joueurs ajoutés dans l'ordre → bonus compté au dernier membre ; recherche locale : ordre libre → tous les groupes du joueur
+  const sum = new Float64Array(T), cnt = new Int32Array(T), mask = new Int32Array(T), pc = Array.from({ length: T }, () => [0, 0, 0]), as = new Int8Array(n), top = [];
+  const score = () => { let mx = -1e9, mn = 1e9; for (let t = 0; t < T; t++) { if (sum[t] > mx) mx = sum[t]; if (sum[t] < mn) mn = sum[t]; } let pg = 0; for (let q = 0; q < 3; q++) { let a = 99, b = -1; for (let t = 0; t < T; t++) { a = Math.min(a, pc[t][q]); b = Math.max(b, pc[t][q]); } pg += b - a; } return mx - mn + pg * .01; };
+  const keep = sc => { if (top.length === 5 && sc >= top[4][0]) return; top.push([sc, Array.from(as)]); top.sort((a, b) => a[0] - b[0]); if (top.length > 5) top.pop(); };
+  const add = (i, t, sg) => { let b = D.coef[i]; for (const x of byI[i]) if (x.g.every(j => j === i || (mask[t] >> j & 1))) b += x.bonus; sum[t] += sg * b; cnt[t] += sg; mask[t] ^= 1 << i; if (D.pos[i] >= 0) pc[t][D.pos[i]] += sg; };
+  // nombre de répartitions (équipes de même taille interchangeables)
+  let total = 1, left = n; sizes.forEach(z => { let c = 1; for (let k = 0; k < z; k++) c = c * (left - k) / (k + 1); total *= c; left -= z; });
+  const same = {}; sizes.forEach(z => same[z] = (same[z] || 0) + 1); Object.values(same).forEach(m => { for (let k = 2; k <= m; k++) total /= k; });
+  if (total <= 4e5 && n <= 30) {
+    const rec = i => {
+      if (i === n) return keep(score());
+      for (let t = 0; t < T; t++) {
+        if (cnt[t] >= sizes[t]) continue;
+        // une équipe vide ne prend un joueur que si aucune équipe vide de même taille ne la précède (évite les doublons)
+        if (!cnt[t]) { let dup = false; for (let u = 0; u < t; u++) if (!cnt[u] && sizes[u] === sizes[t]) { dup = true; break; } if (dup) continue; }
+        as[i] = t; add(i, t, 1); rec(i + 1); add(i, t, -1);
+      }
+    };
+    rec(0);
+  } else {
+    // très nombreux : recherche locale (échanges de deux joueurs) depuis 300 départs tirés d'un hasard fixe → même réponse à chaque fois
+    // chaque répartition testée peut entrer dans le top 5 (forme canonique : équipes de même taille renumérotées par ordre d'apparition → pas de doublon)
+    const keepC = sc => {
+      if (top.length === 5 && sc >= top[4][0] - 1e-12) return;
+      const canon = Array.from(as), map = {}, used = {}; canon.forEach((x, i) => { if (map[x] == null) { const z = sizes[x]; let u = 0; while (sizes[u] !== z || used[u]) u++; used[u] = 1; map[x] = u; } canon[i] = map[x]; });
+      const key = canon.join(); if (top.some(x => x[2] === key)) return;
+      top.push([sc, canon, key]); top.sort((a, b) => a[0] - b[0]); if (top.length > 5) top.pop();
+    };
+    byI = byAll; let seed = 12345; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let r = 0; r < 300; r++) {
+      sum.fill(0); cnt.fill(0); mask.fill(0); pc.forEach(x => x.fill(0));
+      const order = Array.from({ length: n }, (_, i) => i).sort(() => rnd() - .5); let t = 0;
+      order.forEach(i => { while (cnt[t] >= sizes[t]) t++; as[i] = t; add(i, t, 1); });
+      // la descente suit la variance des forces (plus lisse que l'écart max-min, qui bloque vite) ; le classement reste sur score()
+      const guide = () => { let m = 0; for (let t = 0; t < T; t++) m += sum[t]; m /= T; let v = 0; for (let t = 0; t < T; t++) { const d = sum[t] - m; v += d * d; } let pg = 0; for (let q = 0; q < 3; q++) { let lo = 99, hi = -1; for (let t = 0; t < T; t++) { lo = Math.min(lo, pc[t][q]); hi = Math.max(hi, pc[t][q]); } pg += hi - lo; } return v + pg * .01; };
+      for (let better = true; better;) { better = false; const cur = guide();
+        for (let a = 0; a < n && !better; a++) for (let b = a + 1; b < n && !better; b++) { const ta = as[a], tb = as[b]; if (ta === tb) continue;
+          add(a, ta, -1); add(b, tb, -1); add(a, tb, 1); add(b, ta, 1); as[a] = tb; as[b] = ta;
+          keepC(score());
+          if (guide() < cur - 1e-9) better = true; else { add(a, tb, -1); add(b, ta, -1); add(a, ta, 1); add(b, tb, 1); as[a] = ta; as[b] = tb; } } }
+      keepC(score());
+    }
+  }
+  return top.map(x => x[1]);
+}
+function _saisieGenerateTeams(mode) {
+  const present = _presentList();
+  if (present.length < 10) return;
+  _saisieRepartPending = {};
+  const { colors, sizes } = _saisieTeamSetup(present);
+  let assign; // index d'équipe par présent
+  if (mode === "r") {
+    const order = _saisieShuffle(present); assign = {}; let t = 0; const c = sizes.map(() => 0);
+    order.forEach(p => { while (c[t] >= sizes[t]) t++; assign[p] = t; c[t]++; });
+    _saisieGen = { mode: "r" };
+  } else {
+    const key = present.slice().sort().join("|") + "#" + sizes.join(",");
+    if (_saisieGen && _saisieGen.mode === "b" && _saisieGen.key === key) _saisieGen.k = (_saisieGen.k + 1) % _saisieGen.top.length;
+    else { if (typeof _showToast === "function") _showToast("📊 Calcul de la répartition la plus équilibrée…"); _saisieGen = { mode: "b", key, top: _saisieBestSplits(present, sizes), k: 0 }; }
+    const a = _saisieGen.top[_saisieGen.k] || []; assign = Object.fromEntries(present.map((p, i) => [p, a[i] || 0]));
+  }
+  const cols = _saisieShuffle(colors); // quelle couleur reçoit quelle équipe : tiré au sort
+  present.forEach(p => { _draft.presences[p].equipe = cols[assign[p]]; });
+  _saveDraft();
+  renderSaisie();
+  if (mode === "b" && _saisieGen && _saisieGen.top.length && typeof _showToast === "function") _showToast(_saisieGen.k ? `📊 ${_saisieGen.k + 1}ᵉ meilleure répartition (retouche 📊 pour la suivante)` : "📊 Répartition la plus équilibrée (retouche 📊 pour la suivante)");
+}
+// Bilan (super admins) : force de chaque équipe telle qu'elle est maintenant, et groupes forts séparés
+function _saisieBilanHTML(presents) {
+  if (!(typeof _accIsSuper !== "undefined" && _accIsSuper)) return "";
+  const byCol = {}; presents.forEach(p => { const c = _draft.presences[p] && _draft.presences[p].equipe; if (c) (byCol[c] = byCol[c] || []).push(p); });
+  const C = Object.keys(byCol); if (C.length < 2 || C.reduce((s, c) => s + byCol[c].length, 0) !== presents.length) return "";
+  const D = _saisieBalanceData(presents), ix = Object.fromEntries(presents.map((p, i) => [p, i]));
+  const F = C.map(c => { const m = new Set(byCol[c].map(p => ix[p])); return byCol[c].reduce((s, p) => s + D.coef[ix[p]], 0) + D.groups.filter(x => x.g.every(j => m.has(j))).reduce((s, x) => s + x.bonus, 0); });
+  const mx = Math.max(...F), mn = Math.min(...F), gap = mx - mn, ok = gap <= Math.max(3, mx * .05);
+  const strong = D.groups.filter(x => x.bonus >= 2), sep = strong.filter(x => !C.some(c => { const m = new Set(byCol[c].map(p => ix[p])); return x.g.every(j => m.has(j)); })).length;
+  const mode = _saisieGen ? (_saisieGen.mode === "r" ? "🎲 au hasard" : `📊 ${_saisieGen.k ? _saisieGen.k + 1 + "ᵉ meilleure" : "la plus équilibrée"}`) : "à la main";
+  const v = c => c.toLowerCase() === "bleue" ? "bleu" : c.toLowerCase();
+  return `<div class="saisie-bilan"><div class="t"><span>★ Bilan</span><span>${mode}</span></div>
+    ${C.map((c, i) => `<div class="bar" style="--c:var(--${v(c)})"><span>${TEAM_LABEL[c]}</span><div><i style="width:${Math.max(4, F[i] / mx * 100).toFixed(0)}%"></i></div><b>${Math.round(F[i])}</b></div>`).join("")}
+    <div class="${ok ? "ok" : "ko"}">${ok ? "✓ Équipes équilibrées" : "⚠️ Une équipe est nettement plus forte"} · écart ${Math.round(gap)}${strong.length ? ` · ${sep}/${strong.length} groupe${strong.length > 1 ? "s" : ""} fort${strong.length > 1 ? "s" : ""} séparé${sep > 1 ? "s" : ""}` : ""}</div></div>`;
+}
 function _saisieResetTeams() {
   if (!confirm("Réinitialiser la répartition des équipes ?")) return;
   _saisieRepartPending = {};
   _presentList().forEach(name => { _draft.presences[name].equipe = ""; });
+  _saisieGen = null;
   _saveDraft();
   renderSaisie();
 }
@@ -13961,6 +14105,18 @@ function _buildRepartitionScreenHTML() {
     <div class="saisie-section-title">⚖️ Répartition des équipes</div>
     <p class="saisie-repart-hint">Touchez un joueur pour choisir sa couleur, puis validez.</p>
     <div class="saisie-repart-cols n${visibleZonesCount}">${colsHtml}</div>
+    <div class="saisie-auto-teams">
+      <span class="saisie-auto-teams-lbl">Générer les équipes :</span>
+      <div class="saisie-auto-teams-row">
+        <button class="saisie-auto-teams-btn${_saisieGen && _saisieGen.mode === "r" && anyAssigned ? " on" : ""}" data-act="saisie-auto-teams" data-mode="r"${countPresents < 10 ? " disabled" : ""}>🎲 Au hasard</button>
+        <button class="saisie-auto-teams-btn${_saisieGen && _saisieGen.mode === "b" && anyAssigned ? " on" : ""}" data-act="saisie-auto-teams" data-mode="b"${countPresents < 10 ? " disabled" : ""}>📊 Équilibrées</button>
+        <button class="saisie-auto-teams-btn reset" data-act="saisie-reset-teams"${anyAssigned ? "" : " disabled"}>↺ Reset</button>
+      </div>
+      ${_saisieBilanHTML(presents)}
+      <span class="saisie-auto-teams-note">${countPresents >= 10
+        ? `${countPresents >= 12 ? "3 équipes" : "2 équipes"} pour ${countPresents} présents — modifiable ensuite`
+        : `Encore ${10 - countPresents} présent${10 - countPresents > 1 ? "s" : ""} avant de pouvoir générer (min. 10)`}</span>
+    </div>
     <div class="validate-row">
       ${!nPending && teamsComplete
         ? (_draft.liveStartedAt ? `<button class="saisie-repart-validate" data-act="saisie-repart-validate">Retour aux matchs ›</button>` // direct déjà lancé : pas besoin de re-glisser
@@ -13970,15 +14126,6 @@ function _buildRepartitionScreenHTML() {
     <div class="saisie-auto-teams-note" style="text-align:center">${nPending
       ? `${nPending} changement${nPending>1?"s":""} en attente — rien ne bouge tant que vous ne validez pas`
       : "&nbsp;"}</div>
-    <div class="saisie-auto-teams">
-      <div class="saisie-auto-teams-row">
-        <button class="saisie-auto-teams-btn" data-act="saisie-auto-teams"${countPresents < 10 ? " disabled" : ""}>🎲 Générer les équipes</button>
-        <button class="saisie-auto-teams-btn reset" data-act="saisie-reset-teams"${anyAssigned ? "" : " disabled"}>↺ Réinitialiser</button>
-      </div>
-      <span class="saisie-auto-teams-note">${countPresents >= 10
-        ? `${countPresents >= 12 ? "3 équipes" : "2 équipes"} pour ${countPresents} présents — modifiable ensuite`
-        : `Encore ${10 - countPresents} présent${10 - countPresents > 1 ? "s" : ""} avant de pouvoir générer (min. 10)`}</span>
-    </div>
   </div>`;
 }
 
@@ -15183,7 +15330,7 @@ document.getElementById("saisie-content").addEventListener("click", e => {
     _saisiePresFilter = presFilterBtn.dataset.filter;
     renderSaisie(); return;
   }
-  if (e.target.closest('[data-act="saisie-auto-teams"]')) { _saisieAutoAssignTeams(); return; }
+  { const g = e.target.closest('[data-act="saisie-auto-teams"]'); if (g) { if (g.dataset.mode === "b") { g.disabled = true; setTimeout(() => _saisieGenerateTeams("b"), 30); } else _saisieGenerateTeams("r"); return; } }
   if (e.target.closest('[data-act="saisie-reset-teams"]')) { _saisieResetTeams(); return; }
 
   if (e.target.id === "saisie-save")   { _saveDraft(); return; }
