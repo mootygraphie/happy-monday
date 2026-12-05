@@ -3516,7 +3516,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 .hm .hm-feuille.closed.cursed { padding-bottom: 66px; }
 .hm .hm-feuille.closed.cursed .hm-skull { top: auto; bottom: 8px; right: 18px; }
 .hm .hm-feuille.closed.cursed .hm-skull .st { color: var(--text2); border-color: var(--text2); }
-.hm .hm-skull { position: absolute; top: -30px; right: -4px; display: flex; flex-direction: column; align-items: center; transform: rotate(10deg); z-index: 3; pointer-events: none; }
+.hm .hm-skull { position: absolute; top: 30px; right: -4px; display: flex; flex-direction: column; align-items: center; transform: rotate(10deg); z-index: 3; pointer-events: none; }
 .hm .hm-skull .sk { font-size: 58px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
 .hm .hm-skull .st { margin-top: -10px; background: var(--bg2); border: 2px solid var(--hm-red); color: var(--hm-red); border-radius: 7px; padding: 3px 8px; font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; text-align: center; line-height: 1.15; transform: rotate(-19deg); }
 @media (prefers-reduced-motion: no-preference) { .hm .hm-skull .sk { animation: hmHop 3s ease-in-out infinite; } }
@@ -19799,9 +19799,10 @@ function _svApply() {
   const grpSort = (a, b) => (!!a.dep - !!b.dep) || (!!a.occ - !!b.occ) || a.n.localeCompare(b.n, "fr");
   function hmFeuille(live) {
     const R = rows(), who = me(), PR = R.filter(r => r.v === "P").sort(grpSort), P = PR.map(r => r.n), K = Object.fromEntries(PR.map(r => [r.n, grpK(r)]));
-    const step = P.length ? Math.min(30, Math.floor(290 / P.length)) : 30; // tous sur une ligne : plus il y a de monde, plus les visages se chevauchent
-    const meIn = !live && hmMine() === "P", L = meIn ? P.filter(n => n !== who) : P;
     const cursed = P.length === 11; // 11 = 6 contre 5 ou 4-4-3 : le nombre maudit du lundi
+    // tous sur une ligne : plus il y a de monde, plus les visages se chevauchent ; sondage en cours et nombre maudit : on laisse la place au crâne à droite
+    const step = P.length ? Math.min(30, Math.floor((cursed && live ? 200 : 290) / P.length)) : 30;
+    const meIn = !live && hmMine() === "P", L = meIn ? P.filter(n => n !== who) : P;
     return `<div class="hm-feuille${live ? "" : " closed"}${cursed ? " cursed" : ""}"${P.length ? ` data-sv="og" data-k="P" role="button" tabindex="0" aria-expanded="${ui.og === "P"}" aria-label="${ui.og === "P" ? "Masquer" : "Voir"} les noms des présents"` : ""}>${cursed ? `<div class="hm-skull" role="img" aria-label="Nombre maudit"><span class="sk">💀</span><span class="st">Nombre<br>maudit</span></div>` : ""}<div class="t"><span>Feuille de match${live ? " · en cours" : ""}</span>${live ? "" : `<span class="hm-stamp">Sondage<br>clos</span>`}</div>
       <b class="n">${P.length} <small>${live ? "présents pour l'instant" : "présents"}</small></b>
       ${P.length ? `<div class="hm-line${meIn ? " has-me" : ""}" style="--st:${step - 40}px">${meIn ? hmMe(who, "P", 44, true) : ""}${L.map(n => `<span title="${esc(n)}${K[n] ? (K[n] === "dep" ? " · dépanneur" : " · occasionnel") : ""}"${K[n] ? ` class="${K[n]}"` : ""}>${hmAv(n, 40)}</span>`).join("")}</div>${PR.some(r => grpK(r)) ? `<div class="hm-lg"><span>Réguliers</span>${PR.some(r => r.occ) ? `<span class="occ">Occasionnels</span>` : ""}${PR.some(r => r.dep) ? `<span class="dep">Dépanneurs</span>` : ""}</div>` : ""}` : ""}
