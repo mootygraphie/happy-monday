@@ -2477,7 +2477,9 @@
 .gD, #hg-big.gD { --hc: 168,108,255; --hl: #dcc8ff; --htint: grayscale(1) sepia(1) hue-rotate(225deg) saturate(3.4) brightness(1.15) contrast(1.05); }
 .gI, #hg-big.gI { --hc: 160,160,172; --hl: #e6e6ec; --htint: grayscale(1) brightness(1.2) contrast(1.05); }
 #joueurs-content.h2g2 .eff-cc > .v, #joueurs-content.h2g2 .eff-cc > b { opacity: 0; }
-#joueurs-content.h2g2 .hg { display: block; position: absolute; left: -2%; right: -2%; bottom: 20%; height: 74%; pointer-events: none; z-index: 2; transform-origin: 50% 100%; animation: hg-in .7s cubic-bezier(.2,1.3,.4,1) .45s both; }
+#joueurs-content.h2g2 .eff-cc::after { display: none; }
+#joueurs-content.h2g2 .eff-cc .eff-ph::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(rgba(0,0,0,.42), rgba(0,0,0,.72)); pointer-events: none; }
+#joueurs-content.h2g2 .hg { display: block; position: absolute; left: -2%; right: -2%; bottom: 9%; height: 74%; /* pied de l'hologramme au milieu de la carte couchée */ pointer-events: none; z-index: 2; transform-origin: 50% 100%; animation: hg-in .7s cubic-bezier(.2,1.3,.4,1) .45s both; }
 @keyframes hg-in { from { transform: scaleY(.02); opacity: 0; } }
 .hg::after, .hgb-h::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -6px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, var(--hl, rgba(160,245,255,.9)), rgba(var(--hc, 73,227,255),.35) 60%, transparent); }
 .hg-beam { position: absolute; left: 6%; right: 6%; bottom: 0; height: 100%; background: linear-gradient(0deg, rgba(var(--hc, 73,227,255),.38), rgba(var(--hc, 73,227,255),.06) 75%, transparent); clip-path: polygon(18% 100%, 82% 100%, 100% 0, 0 0); filter: blur(3px); }
@@ -2486,7 +2488,7 @@
 .hg-fig::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, color-mix(in srgb, var(--hl, #aaf5ff) 35%, transparent) 2px 3px); -webkit-mask: var(--m) 50% 100% / contain no-repeat; mask: var(--m) 50% 100% / contain no-repeat; animation: hg-scan 2.4s linear infinite; }
 .hg-fig.nf img { object-fit: cover; object-position: 50% 25%; -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 42%, #000 50%, transparent 78%); mask-image: radial-gradient(ellipse 46% 52% at 50% 42%, #000 50%, transparent 78%); }
 .hg-fig.nf::after { display: none; }
-.hg-tag { position: absolute; left: 0; right: 0; bottom: -29%; text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hl, #c9f6ff); text-shadow: 0 0 6px rgb(var(--hc, 73,227,255)), 0 0 12px rgb(var(--hc, 73,227,255)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hg-tag { position: absolute; left: 0; right: 0; bottom: -14%; text-align: center; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hl, #c9f6ff); text-shadow: 0 0 6px rgb(var(--hc, 73,227,255)), 0 0 12px rgb(var(--hc, 73,227,255)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes hg-float { 50% { transform: translateY(-5px); } }
 @keyframes hg-flick { 0%, 47%, 49%, 84%, 100% { opacity: .92; } 48% { opacity: .45; } 83% { opacity: .75; } }
 @keyframes hg-scan { to { background-position: 0 30px; } }
