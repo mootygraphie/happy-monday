@@ -5207,6 +5207,9 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #chat .ch-emo button.more { font-size: 22px; font-weight: 700; color: var(--text2); border: 1.5px dashed var(--border2); }
   #chat .ch-emo button { display: grid; place-items: center; padding: 0; } #chat .ch-emo button img.emo { width: 30px; height: 30px; margin: 0; vertical-align: 0; }
   #chat .ch-emoin { display: flex; gap: 8px; align-items: center; }
+  #chat .ch-epick { margin-top: 0; } #chat .ch-ephd { display: flex; gap: 8px; align-items: center; }
+  #chat .ch-ephd button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border2); background: var(--bg3); color: var(--text2); cursor: pointer; flex: none; }
+  #chat .ch-epick .ev-pgrid img, #chat .ch-epick .ev-pcats img { width: 28px; height: 28px; } #chat .ch-epick .ev-pcats img { width: 22px; height: 22px; }
   #chat .ch-emoin input { flex: 1; min-width: 0; background: var(--bg3); border: 1.5px solid var(--gold-border); border-radius: 30px; padding: 12px 16px; font: inherit; font-size: 16px; color: var(--text); outline: none; }
   #chat .ch-emoin button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border2); background: var(--bg3); color: var(--text2); cursor: pointer; flex: none; }
   #chat .ch-act { display: flex; align-items: center; gap: 10px; border: none; background: var(--bg3); border-radius: 12px; padding: 12px; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; text-align: left; color: var(--text); }
@@ -20870,6 +20873,21 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   const emoCode = ch => [...ch].map(c => c.codePointAt(0).toString(16)).join("-");
   const emoImg = (ch, c) => `<img class="emo" src="${FLU(c || emoCode(ch))}" alt="${ch}" draggable="false" loading="lazy" onerror="_emoFail(this)">`;
   const emoHTML = h => String(h).replace(EMO_RE, ch => emoImg(ch));
+  // « + » : tous les émojis, par catégorie, avec une recherche (comme pour les événements)
+  const PCATS = [[0, "😀"], [1, "👋"], [3, "🐶"], [4, "🍔"], [6, "⚽"], [5, "🚗"], [7, "💡"], [8, "❤️"], [9, "🏁"]];
+  const pnorm = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function emoGridHTML(act, id) {
+    const D = window._emo && window._emo.data(); if (!D) return "";
+    const q = pnorm(V.eq), L = q ? D.e.filter(x => pnorm(x[2]).includes(q)).slice(0, 120) : D.e.filter(x => x[1] === (V.ecat || 0));
+    return L.length ? L.map(x => `<button type="button" data-ch="${act}"${id ? ` data-id="${id}"` : ""} data-e="${esc(x[0])}" aria-label="${esc(x[2].split(" ")[0])}">${emoHTML(x[0])}</button>`).join("") : `<p class="ev-note">Aucun émoji trouvé.</p>`;
+  }
+  function emoPickHTML(act, id) {
+    const D = window._emo && window._emo.data();
+    if (!D) { if (window._emo) window._emo.load().then(() => render()).catch(() => {}); return `<div class="ev-pick">${_hmLd()}</div>`; }
+    return `<div class="ev-pick ch-epick" data-act="${act}" data-id="${id || ""}"><div class="ch-ephd"><input class="ev-in" id="ch-eq" type="text" enterkeyhint="search" value="${esc(V.eq || "")}" placeholder="Chercher (ballon, bière, cœur…)" autocomplete="off" aria-label="Chercher un émoji"><button type="button" data-ch="${act === "react" ? "emoLess" : "fEmoKbd"}" aria-label="Fermer la liste">✕</button></div>
+      <div class="ev-pcats"${V.eq ? " hidden" : ""}>${PCATS.map(([g, ic]) => `<button type="button" data-ch="ecat" data-g="${g}" aria-pressed="${(V.ecat || 0) === g}" aria-label="${esc(D.g[g] || "")}">${emoHTML(ic)}</button>`).join("")}</div>
+      <div class="ev-pgrid" id="ch-pgrid">${emoGridHTML(act, id)}</div></div>`;
+  }
   window._emoFail = el => { const u = el.getAttribute("src") || "", c = (u.match(/assets\/([0-9a-f-]+)\.webp/) || [])[1] || "";
     if (!el.dataset.r && c) { el.dataset.r = 1; const alt = /-fe0f/.test(c) ? c.replace(/-fe0f/g, "") : c.includes("-") ? "" : c + "-fe0f"; if (alt) { el.src = FLU(alt); return; } }
     el.replaceWith(document.createTextNode(el.alt || "")); };
@@ -21258,7 +21276,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     return `<div class="ch-sheet ch-bs" data-ch="closeSheet"><div class="ch-bs-in" data-stop="1"><div class="ch-grab" data-bsgrab></div>
       <div class="ch-bs-q"><b>${esc(isMe ? "Toi" : m.by)}</b> · ${q}</div>
       ${V.emoMore === m.id
-        ? `<div class="ch-emoin"><input id="ch-emoin" autocomplete="off" enterkeyhint="done" placeholder="Choisis un émoji 😀" aria-label="Réagir avec un émoji du clavier"><button type="button" data-ch="emoLess" aria-label="Revenir aux émojis rapides">✕</button></div>`
+        ? emoPickHTML("react", m.id)
         : `<div class="ch-emo">${EMO.map(e => `<button type="button" data-ch="react" data-id="${m.id}" data-e="${e}" aria-pressed="${!!(mine[e] && mine[e][p])}">${e}</button>`).join("")}<button type="button" class="more" data-ch="emoMore" data-id="${m.id}" aria-label="Choisir un autre émoji">${IC.plus}</button></div>`}
       ${V.confirmDel === m.id
         ? `<div class="ch-bs-cf"><p>Supprimer ce message${nImg ? " et sa photo" : ""} ? Il disparaîtra pour tout le monde.</p><div><button type="button" class="ch-bs-act" data-ch="cancelDel"><span>Annuler</span></button>${act("delMsg", "Supprimer pour tous", ICA.trash, "dg")}</div></div>`
@@ -21297,7 +21315,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       ${f.mode === "edit" ? muteRow(f.id) + `<div class="ch-flab">Messages</div><div class="ch-tools"><button type="button" data-ch="selStart">☑️ Sélectionner des messages</button><button type="button" class="dang" data-ch="flush">🧹 Vider le salon</button></div>` : ""}
       <div class="ch-flab">Icône</div>
       <div class="ch-emopick">${(REMO.includes(f.emo) ? REMO : [f.emo, ...REMO]).map(e => `<button type="button" data-ch="fEmo" data-e="${esc(e)}" aria-pressed="${f.emo === e}">${esc(e)}</button>`).join("")}<button type="button" class="ch-emoplus" data-ch="fEmoKbd" aria-expanded="${!!f.kbd}" aria-label="Choisir un autre émoji">＋</button></div>
-      ${f.kbd ? `<div class="ch-emoin ch-femo"><input id="ch-femoin" autocomplete="off" enterkeyhint="done" placeholder="Choisis un émoji 😀" aria-label="Icône du salon : n'importe quel émoji du clavier"><button type="button" data-ch="fEmoKbd" aria-label="Fermer">✕</button></div>` : ""}
+      ${f.kbd ? emoPickHTML("fEmo") : ""}
       <div class="ch-flab">Nom</div>
       <input class="ch-fin" id="ch-fname" maxlength="28" placeholder="Ex. Tournoi de Noël" value="${esc(f.name)}" autocomplete="off">
       <div class="ch-flab">Membres <span id="ch-fcount">${n} sélectionné${n > 1 ? "s" : ""}</span></div>
@@ -21597,7 +21615,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (a === "selDel") return delSelected();
     if (a === "flush") return flushRoom();
     if (a === "fEmo") { V.form.emo = t.dataset.e; V.form.kbd = false; return render(); }
-    if (a === "fEmoKbd") { V.form.kbd = !V.form.kbd; render(); if (V.form.kbd) $("ch-femoin")?.focus(); return; }
+    if (a === "fEmoKbd") { V.form.kbd = !V.form.kbd; V.eq = ""; return render(); }
+    if (a === "ecat") { V.ecat = +t.dataset.g; V.eq = ""; render(); const g = $("ch-pgrid"); if (g) g.scrollTop = 0; return; }
     if (a === "fAll") { V.form.members = new Set(accounts); return render(); }
     if (a === "fNone") { V.form.members = new Set([p]); return render(); }
     if (a === "fSave") return saveForm();
@@ -21616,7 +21635,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (a === "rxTab") { V.rxTab = t.dataset.t; return render(); }
     if (a === "closeSheet") { V.sheet = null; V.rxs = null; V.emoMore = null; return render(); }
     if (a === "react") return doReact(t.dataset.id, t.dataset.e);
-    if (a === "emoMore") { V.emoMore = t.dataset.id; render(); setTimeout(() => $("ch-emoin")?.focus(), 50); return; }
+    if (a === "emoMore") { V.emoMore = t.dataset.id; V.eq = ""; render(); return; }
     if (a === "emoLess") { V.emoMore = null; return render(); }
     if (a === "replyTo") { const m = (msgs[r.id] || []).find(x => x.id === t.dataset.id); V.reply = m ? { id: m.id, by: m.by, text: m.text } : null; V.sheet = null; render(); $("ch-tx")?.focus(); return; }
     if (a === "copy") { const m = (msgs[r.id] || []).find(x => x.id === t.dataset.id); try { await navigator.clipboard.writeText(m ? m.text : ""); toast("Texte copié"); } catch (er) {} V.sheet = null; return render(); }
@@ -21670,14 +21689,12 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     _db.ref(`${mP(r.id)}/${m.id}/reacts/${e}/${p}`).set(has ? null : true).catch(() => toast("Réaction non enregistrée."));
   }
   box.addEventListener("input", e => {
-    if (e.target.id === "ch-femoin" && V.form) { // icône du salon : le premier émoji tapé au clavier
-      const em = firstEmoji(e.target.value);
-      if (em) { V.form.emo = em; V.form.kbd = false; e.target.blur(); render(); } else if (e.target.value.trim()) { e.target.value = ""; toast("Choisis un émoji (touche 😀 du clavier)."); }
-      return;
-    }
-    if (e.target.id !== "ch-emoin") return;
-    const em = firstEmoji(e.target.value);
-    if (em) { e.target.blur(); doReact(V.emoMore, em); } else if (e.target.value.trim()) { e.target.value = ""; toast("Choisis un émoji (touche 😀 du clavier)."); }
+    if (e.target.id !== "ch-eq") return;
+    const pk = e.target.closest(".ch-epick"); if (!pk) return;
+    const em = firstEmoji(e.target.value); // un émoji tapé au clavier marche aussi
+    if (em && !e.target.value.replace(em, "").trim()) { e.target.blur(); if (pk.dataset.act === "react") doReact(pk.dataset.id, em); else { V.form.emo = em; V.form.kbd = false; render(); } return; }
+    V.eq = e.target.value; const g = $("ch-pgrid"); if (g) { g.innerHTML = emoGridHTML(pk.dataset.act, pk.dataset.id); g.scrollTop = 0; }
+    const c = pk.querySelector(".ev-pcats"); if (c) c.hidden = !!V.eq.trim();
   });
   box.addEventListener("change", async e => {
     if (e.target.id === "ch-doc") { const f = e.target.files && e.target.files[0]; e.target.value = ""; pickDoc(f); return; }
