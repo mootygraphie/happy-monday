@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.25">
+<meta name="hm-ver" content="2.26">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -2300,6 +2300,7 @@
   .sq-prm .pn { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .sq-prm .gki { font-size: 13px; }
   .sq-prm .pb { margin-left: auto; display: flex; gap: 5px; flex: none; } .sq-prm .pb i { font-style: normal; font-size: 11px; font-weight: 800; color: var(--text2); }
   .sq-gb { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid !important; place-items: center; font-size: 19px; background: rgba(0,0,0,.3) !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent); }
+  .sq-fb, .sq-gb { padding: 0 !important; line-height: 1 !important; text-align: center; text-indent: 0; letter-spacing: 0; }
   .sq-fb { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid !important; place-items: center; font-size: 16px; background: rgba(0,0,0,.22) !important; box-shadow: inset 0 0 0 1px rgba(245,197,66,.45); }
   .sq-pact { display: flex; gap: 5px; padding: 2px 8px 8px 48px; background: rgba(255,255,255,.05); }
   .sq-pact button { flex: 1; display: flex !important; align-items: center; justify-content: center; gap: 4px; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14) !important; font-size: 11px; font-weight: 700; }
@@ -5841,7 +5842,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="04/12/2026"></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.25</span> · 05/12/2026 - 08:43</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.26</span> · 05/12/2026 - 13:27</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -14638,7 +14639,7 @@ function sqMatchHTML(m) {
   const sec = s => { const t = sqEq(m, s), on = sqOn(m, s), gk = sqGk(m, s), list = [gk, ...on.filter(p => p !== gk)].filter(p => on.includes(p)), bn = sqBench(m, s), inj = sqRoster(m, s).filter(p => sqOutNow(p, m));
     const nb = p => { let g = 0, a = 0; ["A", "B"].forEach(x => { const b = m["buteurs" + x] || [], pa = m["passeurs" + x] || []; b.forEach((y, j) => { if (y === p && x === s) g++; if (pa[j] === p && y !== "CSC" && x === s) a++; }); }); return [g, a]; };
     const rows = list.map(p => { const [g, a] = nb(p), ex = SQ.ex && SQ.ex.p === p;
-      return `<div class="sq-pr${ex ? " ex" : ""}"><button class="sq-prm" data-sq="ex" data-v="${sqE(p)}|${s}">${sqAv(p, t)}<span class="pn">${sqE(p)}</span>${p === gk ? `<span class="gki">🧤</span>` : ""}<span class="pb">${g ? `<i>⚽${g > 1 ? g : ""}</i>` : ""}${a ? `<i class="pa">👟${a > 1 ? a : ""}</i>` : ""}</span></button><button class="sq-fb" data-sq="fait" data-v="${sqE(p)}|${s}" aria-label="Fait notable pour ${sqE(p)}">⭐️</button><button class="sq-gb" data-sq="goal" data-v="${sqE(p)}|${s}" aria-label="But de ${sqE(p)}">⚽</button></div>
+      return `<div class="sq-pr${ex ? " ex" : ""}"><button class="sq-prm" data-sq="ex" data-v="${sqE(p)}|${s}">${sqAv(p, t)}<span class="pn">${sqE(p)}</span>${p === gk ? `<span class="gki">🧤</span>` : ""}<span class="pb">${g ? `<i>⚽${g > 1 ? g : ""}</i>` : ""}${a ? `<i class="pa">👟${a > 1 ? a : ""}</i>` : ""}</span></button><button class="sq-fb" data-sq="fait" data-v="${sqE(p)}|${s}" aria-label="Fait notable pour ${sqE(p)}"><span style="display:block;line-height:1">⭐</span></button><button class="sq-gb" data-sq="goal" data-v="${sqE(p)}|${s}" aria-label="But de ${sqE(p)}">⚽</button></div>
       ${ex ? `<div class="sq-pact">${[["🙃", "CSC", "csc"], ["🧤", "Gants", "gants"], ["🩹", "Blessé", "inj"]].map(([i, l, a]) => `<button data-sq="${a}" data-v="${sqE(p)}|${s}"><i>${i}</i>${l}</button>`).join("")}<button class="cl" data-sq="exx" aria-label="Fermer">✕</button></div>` : ""}`; }).join("");
     const off = (bn && !sqOutNow(bn, m) ? `<span>🪑 ${sqE(bn)} <small>MT${ph}</small></span>` : "") + inj.map(p => `<span class="inj">🩹 ${sqE(p)} <button data-sq="back" data-v="${sqE(p)}">↩️ Revient</button></span>`).join("");
     return `<div class="sq-tsec" style="--c:${sqC(t)}"><div class="sq-tsh"><i></i>${sqTL(t)}</div>${rows}${off ? `<div class="sq-off">${off}</div>` : ""}</div>`; };
