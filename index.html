@@ -4957,23 +4957,22 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   html.ch-lock .hmft-toast { bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); }
   #chat { position: fixed; inset: 0; z-index: 2500; background: rgba(0,0,0,.6); display: flex; justify-content: center; overscroll-behavior: contain; }
   /* Vestiaire ouvert depuis la bulle : grande fenêtre, l'appli reste visible (assombrie) derrière */
-  #chat.fab-win { padding: calc(64px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); }
-  /* la fenêtre s'arrête au-dessus de la bulle (qui sert à fermer) */
-  body.bn-on #chat.fab-win { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); } body:not(.bn-on) #chat.fab-win { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  /* fenêtre haute : un peu d'air en haut, elle s'arrête juste au-dessus du ✕ posé en bas de l'écran */
+  #chat.fab-win { padding: calc(12px + env(safe-area-inset-top, 0px)) 10px calc(90px + env(safe-area-inset-bottom, 0px)); }
   #chat.fab-win .ch-in { border-radius: 22px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 60px rgba(0,0,0,.6); }
   #chat.fab-win .ch-hdr { padding-top: 10px; }
   #chat.fab-win.win-in .ch-in { animation: chWin .34s cubic-bezier(.2,.9,.25,1.05); transform-origin: calc(100% - 30px) 100%; }
   @keyframes chWin { from { transform: scale(.12); opacity: 0; } }
   html.ch-kb #chat.fab-win { padding: 6px 6px 6px; } /* clavier ouvert : toute la hauteur visible pour écrire */
-  @media (min-width: 760px) { #chat.fab-win { justify-content: flex-end; align-items: flex-end; padding: 80px 24px 24px; } body.bn-on #chat.fab-win { padding-bottom: 168px; } body:not(.bn-on) #chat.fab-win { padding-bottom: 96px; } #chat.fab-win .ch-in { max-width: 430px; height: min(720px, 100%); } }
+  @media (min-width: 760px) { #chat.fab-win { justify-content: flex-end; align-items: flex-end; padding: 24px 24px 96px; } #chat.fab-win .ch-in { max-width: 430px; height: min(720px, 100%); } }
   /* la bulle flottante (remplace le bouton 💬 de l'en-tête) */
   body.ch-on #chat-btn { display: none !important; }
-  #ch-fab { position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 1200; width: 60px; height: 60px; transition: transform .3s ease, opacity .3s ease; }
+  #ch-fab { position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 1200; width: 60px; height: 60px; transition: transform .3s ease, opacity .3s ease, bottom .3s ease; }
   body:not(.bn-on) #ch-fab { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   #ch-fab[hidden] { display: none; }
   #ch-fab.off { opacity: 0; pointer-events: none; transform: scale(.6); }
   /* Vestiaire ouvert : la bulle passe au-dessus de la fenêtre et devient ✕ */
-  #ch-fab.x { z-index: 2600; transform: rotate(90deg); } #ch-fab.x.off { transform: rotate(90deg) scale(.6); }
+  #ch-fab.x { z-index: 2600; transform: rotate(90deg); bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; } /* ✕ en bas de l'écran */ #ch-fab.x.off { transform: rotate(90deg) scale(.6); }
   #ch-fab.x .bub svg, #ch-fab.x .bd, #ch-fab.x .pill, #ch-fab.x .glow { display: none; }
   #ch-fab .bub::after { content: "✕"; position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font-size: 26px; color: #fff; background: linear-gradient(#3a3a46, #24242c); box-shadow: 0 8px 18px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.14); opacity: 0; pointer-events: none; transition: opacity .2s; }
   #ch-fab.x .bub::after { opacity: 1; }
