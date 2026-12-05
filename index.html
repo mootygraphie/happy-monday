@@ -12243,7 +12243,7 @@ function renderJoueurs() {
   const ACT = { R: "to-roster", O: "to-joker", D: "to-absent", I: "to-inactif" };
   const grpOf = n => INACTIFS.has(n) ? "I" : ABSENTS.has(n) ? "D" : JOKERS.has(n) ? "O" : "R";
   const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  C.addEventListener("input", e => { if (e.target.id === "eff-q") { if (window._h2g2Try && window._h2g2Try(e.target.value)) { e.target.value = ""; _effStat.q = ""; e.target.blur(); renderJoueurs(); return; } _effStat.q = e.target.value; renderJoueurs(); } });
+  C.addEventListener("input", e => { if (e.target.id === "eff-q") { if ((window._h2g2Try && window._h2g2Try(e.target.value)) || (window._konamiTry && window._konamiTry(e.target.value))) { e.target.value = ""; _effStat.q = ""; e.target.blur(); renderJoueurs(); return; } _effStat.q = e.target.value; renderJoueurs(); } });
   C.addEventListener("change", e => {
     if (e.target.id === "eff-f") { _effStat.f = e.target.value; renderJoueurs(); }
     if (e.target.id === "eff-s") { _effStat.k = e.target.value; _effStat.dir = -1; renderJoueurs(); }
@@ -18422,7 +18422,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   setInterval(huntTick, 1500);
   // 🕹️ code secret ↑ ↑ ↓ ↓ ← → ← → (glissés sur n'importe quelle page, ou flèches du clavier) : appli en mode 8-bit pendant 10 minutes
   const KONAMI = "UUDDLRLR"; let kSeq = "", kT = 0, kX = 0, kY = 0, retroTm = 0;
-  function kPush(d) { const t = Date.now(); if (t - kT > 2500) kSeq = ""; kT = t; kSeq = (kSeq + d).slice(-8); if (kSeq === KONAMI) { kSeq = ""; retroOn(true); } }
+  function kPush(d) { const t = Date.now(); if (t - kT > 6000) kSeq = ""; /* 6 s entre deux gestes : on a le temps */ kT = t; kSeq = (kSeq + d).slice(-8); if (kSeq === KONAMI) { kSeq = ""; retroOn(true); } }
   function retroOff() { document.documentElement.classList.remove("hm-retro"); document.getElementById("hm-retro")?.remove(); clearTimeout(retroTm); try { localStorage.removeItem("hm_retro"); } catch (e) {} }
   function retroOn(found, until) {
     until = until || Date.now() + 10 * 60000; try { localStorage.setItem("hm_retro", String(until)); } catch (e) {}
@@ -18432,6 +18432,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (found) { meNow(); if (ME && !_eggHas(ME, "oldschool")) eggUnlock("oldschool", "🕹️ Haut fait secret débloqué : Old School"); else _showToast("🕹️ Mode 8-bit : 10 minutes"); }
   }
   try { const u = +localStorage.getItem("hm_retro"); if (u > Date.now()) retroOn(false, u); } catch (e) {}
+  // raccourci : « konami » tapé dans la recherche de l'Effectif (comme « H2G2 »)
+  window._konamiTry = v => { if (String(v || "").replace(/\s+/g, "").toLowerCase() !== "konami") return false; retroOn(true); return true; };
   // glissés n'importe où dans l'appli (toutes les pages, même courtes), sauf dans les champs de saisie ;
   // touchcancel compte aussi (le navigateur l'envoie parfois à la place de touchend quand la page défile)
   let kLX = 0, kLY = 0, kOn = false;
