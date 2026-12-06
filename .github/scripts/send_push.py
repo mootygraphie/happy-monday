@@ -333,7 +333,7 @@ def main(fast=False):
     def do_vote():
         nonlocal vote
         vote = req(f"sessionVotes/{mon_iso}") or {}
-        if vote.get("status") != "open" or now_ms >= (vote.get("closesAt") or 0):
+        if vote.get("status") != "open" or vote.get("locked") or now_ms >= (vote.get("closesAt") or 0):
             return
         votes = vote.get("votes") or {}
         if not (sent.get("open") or {}).get(mon_iso):

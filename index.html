@@ -3404,6 +3404,7 @@ html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(
 .hm .hm-sa .h { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sa); }
 .hm .hm-sa p { margin: 0; font-size: 12.5px; color: var(--text2); } .hm .hm-sa p b { color: var(--text); }
 .hm .hm-sa .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.hm .hm-lockmsg { margin: 0; border-radius: 12px; padding: 10px 14px; background: var(--bg2); border: 1px solid var(--border2); color: var(--text2); font-size: 13px; text-align: center; }
 .hm .hm-sa .acts button { border-radius: 10px; padding: 8px 11px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); }
 .hm .hm-sa .acts button.pri { background: var(--sa); color: #1d1604; border-color: var(--sa); }
 .hm .hm-sa .acts button.dang { color: var(--bad); border-color: rgba(239,83,80,.4); background: transparent; }
@@ -13448,7 +13449,7 @@ function closePlayerPanel() {
   document.body.style.overflow = "";
   if (afterLogin) {
     const shown = id => { const b = document.getElementById(id); return b && b.style.display !== "none"; };
-    const voteOpen = typeof _svData !== "undefined" && _svData && _svData.status === "open" && _liveNow() < (_svData.closesAt || 0);
+    const voteOpen = typeof _svData !== "undefined" && _svData && _svData.status === "open" && !_svData.locked && _liveNow() < (_svData.closesAt || 0);
     const target = shown("live-tab-btn") ? "live" : shown("sv-tab-btn") ? "vote" : "session"; // l'écran d'accueil des comptes joueurs est « Prochaine »
     if (!document.getElementById("panel-saisie")?.classList.contains("active")) document.querySelector(`.main-tab[data-tab="${target}"]`)?.click();
   }
@@ -19576,7 +19577,8 @@ function _svApply() {
   const ref0 = () => _db.ref("sessionVotes/" + _svDate);
   const closesAt = () => (_svData && _svData.closesAt) || _svClosesAt(_svDate);
   const left = () => closesAt() - _liveNow();
-  const closed = () => left() <= 0;
+  const closed = () => left() <= 0 || !!(_svData && _svData.locked); // verrou super admin = fermé avant l'heure
+  const lockedEarly = () => !!(_svData && _svData.locked) && left() > 0;
   const roster = () => {
     const reg = ALL_PLAYERS.filter(p => !JOKERS.has(p) && !ABSENTS.has(p) && !INACTIFS.has(p));
     const occ = ALL_PLAYERS.filter(p => JOKERS.has(p) && !INACTIFS.has(p));
@@ -19803,7 +19805,7 @@ function _svApply() {
     // tous sur une ligne : plus il y a de monde, plus les visages se chevauchent ; sondage en cours et nombre maudit : on laisse la place au crâne à droite
     const step = P.length ? Math.min(30, Math.floor((cursed && live ? 200 : 290) / P.length)) : 30;
     const meIn = !live && hmMine() === "P", L = meIn ? P.filter(n => n !== who) : P;
-    return `<div class="hm-feuille${live ? "" : " closed"}${cursed ? " cursed" : ""}"${P.length ? ` data-sv="og" data-k="P" role="button" tabindex="0" aria-expanded="${ui.og === "P"}" aria-label="${ui.og === "P" ? "Masquer" : "Voir"} les noms des présents"` : ""}>${cursed ? `<div class="hm-skull" role="img" aria-label="Nombre maudit"><span class="sk">💀</span><span class="st">Nombre<br>maudit</span></div>` : ""}<div class="t"><span>Feuille de match${live ? " · en cours" : ""}</span>${live ? "" : `<span class="hm-stamp">Sondage<br>clos</span>`}</div>
+    return `<div class="hm-feuille${live ? "" : " closed"}${cursed ? " cursed" : ""}"${P.length ? ` data-sv="og" data-k="P" role="button" tabindex="0" aria-expanded="${ui.og === "P"}" aria-label="${ui.og === "P" ? "Masquer" : "Voir"} les noms des présents"` : ""}>${cursed ? `<div class="hm-skull" role="img" aria-label="Nombre maudit"><span class="sk">💀</span><span class="st">Nombre<br>maudit</span></div>` : ""}<div class="t"><span>Feuille de match${live ? " · en cours" : ""}</span>${live ? "" : `<span class="hm-stamp">Sondage<br>${lockedEarly() ? "verrouillé" : "clos"}</span>`}</div>
       <b class="n">${P.length} <small>${live ? "présents pour l'instant" : "présents"}</small></b>
       ${P.length ? `<div class="hm-line${meIn ? " has-me" : ""}" style="--st:${step - 40}px">${meIn ? hmMe(who, "P", 44, true) : ""}${L.map(n => `<span title="${esc(n)}${K[n] ? (K[n] === "dep" ? " · dépanneur" : " · occasionnel") : ""}"${K[n] ? ` class="${K[n]}"` : ""}>${hmAv(n, 40)}</span>`).join("")}</div>${PR.some(r => grpK(r)) ? `<div class="hm-lg"><span>Réguliers</span>${PR.some(r => r.occ) ? `<span class="occ">Occasionnels</span>` : ""}${PR.some(r => r.dep) ? `<span class="dep">Dépanneurs</span>` : ""}</div>` : ""}` : ""}
       ${live ? `<div class="hm-gauge"><i class="${P.length < 10 ? "lo" : P.length <= 15 ? "ok" : "hi"}" style="width:${Math.min(100, P.length / 15 * 100)}%"></i></div>` : ""}
@@ -19860,7 +19862,7 @@ function _svApply() {
   function hmPoll() {
     const R = rows(), nR = R.filter(r => !r.dep && r.v !== "N").length, nN = R.filter(r => r.v === "N").length;
     return hmHead("Prochaine session", _svDate)
-      + (isSA() ? hmSA(`<b>${nR} réponse${nR > 1 ? "s" : ""}</b> · ${nN} sans réponse`, `<button type="button" data-sv="presOpen">Modifier les votes</button><button type="button" class="dang" data-sv="cancel">Annuler session</button>`) : "")
+      + (isSA() ? hmSA(`<b>${nR} réponse${nR > 1 ? "s" : ""}</b> · ${nN} sans réponse`, `<button type="button" data-sv="presOpen">Modifier les votes</button><button type="button" data-sv="lock">🔒 Verrouiller</button><button type="button" class="dang" data-sv="cancel">Annuler session</button>`) : "")
       + hmVote() + hmFeuille(true) + hmOthers() + hmEv() + hmSep + hmRest();
   }
   function hmClosed() {
@@ -19870,7 +19872,7 @@ function _svApply() {
     const first = liveOn ? `<button type="button" class="hm-tile on" data-sv="goLive"><span>›</span><b>En direct</b><small>la soirée en cours</small></button>`
       : tonight && canSaisie ? `<button type="button" class="hm-tile on" data-sv="goSaisie"><span>›</span><b>Ce soir</b><small>Aller à la Saisie</small></button>` : null;
     return hmHead("Prochaine session", _svDate)
-      + (isSA() ? hmSA(`Sondage clos : <b>${nP} convoqué${nP > 1 ? "s" : ""}</b>. Tu peux encore corriger une présence.`, `${canSaisie && tonight ? `<button type="button" class="pri" data-sv="goSaisie">Aller à la Saisie</button>` : ""}<button type="button" data-sv="presOpen">Modifier les présences</button>`) : "")
+      + (isSA() ? hmSA(lockedEarly() ? `🔒 Sondage verrouillé : <b>${nP} présent${nP > 1 ? "s" : ""}</b>. Plus personne ne peut répondre ni changer sa réponse.` : `Sondage clos : <b>${nP} convoqué${nP > 1 ? "s" : ""}</b>. Tu peux encore corriger une présence.`, `${lockedEarly() ? `<button type="button" class="pri" data-sv="unlock">🔓 Déverrouiller</button>` : ""}${canSaisie && tonight ? `<button type="button" class="pri" data-sv="goSaisie">Aller à la Saisie</button>` : ""}<button type="button" data-sv="presOpen">Modifier les présences</button>`) : lockedEarly() ? `<p class="hm-lockmsg">🔒 Le sondage est verrouillé par les admins : les réponses sont figées.</p>` : "")
       + (tonight ? "" : `<div class="hm-jk${nP < 10 ? " low" : ""}">${nP < 10 ? `<p><b>${nP} présent${nP > 1 ? "s" : ""}</b> · il en manque ${10 - nP}. Les dépanneurs sont encore possibles.</p>` : ""}<button type="button" class="hm-deplink" data-sv="plusOpen" aria-expanded="${ui.plus}">＋ Ajouter un dépanneur</button>${hmDeps(true)}</div>`)
       + hmFeuille(false) + hmOthers(true) + hmEv() + (liveOn || tonight ? hmTiles(first) : hmSep + hmRest()); // avant la soirée : « Et aussi » (récap, Ballon d'Or, Vignettes)
   }
@@ -19952,8 +19954,9 @@ function _svApply() {
     else if (a === "publishOpen" && sa) return write(async () => { const r = await ref0().transaction(cur => cur ? undefined : { status: "open", by: who, at: Date.now(), closesAt: _svClosesAt(_svDate) }); if (r && r.committed) window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
     else if (a === "publishNone" && sa) { const reason = ui.reason === "Autre" ? (ui.other.trim() || "Autre") : ui.reason;
       return write(() => ref0().transaction(cur => cur ? undefined : { status: "none", by: who, at: Date.now(), reason, msg: ui.msg, backDate: ui.msg === "date" ? ui.back : null }), "Annonce publiée"); }
-    else if (a === "reannounce" && sa) return write(async () => { await ref0().update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), by: who }); window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
+    else if (a === "reannounce" && sa) return write(async () => { await ref0().update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), locked: null, by: who }); window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
     else if (a === "reopen" && sa) return write(() => ref0().update({ status: "open" }), "Session rétablie");
+    else if ((a === "lock" || a === "unlock") && sa) { if (a === "lock" && !confirm("Verrouiller le sondage ? Plus personne ne pourra répondre ni changer sa réponse, jusqu'à ce que tu le déverrouilles.")) return; return write(async () => { await ref0().update(a === "lock" ? { locked: true, lockedBy: who, lockedAt: Date.now() } : { locked: null, lockedBy: null, lockedAt: null }); }, a === "lock" ? "🔒 Sondage verrouillé" : "🔓 Sondage déverrouillé"); }
     else if (a === "cancel" && sa) { ui.mode = "none"; ui.pres = false; window.scrollTo(0, 0); }
     else if (a === "publishCancel" && sa) { const reason = ui.reason === "Autre" ? (ui.other.trim() || "Autre") : ui.reason; ui.mode = "open";
       return write(() => ref0().update({ status: "cancelled", cancelledBy: who, cancelledAt: Date.now(), reason, msg: ui.msg, backDate: ui.msg === "date" ? ui.back : null }), "Session annulée : tout le monde sera prévenu"); }
@@ -20127,7 +20130,7 @@ function _svApply() {
     };
     const vg = () => { try { return (typeof window._vgInfo === "function" && window._vgInfo()) || null; } catch (e) { return null; } };
     const vote = () => (typeof _svData !== "undefined" && _svData) || null;
-    const voteOpen = () => { const d = vote(); return !!(d && d.status === "open" && _liveNow() < (d.closesAt || 0)); };
+    const voteOpen = () => { const d = vote(); return !!(d && d.status === "open" && !d.locked && _liveNow() < (d.closesAt || 0)); };
     const myVote = () => { const d = vote(), p = me(); return d && p && d.votes ? d.votes[p] || null : null; };
     const dLabel = () => { try { const d = new Date(_svDate + "T12:00:00Z"); return `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; } catch (e) { return ""; } };
 
@@ -21240,7 +21243,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       if (d.status !== "open") return "";
       const n = Object.values(d.votes || {}).filter(x => x === "P").length + Object.keys(d.plus || {}).length;
       const g = `<span class="gauge"><i style="width:${Math.min(100, n / 18 * 100)}%"></i></span>`, mine = (d.votes || {})[me()];
-      if (now < (d.closesAt || 0)) {
+      if (now < (d.closesAt || 0) && !d.locked) {
         if (!mine) return `<div class="ch-pollb todo"><span class="ico">${PIC.cal}</span><span class="tx"><small>Sondage ouvert</small><b>${day}</b>${g}</span><button type="button" class="go" data-ch="vote">Voter</button></div>`;
         return `<div class="ch-pollb done v${mine}"><span class="ico">${PIC[mine] || PIC.P}</span><span class="tx"><small>${day}</small><b>${n} présent${n > 1 ? "s" : ""}</b>${g}</span><button type="button" class="go g" data-ch="vote">Modifier</button></div>`;
       }
@@ -22468,6 +22471,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment annuler une session ?", "Avant l'ouverture du sondage : Accueil › roue dentée ⚙️ de la case verte › Annuler la session. Sondage ouvert : case ★ › Annuler session. Après confirmation, choisis une raison (gymnase fermé, férié, vacances…) et la date de retour, puis Confirmer annulation. Tout le monde est prévenu.", "annuler session annulation gymnase ferie roue dentee reglages", ["help/s-home.jpg"]],
         ["J'ai annulé une session par erreur", "Touche « Annuler le signalement : ouvrir la session » pour tout remettre en place.", "erreur annulation retablir"],
         ["Comment corriger les présences ?", "Modifier les votes ouvre l'écran Présences. Touche le statut d'un joueur pour le faire tourner : ❓ › ✅ › ❌ › 🤕. Pratique pour ceux qui n'ont pas de compte.", "corriger presences modifier votes"],
+        ["Comment verrouiller le sondage avant la clôture ?", "Sur l'Accueil, pendant le sondage, encadré ★ Super admin › 🔒 Verrouiller. Plus personne ne peut répondre ni changer sa réponse (tu peux toujours corriger les présences), le rappel « Plus que 3 h » n'est pas envoyé et les dépanneurs restent possibles. 🔓 Déverrouiller rouvre le sondage jusqu'à l'heure de clôture habituelle.", "verrouiller deverrouiller bloquer figer fermer sondage avant cloture"],
         ["Faut-il annuler sous 10 présents ?", "Une session n'est jamais annulée automatiquement faute de joueurs. Sous 10 présents, c'est à toi de décider. Les jokers restent possibles pour tous jusqu'au lundi.", "moins de 10 presents annuler decider"]
       ]},
       { n: "04", ico: "⚽", t: "La saisie de la soirée", s: "Ce que les super admins font en plus", qa: [
