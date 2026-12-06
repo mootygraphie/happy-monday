@@ -5,6 +5,10 @@
      - chat/dm/{conv}/msgs/{id}    nouveau message privé         → le destinataire
      - pushQueue/{id}              message d'un super admin      → les joueurs choisis
      - pushTest/{joueur}           « Tester » dans Mon compte    → le joueur
+     - sessionVotes/{date}         sondage complet à 15 / place libérée → tous, ou super admins + non-répondants
+                                   (actif même sans config/pushFunctions ; coupé si config/pollAutoFull = false)
+   Fonctions appelables (onCall) « vg* » : vignettes côté serveur (boosters, Noël, bingo, chasse, cadeaux, échanges),
+   et wallet* : carte de membre Apple/Google Wallet (voir wallet.js).
    Mêmes règles que .github/scripts/send_push.py (salons coupés, préférences, mentions, regroupement par salon,
    abonnements expirés supprimés). Tant que config/pushFunctions n'est pas à true, ces fonctions ne font rien :
    la GitHub Action garde la main, il n'y a jamais de doublon.
@@ -140,6 +144,10 @@ const nPres = d => Object.values((d && d.votes) || {}).filter(x => x === "P").le
 const presSet = d => new Set([...Object.entries((d && d.votes) || {}).filter(([, v]) => v === "P").map(([k]) => k), ...Object.values((d && d.plus) || {}).map(x => x && x.n).filter(Boolean)]);
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const dayLbl = iso => { const [, m, d] = iso.split("-").map(Number); return `lundi ${d} ${MOIS[m - 1]}`; };
+/* ══════════ Sondage « Complet à 15 » ══════════
+   Passage à 15 présents (votes P + dépanneurs « plus ») : full = true, notif « Complet » à tous la 1re fois
+   (aux super admins ensuite). Retour sous 15 après une notif : freedAt, notif « place libérée » aux super admins
+   et à ceux qui n'ont pas répondu (hors dépanneurs, inactifs et celui qui s'est désisté). */
 exports.complet = onValueWritten(opts("sessionVotes/{date}"), async ev => {
   const b = ev.data.before.val(), a = ev.data.after.val(), date = ev.params.date, ref = ev.data.after.ref;
   if (!a || a.status !== "open" || Date.now() >= (a.closesAt || 0)) return;

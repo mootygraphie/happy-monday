@@ -2,6 +2,57 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<!--
+═══════════════════════════════════════════════════════════════════════════════════════════════════
+  HAPPY MONDAY FOOTBALL TEAM — l'appli du club (un seul fichier, publié sur GitHub Pages)
+═══════════════════════════════════════════════════════════════════════════════════════════════════
+  ORGANISATION DU FICHIER (chercher le titre pour s'y rendre ; chaque bloc commence par « ══════ TITRE »)
+    1. Style principal ............... thème sombre/clair, puis un bloc CSS par écran (préfixes : hm- accueil,
+                                       rw- récompenses, st2 stats, dbx- dashboard, vg- vignettes, ch- vestiaire…)
+    2. Script principal :
+       DATA ........................ joueurs (ALL_PLAYERS), statuts JOKERS / ABSENTS / INACTIFS, sessions
+       DASHBOARD / DASHBOARD v2 / XXL  accueil chiffré, graphiques SVG
+       SESSIONS V2 « Feuille de match », COMPTE-RENDU DE SOIRÉE, RÉSULTATS DE SESSION
+       HAUTS FAITS, RIVALITÉS, ONGLET RÉCOMPENSES, ONGLET STATISTIQUES
+       NAVIGATION, JOUEURS (effectif), FICHE JOUEUR
+       Saisie des matchs v2 (super admins : présents → équipes → direct → validation)
+       RÈGLEMENT, ANIMATIONS, SESSION EN COURS + PRONOS
+       COMPTES JOUEURS (Firebase Auth), VIGNETTES (booster, album, échanges, événements)
+       PROCHAINE SESSION : vote de présence (sondage, complet à 15, dépanneurs)
+       MENU DU BAS, WEBAPP (installation + push), LE VESTIAIRE (chat), ÉVÉNEMENTS DU CLUB,
+       PORTRAITS, AIDE (FAQ), MISE À JOUR (rechargement automatique sur la dernière version)
+    3. Modules saisonniers en fin de fichier : calendrier de Noël (_xmOpen, 25/12), écran « Bonne année »
+       (_nyShow, 1er janvier), puis le Bingo de Noël en direct (_bgo, activé dans Options).
+
+  STATUTS DES JOUEURS (un seul statut par joueur, l'effectif fait foi — voir _statutsUniques)
+    réguliers = ALL_PLAYERS hors statuts ; JOKERS = occasionnels (config/jokers + config/extraPlayers) ;
+    ABSENTS = dépanneurs, sur invitation, sans taux de présence (config/absents) ;
+    INACTIFS = absents pour la saison (config/inactifs).
+
+  DONNÉES FIREBASE (Realtime Database) — chemins principaux
+    sessions/{date}              feuille de match validée (équipes, buts, faits)
+    sessionVotes/{date}          sondage du lundi : {status, closesAt, votes{joueur: P|A|B}, plus{id:{n,by}},
+                                 full, fullAt, fullNotified, freedAt}  (P = présent, A = absent, B = blessé)
+    liveMatchs, config/draft     direct et brouillon de la Saisie
+    pronos, config/pronosEnabled pronostics
+    config/*                     réglages super admin : superAdmins, jokers, absents, inactifs, extraPlayers,
+                                 seasons, customAch, pollAutoFull (complet à 15), chatOpen, bingo…
+    profiles, playerAccounts, users   fiches joueurs et comptes
+    vignettes, vgPool, vgMyth, vgGifts, eggs, hunt, vignettesLog   cartes à collectionner
+    chat/{msgs,dm,rooms,read,online,mute,prefs}   Le Vestiaire
+    events, eventRsvp, eventPaid, cotisations     événements du club
+    pushSubs, pushPrefs, pushQueue, pushTest, notifRead   notifications push
+    Les règles d'accès sont dans database.rules.json.
+
+  À CÔTÉ DE CE FICHIER
+    functions/index.js          Cloud Functions : notifications instantanées, complet à 15, vignettes anti-triche
+    .github/scripts/send_push.py notifications planifiées (sondage, rappel 3 h, boosters, récap)
+    sw.js                        service worker (push + cache) ; wallet.js carte de membre
+
+  VERSION : à chaque mise en ligne, changer la balise meta « hm-ver » ET le pied de page (#hm-ver-lbl + date).
+  La date du pied de page sert de repère à la MISE À JOUR automatique des téléphones.
+═══════════════════════════════════════════════════════════════════════════════════════════════════
+-->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="hm-ver" content="2.34">
 <title>Happy Monday Football Team</title>
@@ -1321,7 +1372,6 @@
   .saisie-notable-back-row { text-align: center; margin-top: 8px; }
   .saisie-notable-back-row button { font-size: 11.5px; font-weight: 700; color: var(--gold); background: none; border: none; cursor: pointer; font-family: inherit; }
 
-
   .saisie-me-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
   .saisie-add-match { width: 100%; padding: 10px; background: transparent; border: 2px dashed var(--border2); border-radius: 10px; color: var(--text2); font-size: 14px; cursor: pointer; transition: all .15s; margin-top: 14px; }
   .saisie-add-match:hover { border-color: var(--text); color: var(--text); background: var(--bg3); }
@@ -1406,7 +1456,6 @@
     text-align: right; font-variant-numeric: tabular-nums;
   }
   .award-first .award-detail { font-size: 11.5px; color: var(--text2); }
-
 
   /* ── Rivalités ── */
   .riv-selects { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
@@ -5895,7 +5944,6 @@ window._EMO_RE = /\p{RI}\p{RI}|[#*0-9]️⃣|(?:\p{Emoji_Presentation}|\p{Extend
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 
-
 /* ── Authentification ── */
 function applyRole(role) {
   const isAdmin  = role === "admin";
@@ -5967,11 +6015,6 @@ const HASH_ADMIN  = null; // anciens mots de passe supprimés le 21/11/2026 : co
 /* Compte "saisie" : accede uniquement a l ecran de saisie (creation d une
    nouvelle session), pour une utilisation sans risque le lundi soir. */
 const HASH_SAISIE = null;
-
-async function _sha256(str) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
-}
 
 function updateAdminBtn() {
   const btn = document.getElementById("admin-btn");
@@ -6412,10 +6455,6 @@ async function _fbRemoveValidatedMatch(matchId) {
   await _db.ref('config/draft/matchsMap/' + matchId).remove();
 }
 
-async function _fbClearValidatedMatchs() {
-  if (!_db) return;
-  await _db.ref('config/draft/matchsMap').remove();
-}
 /* ═══════════════════════════════════════════════════════ */
 
 const ALL_PLAYERS = [
@@ -7195,102 +7234,6 @@ function computeTopDefendersStats(sessions, minMatches) {
     .sort((a,b) => a.avg - b.avg || b.matchCount - a.matchCount);
 }
 
-// Podium gradient des Récompenses (buteurs / passeurs / défenseurs / gardien).
-function buildPodiumVizSlotsV2(slots, valueFn, nameFn, pctClass) {
-  const order = [1, 0, 2];
-  const cfgs  = [
-    { cls: 'silver', emoji: '🥈' },
-    { cls: 'gold',   emoji: '🥇' },
-    { cls: 'bronze', emoji: '🥉' },
-  ];
-  return `<div class="rp-podium">` + order.map((si, pos) => {
-    const cfg  = cfgs[pos];
-    const slot = slots[si];
-    if (!slot) return `<div class="rp-pod-slot ${cfg.cls} rp-pod-empty"><span class="rp-pod-name"></span><span class="rp-pod-val"></span><div class="rp-pod-plat"><span class="rp-pod-medal">${cfg.emoji}</span></div></div>`;
-    return `<div class="rp-pod-slot ${cfg.cls}">
-      <span class="rp-pod-name">${nameFn(slot)}</span>
-      <span class="rp-pod-val${pctClass?' pct':''}">${valueFn(slot)}</span>
-      <div class="rp-pod-plat"><span class="rp-pod-medal">${cfg.emoji}</span></div>
-    </div>`;
-  }).join('') + `</div>`;
-}
-
-function buildLinkUpCardHTMLv2(sessions) {
-  const duos = computeLinkUpStats(sessions);
-  if (!duos.length) return `<div class="kpi-card" data-card="meilleur-link-up">
-    <div class="kpi-lbl" style="margin-top:0;margin-bottom:10px">Meilleur Link-Up ⚡</div>
-    <span style="color:var(--text3)">—</span>
-  </div>`;
-  const best = duos[0];
-  const p1 = `<button class="player-link" data-player="${best.p1}" style="font-size:inherit;font-weight:700">${best.p1}</button>`;
-  const p2 = `<button class="player-link" data-player="${best.p2}" style="font-size:inherit;font-weight:700">${best.p2}</button>`;
-  return `<div class="kpi-card" data-card="meilleur-link-up">
-    <div class="kpi-lbl" style="margin-top:0;margin-bottom:10px">Meilleur Link-Up ⚡ (all-time)</div>
-    <div style="display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800;flex-wrap:wrap">${p1}<span style="color:var(--text3);font-weight:300">–</span>${p2}</div>
-    <div class="moment-big">${best.connexions} <span style="font-size:13px;color:var(--text2);font-weight:600">but${best.connexions>1?"s":""}</span></div>
-    <div class="moment-sub">${best.p1} ${best.p1Goals}G · ${best.p2Goals}A — ${best.p2} ${best.p2Goals}G · ${best.p1Goals}A</div>
-  </div>`;
-}
-
-// Regroupe les entrées ex-æquo dans les 3 premiers slots (podium), reste = liste ordonnée
-function buildTop10Slots(items, sameValue) {
-  const slots = []; let rem = [...items];
-  while (rem.length && slots.length < 3) {
-    const top = rem[0].value;
-    const tied = rem.filter(it => sameValue(it.value, top));
-    slots.push({ rank: slots.length, players: tied.map(it => it.name), value: top });
-    rem = rem.filter(it => !sameValue(it.value, top));
-  }
-  return { slots, rest: rem };
-}
-
-// items : [{name, value}], déjà triés du meilleur au moins bon
-function buildTop10HTMLv2(items, valueFmt, sameValue) {
-  if (!items.length) return `<span class="no-data">—</span>`;
-  const cmp = sameValue || ((a,b) => a === b);
-  const { slots, rest } = buildTop10Slots(items, cmp);
-  const podiumHtml = buildPodiumVizSlotsV2(slots, s => valueFmt(s.value), s => s.players.map(n => pLink(n)).join(", "));
-  const shownCount = slots.reduce((sum,s) => sum + s.players.length, 0);
-  const restRows = rest.slice(0, Math.max(0, 10 - shownCount));
-  const listHtml = restRows.length ? `<div class="top10-list">${restRows.map((it, i) => `
-    <div class="top10-row"><span class="top10-rank">${shownCount + i + 1}</span><span class="top10-name">${pLink(it.name)}</span><span class="top10-val">${valueFmt(it.value)}</span></div>
-  `).join('')}</div>` : '';
-  return podiumHtml + listHtml;
-}
-
-function buildTopDefCardHTMLv2(sessions, minMatches) {
-  const defs = computeTopDefendersStats(sessions, minMatches);
-  if (!defs.length) return `<div class="kpi-card" data-card="top-defenseurs">
-    <div class="kpi-lbl" style="margin-top:0;margin-bottom:10px">Top 10 Défenseurs 🔒</div>
-    <span style="color:var(--text3)">—</span>
-  </div>`;
-  const items = defs.map(d => ({ name: d.name, value: d.avg }));
-  const body = buildTop10HTMLv2(items, v => `${v.toFixed(1).replace(".",",")} b.c./m`, (a,b) => Math.abs(a-b) < 1e-9);
-  return `<div class="kpi-card" data-card="top-defenseurs">
-    <div class="kpi-lbl" style="margin-top:0;margin-bottom:10px">Top 10 Défenseurs 🔒</div>
-    ${body}
-  </div>`;
-}
-
-// Top 10 gardien : taux de clean sheets (%), minimum 3 matchs gardés
-function buildGardienTop10HTML() {
-  const ranked = ALL_PLAYERS.map(p => {
-    const s = computeAchievementStats(p);
-    return { name: p, matchs: s.gardiensMatchs, rate: s.gardienRate };
-  }).filter(r => r.matchs >= 3).sort((a,b) => b.rate - a.rate || b.matchs - a.matchs || a.name.localeCompare(b.name,'fr'));
-  if (!ranked.length) return `<div class="kpi-card" data-card="top-gardien">
-    <div class="kpi-lbl" style="margin-top:0;margin-bottom:10px">Top 10 Gardien 🧤 (% clean sheets)</div>
-    <span style="color:var(--text3)">—</span>
-  </div>`;
-  const items = ranked.map(r => ({ name: r.name, value: r.rate }));
-  const body = buildTop10HTMLv2(items, v => `${v}%`);
-  return `<div class="kpi-card" data-card="top-gardien">
-    <div class="kpi-lbl" style="margin-top:0;margin-bottom:10px">Top 10 Gardien 🧤 (% clean sheets)</div>
-    ${body}
-    <div style="font-size:11px;color:var(--text3);margin-top:10px;text-align:center">Minimum 3 matchs gardés</div>
-  </div>`;
-}
-
 /* ── Classement des gardiens (refonte 24/11/2026) ──
    Indicateur unique : ratio = buts encaissés en tant que gardien / mi-temps jouées au but
    (données brutes agrégées sur la période, jamais une moyenne de ratios).
@@ -7604,90 +7547,12 @@ function _gkAwardRanking(sessions) {
   const r = _gkSplit(computeGardiensRanking(season), thr.halves);
   return { year, nS, eq: thr.eq, min: thr.halves, ranked: r.ranked, waiting: r.waiting };
 }
-function _gkAwardListHtml(id, r, medals) {
-  const { ranked, waiting, min } = r;
-  if (!ranked.length && !waiting.length) {
-    return `<div style="padding:20px 22px;color:var(--text3);font-size:13px;font-style:italic">Aucun gardien enregistré en ${r.year}.</div>`;
-  }
-  const maxRate = Math.max(...[...ranked, ...waiting].map(p => p.rate), 1);
-  const row = (p, i, more, dim) => {
-    const rank = dim ? `<span class="award-rank num">–</span>`
-      : medals && i < 3 ? `<span class="award-rank">${medals[i]}</span>` : `<span class="award-rank num">${i+1}</span>`;
-    const bar = Math.round((p.rate / maxRate) * 100);
-    const detail = `${p.buts} but${p.buts!==1?'s':''} / ${p.matchs} mi-temps · ${p.cleanSheets} CS`;
-    const attr = more ? ` data-award-id="${id}"` : '';
-    return `<div class="award-row${i===0 && !dim?' award-first':''}${more?' award-more-row':''}"${attr}${dim?' style="opacity:.55"':''}>
-        ${rank}
-        <span class="award-name">${pLink(p.name)}</span>
-        <span class="award-pts">${p.rate.toFixed(2).replace('.',',')}</span>
-        <span class="award-detail">${detail}</span>
-      </div>
-      <div class="award-bar-wrap${more?' award-more-row':''}"${attr}${dim?' style="opacity:.55"':''}><div class="award-bar" style="width:${bar}%"></div></div>`;
-  };
-  let html = ranked.length ? ranked.map((p, i) => row(p, i, i >= 5, false)).join("")
-    : `<div style="padding:14px 22px 6px;color:var(--text3);font-size:13px;font-style:italic">Personne n'a encore gardé ${min} mi-temps cette saison.</div>`;
-  if (waiting.length) {
-    html += `<div class="award-sep award-more-row" data-award-id="${id}">Sous le seuil minimum d'éligibilité (moins de ${min} mi-temps au but)</div>`;
-    html += waiting.map((p, i) => row(p, i, true, true)).join("");
-  }
-  const hidden = Math.max(0, ranked.length - 5) + waiting.length;
-  if (hidden) html += `<button class="award-toggle" data-award-toggle="${id}" data-total="${ranked.length + waiting.length}">Voir le classement complet (${ranked.length + waiting.length}) ›</button>`;
-  return html;
-}
-
-function buildYachineHtml(sessions) {
-  const r = _gkAwardRanking(sessions);
-  return `<div class="award-card" style="--award-color:var(--bleu);--award-bg:var(--bleu-bg);--award-border:var(--bleu-border)">
-    <div class="award-head">
-      <span class="award-ico">🧤</span>
-      <div>
-        <div class="award-title">Prix Yachine ${_seasonLabel(r.year)}</div>
-        <div class="award-meta">Buts encaissés par mi-temps au but · seuil : ${String(Math.round(r.eq * 10) / 10).replace(".", ",")} matchs (${r.min} mi-t.) après ${r.nS} soirée${r.nS > 1 ? "s" : ""}</div>
-      </div>
-    </div>
-    <div class="award-list">${_gkAwardListHtml("yachine", r, ['🥇','🥈','🥉'])}</div></div>`;
-}
 
 /* Liste d un prix « negatif » (Calamity James, Ballon de Plomb) : 5 lignes visibles, le reste
    derriere « Voir le classement complet ». `rows` : { name, value (affichee), bar (0-1), detail }. */
-function _awardSimpleListHtml(id, rows, emptyMsg) {
-  if (!rows.length) return `<div style="padding:20px 22px;color:var(--text3);font-size:13px;font-style:italic">${emptyMsg}</div>`;
-  let html = rows.map((p, i) => {
-    const more = i >= 5, attr = more ? ` data-award-id="${id}"` : '';
-    return `<div class="award-row${i===0 && !p.dim?' award-first':''}${more?' award-more-row':''}"${attr}${p.dim?' style="opacity:.55"':''}>
-        <span class="award-rank num">${p.dim ? "–" : i+1}</span>
-        <span class="award-name">${pLink(p.name)}</span>
-        <span class="award-pts">${p.value}</span>
-        <span class="award-detail">${p.detail}</span>
-      </div>
-      <div class="award-bar-wrap${more?' award-more-row':''}"${attr}><div class="award-bar" style="width:${Math.round(p.bar*100)}%"></div></div>`;
-  }).join("");
-  if (rows.length > 5) html += `<button class="award-toggle" data-award-toggle="${id}" data-total="${rows.length}">Voir le classement complet (${rows.length}) ›</button>`;
-  return html;
-}
 
 /* Calamity James : logique inverse du Prix Yachine — le plus de buts encaisses par mi-temps
    au but, avec le meme seuil d eligibilite dynamique que le Prix Yachine (_gkCalamCmp). */
-function buildCalamityJamesHtml(sessions) {
-  const year = _currentSeason();
-  const season = sessions.filter(s => _seasonStart(s.date) === year);
-  const min = _gkSeasonThreshold(season.filter(s => (s.matchs || []).length).length).halves;
-  const G = computeGardiensRanking(season), all = G.filter(p => p.matchs >= min).sort(_gkCalamCmp), low = G.filter(p => p.matchs > 0 && p.matchs < min).sort(_gkCalamCmp);
-  const max = Math.max(...all.map(p => p.rate), 0.01);
-  const rows = all.map(p => ({ name: p.name, value: p.rate.toFixed(2).replace('.', ','), bar: p.rate / max,
-    detail: `${p.buts} but${p.buts !== 1 ? "s" : ""} / ${p.matchs} mi-t. · ${p.cleanSheets} CS` }))
-    .concat(low.map(p => ({ dim: true, name: p.name, value: p.rate.toFixed(2).replace('.', ','), bar: 0,
-    detail: `sous le seuil (${p.matchs}/${min} mi-t.) · ${p.buts} but${p.buts !== 1 ? "s" : ""} · ${p.cleanSheets} CS` })));
-  return `<div class="award-card" style="--award-color:var(--neutral);--award-bg:var(--neutral-bg);--award-border:var(--neutral-border)">
-    <div class="award-head">
-      <span class="award-ico">🌪️</span>
-      <div>
-        <div class="award-title">Calamity James ${_seasonLabel(year)}</div>
-        <div class="award-meta">Le plus de buts encaissés par mi-temps au but · min. ${min} mi-t.</div>
-      </div>
-    </div>
-    <div class="award-list">${_awardSimpleListHtml("calamity", rows, `Aucun but encaissé en ${year}.`)}</div></div>`;
-}
 
 // Regroupe les buts (et passes décisives) d'un même joueur au sein d'un match,
 // même si un but d'un autre joueur s'intercale entre deux de ses buts.
@@ -8267,80 +8132,6 @@ function _sfmBuildBestOfNightCard(session, buteursCount, passeursCount, gkRankin
     ${dots}
   </div>`;
 }
-// Fleches + dots de la carte "Meilleurs de la soiree" : glisser (tactile/molette) marche
-// nativement grace au scroll-snap, ceci ne fait qu ajouter la navigation au clic et tenir
-// dots/fleches synchronises avec la position reelle du scroll. Le degrade de fond suit la
-// position de scroll EN DIRECT (melange progressif entre la couleur de la categorie qui
-// part et celle qui arrive), pas seulement une fois la categorie arrivee — pour que la
-// couleur change PENDANT le glissement, pas apres coup.
-function _sfmWireBestSlider(container) {
-  const slider = container.querySelector('#sfmBestSlider');
-  if (!slider) return;
-  const card = slider.closest('.sfm-best-card');
-  const wrap = slider.closest('.sfm-best-slider-wrap');
-  const prevBtn = wrap.querySelector('.sfm-best-arrow.prev');
-  const nextBtn = wrap.querySelector('.sfm-best-arrow.next');
-  const dots = container.querySelectorAll('.sfm-best-dot');
-  const slideCount = slider.children.length;
-
-  // Couleur RGB (r,g,b) de chaque slide, resolue une seule fois — evite de re-parser une
-  // variable CSS a chaque evenement de scroll (potentiellement tres frequents pendant un
-  // glisser tactile). Les couleurs d equipe sont declarees en #RRGGBB, pas en rgb(...),
-  // d ou un parseur hexa dedie plutot qu une simple extraction de nombres.
-  function _cssColorToRgb(str) {
-    str = str.trim();
-    const hex = str.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-    if (hex) {
-      let h = hex[1];
-      if (h.length === 3) h = h.split('').map(c => c + c).join('');
-      const num = parseInt(h, 16);
-      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-    }
-    const rgb = str.match(/\d+(\.\d+)?/g);
-    return rgb ? rgb.slice(0,3).map(Number) : null;
-  }
-  const slideColors = Array.from(slider.children).map(s => {
-    const cls = s.dataset.teamCls;
-    if (!cls) return null;
-    const resolved = getComputedStyle(document.documentElement).getPropertyValue(`--${cls}`);
-    return _cssColorToRgb(resolved);
-  });
-  function mixedColor(rawIdx) {
-    const i = Math.max(0, Math.min(slideCount - 1, Math.floor(rawIdx)));
-    const t = Math.max(0, Math.min(1, rawIdx - i));
-    const c1 = slideColors[i], c2 = slideColors[Math.min(slideCount - 1, i + 1)];
-    if (!c1 && !c2) return "transparent";
-    if (!c1) return `rgb(${c2.join(",")})`;
-    if (!c2) return `rgb(${c1.join(",")})`;
-    const mix = c1.map((v, k) => Math.round(v + (c2[k] - v) * t));
-    return `rgb(${mix.join(",")})`;
-  }
-  function updateGradientLive() {
-    if (!card) return;
-    card.style.setProperty('--card-team-c', mixedColor(slider.scrollLeft / slider.clientWidth));
-  }
-  function syncDotsAndArrows() {
-    const idx = Math.round(slider.scrollLeft / slider.clientWidth);
-    dots.forEach((d,i) => d.classList.toggle('active', i === idx));
-    if (prevBtn) prevBtn.disabled = idx <= 0;
-    if (nextBtn) nextBtn.disabled = idx >= slideCount - 1;
-  }
-  function goTo(idx) {
-    slider.scrollTo({ left: idx * slider.clientWidth, behavior: 'smooth' });
-  }
-  prevBtn?.addEventListener('click', () => goTo(Math.max(0, Math.round(slider.scrollLeft / slider.clientWidth) - 1)));
-  nextBtn?.addEventListener('click', () => goTo(Math.min(slideCount - 1, Math.round(slider.scrollLeft / slider.clientWidth) + 1)));
-  let ticking = false;
-  slider.addEventListener('scroll', () => {
-    updateGradientLive();
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(() => { ticking = false; syncDotsAndArrows(); });
-    }
-  }, { passive: true });
-  updateGradientLive();
-  syncDotsAndArrows();
-}
 
 // Faits notables (hauts faits attaches aux matchs + sorties abandon/blessure) : une simple
 // liste texte, volontairement sans le style "carte doree" des hauts faits classiques —
@@ -8443,7 +8234,6 @@ function _sfmLineupCardHTML(color, players, delay) {
     <div class="sfm-lu-players">${pills}</div>
   </div>`;
 }
-
 
 function renderSessionDetailV2(session) {
   _sfmRng = _sfmSeedRng(session.date || "");
@@ -8565,255 +8355,9 @@ function renderSessionDetailV2(session) {
   return h;
 }
 
-function _sfmBindTicker(container) {
-  container.querySelectorAll('[data-sfm-goto]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const wrap = container.querySelector(`#${btn.dataset.sfmGoto}`);
-      if (!wrap) return;
-      const row = wrap.querySelector('.match-recap-row') || wrap;
-      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      row.classList.add('sfm-flash');
-      setTimeout(() => row.classList.remove('sfm-flash'), 1200);
-    });
-  });
-}
-
-function computeBestAllTimeStreak() {
-  let best = null;
-  ALL_PLAYERS.filter(p => !_isOccOrDep(p)).forEach(player => {
-    const st = computePlayerDetailStats(player);
-    const cs = st.currentStreak;
-    const hs = st.bestHistoricalStreak;
-    let candidate = null;
-    if (cs && hs) {
-      if (cs.count > hs.count || (cs.count === hs.count && (cs.g + cs.a) >= (hs.g + hs.a))) {
-        candidate = { player, ...cs, isActive: true };
-      } else {
-        candidate = { player, ...hs, isActive: false };
-      }
-    } else if (cs) {
-      candidate = { player, ...cs, isActive: true };
-    } else if (hs) {
-      candidate = { player, ...hs, isActive: false };
-    }
-    if (!candidate) return;
-    if (!best || candidate.count > best.count ||
-        (candidate.count === best.count && (candidate.g + candidate.a) > (best.g + best.a))) {
-      best = candidate;
-    }
-  });
-  return best;
-}
-
-function buildBallonDorHtml() {
-  const _bdYear = _currentSeason(); const _bdLbl = _seasonLabel(_bdYear);
-  const _bdPs = {};
-  SESSIONS.filter(s => _seasonStart(s.date) === _bdYear).forEach(s => {
-    (s.matchs || []).forEach(m => {
-      const scoredInMatch = new Set();
-      ["A","B"].forEach(side => {
-        const buts = m[`buteurs${side}`]||[], passes = m[`passeurs${side}`]||[];
-        buts.forEach((b,i) => {
-          if (!b || b==="CSC") return;
-          if (!_bdPs[b]) _bdPs[b]={buts:0,passes:0,matchsScored:0}; _bdPs[b].buts++;
-          scoredInMatch.add(b);
-          const p = passes[i]; if (p && p!=="CSC") { if (!_bdPs[p]) _bdPs[p]={buts:0,passes:0,matchsScored:0}; _bdPs[p].passes++; }
-        });
-      });
-      scoredInMatch.forEach(name => { _bdPs[name].matchsScored++; });
-    });
-  });
-  // Egalite aux points : d abord le plus de passes decisives, puis le plus de matchs ou
-  // il a marque au moins 1 but (regularite), puis alphabetique.
-  const _bdFull = Object.entries(_bdPs)
-    .map(([name, p]) => ({ name, buts: p.buts, passes: p.passes, matchsScored: p.matchsScored, pts: p.buts + p.passes * 2 }))
-    .filter(p => p.pts > 0)
-    .sort((a, b) => b.pts - a.pts || b.passes - a.passes || b.matchsScored - a.matchsScored || a.name.localeCompare(b.name, "fr"));
-  const _bdMedals = ["🥇","🥈","🥉"];
-  let html = `<div class="award-card" style="--award-color:var(--gold);--award-bg:var(--gold-bg);--award-border:var(--gold-border)">
-    <div class="award-head">
-      <span class="award-ico">🏆</span>
-      <div>
-        <div class="award-title">Ballon d'Or ${_bdLbl}</div>
-        <div class="award-meta">1 pt / but &middot; 2 pts / assist</div>
-      </div>
-    </div>
-    <div class="award-list">`;
-  if (_bdFull.length) {
-    const _bdMax = _bdFull[0].pts;
-    _bdFull.forEach((p, i) => {
-      const _bdRank = i < 3 ? `<span class="award-rank">${_bdMedals[i]}</span>` : `<span class="award-rank num">${i+1}</span>`;
-      const _bdGa = [p.buts > 0 ? `${p.buts}G` : null, p.passes > 0 ? `${p.passes}A` : null].filter(Boolean).join(" · ");
-      const _bdBar = Math.round((p.pts / _bdMax) * 100);
-      html += `<div class="award-row${i===0?" award-first":""}${i>=5?" award-more-row":""}" ${i>=5?'data-award-id="ballondor"':''}>
-        ${_bdRank}
-        <span class="award-name">${pLink(p.name)}</span>
-        <span class="award-pts">${p.pts}</span>
-        <span class="award-detail">${_bdGa}</span>
-      </div>
-      <div class="award-bar-wrap${i>=5?" award-more-row":""}" ${i>=5?'data-award-id="ballondor"':''}><div class="award-bar" style="width:${_bdBar}%"></div></div>`;
-    });
-    if (_bdFull.length > 5) html += `<button class="award-toggle" data-award-toggle="ballondor">Voir le classement complet (${_bdFull.length}) ›</button>`;
-  } else {
-    html += `<div style="padding:20px 22px;color:var(--text3);font-size:13px;font-style:italic">Aucun but ou passe enregistré en saison ${_bdLbl} pour le moment.</div>`;
-  }
-  html += `</div></div>`;
-  return html;
-}
-
 /* Ballon de Plomb : le moins decisif, en G/A par match reellement joue (au moins 10 matchs
    dans la saison, sinon quelques matchs sans marquer suffisaient a « gagner »). Jokers exclus. */
 const BALLON_PLOMB_MIN_MATCHS = 10;
-function buildBallonDePlombHtml() {
-  const year = _currentSeason();
-  const st = {};
-  SESSIONS.filter(s => _seasonStart(s.date) === year).forEach(s => {
-    const pres = s.presences || {};
-    Object.entries(pres).forEach(([p, info]) => {
-      if (info.statut !== "Présent" || !info.equipe || _isOccOrDep(p)) return;
-      (s.matchs || []).forEach((m, mIdx) => {
-        if (m.eqA !== info.equipe && m.eqB !== info.equipe) return;
-        if (_isPlayerOutForSessionMatch(s, p, mIdx)) return;
-        if (!st[p]) st[p] = { matchs: 0, buts: 0, passes: 0 };
-        st[p].matchs++;
-      });
-    });
-    (s.matchs || []).forEach(m => {
-      ["A","B"].forEach(side => {
-        const buts = m[`buteurs${side}`]||[], passes = m[`passeurs${side}`]||[];
-        buts.forEach((b,i) => {
-          if (!b || b==="CSC") return;
-          if (st[b]) st[b].buts++;
-          const p = passes[i]; if (p && p!=="CSC" && st[p]) st[p].passes++;
-        });
-      });
-    });
-  });
-  const all = Object.entries(st)
-    .filter(([, x]) => x.matchs >= BALLON_PLOMB_MIN_MATCHS)
-    .map(([name, x]) => ({ name, ...x, rate: (x.buts + x.passes) / x.matchs }))
-    .sort((a, b) => a.rate - b.rate || b.matchs - a.matchs || a.name.localeCompare(b.name, 'fr'));
-  const max = Math.max(...all.map(p => p.rate), 0.01);
-  const rows = all.map(p => ({ name: p.name, value: p.rate.toFixed(2).replace('.', ','), bar: p.rate / max,
-    detail: `${[p.buts?`${p.buts}G`:null, p.passes?`${p.passes}A`:null].filter(Boolean).join(" · ") || "0 G/A"} en ${p.matchs} m.` }));
-  return `<div class="award-card" style="--award-color:var(--neutral);--award-bg:var(--neutral-bg);--award-border:var(--neutral-border)">
-    <div class="award-head">
-      <span class="award-ico">🪨</span>
-      <div>
-        <div class="award-title">Ballon de Plomb ${_seasonLabel(year)}</div>
-        <div class="award-meta">Le moins de G/A par match joué · min. ${BALLON_PLOMB_MIN_MATCHS} matchs</div>
-      </div>
-    </div>
-    <div class="award-list">${_awardSimpleListHtml("ballondeplomb", rows, `Personne n'a encore joué ${BALLON_PLOMB_MIN_MATCHS} matchs cette saison.`)}</div></div>`;
-}
-
-function _buildAbsenceRankHtml({ id, icon, title, subtitle, accentColor, borderColor, bgColor, players, emptyMsg }) {
-  const bg = bgColor || borderColor;
-  let html = `<div class="award-card" style="--award-color:${accentColor};--award-bg:${bg};--award-border:${borderColor}">
-    <div class="award-head">
-      <span class="award-ico">${icon}</span>
-      <div>
-        <div class="award-title">${title}</div>
-        <div class="award-meta">${subtitle}</div>
-      </div>
-    </div>
-    <div class="award-list">`;
-  if (players.length) {
-    const maxVal = Math.max(...players.map(p => p.val), 1);
-    players.forEach((p, i) => {
-      const isFirst = i === 0;
-      const bar = Math.round((p.val / maxVal) * 100);
-      html += `<div class="award-row${isFirst?' award-first':''}${i>=5?' award-more-row':''}" ${i>=5?`data-award-id="${id}"`:''}>
-        <span class="award-rank num">${i+1}</span>
-        <span class="award-name">${pLink(p.name)}</span>
-        <span class="award-pts">${p.val}</span>
-        <span class="award-detail">${p.extra !== undefined ? p.extra : '×'}</span>
-      </div>
-      <div class="award-bar-wrap${i>=5?' award-more-row':''}" ${i>=5?`data-award-id="${id}"`:''}><div class="award-bar" style="width:${bar}%"></div></div>`;
-    });
-    if (players.length > 5) html += `<button class="award-toggle" data-award-toggle="${id}">Voir le classement complet (${players.length}) ›</button>`;
-  } else {
-    html += `<div style="padding:20px 22px;color:var(--text3);font-size:13px;font-style:italic">${emptyMsg}</div>`;
-  }
-  html += `</div></div>`;
-  return html;
-}
-
-function buildBonnetDAneHtml() {
-  const yr = _currentSeason(); const lbl = _seasonLabel(yr);
-  const absMap = {};
-  SESSIONS.filter(s => _seasonStart(s.date) === yr).forEach(s => {
-    Object.entries(s.presences).forEach(([p, info]) => {
-      if (info.statut === "Absent") absMap[p] = (absMap[p]||0)+1;
-    });
-  });
-  const ranked = Object.entries(absMap).sort((a,b)=>b[1]-a[1]).map(([name,val])=>({name,val}));
-  return _buildAbsenceRankHtml({
-    id:'bonnet', icon:'🫏', title:`Bonnet d'Âne ${lbl}`, subtitle:`Classement absences — Saison ${lbl}`,
-    accentColor:'var(--bad)', borderColor:'var(--bad-border)', bgColor:'var(--bad-bg)',
-    players: ranked, emptyMsg:`Aucune absence enregistrée en saison ${lbl}.`
-  });
-}
-
-function buildInfirmeHtml() {
-  const yr = _currentSeason(); const lbl = _seasonLabel(yr);
-  const injEpMap = {}; const injMatchMap = {}; const injEp = {};
-  const _ss = [...SESSIONS].filter(s=>_seasonStart(s.date)===yr).sort((a,b)=>new Date(a.date)-new Date(b.date));
-  _ss.forEach(s => {
-    Object.entries(s.presences).forEach(([p, info]) => {
-      if (!injEp[p]) injEp[p] = false;
-      if (info.statut === "Blessé") {
-        if (!injEp[p]) { injEpMap[p] = (injEpMap[p]||0)+1; injEp[p]=true; }
-        injMatchMap[p] = (injMatchMap[p]||0)+1;
-      } else { injEp[p] = false; }
-    });
-  });
-  const ranked = Object.entries(injMatchMap)
-    .sort((a,b)=>b[1]-a[1]||((injEpMap[b[0]]||0)-(injEpMap[a[0]]||0)))
-    .map(([name,val])=>{
-      const ep = injEpMap[name]||0;
-      return { name, val, extra: `${ep} blessure${ep>1?'s':''}` };
-    });
-  return _buildAbsenceRankHtml({
-    id:'infirm', icon:'🩼', title:`Infirmerie ${lbl}`, subtitle:`Classement sessions manquées — Saison ${lbl}`,
-    accentColor:'#ffa726', borderColor:'rgba(245,158,11,.28)', bgColor:'rgba(245,158,11,.1)',
-    players: ranked, emptyMsg:`Aucune blessure enregistrée en saison ${lbl}.`
-  });
-}
-
-function computeBestTeamAllTime() {
-  let best = null;
-  SESSIONS.forEach(session => {
-    const matchs = session.matchs || [];
-    if (!matchs.length) return;
-    ["Rouge", "Vert", "Bleue"].forEach(team => {
-      const tmMatchs = matchs.filter(m => m.eqA === team || m.eqB === team);
-      if (!tmMatchs.length) return;
-      let wins = 0, goalsFor = 0, goalsAgainst = 0;
-      const scorers = {}, assisters = {};
-      tmMatchs.forEach(m => {
-        const isA = m.eqA === team;
-        const gf = isA ? m.scoreA : m.scoreB;
-        const ga = isA ? m.scoreB : m.scoreA;
-        goalsFor += gf; goalsAgainst += ga;
-        if (gf > ga) wins++;
-        (isA ? (m.buteursA||[])  : (m.buteursB||[])).forEach(p  => { if (p && p !== "CSC") scorers[p]   = (scorers[p]   || 0) + 1; });
-        (isA ? (m.passeursA||[]) : (m.passeursB||[])).forEach(p => { if (p)                assisters[p] = (assisters[p] || 0) + 1; });
-      });
-      const goalDiff = goalsFor - goalsAgainst;
-      const players = Object.entries(session.presences)
-        .filter(([, info]) => info.statut === "Présent" && info.equipe === team)
-        .map(([name]) => name).sort((a, b) => a.localeCompare(b, "fr"));
-      const topSc = Object.entries(scorers).sort((a,b)=>b[1]-a[1])[0];
-      const topAs = Object.entries(assisters).sort((a,b)=>b[1]-a[1])[0];
-      const c = { session, team, wins, goalsFor, goalsAgainst, goalDiff, players,
-        topScorer:   topSc ? { name: topSc[0], count: topSc[1] } : null,
-        topAssister: topAs ? { name: topAs[0], count: topAs[1] } : null };
-      if (!best || wins > best.wins || (wins === best.wins && goalDiff > best.goalDiff)) best = c;
-    });
-  });
-  return best;
-}
 
 /* ══════════════════════════════════════════════════════════
    HAUTS FAITS — MATRICE ROSTER × HAUTS FAITS (admin)
@@ -9916,7 +9460,6 @@ function delta(cur, prev, { unit = "", pct = false, inv = false, dec = 0 } = {})
   if (pct) return `<span class="dl ${good ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} <i>vs</i> ${Math.round(prev)}%</span>`; // pourcentage : on montre la valeur précédente (« 15 % ▲ vs 10 % »)
   return `<span class="dl ${good ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${d > 0 ? "+" : ""}${dec ? fr(d.toFixed(dec)) : Math.round(d)}${unit}</span>`;
 }
-function prevLbl() { const pk = prevOf(st.per, perKey()); return pk ? (st.per === "soir" ? `vs ${dd(pk)}` : `vs ${MOISL[+pk.slice(5) - 1]}`) : ""; }
 function topList(A, key, n = 5, minM = 0) {
   const L = Object.entries(A.P).filter(([p, x]) => !(DEPS.has(p)) && x.m >= minM);
   if (key === "cs") { const mh = gkMin(A), G = L.filter(([, x]) => x.gkH > 0).map(([p, x]) => ({ name: p, buts: x.gkC, matchs: x.gkH, cleanSheets: x.gkCS, rate: x.gkC / x.gkH })), sp = _gkSplit(G, mh);
@@ -11530,7 +11073,6 @@ function populateSessionSelect() {
   }
 }
 
-
 /* ══════════ COMPTE-RENDU DE SOIRÉE (page Sessions, version validée le 21/11/2026) ══════════
    Titre qui varie, temps forts qui défilent (toujours 3), héros en photos qui se retournent sur le top 5,
    classement qui se retourne sur la composition, bandeau des résultats, équipe-type isométrique,
@@ -12017,7 +11559,7 @@ function computePlayerStats() {
   });
 }
 
-// Coefficient utilise pour equilibrer les equipes en Saisie (_saisieAutoAssignTeams) —
+// Coefficient utilise pour equilibrer les equipes en Saisie (_saisieBestSplits) —
 // extrait ici en fonction partagee pour que la page "Coefficient joueurs" (admin) affiche
 // exactement le detail du calcul reellement utilise, jamais une approximation a cote.
 // Les presences ne sont volontairement pas prises en compte : l assiduite n indique rien
@@ -12093,7 +11635,6 @@ function _computePlayerProfiles() {
   return profiles;
 }
 
-
 function renderJoueurs() {
   const container = document.getElementById("joueurs-content");
   const rows = computePlayerStats();
@@ -12119,38 +11660,7 @@ function renderJoueurs() {
 
   const _initialsMap = computeAllInitials([...new Set([...ALL_PLAYERS, ...rowsWithTaux.map(r => r.name), ...ABSENTS, ...INACTIFS])]);
 
-  function sortArr(arr, s) {
-    return [...arr].sort((a, b) => {
-      const av = a[s.col] ?? ""; const bv = b[s.col] ?? "";
-      if (typeof av === "number" && typeof bv === "number") {
-        const diff = (bv - av) * s.dir;
-        return diff !== 0 ? diff : a.name.localeCompare(b.name, "fr");
-      }
-      const diff = String(av).localeCompare(String(bv), "fr") * s.dir;
-      return diff !== 0 ? diff : a.name.localeCompare(b.name, "fr");
-    });
-  }
-
   function initials(n) { return _initialsMap[n] || n.slice(0,2).toUpperCase(); }
-
-  function buildSortRow(id, cols, state) {
-    return `<div class="roster-sort-row" id="${id}">${cols.map(c => {
-      const active = state.col === c.key;
-      const arrow  = active ? (state.dir === 1 ? "↑" : "↓") : "↕";
-      return `<button class="roster-sort-pill${active ? " active" : ""}" data-col="${c.key}">${c.label}<span class="arrow">${arrow}</span></button>`;
-    }).join("")}</div>`;
-  }
-
-  function bindSortRow(id, state) {
-    document.getElementById(id)?.querySelectorAll("[data-col]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const col = btn.dataset.col;
-        if (state.col === col) state.dir *= -1;
-        else { state.col = col; state.dir = col === "name" ? 1 : -1; }
-        renderJoueurs();
-      });
-    });
-  }
 
   function chip(icon, val, cls) {
     if (!val) return "";
@@ -12167,68 +11677,6 @@ function renderJoueurs() {
     { status: "inactif", action: "to-inactif", icon: "🚫", title: "Inactif cette saison", short: "Inact." },
   ];
   const _effShort = innerWidth < 560; // téléphone : libellés courts
-  // Un seul menu déroulant compact (statut actuel affiché) au lieu de 4 boutons ronds.
-  function _effActionsHtml(name, current) {
-    if (!isAdmin) return "";
-    const opts = _EFF_STATUSES.map(o => `<option value="${o.action}"${o.status === current ? " selected" : ""}>${_effShort ? o.short : o.icon + " " + o.title}</option>`).join("");
-    return `<div class="roster-status st-${current}"><select class="roster-status-sel" data-player="${name}" aria-label="Statut de ${name}">${opts}</select></div>`;
-  }
-
-  function buildRosterCard(r) {
-    const tCls = r.taux >= 75 ? "high" : r.taux >= 40 ? "mid" : "low";
-    const chips = chip("❌", r.absences, "danger") + chip("🤕", r.blesses, "warn") + chip("⁉️", r.pasRepondu, "warn") + chip("🎒", r.sac) + chip("👕", r.maillots);
-    return `<div class="roster-card">
-      <div class="roster-avatar pf pf-open" data-player="${r.name}" title="Voir la fiche">${initials(r.name)}${portraitImg(r.name, true)}</div>
-      <div class="roster-main">
-        <button class="roster-name player-link" data-player="${r.name}">${r.name}</button>
-        <div class="roster-taux">
-          <div class="roster-taux-track"><div class="roster-taux-fill ${tCls}" style="width:${r.taux}%"></div></div>
-          <span class="roster-taux-val ${tCls}">${r.taux}%</span>
-        </div>
-      </div>
-      <div class="roster-chips">${chips}</div>
-      ${_effActionsHtml(r.name, "roster")}
-    </div>`;
-  }
-
-  function buildJokerCard(r) {
-    const tCls = r.taux >= 75 ? "high" : r.taux >= 40 ? "mid" : "low";
-    const chips = chip("❌", r.absences, "danger") + chip("🤕", r.blesses, "warn") + chip("⁉️", r.pasRepondu, "warn") + chip("🎒", r.sac) + chip("👕", r.maillots);
-    return `<div class="roster-card">
-      <div class="roster-avatar pf pf-open dim" data-player="${r.name}" title="Voir la fiche">${initials(r.name)}${portraitImg(r.name, true)}</div>
-      <div class="roster-main">
-        <button class="roster-name player-link" data-player="${r.name}">${r.name}</button>
-        <div class="roster-taux">
-          <div class="roster-taux-track"><div class="roster-taux-fill ${tCls}" style="width:${r.taux}%"></div></div>
-          <span class="roster-taux-val ${tCls}">${r.taux}%</span>
-        </div>
-      </div>
-      <div class="roster-chips">${chips}</div>
-      ${_effActionsHtml(r.name, "joker")}
-    </div>`;
-  }
-
-  function buildAbsentCard(name) {
-    return `<div class="roster-card">
-      <div class="roster-avatar pf pf-open dim" data-player="${name}" title="Voir la fiche">${initials(name)}${portraitImg(name, true)}</div>
-      <div class="roster-main">
-        <button class="roster-name player-link" data-player="${name}">${name}</button>
-        <div class="roster-sub">Dépanneur</div>
-      </div>
-      ${_effActionsHtml(name, "absent")}
-    </div>`;
-  }
-
-  function buildInactifCard(name) {
-    return `<div class="roster-card">
-      <div class="roster-avatar pf pf-open dim" data-player="${name}" title="Voir la fiche">${initials(name)}${portraitImg(name, true)}</div>
-      <div class="roster-main">
-        <button class="roster-name player-link" data-player="${name}">${name}</button>
-        <div class="roster-sub">Inactif cette saison</div>
-      </div>
-      ${_effActionsHtml(name, "inactif")}
-    </div>`;
-  }
 
   /* ── Trombinoscope (validé le 24/11/2026) : photos par groupe, une seule valeur affichée (celle du tri),
      menus déroulants Groupe / Trier par, mini-fiche au toucher. Super admins : groupe Inactifs +
@@ -13601,66 +13049,6 @@ function _loadDraft() {
   _draft = _newDraft();
 }
 
-function _loadSessionIntoDraft(session) {
-  const presences = {};
-  ALL_PLAYERS.forEach(p => {
-    presences[p] = { statut: "Pas répondu", equipe: "" };
-  });
-  const tempJokers = [];
-  Object.entries(session.presences).forEach(([p, info]) => {
-    if (!ALL_PLAYERS.includes(p)) {
-      tempJokers.push(p);
-      presences[p] = { statut: info.statut || "Pas répondu", equipe: info.equipe || "", joker: true, temp: true };
-    } else {
-      presences[p] = { statut: info.statut || "Pas répondu", equipe: info.equipe || "" };
-    }
-  });
-  _migrateLegacyPresenceStatuts(presences);
-  const loadedMatchs = (session.matchs || []).map(m => ({
-      _id: _saisieGenMatchId(),
-      // Les faits notables deja enregistres sur ce match (avant cette reouverture) ne
-      // sont plus relies a aucun CUSTOM_ACH_AWARDS existant : leur matchId d origine
-      // n a jamais ete conserve une fois la session validee (voir _commitSession). On
-      // les fige donc ici tels quels pour ne pas les perdre a la prochaine sauvegarde —
-      // seuls de nouveaux faits notables ajoutes pendant cette edition passent par le
-      // mecanisme habituel (CUSTOM_ACH_AWARDS + matchId frais).
-      _frozenNotables: [...(m.notables || [])],
-      eqA: m.eqA, eqB: m.eqB,
-      scoreA: m.scoreA, scoreB: m.scoreB,
-      buteursA:  [...(m.buteursA  || [])],
-      buteursB:  [...(m.buteursB  || [])],
-      passeursA: [...(m.passeursA || [])],
-      passeursB: [...(m.passeursB || [])],
-      mt1A: m.mt1A ?? 0, mt1B: m.mt1B ?? 0,
-      gardiensA: [...(m.gardiensA || ["",""])],
-      gardiensB: [...(m.gardiensB || ["",""])],
-      bancA: [...(m.bancA || ["",""])],
-      bancB: [...(m.bancB || ["",""])],
-      // Mode edition : un match deja joue est charge directement au stade "mi-temps 2"
-      // (les 2 mi-temps modifiables), pas au debut du flux de saisie live.
-      _phase: "mt2",
-      _mt2A: Math.max(0, (m.scoreA||0) - (m.mt1A||0)),
-      _mt2B: Math.max(0, (m.scoreB||0) - (m.mt1B||0))
-  }));
-  // session.outFrom/backFrom sont indexes par position dans session.matchs (voir
-  // _commitSession) — on les reconvertit ici vers les _id frais generes ci-dessus, dans
-  // le meme ordre, pour que l exclusion abandon/blessure deja enregistree reste active
-  // pendant cette edition (et ne soit pas silencieusement effacee a la re-sauvegarde).
-  const idxToId = i => (loadedMatchs[i] || {})._id;
-  const fromIdxMap = obj => Object.fromEntries(
-    Object.entries(obj || {}).map(([p, i]) => [p, idxToId(i)]).filter(([, id]) => id !== undefined)
-  );
-  return {
-    date: session.date,
-    sac: session.sac || "",
-    maillots: session.maillots || "",
-    presences,
-    matchs: loadedMatchs,
-    tempJokers,
-    outFrom: fromIdxMap(session.outFrom), backFrom: fromIdxMap(session.backFrom)
-  };
-}
-
 function _saveDraft() {
   localStorage.setItem("hmft_draft", JSON.stringify(_draft));
   _draftSavedAt = new Date().toLocaleTimeString("fr", { hour: "2-digit", minute: "2-digit" });
@@ -13750,63 +13138,6 @@ function _saisieNextBenchedColor() {
 /* Repartition automatique des equipes parmi les presents, sur base d'un bareme
    interne (jamais affiche) combinant buts, passes et taux de victoire historiques.
    10-11 presents -> 2 equipes, 12+ -> 3 equipes (Rouge/Vert/Bleue). */
-function _saisieAutoAssignTeams() {
-  const present = _presentList();
-  if (present.length < 10) return;
-  _saisieRepartPending = {};
-  const teamCount = present.length >= 12 ? 3 : 2;
-  const benched = teamCount === 3 ? null : _saisieNextBenchedColor();
-  const teamColors = teamCount === 3 ? ["Rouge","Vert","Bleue"] : ["Rouge","Vert","Bleue"].filter(c => c !== benched);
-  const statsMap = {};
-  computePlayerStats().forEach(r => { statsMap[r.name] = r; });
-  const profiles = _computePlayerProfiles();
-
-  // Bruit leger sur le coefficient avant de trier : fait varier la repartition d une
-  // generation a l autre entre joueurs de niveau proche (pour ne pas toujours recreer les
-  // memes trios), sans jamais faire passer un tres bon joueur derriere un tres faible.
-  const JITTER_RATIO = 0.12;
-  const jitteredRating = name => {
-    const base = _playerCoefficient(name, statsMap).total;
-    const noise = (Math.random() * 2 - 1) * JITTER_RATIO * Math.max(1, Math.abs(base));
-    return base + noise;
-  };
-
-  // Equilibre les postes ET le niveau : on serpente groupe de poste par groupe de poste
-  // (Attaquants, puis Milieux, puis Defenseurs, puis non-classes), chaque groupe trie par
-  // niveau — comme ca chaque equipe recoit un nombre similaire de chaque poste, pas
-  // seulement un niveau moyen similaire. Le serpentin continue d un groupe a l autre (idx/
-  // dir ne sont jamais remis a zero) pour qu aucune equipe ne prenne systematiquement le
-  // premier choix sur tous les groupes a la fois. Gardien reste un tag independant : un
-  // gardien de soiree est range ici par son poste de champ, pas a part.
-  const byPosition = { "Attaquant": [], "Milieu": [], "Défenseur": [], "_": [] };
-  present.forEach(name => {
-    const pos = profiles[name] && profiles[name].position;
-    (byPosition[pos] || byPosition._).push(name);
-  });
-
-  const buckets = teamColors.map(() => []);
-  let idx = 0, dir = 1;
-  ["Attaquant", "Milieu", "Défenseur", "_"].forEach(pos => {
-    const sorted = [...byPosition[pos]].sort((a, b) => jitteredRating(b) - jitteredRating(a));
-    sorted.forEach(name => {
-      buckets[idx].push(name);
-      idx += dir;
-      if (idx === teamCount) { idx = teamCount - 1; dir = -1; }
-      else if (idx === -1) { idx = 0; dir = 1; }
-    });
-  });
-  // Le regroupement par niveau ne depend que de la note. Mais quelle couleur recoit quel
-  // groupe est tire au sort a chaque generation — sinon la meilleure note atterrirait
-  // toujours dans la meme couleur, session apres session.
-  const shuffledColors = [...teamColors];
-  for (let i = shuffledColors.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffledColors[i], shuffledColors[j]] = [shuffledColors[j], shuffledColors[i]];
-  }
-  buckets.forEach((names, i) => names.forEach(name => { _draft.presences[name].equipe = shuffledColors[i]; }));
-  _saveDraft();
-  renderSaisie();
-}
 /* ── Générer les équipes : 🎲 au hasard ou 📊 la répartition la plus équilibrée ──
    📊 n'a aucune part de hasard : force d'une équipe = somme des coefficients de ses joueurs
    (_playerCoefficient) + bonus/malus des duos, trios et quatuors qui gagnent (ou perdent) plus
@@ -14632,7 +13963,6 @@ const sqFitM = (m, s) => _playersOfTeam(sqEq(m, s)).filter(p => !sqOutNow(p, m))
 function sqDone() { return [...(_liveValidatedMatchs || [])].filter(x => x && x._id).sort((a, b) => a._id.localeCompare(b._id)); }
 function sqLastOf(t) { const L = sqDone(); for (let i = L.length - 1; i >= 0; i--) if (L[i].eqA === t || L[i].eqB === t) return L[i]; return null; }
 function sqLastGk(t) { const pm = sqLastOf(t); if (!pm) return ""; const g = pm[pm.eqA === t ? "gardiensA" : "gardiensB"] || []; return g[1] || g[0] || ""; }
-function sqLastBench(t) { const pm = sqLastOf(t); if (!pm) return ""; const g = pm[pm.eqA === t ? "bancA" : "bancB"] || []; return g[1] || g[0] || ""; }
 function sqRand(key, n) { _draft.sqRnd = _draft.sqRnd || {}; if (_draft.sqRnd[key] === undefined) { _draft.sqRnd[key] = Math.floor(Math.random() * n); try { localStorage.setItem("hmft_draft", JSON.stringify(_draft)); if (_db) _db.ref("config/draft/sqRnd/" + key).set(_draft.sqRnd[key]).catch(() => {}); } catch (e) {} } return _draft.sqRnd[key] % n; }
 // Prochain match : 2 équipes → on alterne domicile/extérieur ; 3 équipes → 1er match tiré au
 // sort, au 2e le gagnant reste (nul : tirage), ensuite rotation (l'équipe restée sur le
@@ -15585,7 +14915,6 @@ document.getElementById("saisie-content").addEventListener("click", e => {
     _saveCustomAchAwards();
     renderSaisie(); return;
   }
-
 
   if (e.target.closest('[data-act="saisie-add-temp-joker"]')) {
     const sel = document.getElementById("saisie-dep-select")?.value || "";
@@ -16652,31 +15981,6 @@ function _liveStandingsTableHTML(matchs, live, teams) {
     return `<tr><td class="rk">${i + 1}</td><td>${_liveTeamHTML(r.team)}${mv ? `<span class="lv-mv ${mv}">${mv === "up" ? "▲" : "▼"}</span>` : ""}</td><td>${r.pj}</td><td>${r.v}</td><td>${r.n}</td><td>${r.d}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.diff > 0 ? "+" : ""}${r.diff}</td><td class="pts">${r.pts}${add ? `<span class="lv-delta">+${add}</span>` : ""}</td></tr>`;
   }).join("");
   return `<div class="lv-tbl-wrap"><table class="lv-tbl"><thead><tr><th></th><th>Équipe</th><th>J</th><th>V</th><th>N</th><th>D</th><th>BP</th><th>BC</th><th>Diff</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
-// Saisie : bouton flottant « Voir classement » + volet (ecran Matchs uniquement).
-function _saisieStandingsHTML() {
-  const validated = _liveValidatedMatchs || [];
-  const vIds = new Set(validated.map(m => m._id));
-  const localIds = new Set();
-  const live = [];
-  (_draft.matchs || []).forEach(m => {
-    if (!m || !m.eqA || !m.eqB || vIds.has(m._id)) return;
-    if (m._id) localIds.add(m._id);
-    live.push({ eqA: m.eqA, eqB: m.eqB, scoreA: (m.mt1A || 0) + (m._mt2A || 0), scoreB: (m.mt1B || 0) + (m._mt2B || 0) });
-  });
-  _liveCurrentMatchs().forEach(m => { if (!localIds.has(m._id)) live.push(m); });
-  const fab = `<button class="sq-stand-fab" data-act="saisie-stand-open">${live.length ? `<span class="live-dot"></span>` : ""}🏆 Voir classement</button>`;
-  if (!_saisieStandOpen) return fab;
-  const body = validated.length || live.length
-    ? _liveStandingsTableHTML(validated, live, _activeTeams()) + (live.length ? `<div class="sq-note">Provisoire : inclut le match en cours, pas encore validé.</div>` : "")
-    : `<p class="saisie-empty">Aucun match pour l'instant.</p>`;
-  return `<div class="sq-stand-scrim" data-act="saisie-stand-close"></div>
-    <div class="sq-stand-sheet" role="dialog" aria-label="Classement de la soirée">
-      <div class="sq-grab"></div>
-      <div class="sq-stand-head"><h4>🏆 Classement de la soirée</h4><button data-act="saisie-stand-close" aria-label="Fermer">✕</button></div>
-      ${body}
-    </div>`;
 }
 
 /* ── Session en cours : blocs du match en direct ── */
@@ -17790,7 +17094,6 @@ function _accStep1Refresh() {
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("acc-modal").hidden) _accClose(); });
 
-
 /* ══════════════════════════════════════════════════════════
    VIGNETTES — cartes à collectionner (réservé aux comptes joueurs)
    Données rangées SOUS LA FICHE JOUEUR (jamais sous le compte technique) :
@@ -18181,7 +17484,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const NY_CRED = credN(Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), 0), NY_GIFT = 5;
   function boostStock(b) { const d = parisDay(); if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || d, 0), now = credN(d, parisHalf()), ny = base < NY_CRED && now >= NY_CRED ? 1 : 0;
     return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, now - base - ny)) + ny * NY_GIFT; } // stock > 5 possible : ballon caché (6 max), 1er janvier
-  const boostMark = () => { const d = parisDay(); return { day: d, lastDay: d, last: credN(d, parisHalf()) }; };
   function msToParisMidnight() {
     const now = _liveNow(), parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(now)).split(":").map(Number);
     return ((24 - parts[0]) * 3600 - parts[1] * 60 - parts[2]) * 1000;
@@ -18210,25 +17512,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       if (ME === me) { loadedFor = me; saveBest(); }
     } catch (e) { console.warn("vignettes:", e); loadErr = "Impossible de charger ton album. Vérifie ta connexion et réessaie."; }
     loading = false; render();
-  }
-  // Retire 1 booster du stock. Une transaction Firebase peut d'abord être appelée avec une
-  // valeur locale vide (null) avant de connaître la valeur du serveur : on renvoie alors null
-  // tel quel (Firebase relance avec la vraie valeur) et on ne compte le booster comme consommé
-  // que si le DERNIER passage l'a effectivement retiré.
-  async function consumeBooster() {
-    if (!VG_OPEN()) return false;
-    const today = parisDay();
-    let consumed = false;
-    const res = await _db.ref(base() + "/boosters").transaction(b => {
-      consumed = false;
-      if (!b) return b;
-      const stock = boostStock(b);
-      if (stock < 1) return;
-      consumed = true;
-      return { ...b, stock: stock - 1, ...boostMark() };
-    });
-    BOOST = res.snapshot.val() || BOOST;
-    return res.committed && consumed;
   }
 
   // Meilleur taux de complétion atteint (haut fait « Collectionneur ») : ne baisse jamais.
@@ -18438,20 +17721,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   /* ═════════ BOOSTER ═════════ */
   const ODDS = [["L", .05], ["E", .12], ["R", .30], ["C", .53]];
   const roll = () => { let x = Math.random(); for (const [r, p] of ODDS) { if ((x -= p) < 0) return r; } return "C"; };
-  function pickOf(ty, r) {
-    const order = ["L", "E", "R", "C"], i = order.indexOf(r);
-    for (const rr of [r, ...order.slice(i + 1), ...order.slice(0, i).reverse()]) {
-      const pool = ALL.filter(c => c.ty === ty && c.r === rr && !c.egg);
-      if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
-    }
-  }
-  function drawPack() {
-    const PANS = ALL.filter(c => c.r === "M" && !c.locked && c.k !== VINT_KEY && !CLUB_KEYS.includes(c.k)); // Mythiques en jeu (Panthéon ou Club)
-    const out = ["p", "p", "p", "h", "n"].map(t => t === "p" && PANS.length && Math.random() < .01 ? PANS[Math.floor(Math.random() * PANS.length)] : pickOf(t, roll())).filter(Boolean);
-    if (!out.some(c => c.r !== "C")) out[0] = pickOf("p", Math.random() < .25 ? "E" : "R");
-    // pickOf ne tire jamais de Mythique (rareté M absente de ses listes) : seul le 1 % ci-dessus en donne une
-    return out.sort((a, b) => RO[b.r] - RO[a.r]);
-  }
   // stock affiché = même calcul que la pastille du menu et que le serveur (crédits de minuit et midi compris) :
   // le booster est ouvrable dès que la pastille l'annonce, sans attendre ni actualiser
   const stockNow = () => !BOOST ? 0 : VG_OPEN() ? boostStock(BOOST) : (BOOST.stock || 0);
@@ -19160,7 +18429,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   }
   document.addEventListener("click", e => { if (e.target.closest("[data-vgimp]")) openImport(); });
 
-
   /* ═════════ ÉCHANGES DE DOUBLES ═════════
      Règles validées : uniquement des doubles, 3 cartes maximum de chaque côté, rareté libre,
      dons permis (rien demandé en retour), une proposition expire au bout de 3 jours.
@@ -19494,7 +18762,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   window._vgSetTab = (t, sub) => { tab = t; if (sub) Object.assign(TR, { sub, partner: null, q: "" }); };
 })();
 
-
 /* ══════════ PROCHAINE SESSION : vote de présence (phase 1) ══════════
    Un super admin annonce le lundi qui suit : « Ouvrir la session » (vote) ou « Pas de session »
    (raison + message). Chaque compte vote Présent / Absent / Blessé, et peut appeler un dépanneur
@@ -19675,25 +18942,6 @@ function _svApply() {
       ${ui.err ? `<p class="sv-err">${ui.err}</p>` : ""}</div>`;
   }
   const fmtCd = ms => { const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60; return [h, m, x].map(v => String(v).padStart(2, "0")).join(":"); };
-  function lockLine() {
-    const l = left();
-    if (l <= 0) return `<div class="sv-cd last closed"><b>Le sondage est fermé 🔒</b></div>`;
-    if (l <= 3 * 3600000) return `<div class="sv-cd${l < 600000 ? " last" : ""}" id="sv-cd"><span>⚠️ Attention, clôture du sondage dans</span><b id="sv-cdv">${fmtCd(l)}</b></div>`;
-    const d = Math.floor(l / 86400000), h = Math.floor(l % 86400000 / 3600000);
-    return `<div class="sv-lock">⏳ Tu peux répondre ou changer d'avis jusqu'à <b>dimanche 21h30</b> (dans ${d ? `${d} j ${h} h` : `${h} h`})</div>`;
-  }
-  function depBlock(mode) {
-    const R = rows(), taken = new Set(R.filter(r => r.v === "P").map(r => r.n));
-    const deps = ALL_PLAYERS.filter(p => _isDepanneur(p));
-    const list = (mode === "admin" ? [...deps, ...R.filter(r => !r.dep && r.v !== "P").map(r => r.n)] : deps)
-      .filter((n, i, a) => a.indexOf(n) === i && !taken.has(n)).sort((a, b) => a.localeCompare(b, "fr"));
-    return `<div class="sv-dep"><div class="sv-dep-t">${mode === "admin" ? "🧰 Ajouter quelqu'un" : "🧰 Appeler un dépanneur"}</div><div class="sv-dep-row">
-      <div class="sv-dsel"><select id="sv-dsel" aria-label="Choisir"><option value="">— Choisir —</option>
-        ${list.map(n => `<option value="${esc(n)}"${ui.depSel === n ? " selected" : ""}>${esc(n)}${deps.includes(n) ? "" : " (joueur)"}</option>`).join("")}
-        <option value="__new"${ui.depSel === "__new" ? " selected" : ""}>➕ Nouveau dépanneur…</option></select></div>
-      ${ui.depSel === "__new" ? `<input class="sv-inp" id="sv-dnew" placeholder="Nom du dépanneur" value="${esc(ui.depNew)}">` : ""}
-      <button class="sv-sbtn" data-sv="depAdd" data-m="${mode}"${ui.depSel && (ui.depSel !== "__new" || ui.depNew.trim()) && !ui.busy ? "" : " disabled"}>Ajouter</button></div></div>`;
-  }
   function rowHTML(r, cycle) {
     const sa = isSA(), who = me();
     const tag = r.dep ? `<span class="sv-tag dep">Dép.</span>` : r.occ ? `<span class="sv-tag">Occ.</span>` : "";
@@ -19703,22 +18951,6 @@ function _svApply() {
     else if (sa) ctl = `<span class="sv-ssel ${r.v}"><select data-svsel="${esc(r.n)}" data-id="${r.id || ""}" aria-label="Statut de ${esc(r.n)}">${(r.dep ? ["P"] : ["P", "A", "B", "N"]).map(k => `<option value="${k}"${r.v === k ? " selected" : ""}>${ST[k][0]} ${ST[k][1]}</option>`).join("")}${r.dep ? `<option value="X">🗑️ Retirer</option>` : ""}</select></span>`;
     else ctl = `<span class="sv-pill ${r.v}">${ST[r.v][0]} ${ST[r.v][1]}</span>${r.by === who && !closed() ? `<button class="sv-x" data-sv="rmplus" data-id="${r.id}" aria-label="Retirer ${esc(r.n)}">✕</button>` : ""}`;
     return `<div class="sv-row${grpK(r) ? " " + grpK(r) : ""}"><span class="sv-nm${r.n === who ? " me" : ""}">${esc(r.n)}${tag}${r.by ? `<small>appelé par ${esc(r.by)}</small>` : ""}</span>${ctl}</div>`;
-  }
-  function recapHTML() {
-    const R = rows(), sa = isSA();
-    const F = [["P", "✅", "Présents"], ["A", "❌", "Absents"], ["B", "🤕", "Blessés"], ["N", "❓", "Pas répondu"], ["D", "🧰", "Dépanneurs"]];
-    const inF = (r, k) => k === "D" ? r.dep : r.v === k, byN = (a, b) => a.n.localeCompare(b.n, "fr");
-    const canSearch = sa && closed(), q = canSearch ? ui.q.trim().toLowerCase() : "";
-    const nP = R.filter(r => r.v === "P").length;
-    let volet = "";
-    if (q) { const L = R.filter(r => r.n.toLowerCase().includes(q)).sort(byN);
-      volet = `<div class="sv-volet"><div class="sv-volet-h"><span>🔎 « ${esc(ui.q.trim())} » · ${L.length}</span><button class="sv-x" data-sv="clearq" aria-label="Effacer la recherche">✕</button></div>${L.map(r => rowHTML(r)).join("") || `<p class="sv-lock">Aucun joueur.</p>`}</div>`; }
-    else if (ui.open) { const f = F.find(x => x[0] === ui.open), L = R.filter(r => inF(r, ui.open)).sort(byN);
-      volet = `<div class="sv-volet"><div class="sv-volet-h"><span>${f[1]} ${f[2]} · ${L.length}</span><button class="sv-x" data-sv="closeVolet" aria-label="Fermer">✕</button></div>${L.map(r => rowHTML(r)).join("") || `<p class="sv-lock">Personne.</p>`}</div>`; }
-    return `<div class="sv-sec"><span class="sv-st">👥 La situation</span>
-      ${canSearch ? `<input class="sv-search" id="sv-q" placeholder="🔎 Chercher un prénom" value="${esc(ui.q)}" autocomplete="off">` : ""}
-      <div class="sv-filters">${F.map(([k, e, l]) => `<button class="sv-flt ${k}${k === "P" && sa && nP < 10 ? " low" : ""}" data-sv="flt" data-k="${k}" aria-expanded="${!q && ui.open === k}"${k === "P" && sa && nP < 10 ? ` title="Moins de 10 présents"` : ` title="${l}"`}>${e}<span class="lb"> ${l}</span> <span>${R.filter(r => inF(r, k)).length}</span>${k === "P" && sa && nP < 10 ? " ⚠️" : ""}</button>`).join("")}</div>
-      ${volet}</div>`;
   }
   // Super admin : l'écran Présences « comme dans la Saisie » (bouton qu'on touche plusieurs fois)
   function vPres() {
@@ -19733,36 +18965,6 @@ function _svApply() {
       <div class="sv-filters">${F.map(([k, e, n]) => `<button class="sv-flt${ui.pf === k ? " on" : ""}" data-sv="pf" data-k="${k}">${e} <span>${n}</span></button>`).join("")}</div>
       <div>${list || `<p class="sv-lock">Personne.</p>`}</div>
       ${presAdd()}</div>`;
-  }
-  function vVote() {
-    if (ui.pres && isSA()) return vPres();
-    const d = _svData, who = me(), mine = (d.votes || {})[who] || null, locked = closed() && !isSA();
-    const choosing = !locked && !closed() && (!mine || ui.editing) || (isSA() && closed() && ui.editing);
-    const p = _svParis(_liveNow()), tonight = p.wd === 1 && _svIso(Date.UTC(p.y, p.m - 1, p.d)) === _svDate && p.h * 60 + p.mi >= 19 * 60 + 45; // lien Saisie : pas avant lundi 19h45
-    const canSaisie = document.getElementById("saisie-nav-btn") && document.getElementById("saisie-nav-btn").style.display !== "none";
-    const liveOn = document.getElementById("live-tab-btn") && document.getElementById("live-tab-btn").style.display !== "none";
-    const tonightHTML = tonight ? `<div class="sv-sec"><span class="sv-st">⚽ C'est ce soir !</span>
-      ${canSaisie ? `<button class="sv-btn green" data-sv="goSaisie">⚖️ Aller à la Saisie</button>` : ""}
-      ${liveOn ? `<button class="sv-btn sec" data-sv="goLive">● Session en cours</button>` : ""}</div>` : "";
-    let h = tonightHTML + `<div class="sv-sec"><span class="sv-st">🗓️ Prochaine session</span><h3 class="sv-date">${fdate(_svDate)}</h3>${lockLine()}`;
-    if (choosing) {
-      const dv = ui.draft || mine;
-      h += `<span class="sv-lbl">Tu viens lundi ?</span><div class="sv-vote">
-        ${["P", "A", "B"].map(k => `<button class="sv-vb ${k}" data-sv="pick" data-k="${k}" aria-pressed="${dv === k}"><i>${ST[k][0]}</i><b>${ST[k][1]}</b></button>`).join("")}
-        <button class="sv-vb D" data-sv="plusOpen" aria-pressed="${ui.plus}" aria-label="Appeler un dépanneur" title="Appeler un dépanneur"><i>🧰</i><b>Dépanneur</b></button></div>
-        ${ui.plus ? depBlock("plus") : ""}
-        <button class="sv-btn" data-sv="validate"${dv && !ui.busy ? "" : " disabled"}>${dv ? `Valider : ${ST[dv][0]} ${ST[dv][1]}` : "Choisis ta réponse"}</button>
-        ${ui.editing ? `<button class="sv-btn sec" data-sv="noedit">Garder ma réponse</button>` : ""}`;
-    } else {
-      const k = mine || "N";
-      h += `<div class="sv-mine ${k}"><i>${ST[k][0]}</i><span>Ta réponse<b>${ST[k][1]}</b></span>${locked ? "" : `<button data-sv="edit">Modifier</button>`}</div>
-        ${locked || closed() ? "" : ui.plus ? depBlock("plus") : `<button class="sv-vb D" data-sv="plusOpen" style="flex-direction:row;justify-content:center;gap:8px;padding:11px"><i style="font-size:18px">🧰</i><b>Appeler un dépanneur</b></button>`}`;
-    }
-    h += `${ui.err ? `<p class="sv-err">${ui.err}</p>` : ""}</div>`;
-    if (mine || closed() || isSA()) h += recapHTML();
-    if (isSA()) h += `<div class="sv-sa"><span class="sv-sa-t">★</span><button class="sv-sa-b" data-sv="presOpen">👥 Présences</button>
-      <button class="sv-sa-b danger" data-sv="cancel">Annuler session</button></div>`;
-    return h;
   }
   /* ══ Écran d'accueil « Prochaine » (refonte du 22/11/2026, préfixe hm-) ══
      Lundi soir → mercredi : soirée terminée (récap aux couleurs de l'équipe gagnante).
@@ -20098,7 +19300,6 @@ function _svApply() {
   _accReady.then(() => watch()).catch(() => {});
 })();
 
-
 /* ══════════ MENU DU BAS (téléphone ≤ 760 px) ══════════
    Barre plate (Sessions · Récompenses · Prochaine · Vignettes · Menu ; pendant la soirée :
    En direct · Récompenses · Saisie · Vignettes · Menu), bandeau d'info (vote / score en direct),
@@ -20144,8 +19345,6 @@ function _svApply() {
     document.body.insertAdjacentHTML("beforeend", `<nav id="bnav" aria-label="Navigation"></nav><button id="bticker" type="button"></button>
       <div id="bmenu" role="dialog" aria-label="Menu"></div><div id="bnotif-scrim"></div><div id="bnotif" role="dialog" aria-label="Notifications"></div>`);
     document.querySelector("header .hnav-toprow")?.insertAdjacentHTML("beforeend", `<button id="bell-btn" type="button" aria-label="Notifications" aria-expanded="false"></button><button id="dmenu-btn" type="button" data-bn="__menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`);
-    // Mode « téléphone » (barre du bas, en-tête compact) : écran étroit OU tablette tactile (iPad, Android)
-    const isTablet = () => { try { return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) >= 600 && Math.max(screen.width, screen.height) <= 1400; } catch (e) { return false; } };
     // Depuis le 21/11/2026, l'ordinateur utilise aussi la barre du bas et le menu du téléphone (demande de l'utilisateur).
     const applyMode = () => document.body.classList.add("bn-on");
     applyMode(); addEventListener("resize", applyMode);
@@ -20556,7 +19755,6 @@ function _svApply() {
   } catch (e) { console.warn("menu du bas désactivé:", e); document.body.classList.remove("bn-on"); }
 })();
 
-
 /* ══════════ WEBAPP : appli installable + notifications push ══════════
    sw.js (à la racine) n'affiche que les notifications : aucun cache, le site reste toujours
    à jour. L'abonnement push de CE téléphone est rangé sous la fiche du compte connecté :
@@ -20685,7 +19883,6 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       const st = { mode: "all", picked: new Set(), q: "", subs: [], view: "hist" };
       document.body.insertAdjacentHTML("beforeend", `<div id="push-compose" role="dialog" aria-label="Notifications"><div class="pc-in" id="pc-in"></div></div>`);
       const box = document.getElementById("push-compose"), inn = document.getElementById("pc-in");
-      const toLabel = t => Array.isArray(t) ? t.join(", ") : t === "__all" ? "tous les abonnés" : t;
       const when = ms => { const d = new Date(ms || 0); return d.toLocaleDateString("fr", { day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString("fr", { hour: "2-digit", minute: "2-digit" }); };
       const status = q => q.refused ? "refusée" : q.sentAt ? `envoyée à ${q.count || 0} appareil${(q.count || 0) > 1 ? "s" : ""}` : "en attente";
       // Panneau « Notifications » (comme Membres) : historique d'abord, + pour une nouvelle
@@ -22365,7 +21562,6 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   document.addEventListener("click", fire); document.addEventListener("keydown", fire);
 })();
 
-
 try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéos des buts (retiré)
 /* ══════════ AIDE : guide joueur + guide super admin, en FAQ avec recherche ══════════
    Contenu repris des guides PDF (novembre 2026). Chaque entrée : [question, réponse, mots-clés].
@@ -22988,6 +22184,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   @media (prefers-reduced-motion: reduce) { #xm-cal::before, #xm-cal .xm-b, #bnav .bn-gift { animation: none !important; } }
 </style>
 <script>
+/* ══════════ 🎄 CALENDRIER DE NOËL (25 décembre) : window._xmLeft, window._xmOpen ══════════ */
 (function () {
   const FROM = "2026-12-25", TO = "2026-12-25", KNIT = "2026-12-25"; // le 25 décembre seulement
   const parisDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -23168,6 +22365,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   @media (prefers-reduced-motion: reduce) { #ny-ov *, #ny-ov { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } }
 </style>
 <script>
+/* ══════════ 🎆 BONNE ANNÉE : écran du 1er janvier, window._nyShow(root, {name, year, v, gift, pics}) ══════════ */
 (function () {
   const paris = () => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(x => [x.type, x.value]));
   const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -23376,6 +22574,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   .bgo-ev[aria-pressed="true"] small { color: var(--sa); font-weight: 700; }
 </style>
 <script>
+/* ══════════ 🎄 BINGO DE NOËL : une grille par présent dans En direct ; activé dans Options (window._bgo) ══════════ */
 (function () {
   const $ = id => document.getElementById(id), reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");

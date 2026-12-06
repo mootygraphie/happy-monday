@@ -4,7 +4,8 @@ Abonnements : pushSubs/{joueur}/{id} = {endpoint, keys{p256dh, auth}} (écrits p
 Déjà envoyé  : pushSent/... (pour ne jamais envoyer deux fois la même chose).
 Notifications :
   - sondage ouvert                  → tous les abonnés, une fois par lundi
-  - « plus que 3 h » (dès 18h30)    → abonnés qui n'ont pas répondu, une fois
+  - « plus que 3 h » (dès 18h30)    → abonnés qui n'ont pas répondu, une fois (hors dépanneurs et inactifs ;
+                                       annulé si le sondage est complet à 15 et que config/pollAutoFull n'est pas à false)
   - booster disponible (10h-10h59) → abonnés qui ont au moins 1 booster et n'en ont ouvert aucun aujourd'hui, une fois par jour
   - 2ᵉ booster (midi, depuis le 28/11/2026) : rappel à 18h-18h59 si aucun booster n'a été ouvert depuis midi
                                        (passage de 10h raté : rien ce jour-là, jamais de booster le soir)
