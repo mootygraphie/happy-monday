@@ -166,7 +166,9 @@ exports.complet = onValueWritten(opts("sessionVotes/{date}"), async ev => {
     await ref.child("freedAt").set(Date.now());
     const gone = [...presSet(b)].filter(x => !presSet(a).has(x)), k = MAXP - na;
     const subs = Object.keys((await get("pushSubs")) || {}), votes = a.votes || {};
-    const targets = [...new Set([...supers, ...subs.filter(p => !votes[p])])].filter(p => !gone.includes(p));
+    const lst = v => new Set(Array.isArray(v) ? v : Object.values(v || {}));
+    const [abs, ina] = await Promise.all([get("config/absents"), get("config/inactifs")]), skip = new Set([...lst(abs), ...lst(ina)]); // dépanneurs (sur invitation) et inactifs : pas « sans réponse »
+    const targets = [...new Set([...supers, ...subs.filter(p => !votes[p] && !skip.has(p))])].filter(p => !gone.includes(p));
     const n = await sendAll(targets, { title: k > 1 ? `🟢 ${k} places se sont libérées !` : "🟢 Une place s'est libérée !",
       body: `${gone.length ? gone.join(", ") + (gone.length > 1 ? " se sont désistés" : " s'est désisté") : "Désistement"} pour ${dayLbl(date)} : ${na}/${MAXP}. Premier arrivé, premier servi.`, url: "./?n=vote#vote", tag: `free-${date}` });
     logger.info("place libérée", date, na, n);

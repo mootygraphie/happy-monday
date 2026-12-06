@@ -350,8 +350,10 @@ def main(fast=False):
             return
         if vote["closesAt"] - now_ms <= 3 * 3600 * 1000:
             done = (sent.get("rem3h") or {}).get(mon_iso) or {}
+            lst = lambda v: set(v if isinstance(v, list) else (v or {}).values())
+            skip = lst(req("config/absents")) | lst(req("config/inactifs"))  # dépanneurs (sur invitation) et inactifs : pas de rappel
             for p in subs:
-                if p not in votes and not done.get(p):
+                if p not in votes and p not in skip and not done.get(p):
                     print("Rappel 3 h :", p)
                     mark(f"pushSent/rem3h/{mon_iso}/{p}")
                     auto_send(p, "⏳ Plus que 3 h pour répondre", f"Le sondage pour {mon_lbl} se ferme ce soir à 21h30.", "./?n=vote#vote", f"rem-{mon_iso}")
