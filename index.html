@@ -22675,9 +22675,46 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     try {
       const r = await fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
       const txt = await r.text(), m = txt.match(RE), mine = cur();
-      if (m && mine && m[1] !== mine) showFull(m[1], txt);
+      if (m && mine && m[1] !== mine && !autoUpd(m[1])) showFull(m[1], txt);
     } catch (e) {}
   }
+  // Mise à jour AUTOMATIQUE : dès qu'une nouvelle version est repérée (ouverture, retour sur l'appli,
+  // puis toutes les 5 min), on recharge tout seul — sauf si quelqu'un écrit (message, champ rempli),
+  // qu'une fenêtre est ouverte ou que la Saisie est à l'écran : on attend alors que l'appli passe en
+  // arrière-plan (ou un moment calme). Un seul essai par version : si la page rechargée est encore
+  // l'ancienne (cache), on retombe sur le point orange / plein écran habituels, sans boucle.
+  let pending = "";
+  const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k) || ""; if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return ""; } };
+  function busy() {
+    if ([...document.querySelectorAll("textarea, input[type=text], input[type=search], input:not([type])")].some(i => i.value && i.offsetParent)) return true;
+    if ([...document.querySelectorAll('[aria-modal="true"]')].some(d => { const r = d.getBoundingClientRect(), cs = getComputedStyle(d);
+      return r.width > 0 && r.height > 0 && r.right > 1 && r.left < innerWidth - 1 && r.bottom > 1 && r.top < innerHeight - 1 && cs.visibility !== "hidden" && +cs.opacity > 0.05 && cs.pointerEvents !== "none"; })) return true;
+    const sp = document.getElementById("panel-saisie"); if (sp && sp.classList.contains("active")) return true;
+    return false;
+  }
+  function autoUpd(v) {
+    if (ss("hm_autoupd_try") === v) return false; // déjà essayé pour cette version
+    if (busy() && document.visibilityState !== "hidden") { pending = v; return true; }
+    go(v); return true;
+  }
+  function go(v) {
+    pending = ""; ss("hm_autoupd_try", v);
+    const mv = document.querySelector('meta[name="hm-ver"]'); ss("hm_autoupd_from", mv ? mv.content : "");
+    window._hmUpdate();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && pending) go(pending); });
+  setInterval(() => { if (pending && !busy()) go(pending); else check(); }, 5 * 60000);
+  // juste après une mise à jour automatique réussie : petit message, et « Quoi de neuf ? » pour une grosse version
+  (() => {
+    const t = ss("hm_autoupd_try"); if (!t) return;
+    const from = ss("hm_autoupd_from"), mv = document.querySelector('meta[name="hm-ver"]'), now = mv ? mv.content : "";
+    if (t !== cur()) return; // la page reçue est encore l'ancienne : on garde la trace pour ne pas reboucler
+    ss("hm_autoupd_try", null); ss("hm_autoupd_from", null);
+    setTimeout(() => {
+      try { if (typeof _showToast === "function") _showToast(`✓ Appli à jour${now ? " · v" + now : ""}`); } catch (e) {}
+      if (from && now && +now.split(".")[0] > +from.split(".")[0] && typeof window._hmNews === "function") window._hmNews();
+    }, 2500);
+  })();
   // Plein écran : date de la nouvelle version + « Quoi de neuf ? » lu dans la nouvelle page
   // (<template id="hm-news" data-date="jj/mm/aaaa">, affiché seulement s'il est du même jour).
   async function showFull(v, txt) {
@@ -22712,7 +22749,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   }
   document.addEventListener("visibilitychange", check);
   addEventListener("focus", check);
-  setTimeout(check, 4000);
+  setTimeout(check, 1500);
 })();
 
 /* ── Init async ── */
