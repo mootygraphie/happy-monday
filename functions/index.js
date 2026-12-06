@@ -146,6 +146,7 @@ exports.complet = onValueWritten(opts("sessionVotes/{date}"), async ev => {
   const nb = b && b.status === "open" ? nPres(b) : 0, na = nPres(a);
   if (na === nb) return;
   const db = ref.root, get = getter(db);
+  if ((await get("config/pollAutoFull")) === false) return; // ★ Options › Sondage complet à 15 : désactivé
   const sendAll = async (targets, payload) => { const subs = (await get("pushSubs")) || {}; let n = 0; for (const p of targets) if (subs[p] && await send(db, p, subs[p], payload)) n++; return n; };
   const supers = Object.keys((await get("config/superAdmins")) || {});
   if (na >= MAXP && nb < MAXP) {

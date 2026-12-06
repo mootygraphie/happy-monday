@@ -16365,6 +16365,7 @@ document.addEventListener("click", e => {
 const PRONO_VOTE_MS = 7 * 60 * 1000;      // fermeture auto si la MT1 est validee en retard
 const LIVE_MAX_MS = 12 * 3600 * 1000;     // un brouillon oublie ne laisse pas l onglet ouvert indefiniment
 let _pronosEnabled = false;
+let _pollAutoFull = true; // config/pollAutoFull : complet automatique du sondage à 15 (★ Options), activé sauf si false
 let _liveDraft = null;          // copie LECTURE SEULE de config/draft — jamais _draft
 let _livePronos = {};           // pronos/{_livePronosKey}
 let _livePronosKey = null;
@@ -16431,6 +16432,7 @@ function _pronoFmt(x) { return (Math.round(x * 10) / 10).toFixed(1).replace(".",
 function _liveInit() {
   if (!_db) return;
   _db.ref('.info/serverTimeOffset').on('value', s => { _liveServerOffset = s.val() || 0; });
+  _db.ref('config/pollAutoFull').on('value', s => { _pollAutoFull = s.val() !== false; if (typeof window._svRender === "function") window._svRender(); });
   _db.ref('config/pronosEnabled').on('value', s => {
     _pronosEnabled = s.val() === true;
     _liveRefresh();
@@ -17080,6 +17082,12 @@ document.getElementById("live-content").addEventListener("change", e => {
   if (e.target.id === "lv-exact") { _lvVote.exact = e.target.checked; renderLive(); }
 });
 document.getElementById("live-banner").addEventListener("click", () => { _liveUserNavigated = true; _liveOpenTab(); });
+window._toggleAutoFull = () => {
+  if (!_db) return;
+  const next = !_pollAutoFull;
+  if (!confirm(next ? "Activer le complet automatique ?\n\nÀ 15 présents (dépanneurs compris), le sondage se ferme aux nouveaux présents et tout le monde est prévenu ; un désistement rouvre une place." : "Désactiver le complet automatique ?\n\nLe sondage reste ouvert à tous, sans limite de présents, et les notifications « Complet » / « Une place s'est libérée » ne partent plus.")) return;
+  _db.ref('config/pollAutoFull').set(next).catch(err => alert("Impossible de changer le réglage : " + (err?.message || err)));
+};
 document.getElementById("footer-pronos-btn").addEventListener("click", () => {
   if (!_db) return;
   const next = !_pronosEnabled;
@@ -19584,8 +19592,8 @@ function _svApply() {
   // Complet à 15 : présents + dépanneurs (comme la feuille de match). Le serveur (Cloud Function « complet ») pose
   // full / freedAt et envoie les notifications ; l'appli bloque les nouveaux présents dès 15, même avant son passage.
   const MAX = 15, nPres = d => Object.values((d && d.votes) || {}).filter(x => x === "P").length + Object.keys((d && d.plus) || {}).length;
-  const isFull = () => !!(_svData && _svData.status === "open" && !closed() && nPres(_svData) >= MAX);
-  const freeN = () => (_svData && _svData.status === "open" && !closed() && _svData.freedAt && !isFull()) ? MAX - nPres(_svData) : 0;
+  const isFull = () => !!(_pollAutoFull && _svData && _svData.status === "open" && !closed() && nPres(_svData) >= MAX);
+  const freeN = () => (_pollAutoFull && _svData && _svData.status === "open" && !closed() && _svData.freedAt && !isFull()) ? MAX - nPres(_svData) : 0;
   const roster = () => {
     const reg = ALL_PLAYERS.filter(p => !JOKERS.has(p) && !ABSENTS.has(p) && !INACTIFS.has(p));
     const occ = ALL_PLAYERS.filter(p => JOKERS.has(p) && !INACTIFS.has(p));
@@ -19622,7 +19630,7 @@ function _svApply() {
   async function takeSeat(apply, okMsg) {
     let full = false;
     await write(async () => {
-      const r = await ref0().transaction(cur => { if (cur === null) return cur; if (nPres(cur) >= MAX) { full = true; return; } full = false; apply(cur); return cur; });
+      const r = await ref0().transaction(cur => { if (cur === null) return cur; if (_pollAutoFull && nPres(cur) >= MAX) { full = true; return; } full = false; apply(cur); return cur; });
       if (!r.committed && full) throw "full";
     }, okMsg);
     if (full) { ui.err = `Complet : déjà ${MAX} présents. Si quelqu'un se désiste, une place se rouvre.`; render(true); }
@@ -20391,6 +20399,7 @@ function _svApply() {
             ${srow("__events", "Événements", "Créer et gérer les repas, tournois, sorties…")}
             ${srow("__seasons", "Paramètres saison", "Dates de la saison, ouverture de l'album")}
             ${srow("__tro", "Nuit des Trophées", "La présentation de fin de saison, avec son lien public")}
+            <button type="button" class="bm-row" data-bm="__autofull" aria-pressed="${_pollAutoFull}"><span class="grow">Sondage complet à 15 <small>· ${_pollAutoFull ? "automatique" : "désactivé"}</small><span class="bm-desc">Fermer le sondage aux nouveaux présents dès 15</span></span><span class="sw"></span></button>
             <button type="button" class="bm-row" data-bm="__pronos" aria-pressed="${pr}"><span class="grow">Pronostics <small>· ${pr ? "activés" : "désactivés"}</small><span class="bm-desc">Le vote des pronos pendant les matchs</span></span><span class="sw"></span></button>
             <button type="button" class="bm-row" data-bm="__bingo" aria-pressed="${!!(window._bgo && window._bgo.on)}"><span class="grow">Bingo de Noël <small>· ${window._bgo && window._bgo.on ? "activé ce soir" : "désactivé"}</small><span class="bm-desc">Une grille pour chaque présent dans En direct</span></span><span class="sw"></span></button>
           </div></div>`;
@@ -20477,6 +20486,7 @@ function _svApply() {
           if (k === "__sa") { saOpen = true; renderMenu(); return; }
           if (k === "__saback") { saOpen = false; renderMenu(); return; }
           if (k === "__bingo") { window._bgo && window._bgo.toggle(); setTimeout(renderMenu, 700); return; }
+          if (k === "__autofull") { window._toggleAutoFull && window._toggleAutoFull(); setTimeout(renderMenu, 900); return; }
           if (k === "__pronos" && saOpen) { $("footer-pronos-btn")?.click(); setTimeout(renderMenu, 900); return; } // on reste dans le sous-menu
           if (k === "__pref") { const pw = window._pwa; if (pw) { pw.setPref(m.dataset.k, !pw.prefs()[m.dataset.k]); } setTimeout(renderMenu, 300); return; }
           if (k === "__seasons") { close(); render(); if (window._seasonsAdmin) window._seasonsAdmin(); return; }
@@ -22493,7 +22503,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment annuler une session ?", "Avant l'ouverture du sondage : Accueil › roue dentée ⚙️ de la case verte › Annuler la session. Sondage ouvert : case ★ › Annuler session. Après confirmation, choisis une raison (gymnase fermé, férié, vacances…) et la date de retour, puis Confirmer annulation. Tout le monde est prévenu.", "annuler session annulation gymnase ferie roue dentee reglages", ["help/s-home.jpg"]],
         ["J'ai annulé une session par erreur", "Touche « Annuler le signalement : ouvrir la session » pour tout remettre en place.", "erreur annulation retablir"],
         ["Comment corriger les présences ?", "Modifier les votes ouvre l'écran Présences. Touche le statut d'un joueur pour le faire tourner : ❓ › ✅ › ❌ › 🤕. Pratique pour ceux qui n'ont pas de compte.", "corriger presences modifier votes"],
-        ["Que se passe-t-il à 15 présents ?", "Le sondage passe tout seul en « Complet » : nouveaux présents et dépanneurs bloqués, notification à tout le monde. Si quelqu'un se désiste, tu reçois « 🟢 Une place s'est libérée ! » (comme ceux qui n'ont pas répondu), puis « ✅ Complet à nouveau » quand elle est reprise. Toi, tu peux toujours aller au-delà de 15 avec « Modifier les votes ».", "complet 15 presents max maximum place liberee super admin"],
+        ["Que se passe-t-il à 15 présents ?", "Le sondage passe tout seul en « Complet » : nouveaux présents et dépanneurs bloqués, notification à tout le monde. Si quelqu'un se désiste, tu reçois « 🟢 Une place s'est libérée ! » (comme ceux qui n'ont pas répondu), puis « ✅ Complet à nouveau » quand elle est reprise. Toi, tu peux toujours aller au-delà de 15 avec « Modifier les votes ». Pour couper le complet automatique (sondage sans limite, plus de notifs Complet ni place libérée) : Menu ☰ › ★ Options › Sondage complet à 15.", "complet 15 presents max maximum place liberee super admin desactiver option automatique"],
         ["Faut-il annuler sous 10 présents ?", "Une session n'est jamais annulée automatiquement faute de joueurs. Sous 10 présents, c'est à toi de décider. Les jokers restent possibles pour tous jusqu'au lundi.", "moins de 10 presents annuler decider"]
       ]},
       { n: "04", ico: "⚽", t: "La saisie de la soirée", s: "Ce que les super admins font en plus", qa: [
