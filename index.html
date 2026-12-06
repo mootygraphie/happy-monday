@@ -3511,7 +3511,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 .hm .hm-line .cr-av { border-color: var(--bg2) !important; box-shadow: 0 3px 8px rgba(0,0,0,.45); } .hm .r5 .cr-av { border-color: var(--bg2) !important; box-shadow: 0 3px 8px rgba(0,0,0,.45); }
 .hm .hm-gauge { height: 6px; border-radius: 3px; background: var(--bg3); overflow: hidden; } .hm .hm-gauge i { display: block; height: 100%; background: var(--hm-red); } .hm .hm-gauge i.lo { background: #ff9f0a; } .hm .hm-gauge i.ok { background: var(--good); } .hm .hm-gauge i.hi { background: var(--bad); }
 .hm .hm-feuille .you { font-size: 12.5px; color: var(--text2); } .hm .hm-feuille .you b { color: var(--text); }
-.hm .hm-feuille.closed, .hm .hm-feuille.cursed { position: relative; }
+.hm .hm-feuille { position: relative; }
 /* sondage clos à 11 : « Sondage clos » garde le coin haut, le crâne descend en bas à droite (texte gris), sous les visages */
 .hm .hm-feuille.closed.cursed { padding-bottom: 66px; }
 .hm .hm-feuille.closed.cursed .hm-skull { top: auto; bottom: 8px; right: 18px; }
@@ -3521,6 +3521,10 @@ html.light .hm .hm-sched { color: #1f7a4a; }
 .hm .hm-skull .st { margin-top: -10px; background: var(--bg2); border: 2px solid var(--hm-red); color: var(--hm-red); border-radius: 7px; padding: 3px 8px; font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; text-align: center; line-height: 1.15; transform: rotate(-19deg); }
 @media (prefers-reduced-motion: no-preference) { .hm .hm-skull .sk { animation: hmHop 3s ease-in-out infinite; } }
 @keyframes hmHop { 0%, 80%, 100% { transform: translateY(0) rotate(0); } 86% { transform: translateY(-6px) rotate(-8deg); } 92% { transform: translateY(0) rotate(6deg); } }
+.hm .hm-stamp.gr { border-color: #2ecc71 !important; color: #2ecc71 !important; }
+.hm .hm-cd.big.full b, .hm .hm-cd.big.free b { font-size: 14px; font-weight: 700; color: var(--text2); text-align: center; line-height: 1.35; }
+.hm .hm-cd.big.free { border-color: rgba(46,204,113,.6); background: rgba(46,204,113,.09); } .hm .hm-cd.big.free small { color: #2ecc71; }
+.hm .hm-vote button:disabled, .hm .hm-deplink:disabled { opacity: .35; cursor: not-allowed; pointer-events: none; }
 .hm .hm-stamp { position: absolute; top: 14px; right: 14px; transform: rotate(-9deg); border: 2px solid var(--hm-red); color: var(--hm-red); border-radius: 7px; padding: 3px 8px; font-size: 10px; font-weight: 900; letter-spacing: .1em; text-align: center; line-height: 1.15; }
 .hm .hm-me { position: relative; display: inline-block; flex-shrink: 0; z-index: 2; }
 .hm .hm-me .cr-av { border: 3px solid var(--vc) !important; margin: 0 !important; }
@@ -5850,7 +5854,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="04/12/2026"></template>
+<template id="hm-news" data-date="06/12/2026"><li>Sondage <b>complet à 15</b> présents : notification pour tout le monde, et « Une place s'est libérée » si quelqu'un se désiste.</li><li>Plus de rappel « Plus que 3 h » quand c'est complet.</li><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : 🎲 / 📊 pour générer les équipes, bilan réservé aux super admins.</li></template>
 <footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.28</span> · 05/12/2026 - 13:40</footer>
 
 <script>
@@ -19577,6 +19581,11 @@ function _svApply() {
   const closesAt = () => (_svData && _svData.closesAt) || _svClosesAt(_svDate);
   const left = () => closesAt() - _liveNow();
   const closed = () => left() <= 0;
+  // Complet à 15 : présents + dépanneurs (comme la feuille de match). Le serveur (Cloud Function « complet ») pose
+  // full / freedAt et envoie les notifications ; l'appli bloque les nouveaux présents dès 15, même avant son passage.
+  const MAX = 15, nPres = d => Object.values((d && d.votes) || {}).filter(x => x === "P").length + Object.keys((d && d.plus) || {}).length;
+  const isFull = () => !!(_svData && _svData.status === "open" && !closed() && nPres(_svData) >= MAX);
+  const freeN = () => (_svData && _svData.status === "open" && !closed() && _svData.freedAt && !isFull()) ? MAX - nPres(_svData) : 0;
   const roster = () => {
     const reg = ALL_PLAYERS.filter(p => !JOKERS.has(p) && !ABSENTS.has(p) && !INACTIFS.has(p));
     const occ = ALL_PLAYERS.filter(p => JOKERS.has(p) && !INACTIFS.has(p));
@@ -19609,6 +19618,15 @@ function _svApply() {
     });
   }
 
+  // Prend une place (vote Présent ou dépanneur) seulement s'il en reste : sinon « Complet », rien n'est écrit.
+  async function takeSeat(apply, okMsg) {
+    let full = false;
+    await write(async () => {
+      const r = await ref0().transaction(cur => { if (cur === null) return cur; if (nPres(cur) >= MAX) { full = true; return; } full = false; apply(cur); return cur; });
+      if (!r.committed && full) throw "full";
+    }, okMsg);
+    if (full) { ui.err = `Complet : déjà ${MAX} présents. Si quelqu'un se désiste, une place se rouvre.`; render(true); }
+  }
   async function write(fn, okMsg) {
     ui.busy = true; ui.err = "";
     try { await fn(); if (okMsg) _showToast(okMsg); }
@@ -19803,8 +19821,8 @@ function _svApply() {
     // tous sur une ligne : plus il y a de monde, plus les visages se chevauchent ; sondage en cours et nombre maudit : on laisse la place au crâne à droite
     const step = P.length ? Math.min(30, Math.floor((cursed && live ? 200 : 290) / P.length)) : 30;
     const meIn = !live && hmMine() === "P", L = meIn ? P.filter(n => n !== who) : P;
-    return `<div class="hm-feuille${live ? "" : " closed"}${cursed ? " cursed" : ""}"${P.length ? ` data-sv="og" data-k="P" role="button" tabindex="0" aria-expanded="${ui.og === "P"}" aria-label="${ui.og === "P" ? "Masquer" : "Voir"} les noms des présents"` : ""}>${cursed ? `<div class="hm-skull" role="img" aria-label="Nombre maudit"><span class="sk">💀</span><span class="st">Nombre<br>maudit</span></div>` : ""}<div class="t"><span>Feuille de match${live ? " · en cours" : ""}</span>${live ? "" : `<span class="hm-stamp">Sondage<br>clos</span>`}</div>
-      <b class="n">${P.length} <small>${live ? "présents pour l'instant" : "présents"}</small></b>
+    return `<div class="hm-feuille${live ? "" : " closed"}${cursed ? " cursed" : ""}"${P.length ? ` data-sv="og" data-k="P" role="button" tabindex="0" aria-expanded="${ui.og === "P"}" aria-label="${ui.og === "P" ? "Masquer" : "Voir"} les noms des présents"` : ""}>${cursed ? `<div class="hm-skull" role="img" aria-label="Nombre maudit"><span class="sk">💀</span><span class="st">Nombre<br>maudit</span></div>` : ""}<div class="t"><span>Feuille de match${live ? (isFull() ? " · complet" : " · en cours") : ""}</span>${live ? (isFull() ? `<span class="hm-stamp">Complet</span>` : freeN() && !cursed ? `<span class="hm-stamp gr">${freeN()} place${freeN() > 1 ? "s" : ""}<br>libre${freeN() > 1 ? "s" : ""}</span>` : "") : `<span class="hm-stamp">Sondage<br>clos</span>`}</div>
+      <b class="n">${P.length} <small>${live ? (isFull() ? "présents · complet" : freeN() ? `présents sur ${MAX}` : "présents pour l'instant") : "présents"}</small></b>
       ${P.length ? `<div class="hm-line${meIn ? " has-me" : ""}" style="--st:${step - 40}px">${meIn ? hmMe(who, "P", 44, true) : ""}${L.map(n => `<span title="${esc(n)}${K[n] ? (K[n] === "dep" ? " · dépanneur" : " · occasionnel") : ""}"${K[n] ? ` class="${K[n]}"` : ""}>${hmAv(n, 40)}</span>`).join("")}</div>${PR.some(r => grpK(r)) ? `<div class="hm-lg"><span>Réguliers</span>${PR.some(r => r.occ) ? `<span class="occ">Occasionnels</span>` : ""}${PR.some(r => r.dep) ? `<span class="dep">Dépanneurs</span>` : ""}</div>` : ""}` : ""}
       ${live ? `<div class="hm-gauge"><i class="${P.length < 10 ? "lo" : P.length <= 15 ? "ok" : "hi"}" style="width:${Math.min(100, P.length / 15 * 100)}%"></i></div>` : ""}
       ${P.length ? `<span class="hm-pnames" aria-hidden="true">${ui.og === "P" ? "▴" : "Toucher pour voir les noms ▾"}</span>` : ""}
@@ -19842,17 +19860,20 @@ function _svApply() {
     const choosing = !mine || ui.editing, big = !mine && l <= 3 * 3600000;
     const nDep = rows().filter(r => r.dep && r.by === who).length;
     const cd = big ? `<div class="hm-cd big"><small>Clôture du sondage dans</small><b id="hm-cdv" data-big="1">${hmFmt(l, true)}</b></div>` : `<div class="hm-cd"><small>Clôture dans</small> <b id="hm-cdv">${hmFmt(l)}</b></div>`;
-    let h = `<div class="hm-vbox">${cd}`;
+    const full = isFull() && mine !== "P", fN = mine === "P" ? 0 : freeN();
+    const top = full ? `<div class="hm-cd big full"><small>Complet · ${MAX} présents</small><b>Tu peux encore répondre Absent ou Blessé.</b></div>`
+      : (fN ? `<div class="hm-cd big free"><small>${fN > 1 ? `${fN} places se sont libérées` : "Une place s'est libérée"}</small><b>${MAX - fN} présents sur ${MAX} · premier arrivé, premier servi</b></div>` : "") + cd;
+    let h = `<div class="hm-vbox">${top}`;
     if (choosing) {
       const dv = ui.draft || mine;
-      h += `<div class="hm-vote">${["P", "A", "B"].map(k => `<button type="button" class="${k}" data-sv="pick" data-k="${k}" aria-pressed="${dv === k}"><i>${{ P: "✓", A: "✕", B: "✚" }[k]}</i>${ST[k][1]}</button>`).join("")}
-        <button type="button" class="D" data-sv="plusOpen" aria-pressed="${ui.plus || nDep > 0}"><i>🧰</i>Appeler un dépanneur${nDep ? `<small>${nDep} appelé${nDep > 1 ? "s" : ""}</small>` : ""}</button></div>
+      h += `<div class="hm-vote">${["P", "A", "B"].map(k => `<button type="button" class="${k}" data-sv="pick" data-k="${k}" aria-pressed="${dv === k}"${full && k === "P" ? " disabled" : ""}><i>${{ P: "✓", A: "✕", B: "✚" }[k]}</i>${ST[k][1]}</button>`).join("")}
+        <button type="button" class="D" data-sv="plusOpen" aria-pressed="${ui.plus || nDep > 0}"${isFull() ? " disabled" : ""}><i>🧰</i>Appeler un dépanneur${nDep ? `<small>${nDep} appelé${nDep > 1 ? "s" : ""}</small>` : ""}</button></div>
         ${hmDeps(true)}
         <button type="button" class="hm-valid" data-sv="validate"${dv && !ui.busy ? "" : " disabled"}>${dv ? `Valider : ${ST[dv][1]}${nDep ? ` + ${nDep} dépanneur${nDep > 1 ? "s" : ""}` : ""}` : "Choisis ta réponse"}</button>
         ${ui.editing ? `<button type="button" class="hm-link" data-sv="noedit">Garder ma réponse</button>` : ""}`;
     } else {
       h += `<div class="hm-mine ${mine}"><span>Ta réponse<b>${{ P: "✓", A: "✕", B: "✚" }[mine]} ${ST[mine][1]}</b></span><button type="button" data-sv="edit">Modifier</button></div>
-        <button type="button" class="hm-deplink" data-sv="plusOpen" aria-expanded="${ui.plus}">🧰 Appeler un dépanneur</button>${hmDeps(true)}`;
+        <button type="button" class="hm-deplink" data-sv="plusOpen" aria-expanded="${ui.plus}"${isFull() ? " disabled" : ""}>🧰 Appeler un dépanneur</button>${hmDeps(true)}`;
     }
     return h + `${ui.err ? `<p class="sv-err">${ui.err}</p>` : ""}</div>`;
   }
@@ -19860,7 +19881,7 @@ function _svApply() {
   function hmPoll() {
     const R = rows(), nR = R.filter(r => !r.dep && r.v !== "N").length, nN = R.filter(r => r.v === "N").length;
     return hmHead("Prochaine session", _svDate)
-      + (isSA() ? hmSA(`<b>${nR} réponse${nR > 1 ? "s" : ""}</b> · ${nN} sans réponse`, `<button type="button" data-sv="presOpen">Modifier les votes</button><button type="button" class="dang" data-sv="cancel">Annuler session</button>`) : "")
+      + (isSA() ? hmSA(isFull() ? `<b>Complet automatique</b> : ${MAX} présents. Les nouveaux présents sont bloqués ; un désistement rouvre une place.` : `<b>${nR} réponse${nR > 1 ? "s" : ""}</b> · ${nN} sans réponse`, `<button type="button" data-sv="presOpen">Modifier les votes</button><button type="button" class="dang" data-sv="cancel">Annuler session</button>`) : "")
       + hmVote() + hmFeuille(true) + hmOthers() + hmEv() + hmSep + hmRest();
   }
   function hmClosed() {
@@ -19972,11 +19993,13 @@ function _svApply() {
       return write(() => ref0().child("plus").push({ n, by: who }), `${n} appelé par ${who}`);
     }
     else if (a === "goLive") { document.querySelector('.main-tab[data-tab="live"]')?.click(); return; }
-    else if (a === "pick") ui.draft = t.dataset.k;
+    else if (a === "pick") { if (t.dataset.k === "P" && isFull() && (_svData.votes || {})[who] !== "P") return; ui.draft = t.dataset.k; }
     else if (a === "validate") {
       const v = ui.draft || ((_svData.votes || {})[who]); if (!v) return;
       if (closed() && !sa) { ui.err = "Le sondage est fermé."; return render(true); }
       ui.draft = null; ui.editing = false;
+      // nouveau présent : transaction, pour qu'on ne dépasse jamais 15 même si deux joueurs répondent en même temps
+      if (v === "P" && (_svData.votes || {})[who] !== "P") return takeSeat(cur => { (cur.votes = cur.votes || {})[who] = "P"; }, `Réponse enregistrée : ${ST[v][1]}`);
       return write(() => ref0().child("votes/" + who).set(v), `Réponse enregistrée : ${ST[v][1]}`);
     }
     else if (a === "edit") { ui.editing = true; ui.draft = (_svData.votes || {})[who] || null; }
@@ -19998,7 +20021,8 @@ function _svApply() {
       ui.depSel = ""; ui.depNew = ""; ui.err = "";
       if (mode === "admin" && R.some(r => r.n === n && !r.dep)) return write(() => ref0().child("votes/" + n).set("P"), `${n} ajouté aux présents`);
       ui.plus = false;
-      return write(() => ref0().child("plus").push({ n, by: who }), `${n} appelé par ${who}`);
+      const pid = ref0().child("plus").push().key;
+      return takeSeat(cur => { (cur.plus = cur.plus || {})[pid] = { n, by: who }; }, `${n} appelé par ${who}`);
     }
     else if (a === "rmplus") { const id = t.dataset.id; return write(() => ref0().child("plus/" + id).remove(), "Retiré"); }
     else if (a === "flt") ui.open = ui.open === t.dataset.k ? null : t.dataset.k;
@@ -22345,7 +22369,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Que veut dire l'écusson rouge avec une pastille ?", "Quand le sondage est ouvert, le bouton du milieu du menu du bas devient « Sondage » et passe en rouge. La pastille indique ta réponse : « ! » jaune = pas encore répondu, ✓ vert = présent, ✕ rouge = absent, ✚ orange = blessé. Touche l'écusson pour répondre ou changer d'avis.", "ecusson rouge pastille sondage", ["help/j-shield.jpg"]],
         ["Qu'est-ce qu'il y a dans le menu ☰ ?", "Ta carte profil (Mon compte), Statistiques, Effectif, Règlement, Notifications, Installer l'appli, Mode sombre, « Mettre à jour l'appli » (avec le Quoi de neuf ?), Aide et Se déconnecter.", "menu hamburger trois traits reglages", ["help/j-menu.jpg"]],
         ["À quoi sert le bandeau au-dessus du menu du bas ?", "Il te rappelle ce qui est urgent : sondage pas encore répondu ou score du match en cours. Touche-le pour y aller.", "bandeau rappel urgent score", ["help/j-ticker.jpg"]],
-        ["Comment mettre à jour l'appli ?", "Menu ☰ › Mettre à jour l'appli : le « Quoi de neuf ? » s'ouvre avec les nouveautés. Si une nouvelle version est disponible, touche « Mettre à jour » ; sinon, « Ta version est à jour ✓ » s'affiche. La croix en haut à droite ferme le panneau. Petite mise à jour : un point orange apparaît sur Menu, et « Nouvelle MàJ disponible ! » à côté de Mettre à jour l'appli. Touche-le quand tu veux. Grosse mise à jour (nouvelle fonctionnalité) : l'écran « Le vestiaire a été repeint » s'affiche, touche Mettre à jour. Rien de ce que tu saisissais n'est perdu.", "mise a jour nouvelle version actualiser repeint point orange maj quoi de neuf nouveautes", ["help/j-update.jpg", "help/j-quoideneuf.jpg"]],
+        ["Comment mettre à jour l'appli ?", "Rien à faire : dès qu'une nouvelle version est en ligne, l'appli se recharge toute seule (à l'ouverture, en revenant dessus, ou au plus tard 5 minutes après), et « ✓ Appli à jour » s'affiche. Si tu es en train d'écrire, qu'une fenêtre est ouverte ou pendant la Saisie, elle attend que tu quittes l'appli pour ne rien te faire perdre. Pour voir les nouveautés : Menu ☰ › Mettre à jour l'appli, qui ouvre le « Quoi de neuf ? ». Si la mise à jour automatique n'a pas pu se faire, le point orange sur Menu ou l'écran « Le vestiaire a été repeint » te la proposent : touche Mettre à jour.", "mise a jour nouvelle version actualiser repeint point orange maj quoi de neuf nouveautes automatique derniere version", ["help/j-update.jpg", "help/j-quoideneuf.jpg"]],
         ["Que veut dire le point orange sur Menu ?", "Une nouvelle version de l'appli est en ligne. Menu ☰ › Mettre à jour l'appli : le « Quoi de neuf ? » s'ouvre avec les nouveautés, puis touche « Mettre à jour ». Rien de ce que tu étais en train de faire n'est perdu.", "point orange menu pastille orange", ["help/j-orange.jpg"]],
         ["Comment passer en mode clair ou sombre ?", "Menu ☰ › Mode sombre, avec l'interrupteur.", "theme clair sombre nuit couleur", ["help/j-theme.jpg"]],
         ["Que veulent dire les couleurs ?", "Vert = OK, présent, payé. Orange = à faire, blessé. Rouge = absent, alerte. Doré = récompenses.", "couleurs vert orange rouge dore signification"]
@@ -22353,6 +22377,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
       { n: "03", ico: "🗓️", t: "Le sondage du lundi", s: "Répondre, modifier, appeler un joker", qa: [
         ["Quand s'ouvre et se ferme le sondage ?", "Il s'ouvre le samedi à 9h (avec une notification), un rappel « plus que 3 h » part le dimanche à 18h30 si tu n'as pas répondu, et il ferme le dimanche à 21h30. La soirée commence le lundi à 19h45.", "sondage ouverture fermeture horaire quand samedi dimanche cloture"],
         ["Comment répondre au sondage ?", "Sur l'Accueil, sous « Prochaine session », touche Présent, Absent ou Blessé, puis valide avec le bouton en dessous. La pastille de l'écusson change aussitôt et ton nom apparaît dans la feuille de match. Le compte à rebours en haut de la case indique le temps qu'il reste avant la clôture.", "repondre voter vote present absent blesse", ["help/j-vote.jpg"]],
+        ["Que veut dire « Complet » sur le sondage ?", "À 15 présents (dépanneurs compris), le sondage est complet : tout le monde reçoit « ✅ Complet pour lundi ! », et plus personne ne peut répondre Présent ni appeler de dépanneur. Tu peux encore répondre Absent ou Blessé. Déjà présent ? Ta place est gardée, et tu peux te désister avec Modifier. Dans ce cas, une place se rouvre : les super admins et ceux qui n'ont pas répondu reçoivent « 🟢 Une place s'est libérée ! ». Premier arrivé, premier servi. Le rappel « Plus que 3 h » n'est pas envoyé quand c'est complet.", "complet 15 presents max maximum place liberee desister desistement plus de place"],
         ["Comment voir qui vient lundi ?", "Sur l'Accueil, touche la case de la feuille de match du sondage : la liste des présents s'ouvre. Pour les absents, blessés et sans réponse, touche leur bouton juste en dessous.", "qui vient liste presents absents blesses feuille sondage lundi"],
         ["Je peux changer ma réponse ?", "Oui, autant de fois que tu veux jusqu'à la clôture, le dimanche à 21h30 : choisis simplement une autre réponse sur l'Accueil. Après la clôture, demande à un super admin, il peut encore modifier les présences.", "changer modifier reponse vote"],
         ["Comment amener un joker ou un dépanneur ?", "Depuis l'Accueil, ajoute un dépanneur : un joueur du club qui vient en plus, ou un nouveau prénom. C'est possible même après la fermeture du sondage, jusqu'au lundi. Tu peux retirer ton propre dépanneur.", "joker depanneur amener invite ami ajouter", ["help/j-depanneur.jpg"]],
@@ -22468,6 +22493,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment annuler une session ?", "Avant l'ouverture du sondage : Accueil › roue dentée ⚙️ de la case verte › Annuler la session. Sondage ouvert : case ★ › Annuler session. Après confirmation, choisis une raison (gymnase fermé, férié, vacances…) et la date de retour, puis Confirmer annulation. Tout le monde est prévenu.", "annuler session annulation gymnase ferie roue dentee reglages", ["help/s-home.jpg"]],
         ["J'ai annulé une session par erreur", "Touche « Annuler le signalement : ouvrir la session » pour tout remettre en place.", "erreur annulation retablir"],
         ["Comment corriger les présences ?", "Modifier les votes ouvre l'écran Présences. Touche le statut d'un joueur pour le faire tourner : ❓ › ✅ › ❌ › 🤕. Pratique pour ceux qui n'ont pas de compte.", "corriger presences modifier votes"],
+        ["Que se passe-t-il à 15 présents ?", "Le sondage passe tout seul en « Complet » : nouveaux présents et dépanneurs bloqués, notification à tout le monde. Si quelqu'un se désiste, tu reçois « 🟢 Une place s'est libérée ! » (comme ceux qui n'ont pas répondu), puis « ✅ Complet à nouveau » quand elle est reprise. Toi, tu peux toujours aller au-delà de 15 avec « Modifier les votes ».", "complet 15 presents max maximum place liberee super admin"],
         ["Faut-il annuler sous 10 présents ?", "Une session n'est jamais annulée automatiquement faute de joueurs. Sous 10 présents, c'est à toi de décider. Les jokers restent possibles pour tous jusqu'au lundi.", "moins de 10 presents annuler decider"]
       ]},
       { n: "04", ico: "⚽", t: "La saisie de la soirée", s: "Ce que les super admins font en plus", qa: [

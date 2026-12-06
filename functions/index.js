@@ -130,6 +130,48 @@ exports.messagerie = onValueCreated(opts("chat/dm/{k}/msgs/{mid}"), async ev => 
   }
 });
 
+// ── Sondage complet à 15 (présents + dépanneurs, comme la feuille de match)
+// 15ᵉ présent → full: true + « Complet pour lundi ! » à tout le monde (la 1re fois), « Complet à nouveau » aux super admins ensuite.
+// Désistement après un complet → full retiré + « Une place s'est libérée » aux super admins et à ceux qui n'ont pas répondu
+// (même étiquette : plusieurs désistements remplacent la notif par « N places se sont libérées »).
+// L'appli bloque elle-même les nouveaux présents à 15 (transaction) ; ici on ne fait que l'état et les notifs.
+const MAXP = 15;
+const nPres = d => Object.values((d && d.votes) || {}).filter(x => x === "P").length + Object.keys((d && d.plus) || {}).length;
+const presSet = d => new Set([...Object.entries((d && d.votes) || {}).filter(([, v]) => v === "P").map(([k]) => k), ...Object.values((d && d.plus) || {}).map(x => x && x.n).filter(Boolean)]);
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const dayLbl = iso => { const [, m, d] = iso.split("-").map(Number); return `lundi ${d} ${MOIS[m - 1]}`; };
+exports.complet = onValueWritten(opts("sessionVotes/{date}"), async ev => {
+  const b = ev.data.before.val(), a = ev.data.after.val(), date = ev.params.date, ref = ev.data.after.ref;
+  if (!a || a.status !== "open" || Date.now() >= (a.closesAt || 0)) return;
+  const nb = b && b.status === "open" ? nPres(b) : 0, na = nPres(a);
+  if (na === nb) return;
+  const db = ref.root, get = getter(db);
+  const sendAll = async (targets, payload) => { const subs = (await get("pushSubs")) || {}; let n = 0; for (const p of targets) if (subs[p] && await send(db, p, subs[p], payload)) n++; return n; };
+  const supers = Object.keys((await get("config/superAdmins")) || {});
+  if (na >= MAXP && nb < MAXP) {
+    const r = await ref.child("full").transaction(cur => cur ? undefined : true); if (!r.committed) return; // une seule fois, même si deux réponses arrivent ensemble
+    await ref.update({ fullAt: Date.now(), freedAt: null });
+    if (!a.fullNotified) {
+      await ref.child("fullNotified").set(true);
+      const all = Object.keys((await get("pushSubs")) || {});
+      const n = await sendAll(all, { title: "✅ Complet pour lundi !", body: `${na} présents pour ${dayLbl(date)}. Le sondage est fermé aux nouveaux présents.`, url: "./?n=vote#vote", tag: `full-${date}` });
+      logger.info("complet", date, na, n);
+    } else {
+      const neu = [...presSet(a)].filter(x => !presSet(b).has(x))[0];
+      await sendAll(supers, { title: "✅ Complet à nouveau", body: `${neu ? neu + " a pris la place libérée" : "La place a été reprise"} : ${na} présents pour ${dayLbl(date)}.`, url: "./?n=vote#vote", tag: `full-${date}` });
+    }
+  } else if (na < nb && na < MAXP && a.fullNotified) {
+    await ref.child("full").transaction(cur => cur ? null : undefined);
+    await ref.child("freedAt").set(Date.now());
+    const gone = [...presSet(b)].filter(x => !presSet(a).has(x)), k = MAXP - na;
+    const subs = Object.keys((await get("pushSubs")) || {}), votes = a.votes || {};
+    const targets = [...new Set([...supers, ...subs.filter(p => !votes[p])])].filter(p => !gone.includes(p));
+    const n = await sendAll(targets, { title: k > 1 ? `🟢 ${k} places se sont libérées !` : "🟢 Une place s'est libérée !",
+      body: `${gone.length ? gone.join(", ") + (gone.length > 1 ? " se sont désistés" : " s'est désisté") : "Désistement"} pour ${dayLbl(date)} : ${na}/${MAXP}. Premier arrivé, premier servi.`, url: "./?n=vote#vote", tag: `free-${date}` });
+    logger.info("place libérée", date, na, n);
+  }
+});
+
 // ── Messages des super admins (★ Options › Envoyer une notification)
 exports.annonces = onValueCreated(opts("pushQueue/{qid}"), async ev => {
   const db = ev.data.ref.root, get = getter(db);

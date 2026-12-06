@@ -345,6 +345,9 @@ def main(fast=False):
                 return
             for p in subs:
                 auto_send(p, "🗓️ Le sondage est ouvert", f"Tu viens {mon_lbl} ? Réponds avant dimanche 21h30.", "./?n=vote#vote", f"open-{mon_iso}")
+        n_pres = sum(1 for x in votes.values() if x == "P") + len(vote.get("plus") or {})
+        if n_pres >= 15:  # complet à 15 (présents + dépanneurs) : pas de rappel 3 h
+            return
         if vote["closesAt"] - now_ms <= 3 * 3600 * 1000:
             done = (sent.get("rem3h") or {}).get(mon_iso) or {}
             for p in subs:
