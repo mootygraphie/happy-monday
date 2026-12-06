@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.31">
+<meta name="hm-ver" content="2.32">
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -5855,7 +5855,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="06/12/2026"><li>Sondage <b>complet à 15</b> présents : notification pour tout le monde, et « Une place s'est libérée » si quelqu'un se désiste.</li><li>Plus de rappel « Plus que 3 h » quand c'est complet.</li><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : 🎲 / 📊 pour générer les équipes, bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.31</span> · 06/12/2026 - 12:05</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.32</span> · 06/12/2026 - 12:07</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -17085,7 +17085,7 @@ document.getElementById("live-banner").addEventListener("click", () => { _liveUs
 window._toggleAutoFull = () => {
   if (!_db) return;
   const next = !_pollAutoFull;
-  if (!confirm(next ? "Activer le complet automatique ?\n\nÀ 15 présents (dépanneurs compris), le sondage se ferme aux nouveaux présents et tout le monde est prévenu ; un désistement rouvre une place." : "Désactiver le complet automatique ?\n\nLe sondage reste ouvert à tous, sans limite de présents, et les notifications « Complet » / « Une place s'est libérée » ne partent plus.")) return;
+  if (!confirm(next ? "Activer le verrouillage automatique du sondage ?\n\nÀ 15 présents (dépanneurs compris), le sondage se ferme aux nouveaux présents et tout le monde est prévenu ; un désistement rouvre une place." : "Désactiver le verrouillage automatique du sondage ?\n\nLe sondage reste ouvert à tous, sans limite de présents, et les notifications « Complet » / « Une place s'est libérée » ne partent plus.")) return;
   _db.ref('config/pollAutoFull').set(next).catch(err => alert("Impossible de changer le réglage : " + (err?.message || err)));
 };
 document.getElementById("footer-pronos-btn").addEventListener("click", () => {
@@ -20399,7 +20399,7 @@ function _svApply() {
             ${srow("__events", "Événements", "Créer et gérer les repas, tournois, sorties…")}
             ${srow("__seasons", "Paramètres saison", "Dates de la saison, ouverture de l'album")}
             ${srow("__tro", "Nuit des Trophées", "La présentation de fin de saison, avec son lien public")}
-            <button type="button" class="bm-row" data-bm="__autofull" aria-pressed="${_pollAutoFull}"><span class="grow">Sondage complet à 15 <small>· ${_pollAutoFull ? "automatique" : "désactivé"}</small><span class="bm-desc">Fermer le sondage aux nouveaux présents dès 15</span></span><span class="sw"></span></button>
+            <button type="button" class="bm-row" data-bm="__autofull" aria-pressed="${_pollAutoFull}"><span class="grow">Verrouillage automatique du sondage <small>· ${_pollAutoFull ? "activé" : "désactivé"}</small><span class="bm-desc">Complet à 15 présents : plus de nouveaux présents</span></span><span class="sw"></span></button>
             <button type="button" class="bm-row" data-bm="__pronos" aria-pressed="${pr}"><span class="grow">Pronostics <small>· ${pr ? "activés" : "désactivés"}</small><span class="bm-desc">Le vote des pronos pendant les matchs</span></span><span class="sw"></span></button>
             <button type="button" class="bm-row" data-bm="__bingo" aria-pressed="${!!(window._bgo && window._bgo.on)}"><span class="grow">Bingo de Noël <small>· ${window._bgo && window._bgo.on ? "activé ce soir" : "désactivé"}</small><span class="bm-desc">Une grille pour chaque présent dans En direct</span></span><span class="sw"></span></button>
           </div></div>`;
@@ -22503,7 +22503,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment annuler une session ?", "Avant l'ouverture du sondage : Accueil › roue dentée ⚙️ de la case verte › Annuler la session. Sondage ouvert : case ★ › Annuler session. Après confirmation, choisis une raison (gymnase fermé, férié, vacances…) et la date de retour, puis Confirmer annulation. Tout le monde est prévenu.", "annuler session annulation gymnase ferie roue dentee reglages", ["help/s-home.jpg"]],
         ["J'ai annulé une session par erreur", "Touche « Annuler le signalement : ouvrir la session » pour tout remettre en place.", "erreur annulation retablir"],
         ["Comment corriger les présences ?", "Modifier les votes ouvre l'écran Présences. Touche le statut d'un joueur pour le faire tourner : ❓ › ✅ › ❌ › 🤕. Pratique pour ceux qui n'ont pas de compte.", "corriger presences modifier votes"],
-        ["Que se passe-t-il à 15 présents ?", "Le sondage passe tout seul en « Complet » : nouveaux présents et dépanneurs bloqués, notification à tout le monde. Si quelqu'un se désiste, tu reçois « 🟢 Une place s'est libérée ! » (comme ceux qui n'ont pas répondu), puis « ✅ Complet à nouveau » quand elle est reprise. Toi, tu peux toujours aller au-delà de 15 avec « Modifier les votes ». Pour couper le complet automatique (sondage sans limite, plus de notifs Complet ni place libérée) : Menu ☰ › ★ Options › Sondage complet à 15.", "complet 15 presents max maximum place liberee super admin desactiver option automatique"],
+        ["Que se passe-t-il à 15 présents ?", "Le sondage passe tout seul en « Complet » : nouveaux présents et dépanneurs bloqués, notification à tout le monde. Si quelqu'un se désiste, tu reçois « 🟢 Une place s'est libérée ! » (comme ceux qui n'ont pas répondu), puis « ✅ Complet à nouveau » quand elle est reprise. Toi, tu peux toujours aller au-delà de 15 avec « Modifier les votes ». Pour le couper (sondage sans limite, plus de notifs Complet ni place libérée) : Menu ☰ › ★ Options › Verrouillage automatique du sondage.", "complet 15 presents max maximum place liberee super admin desactiver option automatique verrouillage verrouiller"],
         ["Faut-il annuler sous 10 présents ?", "Une session n'est jamais annulée automatiquement faute de joueurs. Sous 10 présents, c'est à toi de décider. Les jokers restent possibles pour tous jusqu'au lundi.", "moins de 10 presents annuler decider"]
       ]},
       { n: "04", ico: "⚽", t: "La saisie de la soirée", s: "Ce que les super admins font en plus", qa: [
