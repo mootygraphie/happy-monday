@@ -6249,7 +6249,7 @@ async function _fbLoadFromNetwork() {
   const cfg = cfgSnap.val() || {};
 
   if (cfg.extraPlayers) {
-    cfg.extraPlayers.forEach(n => { if (!ALL_PLAYERS.includes(n)) { ALL_PLAYERS.push(n); JOKERS.add(n); } });
+    cfg.extraPlayers.forEach(n => { if (!ALL_PLAYERS.includes(n)) { ALL_PLAYERS.push(n); if (!ABSENTS.has(n) && !INACTIFS.has(n)) JOKERS.add(n); } });
     localStorage.setItem('hmft_extra_players', JSON.stringify(cfg.extraPlayers));
   } else {
     // Bootstrap Firebase depuis localStorage (migration automatique one-shot)
@@ -6273,6 +6273,7 @@ async function _fbLoadFromNetwork() {
   } else {
     _db.ref('config/inactifs').set([...INACTIFS]).catch(() => {});
   }
+  _statutsUniques();
   if (cfg.customAch) {
     CUSTOM_ACH_AWARDS = cfg.customAch;
     localStorage.setItem('hmft_custom_ach', JSON.stringify(cfg.customAch));
@@ -6441,6 +6442,13 @@ let INACTIFS = new Set(JSON.parse(localStorage.getItem('hmft_inactifs') || 'null
    nom interne conservé : joueurs ajoutés ponctuellement hors roster d'origine) /
    Inactifs cette saison (INACTIFS). */
 function _isDepanneur(p) { return ABSENTS.has(p) && !INACTIFS.has(p); }
+// Un joueur n'a qu'un statut (celui de sa fiche) : Inactif > Dépanneur > Occasionnel > Régulier.
+// Les nouveaux joueurs ajoutés hors roster arrivent en Occasionnels ; s'ils sont aussi Dépanneurs ou Inactifs, ce statut-là gagne.
+function _statutsUniques() {
+  INACTIFS.forEach(p => { ABSENTS.delete(p); JOKERS.delete(p); });
+  ABSENTS.forEach(p => JOKERS.delete(p));
+}
+_statutsUniques();
 // Occasionnels et Dépanneurs : exclus des classements de régularité (présences, séries, Ballon de Plomb)
 function _isOccOrDep(p) { return JOKERS.has(p) || ABSENTS.has(p); }
 // « Pas répondu » non compté pour les Dépanneurs et Inactifs (jamais sollicités par défaut)
@@ -11210,7 +11218,7 @@ function _dbxRenderPlayerScope(sessions, player, prevSessions) {
 ══════════════════════════════════════════════════════════ */
 function _dbxRosterForPicker() {
   const roster  = ALL_PLAYERS.filter(p => !JOKERS.has(p) && !ABSENTS.has(p) && !INACTIFS.has(p)).sort((a,b) => a.localeCompare(b,'fr'));
-  const jokers  = ALL_PLAYERS.filter(p => JOKERS.has(p) && !INACTIFS.has(p)).sort((a,b) => a.localeCompare(b,'fr'));
+  const jokers  = ALL_PLAYERS.filter(p => JOKERS.has(p) && !ABSENTS.has(p) && !INACTIFS.has(p)).sort((a,b) => a.localeCompare(b,'fr'));
   const absents = ALL_PLAYERS.filter(p => ABSENTS.has(p) && !INACTIFS.has(p)).sort((a,b) => a.localeCompare(b,'fr'));
   return { roster, jokers, absents, all: [...roster, ...jokers, ...absents] };
 }
@@ -12107,7 +12115,7 @@ function renderJoueurs() {
   }));
 
   const rosterRows = rowsWithTaux.filter(r => !JOKERS.has(r.name) && !ABSENTS.has(r.name) && !INACTIFS.has(r.name));
-  const jokerRows  = rowsWithTaux.filter(r =>  JOKERS.has(r.name) && !INACTIFS.has(r.name));
+  const jokerRows  = rowsWithTaux.filter(r =>  JOKERS.has(r.name) && !ABSENTS.has(r.name) && !INACTIFS.has(r.name));
 
   const _initialsMap = computeAllInitials([...new Set([...ALL_PLAYERS, ...rowsWithTaux.map(r => r.name), ...ABSENTS, ...INACTIFS])]);
 
