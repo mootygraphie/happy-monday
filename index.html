@@ -7084,6 +7084,10 @@ function updateSubFilter(period) {
    _commitSession) : stables une fois la session enregistree, contrairement aux _id
    de match utilises cote brouillon live en Saisie (_saisieIsPlayerOut). */
 function _isPlayerOutForSessionMatch(session, player, matchIdx) {
+  // Joker venu de l'équipe adverse (m.jkA / m.jkB) : ce match-là, il ne compte pas avec sa propre équipe
+  // (même traitement que les jokers de l'équipe au repos, jamais crédités d'un résultat).
+  const m = (session.matchs || [])[matchIdx], eq = ((session.presences || {})[player] || {}).equipe;
+  if (m && eq && ((m.eqA === eq && (m.jkB || []).includes(player)) || (m.eqB === eq && (m.jkA || []).includes(player)))) return true;
   const outIdx = session.outFrom && session.outFrom[player];
   if (outIdx === undefined) return false;
   if (matchIdx <= outIdx) return false;
@@ -13930,7 +13934,8 @@ function renderSaisie() {
    l'ancien éditeur (buteurs/passeurs par mi-temps, gardiens/banc [MT1, MT2], faits notables
    CUSTOM_ACH_AWARDS, sorties outFrom/backFrom) + m.log : journal chronologique des
    événements, partagé en direct (liveMatchs) pour le « fil du match » de l'onglet Direct.
-   Jokers d'un match : m.jkA / m.jkB (joueurs de l'équipe au repos ou sans équipe). */
+   Jokers d'un match : m.jkA / m.jkB (joueurs de l'équipe au repos, sans équipe ou de l'équipe adverse ;
+   un joker adverse quitte son équipe pour ce match : sqAway). */
 const SQ = { view: "home", dr: null, ex: null, md: null, sh: null, pop: null };
 const SQ_GF = ["sniper", "reprisecanon", "ciseau", "sangfroid", "vengeur", "varvalidee"];
 const SQ_EYE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
@@ -13953,13 +13958,17 @@ function sqOutNow(p, m) {
   return _saisieIsPlayerOut(p, m);
 }
 const sqJk = (m, s) => m["jk" + s] || [];
-const sqRoster = (m, s) => [..._playersOfTeam(sqEq(m, s)), ...sqJk(m, s)];
+const sqAway = (m, s) => sqJk(m, s === "A" ? "B" : "A"); // joueurs de cette équipe partis en joker chez l'adversaire
+const sqRoster = (m, s) => [..._playersOfTeam(sqEq(m, s)).filter(p => !sqAway(m, s).includes(p)), ...sqJk(m, s)];
 const sqBench = (m, s, h) => (m["banc" + s] || [])[(h || sqPh(m)) - 1] || "";
 function sqGk(m, s, h) { const g = m["gardiens" + s] || []; return g[(h || sqPh(m)) - 1] || g[0] || ""; }
 function sqOn(m, s) { const b = sqBench(m, s), R = sqRoster(m, s), L = R.filter(p => p !== b && !sqOutNow(p, m));
   const g = sqGk(m, s); if (g && !R.includes(g)) L.unshift(g); // gardien venu de l'équipe au repos : sur le terrain comme les autres (buts, faits notables)
   return L; }
-const sqFitM = (m, s) => _playersOfTeam(sqEq(m, s)).filter(p => !sqOutNow(p, m));
+const sqFitM = (m, s) => _playersOfTeam(sqEq(m, s)).filter(p => !sqOutNow(p, m) && !sqAway(m, s).includes(p));
+// brouillon (lancement / mi-temps) : joueurs de l'équipe t choisis comme jokers par l'autre équipe
+const sqDrAway = (d, t) => Object.entries(d.jk || {}).filter(([u]) => u !== t).flatMap(([, L]) => L || []);
+const sqFitDrM = (m, t, d) => sqFitM(m, t === m.eqA ? "A" : "B").concat(d.back.filter(p => _playersOfTeam(t).includes(p))).filter(p => !sqDrAway(d, t).includes(p));
 function sqDone() { return [...(_liveValidatedMatchs || [])].filter(x => x && x._id).sort((a, b) => a._id.localeCompare(b._id)); }
 function sqLastOf(t) { const L = sqDone(); for (let i = L.length - 1; i >= 0; i--) if (L[i].eqA === t || L[i].eqB === t) return L[i]; return null; }
 function sqLastGk(t) { const pm = sqLastOf(t); if (!pm) return ""; const g = pm[pm.eqA === t ? "gardiensA" : "gardiensB"] || []; return g[1] || g[0] || ""; }
@@ -14096,13 +14105,13 @@ function sqHomeHTML() {
   return `${sqStandHTML()}${cur ? `<button class="sq-btn" data-sq="focus" data-v="${cur.i}">▶ Reprendre le match ${all.indexOf(cur) + 1}</button>` : nx ? `<button class="sq-nx" data-sq="new"><span class="sq-k">⏭ Prochain match · ${sqE(nx.why)}</span><span class="r">${dot(nx.a)}<b>${sqTL(nx.a)}</b><em>vs</em>${dot(nx.b)}<b>${sqTL(nx.b)}</b><i>LANCER ›</i></span></button>` : `<p class="sq-hint">Il faut au moins 2 équipes (étape Équipes).</p>`}
     <div class="sq-k" style="margin-top:4px">Matchs de la soirée</div>${rows || `<p class="sq-hint">Aucun match pour l'instant.</p>`}${undo}`; }
 // ── lancement / mi-temps : une ligne gardien (et banc) par équipe
-function sqFitL(t, d) { return _playersOfTeam(t).filter(p => !sqOutGlobal(p) || d.back.includes(p)); }
+function sqFitL(t, d) { return _playersOfTeam(t).filter(p => (!sqOutGlobal(p) || d.back.includes(p)) && !sqDrAway(d, t).includes(p)); }
 function sqNewDr(sel, edit) {
   const d = { sel: sel.slice(), gk: {}, bn: {}, back: [], jk: {}, edit: !!edit };
   sel.forEach(t => { const f = sqFitL(t, d), g = sqLastGk(t); d.gk[t] = f.includes(g) ? g : ""; d.bn[t] = ""; d.jk[t] = []; });
   return d; }
 function sqDrRow(t, d, half, m) {
-  const fit = half ? sqFitM(m, t === m.eqA ? "A" : "B").concat(d.back.filter(p => _playersOfTeam(t).includes(p))) : sqFitL(t, d);
+  const fit = half ? sqFitDrM(m, t, d) : sqFitL(t, d);
   const needB = fit.length >= 6, inj = _playersOfTeam(t).filter(p => (half ? sqOutNow(p, m) : sqOutGlobal(p)) && !d.back.includes(p));
   const g0 = half ? sqGk(m, t === m.eqA ? "A" : "B", 1) : "";
   return `<div class="sq-lrow" style="--c:${sqC(t)}"><div class="sq-lt"><i></i>${sqTL(t)}</div>
@@ -14110,7 +14119,7 @@ function sqDrRow(t, d, half, m) {
     ${needB ? `<button class="sq-lsl${d.bn[t] ? "" : " req"}" data-sq="dpk" data-v="bn|${t}"><span class="li">🪑</span>${d.bn[t] ? sqAv(d.bn[t], t) + `<b>${sqE(d.bn[t])}</b>` : `<b class="q">Qui ${half ? "va" : "commence"} sur le banc ?</b>`}<span class="car">▾</span></button>` : ""}
     ${inj.map(p => `<div class="sq-linj"><span>🩹 <b>${sqE(p)}</b> blessé</span><button class="sq-mini" data-sq="dback" data-v="${sqE(p)}">↩️ Revient</button><button class="sq-mini" data-sq="djk" data-v="${t}">🧰 Joker</button></div>`).join("")}
     ${(d.jk[t] || []).length ? `<div class="sq-linj ok">🧰 Joker${d.jk[t].length > 1 ? "s" : ""} : <b>${d.jk[t].map(sqE).join(", ")}</b></div>` : ""}</div>`; }
-function sqDrOk(d, half, m) { return d.sel.every(t => { const fit = half ? sqFitM(m, t === m.eqA ? "A" : "B").concat(d.back.filter(p => _playersOfTeam(t).includes(p))) : sqFitL(t, d); return d.gk[t] && (fit.length < 6 || d.bn[t]); }); }
+function sqDrOk(d, half, m) { return d.sel.every(t => { const fit = half ? sqFitDrM(m, t, d) : sqFitL(t, d); return d.gk[t] && (fit.length < 6 || d.bn[t]); }); }
 function sqLaunchHTML() { const d = SQ.dr, T = _activeTeams(), ok = d.sel.length === 2 && sqDrOk(d);
   const nx = sqNext();
   return `<div class="sq-lh"><button data-sq="lcancel" aria-label="Retour">‹</button><div>${d.edit ? "CHANGER LES ÉQUIPES" : "NOUVEAU MATCH"}<small>${!d.edit && nx && nx.a === d.sel[0] && nx.b === d.sel[1] ? sqE(nx.why) : "Domicile en premier"}</small></div></div>
@@ -14151,7 +14160,7 @@ function sqSheetHTML(m) { const sh = SQ.sh; if (!sh) return ""; let h = "";
   const T = (x, sub) => `<div class="sq-sht">${x}${sub ? `<small>${sub}</small>` : ""}<button class="sq-x" data-sq="shx" aria-label="Fermer">✕</button></div>`;
   const grid = (names, act, t, sel, dis) => `<div class="sq-pg">${names.map(n => { const no = (dis || []).includes(n); return `<button class="${n === sel ? "on" : ""}${no ? " no" : ""}" data-sq="${no ? "" : act}" data-v="${sqE(n)}" style="--c:${sqC(t)}">${sqAv(n, t)}<span>${sqE(n)}</span></button>`; }).join("") || `<p class="sq-hint">Personne de disponible.</p>`}</div>`;
   const rest = (playing, act, sel, ex) => sqRestTeams(playing).map(([t, L]) => `<div class="sq-k" style="color:${sqC(t)};opacity:.85">Au repos · ${sqTL(t)}</div>` + grid(L, act, t, sel).replace(/data-v="/g, `${ex || ""}data-v="`)).join("");
-  if (sh.k === "dpk") { const d = SQ.dr, t = sh.t, half = SQ.view === "half" && m; const fit = half ? sqFitM(m, t === m.eqA ? "A" : "B").concat(d.back.filter(p => _playersOfTeam(t).includes(p))) : sqFitL(t, d);
+  if (sh.k === "dpk") { const d = SQ.dr, t = sh.t, half = SQ.view === "half" && m; const fit = half ? sqFitDrM(m, t, d) : sqFitL(t, d);
     h = T(sh.w === "gk" ? `🧤 Gardien des ${sqTL(t)}` : `🪑 Sur le banc · ${sqTL(t)}`, half ? "2ᵉ mi-temps" : "") + grid(fit.concat(sh.w === "gk" ? (d.jk[t] || []) : []), "dset", t, (sh.w === "gk" ? d.gk : d.bn)[t], [sh.w === "gk" ? d.bn[t] : d.gk[t]].filter(Boolean))
       + (sh.w === "gk" ? rest(half ? [m.eqA, m.eqB] : d.sel, "dset", d.gk[t]) : ""); }
   if (sh.k === "gk") { const d = sh.d; const nch = ["A", "B"].filter(s => d[s] !== sqGk(m, s)).length;
@@ -14161,7 +14170,7 @@ function sqSheetHTML(m) { const sh = SQ.sh; if (!sh) return ""; let h = "";
   if (sh.k === "injq") { const b = sqBench(m, sh.s), pool = sqJkPool(m); h = T(`🩹 ${sqE(sh.p)} sort sur blessure`) + (sh.wasGk ? `<button class="sq-row" data-sq="gants" data-v="${sqE(sqGk(m, sh.s))}|${sh.s}">🧤 <b>Nouveau gardien : ${sqE(sqGk(m, sh.s))}</b><small>changer ›</small></button>` : "")
     + (b ? `<button class="sq-btn big" data-sq="benchin" data-v="${sh.s}">🪑 ${sqE(b)} entre à sa place</button>` : `<p class="sq-hint" style="text-align:left">Les ${sqTL(sqEq(m, sh.s))} peuvent faire entrer un joker à sa place.</p>`)
     + `<div class="sq-two"><button class="sq-btn g" data-sq="shx">Jouer sans</button><button class="sq-btn ${b ? "g" : ""}${pool.length ? "" : " dis"}" data-sq="${pool.length ? "jkopen" : "jkno"}" data-v="${sh.s}">🧰 ${b ? "Un joker" : "Choisir un joker"}</button></div>`; }
-  if (sh.k === "jk") { const t = sh.t || sqEq(m, sh.s); h = T(`🧰 Joker pour les ${sqTL(t)}`, "équipe au repos ou sans équipe") + grid(SQ.view === "launch" || SQ.view === "half" ? sqJkPoolDr(SQ.dr) : sqJkPool(m), "jkset", "", ""); }
+  if (sh.k === "jk") { const t = sh.t || sqEq(m, sh.s); h = T(`🧰 Joker pour les ${sqTL(t)}`, "équipe au repos, sans équipe ou équipe adverse") + grid(SQ.view === "launch" || SQ.view === "half" ? sqJkPoolDr(SQ.dr, t, SQ.view === "half" ? m : null) : sqJkPool(m, sh.s), "jkset", "", ""); }
   if (sh.k === "more") { const inj = m && ["A", "B"].some(s => sqRoster(m, s).some(p => sqOutNow(p, m)));
     const it = [["🧤", "Gardiens", "gkopen", "changer en cours de match", true], ["🩹", "Blessure", "injlist", "un joueur sort ou revient", true], ["🧰", "Joker", "jkopen", inj ? "remplacer un blessé" : "seulement après une blessure", inj], ["⚽", "Buts du match", "goals", "corriger ou retirer un but", true]];
     h = T(`Actions · match ${sqAll().findIndex(x => x.m === m) + 1}`) + `<div class="sq-alist">${it.map(([i, l, a, d, on]) => `<button class="${on ? "" : "off"}" data-sq="${on ? a : ""}"><span class="ai">${i}</span><span class="at"><b>${l}</b><small>${d}</small></span><span class="ac">›</span></button>`).join("")}</div>
@@ -14177,10 +14186,13 @@ function sqSheetHTML(m) { const sh = SQ.sh; if (!sh) return ""; let h = "";
     <div class="sq-who">🎒 ${sqAv(_draft.sac)}<b>${sqE(_draft.sac)}</b><small>ramène le sac</small></div><div class="sq-who">👕 ${sqAv(_draft.maillots)}<b>${sqE(_draft.maillots)}</b><small>ramène les maillots</small></div>
     <p class="sq-hint" style="text-align:left">La soirée sera enregistrée et publiée pour tout le monde (stats, récompenses, vignettes). C'est définitif.</p><div class="sq-two"><button class="sq-btn g" data-sq="shx">Annuler</button><button class="sq-btn ok" data-sq="closok">Clôturer</button></div>`; }
   return `<div class="sq-dim" data-sq="shx"></div><div class="sq-sheet"><div class="sq-grab"></div>${h}</div>`; }
-function sqJkPool(m) { const bt = _saisieBenchTeam(m.eqA, m.eqB, _activeTeams()); const used = new Set([...sqJk(m, "A"), ...sqJk(m, "B")]);
-  return [...(bt ? _playersOfTeam(bt) : []), ..._playersOfTeam("")].filter(p => !used.has(p) && !sqOutGlobal(p)); }
-function sqJkPoolDr(d) { const T = _activeTeams(), bt = T.find(t => !d.sel.includes(t)); const used = new Set(Object.values(d.jk || {}).flat());
-  return [...(bt ? _playersOfTeam(bt) : []), ..._playersOfTeam("")].filter(p => !used.has(p) && !sqOutGlobal(p)); }
+// Joker possible : équipe au repos, sans équipe, ou joueur de l'équipe adverse sur le terrain (hors gardien et banc)
+function sqJkPool(m, s) { const bt = _saisieBenchTeam(m.eqA, m.eqB, _activeTeams()); const used = new Set([...sqJk(m, "A"), ...sqJk(m, "B")]);
+  const o = s === "B" ? "A" : "B", opp = s ? sqOn(m, o).filter(p => p !== sqGk(m, o) && _playersOfTeam(sqEq(m, o)).includes(p)) : [];
+  return [...(bt ? _playersOfTeam(bt) : []), ..._playersOfTeam(""), ...opp].filter(p => !used.has(p) && !sqOutGlobal(p)); }
+function sqJkPoolDr(d, t, m) { const T = _activeTeams(), bt = T.find(x => !d.sel.includes(x)); const used = new Set(Object.values(d.jk || {}).flat());
+  const o = d.sel.find(x => x !== t), opp = o ? (m ? sqFitDrM(m, o, d) : sqFitL(o, d)).filter(p => p !== d.gk[o] && p !== d.bn[o]) : [];
+  return [...(bt ? _playersOfTeam(bt) : []), ..._playersOfTeam(""), ...opp].filter(p => !used.has(p) && !sqOutGlobal(p)); }
 function sqLogiCount(it) { const c = {}; (SESSIONS || []).forEach(s => { const p = s[it]; if (p) c[p] = (c[p] || 0) + 1; }); return c; }
 function sqLogiHTML() {
   const P = _presentList(), ico = { sac: "🎒", maillots: "👕" }, lab = { sac: "Le sac", maillots: "Les maillots" }, q = { sac: "Qui le ramène lundi prochain ?", maillots: "Qui les lave et les ramène ?" };
@@ -21628,7 +21640,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment lancer un match ?", "En haut de l'étape Matchs, la carte « Prochain match » propose l'affiche et dit pourquoi (tirage, le gagnant reste, rotation). Touche « LANCER › ». Sur l'écran Nouveau match : les deux couleurs en haut (tu peux en changer), puis le gardien 🧤 de chaque équipe (repris du match précédent, touche pour changer) et, à 6 joueurs, qui commence sur le banc. « Coup d'envoi » lance le chrono et le direct.", "lancer match coup d envoi gardien couleurs prochain match banc", ["help/s-saisie-next.jpg", "help/s-saisie-setup.jpg"]],
         ["Comment saisir un but ?", "Pendant le match, chaque joueur a deux boutons à droite de son nom : l'étoile ⭐ (fait notable) et le ballon ⚽ (but). Touche le ballon du buteur, puis choisis le passeur dans la liste (ou « Sans passe »). Tu peux aussi ajouter un fait notable lié au but (reprise de volée, lucarne…). « ✓ Valider le but » met à jour le score et le direct pour tout le monde ; « Annuler le but » ferme sans rien enregistrer.", "saisir but buteur passeur sans passe valider ballon score", ["help/s-saisie-live.jpg", "help/s-saisie-goal.jpg"]],
         ["Comment saisir un fait notable, un CSC ou une blessure ?", "L'étoile ⭐ d'un joueur ajoute un fait notable hors but (poteau, gros arrêt, Jingle Bells…) : choisis-le puis « Valider ». Toucher le nom d'un joueur ouvre trois choix : CSC (but contre son camp, compté pour l'équipe adverse), Gants (il prend la place de gardien) et Blessé (il sort du match). Après une blessure, « ⋯ Actions › Joker » permet de faire entrer un joueur de l'équipe au repos pour compléter.", "fait notable etoile csc contre son camp blessure blesse gants gardien joker", ["help/s-saisie-player.jpg"]],
-        ["Que contient le bouton « ⋯ Actions » ?", "En bas de l'écran du match : Gardiens (changer de gardien en cours de match), Blessure (un joueur sort ou revient), Joker (seulement après une blessure : un joueur de l'équipe au repos vient compléter), Buts du match (corriger le buteur, le passeur ou retirer un but), Changer les équipes (tant qu'aucun but n'est marqué) et Supprimer le match.", "actions menu gardiens blessure joker buts du match changer equipes supprimer match", ["help/s-saisie-actions.jpg"]],
+        ["Que contient le bouton « ⋯ Actions » ?", "En bas de l'écran du match : Gardiens (changer de gardien en cours de match), Blessure (un joueur sort ou revient), Joker (seulement après une blessure : un joueur de l'équipe au repos, sans équipe ou de l'équipe adverse vient compléter ; un joker adverse quitte son équipe pour ce match et n'est pas compté avec elle), Buts du match (corriger le buteur, le passeur ou retirer un but), Changer les équipes (tant qu'aucun but n'est marqué) et Supprimer le match.", "actions menu gardiens blessure joker buts du match changer equipes supprimer match", ["help/s-saisie-actions.jpg"]],
         ["Comment gérer la mi-temps et la fin du match ?", "« Mi-temps » ouvre un écran avec le score et les gardiens de la 2ᵉ mi-temps : les mêmes par défaut, touche pour changer. « ▶ Lancer la 2ᵉ mi-temps » reprend le match. À la fin, « 🏁 Fin du match » (bouton vert) : tu arrives sur le classement de la soirée, le prochain match proposé (« LANCER › ») et la liste des matchs joués, avec l'œil pour revoir un match et le crayon pour le corriger.", "mi-temps fin du match deuxieme mi-temps classement prochain match corriger", ["help/s-saisie-ht.jpg", "help/s-saisie-2mt.jpg", "help/s-saisie-end.jpg"]],
         ["Comment retirer un but saisi par erreur ?", "Match en cours : « ⋯ Actions › Buts du match », puis retire ou corrige le but (buteur, passeur). Match déjà terminé : dans la liste des matchs de la soirée, touche le crayon du match, corrige, puis termine à nouveau avec « 🏁 Fin du match ». Le score et les stats sont recalculés.", "retirer but erreur corriger buteur passeur crayon match termine"],
         ["Les équipes sont mauvaises", "Tant qu'aucun but n'est marqué : « ⋯ Actions › Changer les équipes ». Après le premier but, corrige plutôt joueur par joueur (Blessure, Joker, Gants) pour ne pas fausser les stats du match.", "changer equipes erreur mauvaises equipes"],
