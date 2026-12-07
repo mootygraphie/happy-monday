@@ -2321,6 +2321,9 @@
   .sq-rk b { flex: 1; display: flex; align-items: center; gap: 6px; } .sq-rk small { color: var(--text3); font-size: 10.5px; } .sq-rk > span { font-weight: 800; font-style: italic; width: 46px; text-align: right; }
   .sq-nx { display: flex !important; flex-direction: column; gap: 5px; align-items: stretch; text-align: left; border-radius: 14px; padding: 10px 12px !important; background: linear-gradient(120deg, rgba(227,11,11,.22), var(--sqk2) 70%) !important; border: 1px solid rgba(255,80,80,.35) !important; }
   .sq-nx .r { display: flex; align-items: center; gap: 6px; font-size: 13px; } .sq-nx em { color: var(--text3); font-style: normal; font-size: 11px; margin: 0 4px; } .sq-nx i { margin-left: auto; font-style: normal; font-weight: 900; letter-spacing: .04em; color: #ff6b5e; }
+  .sq-else { display: grid; gap: 4px; padding: 9px 11px; margin-bottom: 8px; border-radius: 12px; border: 1px dashed rgba(255,59,48,.45); background: rgba(255,59,48,.06); font-size: 12.5px; }
+  .sq-else .t { display: flex; align-items: center; gap: 5px; } .sq-else small { color: var(--text3); font-size: 11.5px; }
+  .sq-mr .sq-fix { flex: none; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--gold); border: 1px solid var(--gold-border); border-radius: 6px; padding: 1px 5px; }
   .sq-mr { display: flex; align-items: center; gap: 7px; padding: 6px 7px 6px 10px; border-radius: 12px; background: var(--sqk2); font-size: 12.5px; }
   .sq-mr .n { color: var(--text3); font-weight: 800; width: 14px; } .sq-mr .t { flex: 1; display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; } .sq-mr .t b { font-style: italic; font-size: 15px; margin: 0 4px; }
   .sq-rb { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid !important; place-items: center; background: linear-gradient(160deg, #2a2a34, #1d1d25) !important; border: 1px solid rgba(255,255,255,.1) !important; color: #d6d6de !important; position: relative; }
@@ -6286,7 +6289,7 @@ async function _fbLoadFromNetwork() {
     _saisieStep = _SAISIE_STEPS.some(st => st.key === _draft.step) ? _draft.step : "presences";
     if (document.getElementById("panel-saisie")?.classList.contains("active")) renderSaisie();
     localStorage.setItem('hmft_draft', JSON.stringify(_draft));
-  }
+  } else { try { if (!_draft) _loadDraft(); _saisieOnRemoteDraft(null); } catch (e) {} } // soirée clôturée pendant que l'appli était fermée
   _fbWatchDraftMatches();
 
   // Config : joueurs extra et jokers (Firebase = source de vérité)
@@ -13076,6 +13079,43 @@ function _saveDraft() {
   _liveMatchSyncSafe();
 }
 
+/* ── Synchro du brouillon entre téléphones ──
+   config/draft est la référence partagée (présences, équipes, logistique, lancement du direct). Les matchs pas encore
+   validés restent sur le téléphone qui les saisit (liveMatchs pour les autres). Chaque téléphone suit config/draft en
+   continu (écoute dans _liveInit) :
+     - modifié ailleurs → on reprend ses champs, sauf les matchs et l'étape affichée ;
+     - supprimé ailleurs (soirée clôturée ou brouillon effacé) → on vide le brouillon local. Sans ça, la sauvegarde
+       suivante de ce téléphone recréait une « soirée en cours » fantôme chez tout le monde. */
+function _stableJson(v) { return JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x); }
+function _saisieOnRemoteDraft(d) {
+  if (_editMode || !_draft) return;
+  const active = document.getElementById("panel-saisie")?.classList.contains("active");
+  if (!d) {
+    // brouillon local d'une soirée lancée (ou déjà enregistrée) alors que la référence a disparu : la soirée est finie ailleurs
+    const done = _draft.liveKey || (_draft.date && (SESSIONS || []).some(x => x.date === _draft.date));
+    if (!done) return;
+    const had = (_draft.matchs || []).length || _draft.liveStartedAt;
+    _draft = _newDraft(); _draftSavedAt = null; _liveValidatedMatchs = []; _liveMatchSent = {};
+    _resetSaisieUiState(); localStorage.removeItem("hmft_draft");
+    if (had) _showToast("La soirée a été clôturée sur un autre téléphone");
+    if (active) renderSaisie();
+    return;
+  }
+  let ch = false;
+  Object.keys(d).forEach(k => {
+    if (k === "matchs" || k === "matchsMap" || k === "step") return;
+    if (_stableJson(_draft[k]) !== _stableJson(d[k])) { _draft[k] = d[k]; ch = true; }
+  });
+  if (!ch) return;
+  _migrateLegacyPresenceStatuts(_draft.presences);
+  if (!Array.isArray(_draft.tempJokers)) _draft.tempJokers = [];
+  if (!_draft.outFrom) _draft.outFrom = {}; if (!_draft.backFrom) _draft.backFrom = {};
+  localStorage.setItem("hmft_draft", JSON.stringify(_draft));
+  // pas de nouveau rendu pendant une saisie (champ actif, volet ou fenêtre de but ouverts) : il viendra au prochain geste
+  const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (active && !typing && !(typeof SQ !== "undefined" && (SQ.sh || SQ.md))) renderSaisie();
+}
+
 function _presentList() {
   return Object.entries(_draft.presences).filter(([,v]) => v.statut === "Présent").map(([k]) => k).sort((a, b) => a.localeCompare(b, "fr"));
 }
@@ -14098,20 +14138,35 @@ function sqStandHTML() {
 function sqHomeHTML() {
   const all = sqAll(), cur = all.find(x => x.kind === "local" && !(_liveValidatedMatchs || []).some(v => v._id === x.id));
   const nx = sqNext();
-  const rows = all.map((x, n) => { const m = x.m, a = m.scoreA != null && x.kind === "shared" ? m.scoreA : sqSc(m, "A"), b = m.scoreB != null && x.kind === "shared" ? m.scoreB : sqSc(m, "B"), inprog = x.kind === "local";
-    return `<div class="sq-mr"><span class="n">${sqNum(n + 1)}${sqStartAt(m) ? `<small>${sqHM(sqStartAt(m))}</small>` : ""}</span><span class="t">${dot(m.eqA)}${sqTL(m.eqA)}<b>${a}–${b}</b>${sqTL(m.eqB)}${dot(m.eqB)}</span><button class="sq-rb" data-sq="pop" data-v="${sqE(x.id)}" aria-label="Voir le fil du match">${SQ_EYE}</button><button class="sq-rb pen${inprog ? " lv" : ""}" data-sq="${inprog ? "focus" : "openv"}" data-v="${inprog ? x.i : sqE(x.id)}" aria-label="${inprog ? "Reprendre" : "Modifier"}">${SQ_PEN}</button></div>`; }).reverse().join("");
+  const vids = new Set((_liveValidatedMatchs || []).map(v => v._id));
+  const rows = all.map((x, n) => { const m = x.m, a = m.scoreA != null && x.kind === "shared" ? m.scoreA : sqSc(m, "A"), b = m.scoreB != null && x.kind === "shared" ? m.scoreB : sqSc(m, "B"),
+    fix = x.kind === "local" && vids.has(x.id), inprog = x.kind === "local"; // fix : match validé rouvert pour correction, pas un match en cours
+    return `<div class="sq-mr"><span class="n">${sqNum(n + 1)}${sqStartAt(m) ? `<small>${sqHM(sqStartAt(m))}</small>` : ""}</span><span class="t">${dot(m.eqA)}${sqTL(m.eqA)}<b>${a}–${b}</b>${sqTL(m.eqB)}${dot(m.eqB)}</span><button class="sq-rb" data-sq="pop" data-v="${sqE(x.id)}" aria-label="Voir le fil du match">${SQ_EYE}</button>${fix ? `<em class="sq-fix">correction</em>` : ""}<button class="sq-rb pen${inprog && !fix ? " lv" : ""}" data-sq="${inprog ? "focus" : "openv"}" data-v="${inprog ? x.i : sqE(x.id)}" aria-label="${inprog ? "Reprendre" : "Modifier"}">${SQ_PEN}</button></div>`; }).reverse().join("");
   // direct pas encore lancé : on ne commence pas de match, on renvoie au bouton à glisser de l'étape Équipes
   if (!_draft.liveStartedAt && !all.length) return `<div class="sq-nolive"><span class="ic">🔴</span><b>Le direct n'est pas lancé</b><p>Pour commencer les matchs, va à l'étape Équipes et glisse le bouton « Confirmer les équipes et lancer le DIRECT ».</p><button type="button" class="saisie-btn primary" data-act="saisie-go-step" data-step="repartition">← Aller aux équipes</button></div>`;
   // direct lancé par erreur : tant qu'aucun match n'est commencé ni validé, on peut annuler le lancement
   const undo = _draft.liveStartedAt && !cur && !(_liveValidatedMatchs || []).length && !all.length
     ? `<div class="sq-undo"><button type="button" data-sq="unlaunch">↩ Annuler le lancement de la soirée</button><small>Le direct s'arrête et on revient aux équipes. Possible tant qu'aucun match n'a commencé.</small></div>` : "";
-  return `${sqStandHTML()}${cur ? `<button class="sq-btn" data-sq="focus" data-v="${cur.i}">▶ Reprendre le match ${all.indexOf(cur) + 1}</button>` : nx ? `<button class="sq-nx" data-sq="new"><span class="sq-k">⏭ Prochain match · ${sqE(nx.why)}</span><span class="r">${dot(nx.a)}<b>${sqTL(nx.a)}</b><em>vs</em>${dot(nx.b)}<b>${sqTL(nx.b)}</b><i>LANCER ›</i></span></button>` : `<p class="sq-hint">Il faut au moins 2 équipes (étape Équipes).</p>`}
+  // match en cours sur un autre téléphone : visible ici pour ne pas le lancer deux fois
+  const lids = new Set((_draft.matchs || []).map(x => x._id)), elsewhere = (typeof _liveCurrentMatchs === "function" ? _liveCurrentMatchs() : []).filter(x => x.dev && x.dev !== _hmDevice() && !lids.has(x._id));
+  const ew = elsewhere.map(x => `<div class="sq-else"><span class="sq-live"><i></i>EN COURS</span><span class="t">${dot(x.eqA)}${sqTL(x.eqA)}<b>${x.scoreA || 0}–${x.scoreB || 0}</b>${sqTL(x.eqB)}${dot(x.eqB)}</span><small>sur le téléphone${x.by ? " de " + sqE(x.by) : " d'un autre admin"}</small></div>`).join("");
+  return `${sqStandHTML()}${ew}${cur ? `<button class="sq-btn" data-sq="focus" data-v="${cur.i}">▶ Reprendre le match ${all.indexOf(cur) + 1}</button>` : nx ? `<button class="sq-nx" data-sq="new"><span class="sq-k">⏭ Prochain match · ${sqE(nx.why)}</span><span class="r">${dot(nx.a)}<b>${sqTL(nx.a)}</b><em>vs</em>${dot(nx.b)}<b>${sqTL(nx.b)}</b><i>LANCER ›</i></span></button>` : `<p class="sq-hint">Il faut au moins 2 équipes (étape Équipes).</p>`}
     <div class="sq-k" style="margin-top:4px">Matchs de la soirée</div>${rows || `<p class="sq-hint">Aucun match pour l'instant.</p>`}${undo}`; }
 // ── lancement / mi-temps : une ligne gardien (et banc) par équipe
 function sqFitL(t, d) { return _playersOfTeam(t).filter(p => (!sqOutGlobal(p) || d.back.includes(p)) && !sqDrAway(d, t).includes(p)); }
+// Joker gardé par défaut : les jokers du dernier match validé de l'équipe t rejouent avec elle (on peut les retirer).
+// Pas s'il est blessé, déjà pris par l'autre équipe, ou si sa propre équipe joue ce match (sauf s'il jouait déjà contre elle).
+function sqCarryJk(t, d) {
+  const pm = sqLastOf(t); if (!pm) return [];
+  const x = pm.eqA === t ? "A" : "B", prevOpp = pm.eqA === t ? pm.eqB : pm.eqA, own = p => (_draft.presences[p] || {}).equipe || "";
+  const taken = new Set(Object.entries(d.jk || {}).filter(([u]) => u !== t).flatMap(([, L]) => L || []));
+  return (pm["jk" + x] || []).filter(p => _draft.presences[p] && !sqOutGlobal(p) && !taken.has(p) && own(p) !== t
+    && (!own(p) || !d.sel.includes(own(p)) || own(p) === prevOpp));
+}
 function sqNewDr(sel, edit) {
   const d = { sel: sel.slice(), gk: {}, bn: {}, back: [], jk: {}, edit: !!edit };
-  sel.forEach(t => { const f = sqFitL(t, d), g = sqLastGk(t); d.gk[t] = f.includes(g) ? g : ""; d.bn[t] = ""; d.jk[t] = []; });
+  if (!edit) sel.forEach(t => { d.jk[t] = sqCarryJk(t, d); });
+  sel.forEach(t => { const f = sqFitL(t, d), g = sqLastGk(t); d.gk[t] = f.includes(g) ? g : ""; d.bn[t] = ""; d.jk[t] = d.jk[t] || []; });
   return d; }
 function sqDrRow(t, d, half, m) {
   const fit = half ? sqFitDrM(m, t, d) : sqFitL(t, d);
@@ -14120,8 +14175,9 @@ function sqDrRow(t, d, half, m) {
   return `<div class="sq-lrow" style="--c:${sqC(t)}"><div class="sq-lt"><i></i>${sqTL(t)}</div>
     <button class="sq-lsl${d.gk[t] ? "" : " req"}" data-sq="dpk" data-v="gk|${t}"><span class="li">🧤</span>${d.gk[t] ? sqAv(d.gk[t], t) + `<b>${sqE(d.gk[t])}</b>` : `<b class="q">Qui garde les cages ?</b>`}${half && d.gk[t] ? (d.gk[t] === g0 ? `<em class="same">= MT1</em>` : `<em class="chg">changé</em>`) : ""}<span class="car">▾</span></button>
     ${needB ? `<button class="sq-lsl${d.bn[t] ? "" : " req"}" data-sq="dpk" data-v="bn|${t}"><span class="li">🪑</span>${d.bn[t] ? sqAv(d.bn[t], t) + `<b>${sqE(d.bn[t])}</b>` : `<b class="q">Qui ${half ? "va" : "commence"} sur le banc ?</b>`}<span class="car">▾</span></button>` : ""}
-    ${inj.map(p => `<div class="sq-linj"><span>🩹 <b>${sqE(p)}</b> blessé</span><button class="sq-mini" data-sq="dback" data-v="${sqE(p)}">↩️ Revient</button><button class="sq-mini" data-sq="djk" data-v="${t}">🧰 Joker</button></div>`).join("")}
-    ${(d.jk[t] || []).length ? `<div class="sq-linj ok">🧰 Joker${d.jk[t].length > 1 ? "s" : ""} : <b>${d.jk[t].map(sqE).join(", ")}</b></div>` : ""}</div>`; }
+    ${(() => { const jk = d.jk[t] || []; // chaque sorti est associé à un joker (dans l'ordre) ; les jokers en plus s'affichent seuls
+      return inj.map((p, i) => `<div class="sq-linj"><span>🩹 <b>${sqE(p)}</b> sorti${jk[i] ? ` · 🧰 remplacé par <b>${sqE(jk[i])}</b>` : ""}</span><button class="sq-mini" data-sq="dback" data-v="${sqE(p)}|${t}|${jk[i] ? sqE(jk[i]) : ""}">↩️ Revient</button>${jk[i] ? `<button class="sq-mini" data-sq="djkx" data-v="${t}|${sqE(jk[i])}" aria-label="Retirer le joker ${sqE(jk[i])}">✕</button>` : `<button class="sq-mini" data-sq="djk" data-v="${t}">🧰 Joker</button>`}</div>`).join("")
+        + jk.slice(inj.length).map(j => `<div class="sq-linj ok"><span>🧰 Joker : <b>${sqE(j)}</b></span><button class="sq-mini" data-sq="djkx" data-v="${t}|${sqE(j)}" aria-label="Retirer le joker ${sqE(j)}">✕ Retirer</button></div>`).join(""); })()}</div>`; }
 function sqDrOk(d, half, m) { return d.sel.every(t => { const fit = half ? sqFitDrM(m, t, d) : sqFitL(t, d); return d.gk[t] && (fit.length < 6 || d.bn[t]); }); }
 function sqLaunchHTML() { const d = SQ.dr, T = _activeTeams(), ok = d.sel.length === 2 && sqDrOk(d);
   const nx = sqNext();
@@ -14184,7 +14240,7 @@ function sqSheetHTML(m) { const sh = SQ.sh; if (!sh) return ""; let h = "";
   if (sh.k === "goals") { const G = []; ["A", "B"].forEach(s => (m["buteurs" + s] || []).forEach((b, j) => { if (j < sqSc(m, s)) G.push({ s, j, b, p: (m["passeurs" + s] || [])[j] || "", h: j < (m["mt1" + s] || 0) ? 1 : 2 }); }));
     h = T("⚽ Buts du match") + (G.length ? `<div class="sq-alist">${G.map(g => `<div class="gl"><span class="ai">${dot(sqEq(m, g.s))}</span><span class="at"><b>${g.b === "CSC" ? "CSC " + sqE(g.p) : sqE(g.b)}</b><small>MT${g.h} · ${g.b === "CSC" ? "contre son camp" : g.p ? "passe " + sqE(g.p) : "sans passe"}</small></span><button class="sq-mini" data-sq="gdel" data-v="${g.s}|${g.j}">Retirer</button></div>`).join("")}</div>` : `<p class="sq-hint">Aucun but pour l'instant.</p>`); }
   if (sh.k === "del") h = T("🗑️ Supprimer ce match ?") + `<p class="sq-hint" style="text-align:left">Ses buts et ses faits notables seront effacés.</p><div class="sq-two"><button class="sq-btn g" data-sq="shx">Annuler</button><button class="sq-btn" data-sq="delok">Supprimer</button></div>`;
-  if (sh.k === "lp") { const it = sh.it, P = _presentList(), cnt = sqLogiCount(it);
+  if (sh.k === "lp") { const it = sh.it, P = sqLogiPresent(), cnt = sqLogiCount(it);
     h = T(it === "sac" ? "🎒 Qui ramène le sac ?" : "👕 Qui ramène les maillots ?", "lundi prochain") + `<input class="sq-srch" data-sqsrch placeholder="🔍 Rechercher un joueur…" autocomplete="off"><div class="sq-lrl">${P.map(p => `<button class="${_draft[it] === p ? "on" : ""}" data-sq="lset" data-v="${it}|${sqE(p)}" data-n="${sqE(p.toLowerCase())}">${sqAv(p, _draft.presences[p] && _draft.presences[p].equipe)}<b>${sqE(p)}</b><small>${cnt[p] || 0}× cette saison</small>${_draft[it] === p ? "<em>✓</em>" : ""}</button>`).join("")}</div>`; }
   if (sh.k === "clos") { const D = sqDone(); h = T("Clôturer la soirée ?") + `<div class="sq-clr"><div><b>${D.length}</b>matchs</div><div><b>${D.reduce((a, x) => a + (x.scoreA || 0) + (x.scoreB || 0), 0)}</b>buts</div><div><b>${_presentList().length}</b>joueurs</div></div>
     <div class="sq-who">🎒 ${sqAv(_draft.sac)}<b>${sqE(_draft.sac)}</b><small>ramène le sac</small></div><div class="sq-who">👕 ${sqAv(_draft.maillots)}<b>${sqE(_draft.maillots)}</b><small>ramène les maillots</small></div>
@@ -14197,9 +14253,12 @@ function sqJkPool(m, s) { const bt = _saisieBenchTeam(m.eqA, m.eqB, _activeTeams
 function sqJkPoolDr(d, t, m) { const T = _activeTeams(), bt = T.find(x => !d.sel.includes(x)); const used = new Set(Object.values(d.jk || {}).flat());
   const o = d.sel.find(x => x !== t), opp = o ? (m ? sqFitDrM(m, o, d) : sqFitL(o, d)).filter(p => p !== d.gk[o] && p !== d.bn[o]) : [];
   return [...(bt ? _playersOfTeam(bt) : []), ..._playersOfTeam(""), ...opp].filter(p => !used.has(p) && !sqOutGlobal(p)); }
+// Logistique : on ne propose que les joueurs vraiment là ce soir (présents dans une équipe, ou joker d'un match)
+function sqLogiPresent() { const P = _presentList(), jk = new Set(sqAll().flatMap(x => [...(x.m.jkA || []), ...(x.m.jkB || [])]));
+  const played = P.filter(p => (_draft.presences[p] && _draft.presences[p].equipe) || jk.has(p)); return played.length ? played : P; }
 function sqLogiCount(it) { const c = {}; (SESSIONS || []).forEach(s => { const p = s[it]; if (p) c[p] = (c[p] || 0) + 1; }); return c; }
 function sqLogiHTML() {
-  const P = _presentList(), ico = { sac: "🎒", maillots: "👕" }, lab = { sac: "Le sac", maillots: "Les maillots" }, q = { sac: "Qui le ramène lundi prochain ?", maillots: "Qui les lave et les ramène ?" };
+  const P = sqLogiPresent(), ico = { sac: "🎒", maillots: "👕" }, lab = { sac: "Le sac", maillots: "Les maillots" }, q = { sac: "Qui le ramène lundi prochain ?", maillots: "Qui les lave et les ramène ?" };
   const sug = it => { const c = sqLogiCount(it); return P.filter(p => p !== _draft[it]).sort((a, b) => (c[a] || 0) - (c[b] || 0) || a.localeCompare(b, "fr")).slice(0, 3).map(p => `<button data-sq="lset" data-v="${it}|${sqE(p)}">${sqAv(p, _draft.presences[p] && _draft.presences[p].equipe)}${sqE(p)} · ${c[p] || 0}×</button>`).join(""); };
   const live = (_draft.matchs || []).some(m => m.eqA && m.eqB);
   return `<div class="sq-root">${sqTop(live)}<div class="sq-bd"><div class="sq-lhd">Avant de partir</div>
@@ -14277,6 +14336,13 @@ function sqBack(m, p) {
   m.log = sqLog(m); m.log.push({ k: "inj", p, back: true, t: s, h: sqPh(m), at: Date.now() });
   _saveDraft(); sqToast(`↩️ ${p} revient en jeu`);
 }
+// Copie locale d'un match validé : a-t-elle été modifiée ? (sinon on la jette au retour)
+function sqCopyChanged(m, v) {
+  const K = ["eqA", "eqB", "mt1A", "mt1B", "_mt2A", "_mt2B", "buteursA", "buteursB", "passeursA", "passeursB", "gardiensA", "gardiensB", "bancA", "bancB", "jkA", "jkB"];
+  const n = x => Array.isArray(x) ? x.map(y => y || "") : x && typeof x === "object" ? Object.values(x).map(y => y || "") : (x || 0);
+  const tr = a => Array.isArray(a) ? a.slice().reverse().join("\u0001").replace(/^(\u0001)+/, "") : a; // ignore les cases vides en fin de liste
+  return K.some(k => JSON.stringify(tr(n(m[k]))) !== JSON.stringify(tr(n(v[k]))));
+}
 function sqOpenValidated(id) {
   let i = _draft.matchs.findIndex(mm => mm._id === id);
   if (i === -1) { const vm = (_liveValidatedMatchs || []).find(x => x._id === id); if (!vm) return;
@@ -14321,7 +14387,10 @@ document.addEventListener("click", e => {
   const [pn, ps] = v.split("|");
   switch (a) {
     case "exit": document.querySelector('.saisie-step-pill[data-step="repartition"]')?.click(); return;
-    case "home": SQ.view = "home"; SQ.ex = null; break;
+    case "home": { // retour : un match validé rouvert sans rien changer redevient simplement « validé »
+      const i = _saisieFocusedMatch, cm = sqM(), vm = cm && (_liveValidatedMatchs || []).find(x => x._id === cm._id);
+      if (vm && !sqCopyChanged(cm, vm)) { _draft.matchs.splice(i, 1); _saisieFocusedMatch = null; _saveDraft(); }
+      SQ.view = "home"; SQ.ex = null; break; }
     case "unlaunch": {
       if (!confirm("Annuler le lancement de la soirée ?\n\nLe direct s'arrête pour tout le monde et tu reviens à l'étape Équipes. Les présences et les équipes sont gardées.")) return;
       const key = _draft.liveKey;
@@ -14331,11 +14400,12 @@ document.addEventListener("click", e => {
       _saveDraft(); renderSaisie(); window.scrollTo({ top: 0, behavior: "smooth" }); _showToast("Lancement annulé : le direct est arrêté");
       return; }
     case "new": { const nx = sqNext(); if (!nx) return; SQ.dr = sqNewDr([nx.a, nx.b]); SQ.view = "launch"; break; }
-    case "lt": { const d = SQ.dr; if (d.sel.includes(v)) d.sel = d.sel.filter(t => t !== v); else { d.sel.push(v); if (d.sel.length > 2) d.sel.shift(); const f = sqFitL(v, d), g = sqLastGk(v); d.gk[v] = f.includes(g) ? g : ""; d.bn[v] = ""; d.jk[v] = d.jk[v] || []; } break; }
+    case "lt": { const d = SQ.dr; if (d.sel.includes(v)) d.sel = d.sel.filter(t => t !== v); else { d.sel.push(v); if (d.sel.length > 2) d.sel.shift(); const f = sqFitL(v, d), g = sqLastGk(v); d.gk[v] = f.includes(g) ? g : ""; d.bn[v] = ""; d.jk[v] = d.jk[v] && d.jk[v].length ? d.jk[v] : sqCarryJk(v, d); } break; }
     case "lcancel": { const ed = SQ.dr && SQ.dr.edit; SQ.dr = null; SQ.sh = null; SQ.view = ed && m ? "match" : "home"; break; }
     case "dpk": SQ.sh = { k: "dpk", w: pn, t: ps }; break;
     case "dset": { const sh = SQ.sh; (sh.w === "gk" ? SQ.dr.gk : SQ.dr.bn)[sh.t] = v; SQ.sh = null; break; }
-    case "dback": SQ.dr.back.push(v); break;
+    case "dback": { const [bp, bt, bj] = v.split("|"); SQ.dr.back.push(bp); if (bt && bj) SQ.dr.jk[bt] = (SQ.dr.jk[bt] || []).filter(x => x !== bj); break; } // le sorti revient : son joker laisse la place
+    case "djkx": { const [jt, jp] = v.split("|"); SQ.dr.jk[jt] = (SQ.dr.jk[jt] || []).filter(x => x !== jp); break; }
     case "djk": SQ.sh = { k: "jk", t: v, dr: true }; break;
     case "kickno": sqToast("Choisis le gardien et, à 6, qui commence sur le banc"); return;
     case "kick": sqKick(); return;
@@ -14373,7 +14443,7 @@ document.addEventListener("click", e => {
     case "injlist": SQ.sh = { k: "injlist" }; break;
     case "goals": SQ.sh = { k: "goals" }; break;
     case "gdel": sqDelGoal(m, pn, Number(ps)); _saveDraft(); sqToast("But retiré"); break;
-    case "swap": { if (sqSc(m, "A") + sqSc(m, "B")) { sqToast("Retire d'abord les buts du match"); return; } const d = sqNewDr([m.eqA, m.eqB], true); d.gk[m.eqA] = sqGk(m, "A", 1); d.gk[m.eqB] = sqGk(m, "B", 1); d.bn[m.eqA] = sqBench(m, "A", 1); d.bn[m.eqB] = sqBench(m, "B", 1); SQ.dr = d; SQ.sh = null; SQ.view = "launch"; break; }
+    case "swap": { if (sqSc(m, "A") + sqSc(m, "B")) { sqToast("Retire d'abord les buts du match"); return; } const d = sqNewDr([m.eqA, m.eqB], true); d.gk[m.eqA] = sqGk(m, "A", 1); d.gk[m.eqB] = sqGk(m, "B", 1); d.bn[m.eqA] = sqBench(m, "A", 1); d.bn[m.eqB] = sqBench(m, "B", 1); d.jk[m.eqA] = [...sqJk(m, "A")]; d.jk[m.eqB] = [...sqJk(m, "B")]; SQ.dr = d; SQ.sh = null; SQ.view = "launch"; break; }
     case "del": SQ.sh = { k: "del" }; break;
     case "delok": sqDelete(m); break;
     case "half": { const d = { sel: [m.eqA, m.eqB], gk: { [m.eqA]: sqGk(m, "A", 1), [m.eqB]: sqGk(m, "B", 1) }, bn: { [m.eqA]: "", [m.eqB]: "" }, back: [], jk: { [m.eqA]: [], [m.eqB]: [] } }; SQ.dr = d; SQ.view = "half"; SQ.ex = null; break; }
@@ -15796,6 +15866,7 @@ function _liveInit() {
   });
   _db.ref('config/draft').on('value', s => {
     const d = s.val();
+    try { _saisieOnRemoteDraft(d); } catch (e) { console.warn('draft sync:', e); }
     _liveDraft = d ? {
       date: d.date || "", presences: d.presences || {},
       liveStartedAt: d.liveStartedAt || 0, liveKey: d.liveKey || "", livePaused: !!d.livePaused
@@ -15853,6 +15924,8 @@ const LIVE_MATCH_STALE_MS = 45 * 60 * 1000; // match abandonne sans mise a jour 
 
 function _lvArr(v) { return Array.isArray(v) ? v : Object.values(v || {}); }
 
+// identifiant de ce téléphone (pour reconnaître ses propres matchs en cours dans liveMatchs)
+function _hmDevice() { try { let x = localStorage.getItem("hm_dev"); if (!x) { x = Math.random().toString(36).slice(2, 10); localStorage.setItem("hm_dev", x); } return x; } catch (e) { return "?"; } }
 function _liveMatchSyncSafe() { try { _liveMatchSync(); } catch (e) { console.warn('live match sync:', e); } }
 function _liveMatchSync() {
   if (!_db || _editMode || !_draft || !_draft.liveKey || !Array.isArray(_draft.matchs)) return;
@@ -15868,7 +15941,8 @@ function _liveMatchSync() {
       buteursA: (m.buteursA || []).slice(0, scoreA), buteursB: (m.buteursB || []).slice(0, scoreB),
       passeursA: (m.passeursA || []).slice(0, scoreA), passeursB: (m.passeursB || []).slice(0, scoreB),
       bancA: (m.bancA || []).filter(Boolean), bancB: (m.bancB || []).filter(Boolean),
-      gardiensA: m.gardiensA || [], gardiensB: m.gardiensB || [], log: m.log || []
+      gardiensA: m.gardiensA || [], gardiensB: m.gardiensB || [], log: m.log || [],
+      dev: _hmDevice(), by: (typeof _accPlayer === "function" && _accPlayer()) || ""
     };
     const sig = JSON.stringify(data);
     if (_liveMatchSent[m._id] === sig) return;
