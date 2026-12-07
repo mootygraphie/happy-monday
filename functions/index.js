@@ -437,7 +437,8 @@ exports.vgTrade = onCall(callOpts, async req => {
   const R = rootDb().child(`vignettes/${S.key}`);
   if (d.action === "propose") {
     const to = String(d.to || ""), give = Array.isArray(d.give) ? d.give : [], get = Array.isArray(d.get) ? d.get : [];
-    if (!to || to === me || !give.length || give.length > TR_MAX || get.length > TR_MAX || ![...give, ...get].every(keyOk)) throw new HttpsError("invalid-argument", "Proposition invalide.");
+    // give vide = demande de don (rien en échange) ; il faut au moins une carte d'un côté
+    if (!to || to === me || (!give.length && !get.length) || give.length > TR_MAX || get.length > TR_MAX || ![...give, ...get].every(keyOk)) throw new HttpsError("invalid-argument", "Proposition invalide.");
     const mine = (await R.child(`${me}/cards`).get()).val() || {};
     if (!give.every(k => (mine[k] || 0) >= 2)) throw new HttpsError("failed-precondition", "Une de tes cartes n'est plus en double.");
     const ref = await R.child(TRK).push({ from: me, to, give, get, at: ServerValue.TIMESTAMP, status: "wait" });

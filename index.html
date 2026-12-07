@@ -3108,7 +3108,7 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 #panel-vignettes .vt-bd, .vg-subtab .vt-bd { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0; vertical-align: 1px; }
 #panel-vignettes .vt-wrap { max-width: 520px; }
 #panel-vignettes .vt-intro { font-size: 13px; color: var(--text2); margin: 0 0 12px; line-height: 1.5; }
-#panel-vignettes .vt-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 10px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--border); }
+#panel-vignettes .vt-modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 4px; margin-bottom: 10px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--border); }
 #panel-vignettes .vt-modes button { border: 0; border-radius: 10px; padding: 9px 6px; background: none; color: var(--text2); font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
 #panel-vignettes .vt-modes button[aria-selected="true"] { background: var(--bg3); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--gold-border); }
 #panel-vignettes .vt-gv { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; margin-bottom: 8px; border-radius: 14px; background: var(--bg2); border: 1.5px solid var(--border); }
@@ -17702,7 +17702,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         <div id="vg-grid"${AMODE === "grid" ? "" : " hidden"}></div>
       </section>
       <section id="vg-trades"${tab === "trades" ? "" : " hidden"}></section>
-      <details class="vg-legend"><summary>Comment ça marche ?</summary><p><b>Catégories.</b> Chaque joueur va dans sa meilleure spécialité (Buteur, Passeur, Défenseur, Gardien selon le Prix Yachine), 6 par catégorie ; les autres sont Guerriers, les Dépanneurs gardent leur catégorie. <b>Raretés.</b> Joueurs : selon le rang dans la catégorie (1er légendaire, 2e épique, 3e et 4e rares, puis communes) ; Guerriers et Dépanneurs classés à la note générale. Hauts faits : selon le nombre de détenteurs (un seul = légendaire). Faits notables : selon le nombre de fois où ils ont été réalisés (jamais réalisé = légendaire). <b>Notes.</b> ATT = buts par match, PAS = passes par match, DEF = buts encaissés par l'équipe quand il joue, VIC = points par match, FID = soirées jouées, GAR = buts encaissés par mi-temps au but, classées de 42 à 98 parmi les joueurs de la saison. <b>Sections.</b> Réguliers et Occasionnels se répartissent à parts égales entre Buteurs, Passeurs, Défenseurs, Murailles et Guerriers (ceux qui n'ont pas encore joué et les stats les plus moyennes) ; buts et passes comptent à moitié par match, à moitié au total, la fidélité départage. Les Dépanneurs ont leur section. Les cartes évoluent avec les stats jusqu'en fin de saison. Ton album est enregistré sous ta fiche joueur. <b>Échanges.</b> Seulement des doubles, 3 cartes maximum de chaque côté, rareté libre, dons permis. Une proposition expire au bout de 3 jours.</p></details>`;
+      <details class="vg-legend"><summary>Comment ça marche ?</summary><p><b>Catégories.</b> Chaque joueur va dans sa meilleure spécialité (Buteur, Passeur, Défenseur, Gardien selon le Prix Yachine), 6 par catégorie ; les autres sont Guerriers, les Dépanneurs gardent leur catégorie. <b>Raretés.</b> Joueurs : selon le rang dans la catégorie (1er légendaire, 2e épique, 3e et 4e rares, puis communes) ; Guerriers et Dépanneurs classés à la note générale. Hauts faits : selon le nombre de détenteurs (un seul = légendaire). Faits notables : selon le nombre de fois où ils ont été réalisés (jamais réalisé = légendaire). <b>Notes.</b> ATT = buts par match, PAS = passes par match, DEF = buts encaissés par l'équipe quand il joue, VIC = points par match, FID = soirées jouées, GAR = buts encaissés par mi-temps au but, classées de 42 à 98 parmi les joueurs de la saison. <b>Sections.</b> Réguliers et Occasionnels se répartissent à parts égales entre Buteurs, Passeurs, Défenseurs, Murailles et Guerriers (ceux qui n'ont pas encore joué et les stats les plus moyennes) ; buts et passes comptent à moitié par match, à moitié au total, la fidélité départage. Les Dépanneurs ont leur section. Les cartes évoluent avec les stats jusqu'en fin de saison. Ton album est enregistré sous ta fiche joueur. <b>Échanges.</b> Seulement des doubles, 3 cartes maximum de chaque côté, rareté libre, dons permis. Tu peux aussi demander une carte qui te manque, sans rien donner en échange (🙏 Demander). Une proposition expire au bout de 3 jours.</p></details>`;
     COVER = null; // nouvelle ouverture : nouveau tirage de la couverture
     if (tab === "booster") renderPack(); else if (tab === "trades") renderTrades(); else renderAlbum();
     trBadge();
@@ -18431,7 +18431,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
 
   /* ═════════ ÉCHANGES DE DOUBLES ═════════
      Règles validées : uniquement des doubles, 3 cartes maximum de chaque côté, rareté libre,
-     dons permis (rien demandé en retour), une proposition expire au bout de 3 jours.
+     dons permis (rien demandé en retour), demandes de don (une carte qui me manque, rien en échange :
+     give vide, get rempli), une proposition expire au bout de 3 jours.
      Les propositions sont rangées DANS vignettes/{saison}/_trades : accepter un échange est
      une seule transaction sur vignettes/{saison} qui revérifie le statut et les doubles des
      deux joueurs, déplace les cartes et passe la proposition en « ok » — tout ou rien. */
@@ -18480,7 +18481,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       // mes propositions acceptées depuis l'ouverture du site
       trList().forEach(t => {
         if (t.from === me && t.status === "ok" && (t.doneAt || 0) > trSince && !TR.told.has(t.id)) {
-          TR.told.add(t.id); _showToast(`🔄 ${t.to} a accepté ${t.get.length ? "ton échange" : "ton cadeau"} !`);
+          TR.told.add(t.id); _showToast(!t.give.length ? `🎁 ${t.to} t'a donné ${t.get.length > 1 ? "les cartes demandées" : "la carte demandée"} !` : `🔄 ${t.to} a accepté ${t.get.length ? "ton échange" : "ton cadeau"} !`);
         }
       });
       trBadge();
@@ -18524,14 +18525,23 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     return `<p class="vt-intro">Tes doubles qui manquent à quelqu'un. Touche un joueur pour lui préparer le cadeau.</p>` + L.map(({ k, w }) => `<div class="vt-gv">${trMini(k)}<div class="vt-gvr"><b>${trLabel(k)}</b><small>${avail(ME, k)} à offrir · manque à ${w.length} joueur${w.length > 1 ? "s" : ""}</small>
       <div class="vt-gvw">${w.map(n => `<button type="button" class="vt-gto" data-vt="giftto" data-n="${n}" data-k="${k}" aria-label="Offrir à ${n}">${trAv(n)}<span>${n}</span></button>`).join("")}</div></div></div>`).join("");
   }
+  // 🙏 Demander : chacune de mes cartes manquantes, avec les joueurs qui l'ont en double (toucher un joueur prépare la demande de don)
+  function trAskHTML(all) {
+    const q = trNorm(TR.q.trim()), who = all.filter(n => !q || trNorm(n).includes(q));
+    const L = [...new Set(who.flatMap(n => trGet(n)))].map(k => ({ k, w: who.filter(n => trGet(n).includes(k)) })).sort((a, b) => byRar(a.k, b.k));
+    if (!L.length) return `<div class="vt-none">${q ? "Ce joueur n'a aucun double qui te manque." : "Personne n'a en double une carte qui te manque pour l'instant."}</div>`;
+    return `<p class="vt-intro">Les cartes qui te manquent et que d'autres joueurs ont en double. Touche un joueur pour lui demander la carte en don, sans rien donner en échange.</p>` + L.map(({ k, w }) => `<div class="vt-gv">${trMini(k)}<div class="vt-gvr"><b>${trLabel(k)}</b><small>en double chez ${w.length} joueur${w.length > 1 ? "s" : ""}</small>
+      <div class="vt-gvw">${w.map(n => `<button type="button" class="vt-gto" data-vt="askto" data-n="${n}" data-k="${k}" aria-label="Demander à ${n}">${trAv(n)}<span>${n}</span></button>`).join("")}</div></div></div>`).join("");
+  }
   function trSwapHTML() {
     if (!VG_OPEN()) return `<div class="vg-pause"><span>🔒</span><b>Échanges terminés</b><p>On ne peut plus échanger les cartes de la saison ${SEASON} depuis le ${fdt((SEASON_DEFS.find(z => z.sy === SY) || {}).tradesEnd)}.</p></div>`;
-    const search = `<input class="vt-search" id="vt-q" value="${TR.q.replace(/"/g, "&quot;")}" placeholder="${TR.mode === "give" ? "🔎 Filtrer par joueur" : "🔎 Avec qui veux-tu échanger ?"}" autocomplete="off">`;
+    const search = `<input class="vt-search" id="vt-q" value="${TR.q.replace(/"/g, "&quot;")}" placeholder="${TR.mode !== "swap" ? "🔎 Filtrer par joueur" : "🔎 Avec qui veux-tu échanger ?"}" autocomplete="off">`;
     const all = trPartners();
     if (!TR.partner) {
       if (!all.length) return `<p class="vt-intro">Personne d'autre n'a encore commencé son album. Les échanges arriveront avec les premiers collectionneurs !</p>`;
-      const modes = `<div class="vt-modes" role="tablist">${[["swap", "⇄ Échanger"], ["give", "🎁 Offrir mes doubles"]].map(([m, l]) => `<button type="button" role="tab" data-vt="mode" data-m="${m}" aria-selected="${TR.mode === m}">${l}</button>`).join("")}</div>`;
+      const modes = `<div class="vt-modes" role="tablist">${[["swap", "⇄ Échanger"], ["give", "🎁 Offrir"], ["ask", "🙏 Demander"]].map(([m, l]) => `<button type="button" role="tab" data-vt="mode" data-m="${m}" aria-selected="${TR.mode === m}">${l}</button>`).join("")}</div>`;
       if (TR.mode === "give") return modes + search + trGiveHTML(all);
+      if (TR.mode === "ask") return modes + search + trAskHTML(all);
       const q = trNorm(TR.q.trim());
       if (q) { const res = all.filter(n => trNorm(n).includes(q)); return modes + search + (res.map(trPlRow).join("") || `<div class="vt-none">Aucun collectionneur trouvé.</div>`); }
       const best = all.map(n => ({ n, sc: Math.min(trGive(n).length, trGet(n).length), r: trGet(n).length })).filter(x => x.r).sort((a, b) => b.sc - a.sc || b.r - a.r).slice(0, 3);
@@ -18540,8 +18550,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const n = TR.partner, g = trGive(n), r = trGet(n);
     TR.gSel = TR.gSel.filter(k => g.includes(k)); TR.rSel = TR.rSel.filter(k => r.includes(k));
     const opt = (k, sel, side) => `<button class="vt-opt" data-vt="tog" data-side="${side}" data-k="${k}" aria-pressed="${sel.includes(k)}"><span class="chk">✓</span>${trCard(k)}<span class="cnt">${(w => `${avail(w, k)} en double${resv(w, k) ? ` · ${resv(w, k)} en cours d'échange` : ""}`)(side === "g" ? ME : n)}</span></button>`;
-    const gift = TR.gSel.length && !TR.rSel.length;
-    const btn = !TR.gSel.length ? `<button class="vt-btn" disabled>Choisis au moins un de tes doubles</button>`
+    const gift = TR.gSel.length && !TR.rSel.length, ask = !TR.gSel.length && TR.rSel.length;
+    const btn = ask ? `<button class="vt-btn" data-vt="send">🙏 Demander ${TR.rSel.length > 1 ? `ces ${TR.rSel.length} cartes` : "cette carte"} en don</button>`
+      : !TR.gSel.length ? `<button class="vt-btn" disabled>Choisis au moins une carte</button>`
       : gift ? `<button class="vt-btn" data-vt="send">🎁 Offrir ${TR.gSel.length > 1 ? `ces ${TR.gSel.length} cartes` : "cette carte"} à ${n}</button>`
       : `<button class="vt-btn" data-vt="send">Envoyer la proposition</button>`;
     return `<div class="vt-partner">${trAv(n)}<span><b>${n}</b><small>Album ${ownedOf(n)} / ${ALL.length} · ${dupsOf(n).reduce((a, k) => a + avail(n, k), 0)} doubles</small></span><button class="x" data-vt="clear" aria-label="Changer de joueur">✕</button></div>
@@ -18549,16 +18560,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       ${g.length ? `<div class="vt-scroll">${g.map(k => opt(k, TR.gSel, "g")).join("")}</div>` : `<div class="vt-none">Aucun de tes doubles ne lui manque.</div>`}
       <div class="vt-pick-h"><b>Mes manques</b><small class="${TR.rSel.length === TR_MAX ? "full" : ""}">qu'il a en double · ${TR.rSel.length} / ${TR_MAX}</small></div>
       ${r.length ? `<div class="vt-scroll">${r.map(k => opt(k, TR.rSel, "r")).join("")}</div>` : `<div class="vt-none">${n} n'a aucun double qui te manque. Tu peux quand même lui faire un don.</div>`}
-      <div class="vt-sum"><p>${TR.gSel.length ? `Tu donnes ${TR.gSel.length} carte${TR.gSel.length > 1 ? "s" : ""}` : "Touche les cartes pour les sélectionner"}${TR.rSel.length ? ` · tu reçois ${TR.rSel.length} carte${TR.rSel.length > 1 ? "s" : ""}` : gift ? " · rien en retour (don)" : ""}${TR.gSel.length ? " · expire dans 3 j" : ""}</p>${btn}</div>`;
+      <div class="vt-sum"><p>${ask ? `Tu demandes ${TR.rSel.length} carte${TR.rSel.length > 1 ? "s" : ""} · rien en échange (demande de don)` : TR.gSel.length ? `Tu donnes ${TR.gSel.length} carte${TR.gSel.length > 1 ? "s" : ""}` : "Touche les cartes pour les sélectionner"}${!ask && TR.rSel.length ? ` · tu reçois ${TR.rSel.length} carte${TR.rSel.length > 1 ? "s" : ""}` : gift ? " · rien en retour (don)" : ""}${TR.gSel.length || TR.rSel.length ? " · expire dans 3 j" : ""}</p>${btn}</div>`;
   }
   function trRecvHTML() {
     const L = trList().filter(t => t.to === ME && t.status === "wait" && !trExpired(t)).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!L.length) return `<div class="vt-none">Aucune proposition reçue pour l'instant.</div>`;
     return `<p class="vt-intro">Tu as 3 jours pour répondre. Passé ce délai, la proposition disparaît toute seule.</p>` + L.map(t => {
-      const ok = trValid(t), gift = !t.get.length, left = (t.at || 0) + TR_TTL - _liveNow();
-      return `<div class="vt-box${ok ? "" : " dim"}"><div class="vt-who">${trAv(t.from)}<span><b>${t.from}</b><small>${gift ? "t'offre un cadeau 🎁" : "te propose un échange"}</small></span><span class="exp${left < 12 * 3600000 ? " soon" : ""}">${ok ? trLeft(t) : "Caduque"}</span></div>
-        <div class="vt-swap">${trSide("Tu reçois", t.give, "")}<span class="arrow">${gift ? "🎁" : "⇄"}</span>${trSide("Tu donnes", t.get, "Rien du tout !")}</div>
-        ${ok ? `<div class="vt-acts"><button class="vt-btn ghost" data-vt="refuse" data-id="${t.id}">Refuser</button><button class="vt-btn" data-vt="accept" data-id="${t.id}">${gift ? "Merci, j'accepte" : "Accepter"}</button></div>`
+      const ok = trValid(t), gift = !t.get.length, ask = !t.give.length, left = (t.at || 0) + TR_TTL - _liveNow();
+      return `<div class="vt-box${ok ? "" : " dim"}"><div class="vt-who">${trAv(t.from)}<span><b>${t.from}</b><small>${gift ? "t'offre un cadeau 🎁" : ask ? "te demande un don 🙏" : "te propose un échange"}</small></span><span class="exp${left < 12 * 3600000 ? " soon" : ""}">${ok ? trLeft(t) : "Caduque"}</span></div>
+        <div class="vt-swap">${trSide("Tu reçois", t.give, "Rien en échange")}<span class="arrow">${gift ? "🎁" : ask ? "🙏" : "⇄"}</span>${trSide("Tu donnes", t.get, "Rien du tout !")}</div>
+        ${ok ? `<div class="vt-acts"><button class="vt-btn ghost" data-vt="refuse" data-id="${t.id}">Refuser</button><button class="vt-btn" data-vt="accept" data-id="${t.id}">${gift ? "Merci, j'accepte" : ask ? "🎁 Donner" : "Accepter"}</button></div>`
           : `<div class="vt-warn">⚠️ Une des cartes n'est plus disponible en double. La proposition n'est plus valable.</div><div class="vt-acts one"><button class="vt-btn ghost" data-vt="refuse" data-id="${t.id}">Retirer</button></div>`}</div>`;
     }).join("");
   }
@@ -18568,9 +18579,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (!L.length) return `<div class="vt-none">Aucune proposition en attente. Les échanges acceptés, refusés ou expirés sont dans « Terminés ».</div>`;
     const names = ks => ks.length ? ks.filter(k => BYK[k]).map(k => `<b class="vt-rn" style="color:var(--r${BYK[k].r})">${trLabel(k)}</b>`).join(", ") || "—" : "rien";
     return `<div class="vt-done">${L.map(t => {
-      const gift = !t.get.length, stale = !trValid(t);
-      return `<div class="vt-drow${stale ? " dim" : ""}"><div class="h"><b>${gift ? "🎁" : "⇄"} ${t.to}</b><span class="vt-st ${stale ? "ko" : "wait"}">${stale ? "Caduque" : "En attente"}</span><small>${stale ? "" : trLeft(t)}</small></div>
-        <div class="l">Tu donnes : <span>${names(t.give)}</span></div>${gift ? "" : `<div class="l">Tu reçois : <span>${names(t.get)}</span></div>`}
+      const gift = !t.get.length, ask = !t.give.length, stale = !trValid(t);
+      return `<div class="vt-drow${stale ? " dim" : ""}"><div class="h"><b>${gift ? "🎁" : ask ? "🙏" : "⇄"} ${t.to}</b><span class="vt-st ${stale ? "ko" : "wait"}">${stale ? "Caduque" : "En attente"}</span><small>${stale ? "" : trLeft(t)}</small></div>
+        ${ask ? "" : `<div class="l">Tu donnes : <span>${names(t.give)}</span></div>`}${gift ? "" : `<div class="l">${ask ? "Tu demandes" : "Tu reçois"} : <span>${names(t.get)}</span></div>`}
         <button class="vt-dcancel" data-vt="cancel" data-id="${t.id}">${stale ? "Retirer" : "Annuler"}</button></div>`;
     }).join("")}</div>`;
   }
@@ -18582,10 +18593,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const d = ms => { const x = new Date(ms); return `${String(x.getDate()).padStart(2, "0")}/${String(x.getMonth() + 1).padStart(2, "0")}`; };
     const names = ks => ks.length ? ks.filter(k => BYK[k]).map(trLabel).join(", ") || "—" : "rien";
     return `<div class="vt-done">${L.map(t => {
-      const mine = t.from === ME, other = mine ? t.to : t.from, gave = mine ? t.give : t.get, got = mine ? t.get : t.give, gift = !t.get.length;
+      const mine = t.from === ME, other = mine ? t.to : t.from, gave = mine ? t.give : t.get, got = mine ? t.get : t.give, gift = !t.get.length, ask = !t.give.length;
       const [cls, lab] = t.status === "ok" ? ["ok", "Accepté"] : t.status === "ko" ? ["ko", mine ? `Refusé par ${other}` : "Refusé"] : t.status === "cancel" ? ["ko", "Annulé"] : ["ko", "Expiré"];
-      return `<div class="vt-drow"><div class="h"><b>${gift ? "🎁" : "⇄"} ${other}</b><span class="vt-st ${cls}">${lab}</span><small>${d(when(t))}</small></div>
-        <div class="l">${mine ? "Tu donnes" : "Tu reçois"} : <span>${names(mine ? gave : got)}</span></div>${gift ? "" : `<div class="l">${mine ? "Tu reçois" : "Tu donnes"} : <span>${names(mine ? got : gave)}</span></div>`}</div>`;
+      return `<div class="vt-drow"><div class="h"><b>${gift ? "🎁" : ask ? "🙏" : "⇄"} ${other}</b><span class="vt-st ${cls}">${lab}</span><small>${d(when(t))}</small></div>
+        ${ask ? "" : `<div class="l">${mine ? "Tu donnes" : "Tu reçois"} : <span>${names(mine ? gave : got)}</span></div>`}${gift ? "" : `<div class="l">${mine ? "Tu reçois" : "Tu donnes"} : <span>${names(mine ? got : gave)}</span></div>`}</div>`;
     }).join("")}</div>`;
   }
   function renderTrades() {
@@ -18609,12 +18620,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   async function trSend() {
     if (!VG_OPEN()) { _showToast("Les échanges de la saison sont terminés."); return; }
     const n = TR.partner, give = [...TR.gSel], get = [...TR.rSel];
-    if (!n || !give.length || give.length > TR_MAX || get.length > TR_MAX) return;
+    if (!n || (!give.length && !get.length) || give.length > TR_MAX || get.length > TR_MAX) return;
     if (!give.every(k => nOf(ME, k) >= 2)) { _showToast("Une de tes cartes n'est plus en double."); renderTrades(); return; }
     TR.busy = true;
     try {
       await vgCall("vgTrade", { action: "propose", to: n, give, get });
-      _showToast(get.length ? `Proposition envoyée à ${n}` : `🎁 Cadeau envoyé à ${n}`);
+      _showToast(!give.length ? `🙏 Demande envoyée à ${n}` : get.length ? `Proposition envoyée à ${n}` : `🎁 Cadeau envoyé à ${n}`);
       Object.assign(TR, { sub: "env", partner: null, q: "", gSel: [], rSel: [] });
     } catch (e) { console.warn(e); _showToast(vgErr(e)); }
     TR.busy = false; renderTrades();
@@ -18631,6 +18642,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         if (r.cards) COL = withClub(r.cards, me);
         saveBest(); refreshProg();
         const T = r.T || {}, gift = !(T.get || []).length, nb = (T.give || []).length;
+        if (!nb) _showToast(`🎁 ${(T.get || []).length > 1 ? "Cartes données" : "Carte donnée"} à ${T.from}. Beau geste !`); else
         trGot(gift ? "Cadeau reçu !" : "Échange réussi !", `${T.from} ${gift ? "t'a offert" : "t'a donné"} ${nb > 1 ? `ces ${nb} cartes` : "cette carte"}. Les nouvelles t'attendent dans l'album.`, r.got);
       }
     } catch (e) { console.warn(e); _showToast("Échange impossible : vérifie ta connexion et réessaie."); }
@@ -18651,6 +18663,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     else if (a === "clear") Object.assign(TR, { partner: null, q: "", gSel: [], rSel: [] });
     else if (a === "mode") Object.assign(TR, { mode: el.dataset.m, q: "" });
     else if (a === "giftto") Object.assign(TR, { partner: el.dataset.n, q: "", gSel: [el.dataset.k], rSel: [] });
+    else if (a === "askto") Object.assign(TR, { partner: el.dataset.n, q: "", gSel: [], rSel: [el.dataset.k] });
     else if (a === "zoom") { const c = BYK[el.dataset.k]; if (!c) return; if (lockedSecret(c)) _showToast("🤫 Haut fait secret : tu le découvriras en le débloquant sur le terrain."); else openModal(c.k); return; }
     else if (a === "tog") {
       const arr = el.dataset.side === "g" ? TR.gSel : TR.rSel, k = el.dataset.k, i = arr.indexOf(k);
@@ -18725,10 +18738,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const boosters = !VG_OPEN() ? 0 : !b ? 5 : boostStock(b);
     const pend = trPending(), now = _liveNow(), W = 7 * 864e5, events = [];
     // Cloche : demandes reçues (en attente), réponses à mes propositions et annulations (7 derniers jours)
-    trList().forEach(t => { const gift = !t.get.length;
-      if (t.to === watchFor && t.status === "wait" && !trExpired(t) && trValid(t)) events.push({ id: `trq-${t.id}`, kind: "req", who: t.from, gift, at: t.at || 0 });
-      else if (t.from === watchFor && (t.status === "ok" || t.status === "ko") && now - (t.doneAt || 0) < W) events.push({ id: `trr-${t.id}`, kind: t.status, who: t.to, gift, at: t.doneAt || 0 });
-      else if (t.to === watchFor && t.status === "cancel" && now - (t.doneAt || 0) < W) events.push({ id: `trc-${t.id}`, kind: "cancel", who: t.from, gift, at: t.doneAt || 0 }); });
+    trList().forEach(t => { const gift = !t.get.length, ask = !t.give.length;
+      if (t.to === watchFor && t.status === "wait" && !trExpired(t) && trValid(t)) events.push({ id: `trq-${t.id}`, kind: "req", who: t.from, gift, ask, at: t.at || 0 });
+      else if (t.from === watchFor && (t.status === "ok" || t.status === "ko") && now - (t.doneAt || 0) < W) events.push({ id: `trr-${t.id}`, kind: t.status, who: t.to, gift, ask, at: t.doneAt || 0 });
+      else if (t.to === watchFor && t.status === "cancel" && now - (t.doneAt || 0) < W) events.push({ id: `trc-${t.id}`, kind: "cancel", who: t.from, gift, ask, at: t.doneAt || 0 }); });
     return { boosters, trades: pend.length, tradeKey: pend.map(t => t.id).sort().join(","), day: today * 2 + parisHalf(), events: events.sort((a, b) => b.at - a.at) };
   };
   // Classements Récompenses : collectionneurs (vignettes collées), traders et généreux (échanges acceptés)
@@ -18751,7 +18764,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const X = {}, x = p => X[p] = X[p] || { tr: 0, don: 0, rec: 0, gift: 0 };
     trList().filter(t => t.status === "ok").forEach(t => {
       const f = x(t.from), d = x(t.to), gv = t.give.length, gt = t.get.length;
-      f.tr++; d.tr++; f.don += gv; f.rec += gt; d.don += gt; d.rec += gv; if (!gt) f.gift += gv;
+      f.tr++; d.tr++; f.don += gv; f.rec += gt; d.don += gt; d.rec += gv; if (!gt) f.gift += gv; if (!gv) d.gift += gt; // demande de don : le donneur est le destinataire
     });
     const E = Object.entries(X);
     const pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
@@ -19496,9 +19509,9 @@ function _svApply() {
       });
       if (v && v.boosters) L.push({ id: `boost-${v.day}-${v.boosters}`, ic: "gift", c: "#b892ff", t: v.boosters > 1 ? `${v.boosters} boosters t'attendent` : "Un booster t'attend", d: "À ouvrir dans Vignettes", go: "boost", at: Date.now() });
       if (v && v.events) v.events.forEach(x => L.push(x.kind === "req"
-          ? { id: x.id, ic: "swap", c: "var(--good)", t: x.gift ? `🎁 ${x.who} t'offre une carte !` : `🔄 Tu as une demande d'échange de ${x.who} !`, d: "À voir dans Vignettes · Échanges", go: "trades", at: x.at }
-          : x.kind === "ok" ? { id: x.id, ic: "swap", c: "var(--good)", t: `✅ ${x.who} a accepté ${x.gift ? "ton cadeau" : "ton échange"}`, d: "Les cartes sont dans ton album", go: "tradesDone", at: x.at }
-          : x.kind === "ko" ? { id: x.id, ic: "swap", c: "var(--bad)", t: `❌ ${x.who} a refusé ${x.gift ? "ton cadeau" : "ton échange"}`, d: "Vignettes · Échanges · Terminés", go: "tradesDone", at: x.at }
+          ? { id: x.id, ic: "swap", c: "var(--good)", t: x.gift ? `🎁 ${x.who} t'offre une carte !` : x.ask ? `🙏 ${x.who} te demande une carte en don` : `🔄 Tu as une demande d'échange de ${x.who} !`, d: "À voir dans Vignettes · Échanges", go: "trades", at: x.at }
+          : x.kind === "ok" ? { id: x.id, ic: "swap", c: "var(--good)", t: `✅ ${x.who} a accepté ${x.gift ? "ton cadeau" : x.ask ? "ta demande de don" : "ton échange"}`, d: "Les cartes sont dans ton album", go: "tradesDone", at: x.at }
+          : x.kind === "ko" ? { id: x.id, ic: "swap", c: "var(--bad)", t: `❌ ${x.who} a refusé ${x.gift ? "ton cadeau" : x.ask ? "ta demande de don" : "ton échange"}`, d: "Vignettes · Échanges · Terminés", go: "tradesDone", at: x.at }
           : { id: x.id, ic: "swap", c: "var(--text2)", t: `L'échange avec ${x.who} a été annulé`, d: "Vignettes · Échanges · Terminés", go: "tradesDone", at: x.at }));
       else if (v && v.trades) L.push({ id: `trade-${v.tradeKey}`, ic: "swap", c: "var(--good)", t: v.trades > 1 ? `${v.trades} propositions d'échange` : "Une proposition d'échange", d: "À voir dans Vignettes · Échanges", go: "trades" });
       // Historique : les 10 plus récentes seulement
@@ -21648,7 +21661,8 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert. Sous le bouton « Ouvrir un booster », un compteur indique combien tu en as ouvert depuis le début de la saison.", "boosters combien par jour pastille ouvrir compteur ouverts", ["help/j-booster.jpg"]],
         ["Quelles sont les raretés ?", "Légendaire (1er de chaque section), Épique (2e), Rare (3e et 4e), Commune (les suivants) et Mythique (cartes du Club).", "rarete legendaire epique rare commune mythique", ["help/j-rarete.jpg"]],
         ["Comment sont rangés les joueurs ?", "Chaque joueur est rangé dans sa meilleure spécialité de la saison : Buteurs, Passeurs, Défenseurs, Gardiens (6 joueurs chacune), Guerriers (tous les autres) et Dépanneurs. Après chaque soirée, un joueur peut changer de section ou de rareté, mais une carte collée le reste.", "sections rangement specialite change", ["help/j-album.jpg"]],
-        ["Comment offrir mes doubles ?", "Vignettes › 🔄 Échanges › « 🎁 Offrir mes doubles ». Chacun de tes doubles libres s'affiche avec les joueurs à qui il manque (filtre par prénom possible). Touche un joueur : la carte est déjà sélectionnée, il reste à appuyer sur « 🎁 Offrir cette carte ». Il la reçoit comme un échange, sans rien donner en retour, et a 3 jours pour accepter.", "offrir donner doubles cadeau manque joueur echange filtre"],
+        ["Comment demander une carte qui me manque ?", "Vignettes › 🔄 Échanges › « 🙏 Demander ». Chaque carte qui te manque s'affiche avec les joueurs qui l'ont en double. Touche un joueur puis « 🙏 Demander cette carte en don » : tu ne donnes rien en échange. Il a 3 jours pour te la donner ou refuser. Tu peux aussi le faire depuis la fiche d'un joueur, en ne choisissant que dans « Mes manques ».", "demander demande don carte manque manquante gratuit echange"],
+        ["Comment offrir mes doubles ?", "Vignettes › 🔄 Échanges › « 🎁 Offrir ». Chacun de tes doubles libres s'affiche avec les joueurs à qui il manque (filtre par prénom possible). Touche un joueur : la carte est déjà sélectionnée, il reste à appuyer sur « 🎁 Offrir cette carte ». Il la reçoit comme un échange, sans rien donner en retour, et a 3 jours pour accepter.", "offrir donner doubles cadeau manque joueur echange filtre"],
         ["Comment échanger mes doubles ?", "Vignettes › 🔄 Échanges. Propose jusqu'à 3 doubles contre 3 cartes à un autre joueur. Une proposition expire après 3 jours, et les doubles proposés sont réservés le temps de l'échange.", "echanger doubles echange proposer trade", ["help/j-echange.jpg"]],
         ["Je peux offrir une carte ?", "Oui, dans Vignettes › Échanges : choisis le joueur, puis propose une de tes cartes en double sans rien demander en retour. Il reçoit « … t'offre une carte ! » et n'a plus qu'à l'accepter.", "offrir cadeau donner carte"],
         ["Que se passe-t-il en fin de saison ?", "Les cartes sont figées le 31/07. Plus de boosters ni d'échanges jusqu'à l'ouverture du nouvel album, le 01/09.", "fin saison 31 juillet nouvel album septembre"]

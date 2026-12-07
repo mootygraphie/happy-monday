@@ -492,8 +492,10 @@ def main(fast=False):
                 continue
             n = len(t.get("give") or [])
             gift = not (t.get("get") or [])
+            ask = not n  # demande de don : rien proposé en échange
+            nq = len(t.get("get") or [])
             print("Échange :", frm, "→", to)
-            if send(to, f"🎁 {frm} t'offre {'une carte' if n == 1 else f'{n} cartes'}" if gift else f"🔄 {frm} te propose un échange", "À voir dans Vignettes · Échanges.", "./?n=trades#vignettes", f"trade-{tid}"):
+            if send(to, f"🎁 {frm} t'offre {'une carte' if n == 1 else f'{n} cartes'}" if gift else f"🙏 {frm} te demande {'une carte' if nq == 1 else f'{nq} cartes'} en don" if ask else f"🔄 {frm} te propose un échange", "À voir dans Vignettes · Échanges.", "./?n=trades#vignettes", f"trade-{tid}"):
                 mark(f"pushSent/trade/{tid}")
     block("Échanges", do_trades)
 
