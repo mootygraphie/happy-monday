@@ -5339,8 +5339,8 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #chat .ch-mute svg { width: 14px; height: 14px; color: var(--text3); }
   #chat .ch-ub.at { background: #fff; color: #e30b0b; }
   #chat .ch-tick { color: var(--text3); font-weight: 800; } #chat .ch-tick.ok { color: var(--ch-live); }
-  #chat .ch-fab { position: absolute; right: 16px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 54px; height: 54px; border-radius: 16px; border: none; background: #e30b0b; color: #fff; display: grid; place-items: center; cursor: pointer; }
-  #chat .ch-fab svg { width: 23px; height: 23px; stroke-width: 2.4; }
+  #chat .ch-ib.sq.ch-act { background: #e30b0b; color: #fff; } /* ✎ / + dans la barre du haut, à côté de la roue */
+  #chat .ch-ib.sq.ch-act svg { width: 19px; height: 19px; stroke-width: 2.4; } #chat .ch-ib.sq.ch-act:active { transform: scale(.94); }
   #chat .ch-sec { padding: 12px 8px 4px; }
   #chat .ch-pp { display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 8px; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
   #chat .ch-pp b { flex: 1; font-size: 14.5px; } #chat .ch-pp small.on { font-size: 11.5px; color: var(--ch-live); }
@@ -20442,12 +20442,13 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const q = norm(V.q.trim());
     let body;
     if (tab === "rooms") body = q.length >= 2 ? searchHTML() : L.map(r => rowHTML(r)).join("") + (!openAll ? `<p class="ch-beta">Version d'essai : visible des super admins uniquement.</p>` : "");
-    else { const F = q ? D.filter(r => norm(r.name).includes(q)) : D; body = F.map(r => rowHTML(r)).join("") || `<p class="ch-empty">${q ? "Personne à ce nom." : "Pas encore de message privé.<br>Touche ✎ pour écrire à un joueur."}</p>`; }
-    return `<div class="ch-top home"><h2>Le <span>Vestiaire</span></h2><button type="button" class="ch-ib sq" data-ch="settingsView" aria-label="Réglages du Vestiaire">${IC_GEAR}</button></div>
+    else { const F = q ? D.filter(r => norm(r.name).includes(q)) : D; body = F.map(r => rowHTML(r)).join("") || `<p class="ch-empty">${q ? "Personne à ce nom." : "Pas encore de message privé.<br>Touche ✎ en haut pour écrire à un joueur."}</p>`; }
+    // bouton d'action dans la barre du haut, à gauche de la roue : ✎ nouveau message privé, + nouveau salon (super admins)
+    const act = tab === "rooms" ? (isSA() ? `<button type="button" class="ch-ib sq ch-act" data-ch="new" aria-label="Nouveau salon" title="Nouveau salon">${IC.plus}</button>` : "") : `<button type="button" class="ch-ib sq ch-act" data-ch="pickView" aria-label="Nouveau message" title="Nouveau message">${IC.pen}</button>`;
+    return `<div class="ch-top home"><h2>Le <span>Vestiaire</span></h2>${act}<button type="button" class="ch-ib sq" data-ch="settingsView" aria-label="Réglages du Vestiaire">${IC_GEAR}</button></div>
       <div class="ch-tabs" role="tablist"><button type="button" role="tab" data-ch="tab" data-t="rooms" aria-selected="${tab === "rooms"}">Salons${nR ? `<span class="ch-tb">${nR}</span>` : ""}</button><button type="button" role="tab" data-ch="tab" data-t="dm" aria-selected="${tab === "dm"}">Messagerie${nD ? `<span class="ch-tb">${nD}</span>` : ""}</button></div>
       <label class="ch-search">${IC.search}<input id="ch-q" type="search" autocomplete="off" placeholder="${tab === "rooms" ? "Rechercher un message" : "Rechercher une personne"}" value="${esc(V.q)}"></label>
-      <div class="ch-list">${body}</div>
-      ${tab === "rooms" ? (isSA() ? `<button type="button" class="ch-fab" data-ch="new" aria-label="Nouveau salon">${IC.plus}</button>` : "") : `<button type="button" class="ch-fab" data-ch="pickView" aria-label="Nouveau message">${IC.pen}</button>`}`;
+      <div class="ch-list">${body}</div>`;
   }
   function settingsHTML() {
     const sw = (a, k, on, t, s) => `<button type="button" class="ch-it" data-ch="${a}" data-k="${k}" aria-pressed="${on}"><span class="tx">${t}${s ? `<small>${s}</small>` : ""}</span><i class="ch-swi"></i></button>`;
@@ -21670,7 +21671,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
       { n: "07", ico: "💬", t: "Le Vestiaire", s: "Salons et messages privés", qa: [
         ["Comment ouvrir le Vestiaire ?", "Touche la bulle rouge en bas à droite de l'écran, sur n'importe quelle page. Le Vestiaire s'ouvre en grande fenêtre par-dessus l'appli, avec deux onglets : Salons (les conversations de groupe, dont le Vestiaire général pour tout le club) et Messagerie (les messages privés). Pour le refermer, touche la bulle, devenue ✕, ou à côté de la fenêtre : tu restes sur la page où tu étais. Le badge blanc compte les messages non lus (« @ » si on t'a mentionné) et un halo pulse tant qu'il en reste. La bulle se cache pendant la Saisie et l'ouverture d'un booster ; quand tu fais défiler, elle se range à moitié contre le bord.", "ouvrir vestiaire chat discussion bulle rouge bas droite", ["help/j-chat-btn.jpg", "help/j-chat-room.jpg"]],
         ["Qu'est-ce qui sort de la bulle quand un message arrive ?", "Un petit tiroir avec la photo, le prénom et le début du message, pendant 2 secondes : tu le lis sans quitter la page. Touche le tiroir pour ouvrir directement la conversation, ou la bulle pour la liste des salons et des messages privés.", "tiroir apercu nouveau message bulle lire sans ouvrir"],
-        ["Comment envoyer un message privé ?", "Onglet Messagerie, bouton ✎, puis choisis le joueur. Seuls vous deux voyez la conversation.", "message prive mp messagerie ecrire joueur vestiaire chat", ["help/j-chat-list.jpg"]],
+        ["Comment envoyer un message privé ?", "Onglet Messagerie, bouton ✎ rouge en haut (à côté de la roue dentée), puis choisis le joueur. Seuls vous deux voyez la conversation.", "message prive mp messagerie ecrire joueur vestiaire chat", ["help/j-chat-list.jpg"]],
         ["Comment envoyer une photo ?", "Bouton +, puis prends une photo ou choisis-en jusqu'à 10 dans la galerie.", "photo image galerie envoyer vestiaire chat message", ["help/j-chat-plus.jpg", "help/j-chat-plusmenu.jpg"]],
 ["Comment envoyer un fichier (PDF, musique…) ?", "Dans le Vestiaire, touche le + à gauche du message › Joindre un fichier. Tous les types passent (PDF, Word, Excel, MP3, notes vocales…), jusqu'à 3 Mo. Tu peux écrire un message avec, puis envoyer. Dans la discussion : « Ouvrir » pour un PDF, « Écouter » pour un son (il se lit dans le message), « Télécharger » pour le reste. Pour un fichier plus lourd, colle un lien Google Drive ou WeTransfer.", "fichier piece jointe pdf document musique mp3 audio envoyer joindre", ["help/j-chat-plusmenu.jpg"]],
         ["Les liens sont cliquables ?", "Oui : une adresse qui commence par https:// ou www. devient un lien dans le message. Touche-le pour l'ouvrir dans un nouvel onglet.", "lien url cliquable adresse site internet"],
@@ -21738,7 +21739,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Les Infos Club comptent dans la limite de 4 par jour ?", "Non. Les joueurs reçoivent au maximum 4 notifications automatiques par jour, mais tes Infos Club ne comptent pas dans cette limite.", "limite 4 par jour infos club"]
       ]},
       { n: "06", ico: "💬", t: "Animer le Vestiaire", s: "Salons, épingles, modération", qa: [
-        ["Comment créer un salon ?", "Le Vestiaire › onglet Salons › bouton + rouge. Choisis une icône, un nom, puis coche les membres (« Tout le monde » ou « Personne » pour aller vite, et la recherche par prénom). « Créer » : le salon apparaît chez tous ses membres. Pour le modifier ensuite, ouvre-le et touche « Paramètres du salon » : les membres déjà dans le salon s'affichent en premier.", "creer salon groupe"],
+        ["Comment créer un salon ?", "Le Vestiaire › onglet Salons › bouton + rouge en haut, à côté de la roue dentée. Choisis une icône, un nom, puis coche les membres (« Tout le monde » ou « Personne » pour aller vite, et la recherche par prénom). « Créer » : le salon apparaît chez tous ses membres. Pour le modifier ensuite, ouvre-le et touche « Paramètres du salon » : les membres déjà dans le salon s'affichent en premier.", "creer salon groupe"],
         ["Comment épingler un message ?", "Touche le message › Épingler. Il reste en haut du salon pour tous.", "epingler message"],
         ["Comment supprimer un message ?", "Tu peux supprimer n'importe quel message d'un salon, jamais dans la Messagerie privée.", "supprimer message moderation"],
         ["Comment gérer un salon ?", "Paramètres du salon : renommer, changer les membres, supprimer plusieurs messages, 🧹 vider ou supprimer le salon. Le Vestiaire général ne peut être ni renommé ni supprimé.", "parametres salon renommer vider membres"],
