@@ -5909,7 +5909,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : 🎲 / 📊 pour générer les équipes, bilan réservé aux super admins.</li></template>
+<template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
 <footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.39</span> · 07/12/2026 - 22:26</footer>
 
 <script>
@@ -7094,6 +7094,7 @@ function _isPlayerOutForSessionMatch(session, player, matchIdx) {
   // (même traitement que les jokers de l'équipe au repos, jamais crédités d'un résultat).
   const m = (session.matchs || [])[matchIdx], eq = ((session.presences || {})[player] || {}).equipe;
   if (m && eq && ((m.eqA === eq && (m.jkB || []).includes(player)) || (m.eqB === eq && (m.jkA || []).includes(player)))) return true;
+  if (m && ((m.offA || []).includes(player) || (m.offB || []).includes(player))) return true; // parti jouer avec une autre équipe, absente de ce match
   const outIdx = session.outFrom && session.outFrom[player];
   if (outIdx === undefined) return false;
   if (matchIdx <= outIdx) return false;
@@ -11569,7 +11570,7 @@ function computePlayerStats() {
   });
 }
 
-// Coefficient utilise pour equilibrer les equipes en Saisie (_saisieBestSplits) —
+// Coefficient de chaque joueur (bilan des équipes en Saisie, super admins) —
 // extrait ici en fonction partagee pour que la page "Coefficient joueurs" (admin) affiche
 // exactement le detail du calcul reellement utilise, jamais une approximation a cote.
 // Les presences ne sont volontairement pas prises en compte : l assiduite n indique rien
@@ -13170,37 +13171,13 @@ function _saisieBenchTeam(eqA, eqB, teams) {
    (Jaunes -> Bleus -> Roses -> ...) au lieu de toujours retomber sur la meme —
    on regarde la derniere session historique a 2 equipes pour savoir laquelle
    etait au repos, et on avance d'un cran. Les soirees a 3 equipes ne comptent pas. */
-function _saisieNextBenchedColor() {
-  const ROT = ["Vert","Bleue","Rouge"];
-  for (let i = SESSIONS.length - 1; i >= 0; i--) {
-    const used = new Set(Object.values(SESSIONS[i].presences || {}).map(v => v.equipe).filter(Boolean));
-    if (used.size === 2) {
-      const benched = ["Rouge","Vert","Bleue"].find(c => !used.has(c));
-      return ROT[(ROT.indexOf(benched) + 1) % ROT.length];
-    }
-  }
-  return ROT[0];
-}
 
 /* Repartition automatique des equipes parmi les presents, sur base d'un bareme
    interne (jamais affiche) combinant buts, passes et taux de victoire historiques.
    10-11 presents -> 2 equipes, 12+ -> 3 equipes (Rouge/Vert/Bleue). */
-/* ── Générer les équipes : 🎲 au hasard ou 📊 la répartition la plus équilibrée ──
-   📊 n'a aucune part de hasard : force d'une équipe = somme des coefficients de ses joueurs
-   (_playerCoefficient) + bonus/malus des duos, trios et quatuors qui gagnent (ou perdent) plus
-   que prévu quand ils jouent ensemble. On teste toutes les répartitions possibles (ou, au-delà
-   de ~3 millions, une recherche locale déterministe) et on garde les 5 où l'écart de force entre
-   équipes est le plus petit ; à égalité, celles où les postes sont le mieux répartis.
-   Retoucher 📊 avec les mêmes présents passe à la répartition suivante. */
-let _saisieGen = null; // { mode: "r"|"b", key, top: [...], k }
-function _saisieTeamSetup(present) {
-  const teamCount = present.length >= 12 ? 3 : 2;
-  const benched = teamCount === 3 ? null : _saisieNextBenchedColor();
-  const colors = teamCount === 3 ? ["Rouge", "Vert", "Bleue"] : ["Rouge", "Vert", "Bleue"].filter(c => c !== benched);
-  const sizes = colors.map((_, i) => Math.floor(present.length / teamCount) + (i < present.length % teamCount ? 1 : 0));
-  return { teamCount, colors, sizes };
-}
-function _saisieShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+/* Bilan des équipes (super admins) : force de chaque équipe = somme des coefficients de ses joueurs
+   (_playerCoefficient) + bonus/malus des duos, trios et quatuors qui gagnent (ou perdent) plus que prévu
+   quand ils jouent ensemble. Les équipes se font à la main ; le bilan aide à les équilibrer. */
 // groupes de 2 à 4 présents qui ont joué ensemble : écart entre leur taux de victoire commun et ce qu'on attendait d'eux
 function _saisieGroupSynergy(present) {
   const idx = Object.fromEntries(present.map((p, i) => [p, i])), G = {}, ind = {};
@@ -13234,76 +13211,6 @@ function _saisieBalanceData0(present) {
   const prof = _computePlayerProfiles(), POS = ["Attaquant", "Milieu", "Défenseur"];
   return { coef: present.map(p => _playerCoefficient(p, statsMap).total), pos: present.map(p => POS.indexOf(prof[p] && prof[p].position)), groups: _saisieGroupSynergy(present) };
 }
-function _saisieBestSplits(present, sizes) {
-  const n = present.length, T = sizes.length, D = _saisieBalanceData(present);
-  const byMax = Array.from({ length: n }, () => []), byAll = Array.from({ length: n }, () => []); D.groups.forEach(x => { byMax[Math.max(...x.g)].push(x); x.g.forEach(j => byAll[j].push(x)); });
-  let byI = byMax; // exhaustif : joueurs ajoutés dans l'ordre → bonus compté au dernier membre ; recherche locale : ordre libre → tous les groupes du joueur
-  const sum = new Float64Array(T), cnt = new Int32Array(T), mask = new Int32Array(T), pc = Array.from({ length: T }, () => [0, 0, 0]), as = new Int8Array(n), top = [];
-  const score = () => { let mx = -1e9, mn = 1e9; for (let t = 0; t < T; t++) { if (sum[t] > mx) mx = sum[t]; if (sum[t] < mn) mn = sum[t]; } let pg = 0; for (let q = 0; q < 3; q++) { let a = 99, b = -1; for (let t = 0; t < T; t++) { a = Math.min(a, pc[t][q]); b = Math.max(b, pc[t][q]); } pg += b - a; } return mx - mn + pg * .01; };
-  const keep = sc => { if (top.length === 5 && sc >= top[4][0]) return; top.push([sc, Array.from(as)]); top.sort((a, b) => a[0] - b[0]); if (top.length > 5) top.pop(); };
-  const add = (i, t, sg) => { let b = D.coef[i]; for (const x of byI[i]) if (x.g.every(j => j === i || (mask[t] >> j & 1))) b += x.bonus; sum[t] += sg * b; cnt[t] += sg; mask[t] ^= 1 << i; if (D.pos[i] >= 0) pc[t][D.pos[i]] += sg; };
-  // nombre de répartitions (équipes de même taille interchangeables)
-  let total = 1, left = n; sizes.forEach(z => { let c = 1; for (let k = 0; k < z; k++) c = c * (left - k) / (k + 1); total *= c; left -= z; });
-  const same = {}; sizes.forEach(z => same[z] = (same[z] || 0) + 1); Object.values(same).forEach(m => { for (let k = 2; k <= m; k++) total /= k; });
-  if (total <= 4e5 && n <= 30) {
-    const rec = i => {
-      if (i === n) return keep(score());
-      for (let t = 0; t < T; t++) {
-        if (cnt[t] >= sizes[t]) continue;
-        // une équipe vide ne prend un joueur que si aucune équipe vide de même taille ne la précède (évite les doublons)
-        if (!cnt[t]) { let dup = false; for (let u = 0; u < t; u++) if (!cnt[u] && sizes[u] === sizes[t]) { dup = true; break; } if (dup) continue; }
-        as[i] = t; add(i, t, 1); rec(i + 1); add(i, t, -1);
-      }
-    };
-    rec(0);
-  } else {
-    // très nombreux : recherche locale (échanges de deux joueurs) depuis 300 départs tirés d'un hasard fixe → même réponse à chaque fois
-    // chaque répartition testée peut entrer dans le top 5 (forme canonique : équipes de même taille renumérotées par ordre d'apparition → pas de doublon)
-    const keepC = sc => {
-      if (top.length === 5 && sc >= top[4][0] - 1e-12) return;
-      const canon = Array.from(as), map = {}, used = {}; canon.forEach((x, i) => { if (map[x] == null) { const z = sizes[x]; let u = 0; while (sizes[u] !== z || used[u]) u++; used[u] = 1; map[x] = u; } canon[i] = map[x]; });
-      const key = canon.join(); if (top.some(x => x[2] === key)) return;
-      top.push([sc, canon, key]); top.sort((a, b) => a[0] - b[0]); if (top.length > 5) top.pop();
-    };
-    byI = byAll; let seed = 12345; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    for (let r = 0; r < 300; r++) {
-      sum.fill(0); cnt.fill(0); mask.fill(0); pc.forEach(x => x.fill(0));
-      const order = Array.from({ length: n }, (_, i) => i).sort(() => rnd() - .5); let t = 0;
-      order.forEach(i => { while (cnt[t] >= sizes[t]) t++; as[i] = t; add(i, t, 1); });
-      // la descente suit la variance des forces (plus lisse que l'écart max-min, qui bloque vite) ; le classement reste sur score()
-      const guide = () => { let m = 0; for (let t = 0; t < T; t++) m += sum[t]; m /= T; let v = 0; for (let t = 0; t < T; t++) { const d = sum[t] - m; v += d * d; } let pg = 0; for (let q = 0; q < 3; q++) { let lo = 99, hi = -1; for (let t = 0; t < T; t++) { lo = Math.min(lo, pc[t][q]); hi = Math.max(hi, pc[t][q]); } pg += hi - lo; } return v + pg * .01; };
-      for (let better = true; better;) { better = false; const cur = guide();
-        for (let a = 0; a < n && !better; a++) for (let b = a + 1; b < n && !better; b++) { const ta = as[a], tb = as[b]; if (ta === tb) continue;
-          add(a, ta, -1); add(b, tb, -1); add(a, tb, 1); add(b, ta, 1); as[a] = tb; as[b] = ta;
-          keepC(score());
-          if (guide() < cur - 1e-9) better = true; else { add(a, tb, -1); add(b, ta, -1); add(a, ta, 1); add(b, tb, 1); as[a] = ta; as[b] = tb; } } }
-      keepC(score());
-    }
-  }
-  return top.map(x => x[1]);
-}
-function _saisieGenerateTeams(mode) {
-  const present = _presentList();
-  if (present.length < 10) return;
-  _saisieRepartPending = {};
-  const { colors, sizes } = _saisieTeamSetup(present);
-  let assign; // index d'équipe par présent
-  if (mode === "r") {
-    const order = _saisieShuffle(present); assign = {}; let t = 0; const c = sizes.map(() => 0);
-    order.forEach(p => { while (c[t] >= sizes[t]) t++; assign[p] = t; c[t]++; });
-    _saisieGen = { mode: "r" };
-  } else {
-    const key = present.slice().sort().join("|") + "#" + sizes.join(",");
-    if (_saisieGen && _saisieGen.mode === "b" && _saisieGen.key === key) _saisieGen.k = (_saisieGen.k + 1) % _saisieGen.top.length;
-    else { if (typeof _showToast === "function") _showToast("📊 Calcul de la répartition la plus équilibrée…"); _saisieGen = { mode: "b", key, top: _saisieBestSplits(present, sizes), k: 0 }; }
-    const a = _saisieGen.top[_saisieGen.k] || []; assign = Object.fromEntries(present.map((p, i) => [p, a[i] || 0]));
-  }
-  const cols = _saisieShuffle(colors); // quelle couleur reçoit quelle équipe : tiré au sort
-  present.forEach(p => { _draft.presences[p].equipe = cols[assign[p]]; });
-  _saveDraft();
-  renderSaisie();
-  if (mode === "b" && _saisieGen && _saisieGen.top.length && typeof _showToast === "function") _showToast(_saisieGen.k ? `📊 ${_saisieGen.k + 1}ᵉ meilleure répartition (retouche 📊 pour la suivante)` : "📊 Répartition la plus équilibrée (retouche 📊 pour la suivante)");
-}
 // Bilan (super admins) : force de chaque équipe telle qu'elle est maintenant, et groupes forts séparés
 function _saisieBilanHTML(presents) {
   if (!(typeof _accIsSuper !== "undefined" && _accIsSuper)) return "";
@@ -13313,9 +13220,8 @@ function _saisieBilanHTML(presents) {
   const F = C.map(c => { const m = new Set(byCol[c].map(p => ix[p])); return byCol[c].reduce((s, p) => s + D.coef[ix[p]], 0) + D.groups.filter(x => x.g.every(j => m.has(j))).reduce((s, x) => s + x.bonus, 0); });
   const mx = Math.max(...F), mn = Math.min(...F), gap = mx - mn, ok = gap <= Math.max(3, mx * .05);
   const strong = D.groups.filter(x => x.bonus >= 2), sep = strong.filter(x => !C.some(c => { const m = new Set(byCol[c].map(p => ix[p])); return x.g.every(j => m.has(j)); })).length;
-  const mode = _saisieGen ? (_saisieGen.mode === "r" ? "🎲 au hasard" : `📊 ${_saisieGen.k ? _saisieGen.k + 1 + "ᵉ meilleure" : "la plus équilibrée"}`) : "à la main";
   const v = c => c.toLowerCase() === "bleue" ? "bleu" : c.toLowerCase();
-  return `<div class="saisie-bilan"><div class="t"><span>★ Bilan</span><span>${mode}</span></div>
+  return `<div class="saisie-bilan"><div class="t"><span>★ Bilan</span></div>
     ${C.map((c, i) => `<div class="bar" style="--c:var(--${v(c)})"><span>${TEAM_LABEL[c]}</span><div><i style="width:${Math.max(4, F[i] / mx * 100).toFixed(0)}%"></i></div><b>${Math.round(F[i])}</b></div>`).join("")}
     <div class="${ok ? "ok" : "ko"}">${ok ? "✓ Équipes équilibrées" : "⚠️ Une équipe est nettement plus forte"} · écart ${Math.round(gap)}${strong.length ? ` · ${sep}/${strong.length} groupe${strong.length > 1 ? "s" : ""} fort${strong.length > 1 ? "s" : ""} séparé${sep > 1 ? "s" : ""}` : ""}</div></div>`;
 }
@@ -13323,7 +13229,6 @@ function _saisieResetTeams() {
   if (!confirm("Réinitialiser la répartition des équipes ?")) return;
   _saisieRepartPending = {};
   _presentList().forEach(name => { _draft.presences[name].equipe = ""; });
-  _saisieGen = null;
   _saveDraft();
   renderSaisie();
 }
@@ -13496,16 +13401,10 @@ function _buildRepartitionScreenHTML() {
     <p class="saisie-repart-hint">Touchez un joueur pour choisir sa couleur, puis validez.</p>
     <div class="saisie-repart-cols n${visibleZonesCount}">${colsHtml}</div>
     <div class="saisie-auto-teams">
-      <span class="saisie-auto-teams-lbl">Générer les équipes :</span>
       <div class="saisie-auto-teams-row">
-        <button class="saisie-auto-teams-btn${_saisieGen && _saisieGen.mode === "r" && anyAssigned ? " on" : ""}" data-act="saisie-auto-teams" data-mode="r"${countPresents < 10 ? " disabled" : ""}>🎲 Au hasard</button>
-        <button class="saisie-auto-teams-btn${_saisieGen && _saisieGen.mode === "b" && anyAssigned ? " on" : ""}" data-act="saisie-auto-teams" data-mode="b"${countPresents < 10 ? " disabled" : ""}>📊 Équilibrées</button>
-        <button class="saisie-auto-teams-btn reset" data-act="saisie-reset-teams"${anyAssigned ? "" : " disabled"}>↺ Reset</button>
+        <button class="saisie-auto-teams-btn reset" data-act="saisie-reset-teams"${anyAssigned ? "" : " disabled"}>↺ Tout effacer</button>
       </div>
       ${_saisieBilanHTML(presents)}
-      <span class="saisie-auto-teams-note">${countPresents >= 10
-        ? `${countPresents >= 12 ? "3 équipes" : "2 équipes"} pour ${countPresents} présents — modifiable ensuite`
-        : `Encore ${10 - countPresents} présent${10 - countPresents > 1 ? "s" : ""} avant de pouvoir générer (min. 10)`}</span>
     </div>
     <div class="validate-row">
       ${!nPending && teamsComplete
@@ -14002,13 +13901,13 @@ function sqOutNow(p, m) {
 }
 const sqJk = (m, s) => m["jk" + s] || [];
 const sqAway = (m, s) => sqJk(m, s === "A" ? "B" : "A"); // joueurs de cette équipe partis en joker chez l'adversaire
-const sqRoster = (m, s) => [..._playersOfTeam(sqEq(m, s)).filter(p => !sqAway(m, s).includes(p)), ...sqJk(m, s)];
+const sqRoster = (m, s) => [..._playersOfTeam(sqEq(m, s)).filter(p => !sqAway(m, s).includes(p) && !(m["off" + s] || []).includes(p)), ...sqJk(m, s)];
 const sqBench = (m, s, h) => (m["banc" + s] || [])[(h || sqPh(m)) - 1] || "";
 function sqGk(m, s, h) { const g = m["gardiens" + s] || []; return g[(h || sqPh(m)) - 1] || g[0] || ""; }
 function sqOn(m, s) { const b = sqBench(m, s), R = sqRoster(m, s), L = R.filter(p => p !== b && !sqOutNow(p, m));
   const g = sqGk(m, s); if (g && !R.includes(g)) L.unshift(g); // gardien venu de l'équipe au repos : sur le terrain comme les autres (buts, faits notables)
   return L; }
-const sqFitM = (m, s) => _playersOfTeam(sqEq(m, s)).filter(p => !sqOutNow(p, m) && !sqAway(m, s).includes(p));
+const sqFitM = (m, s) => _playersOfTeam(sqEq(m, s)).filter(p => !sqOutNow(p, m) && !sqAway(m, s).includes(p) && !(m["off" + s] || []).includes(p));
 // brouillon (lancement / mi-temps) : joueurs de l'équipe t choisis comme jokers par l'autre équipe
 const sqDrAway = (d, t) => Object.entries(d.jk || {}).filter(([u]) => u !== t).flatMap(([, L]) => L || []);
 const sqFitDrM = (m, t, d) => sqFitM(m, t === m.eqA ? "A" : "B").concat(d.back.filter(p => _playersOfTeam(t).includes(p))).filter(p => !sqDrAway(d, t).includes(p));
@@ -14153,16 +14052,19 @@ function sqHomeHTML() {
   return `${sqStandHTML()}${ew}${cur ? `<button class="sq-btn" data-sq="focus" data-v="${cur.i}">▶ Reprendre le match ${all.indexOf(cur) + 1}</button>` : nx ? `<button class="sq-nx" data-sq="new"><span class="sq-k">⏭ Prochain match · ${sqE(nx.why)}</span><span class="r">${dot(nx.a)}<b>${sqTL(nx.a)}</b><em>vs</em>${dot(nx.b)}<b>${sqTL(nx.b)}</b><i>LANCER ›</i></span></button>` : `<p class="sq-hint">Il faut au moins 2 équipes (étape Équipes).</p>`}
     <div class="sq-k" style="margin-top:4px">Matchs de la soirée</div>${rows || `<p class="sq-hint">Aucun match pour l'instant.</p>`}${undo}`; }
 // ── lancement / mi-temps : une ligne gardien (et banc) par équipe
-function sqFitL(t, d) { return _playersOfTeam(t).filter(p => (!sqOutGlobal(p) || d.back.includes(p)) && !sqDrAway(d, t).includes(p)); }
-// Joker gardé par défaut : les jokers du dernier match validé de l'équipe t rejouent avec elle (on peut les retirer).
-// Pas s'il est blessé, déjà pris par l'autre équipe, ou si sa propre équipe joue ce match (sauf s'il jouait déjà contre elle).
+function sqFitL(t, d) { const mo = sqMovedOut(t); return _playersOfTeam(t).filter(p => (!sqOutGlobal(p) || d.back.includes(p)) && !sqDrAway(d, t).includes(p) && !mo.includes(p)); }
+/* Joker gardé toute la soirée : _draft.moved[joueur] = l'équipe avec laquelle il joue désormais (posé dès qu'il entre
+   en joker, partagé entre téléphones). Il rejoue avec elle à chaque match, même contre son ancienne équipe (il marque
+   alors pour l'équipe dépannée : haut fait Mercenaire), et ne joue plus avec son ancienne équipe, même quand sa nouvelle
+   équipe est au repos (m.offA / m.offB : ses matchs « hors jeu », ignorés par les stats). Retiré par ✕ ou « Revient ». */
+const sqMoved = () => (_draft && _draft.moved) || {};
+const sqOwn = p => ((_draft.presences[p] || {}).equipe || "");
+function sqSetMoved(p, t) { if (!_draft.moved) _draft.moved = {}; if (t && t !== sqOwn(p)) _draft.moved[p] = t; else delete _draft.moved[p]; }
 function sqCarryJk(t, d) {
-  const pm = sqLastOf(t); if (!pm) return [];
-  const x = pm.eqA === t ? "A" : "B", prevOpp = pm.eqA === t ? pm.eqB : pm.eqA, own = p => (_draft.presences[p] || {}).equipe || "";
   const taken = new Set(Object.entries(d.jk || {}).filter(([u]) => u !== t).flatMap(([, L]) => L || []));
-  return (pm["jk" + x] || []).filter(p => _draft.presences[p] && !sqOutGlobal(p) && !taken.has(p) && own(p) !== t
-    && (!own(p) || !d.sel.includes(own(p)) || own(p) === prevOpp));
+  return Object.entries(sqMoved()).filter(([p, x]) => x === t && _draft.presences[p] && sqOwn(p) !== t && !sqOutGlobal(p) && !taken.has(p)).map(([p]) => p);
 }
+const sqMovedOut = t => Object.entries(sqMoved()).filter(([p, x]) => x !== t && sqOwn(p) === t && _draft.presences[p]).map(([p]) => p); // partis jouer ailleurs
 function sqNewDr(sel, edit) {
   const d = { sel: sel.slice(), gk: {}, bn: {}, back: [], jk: {}, edit: !!edit };
   if (!edit) sel.forEach(t => { d.jk[t] = sqCarryJk(t, d); });
@@ -14177,6 +14079,7 @@ function sqDrRow(t, d, half, m) {
     ${needB ? `<button class="sq-lsl${d.bn[t] ? "" : " req"}" data-sq="dpk" data-v="bn|${t}"><span class="li">🪑</span>${d.bn[t] ? sqAv(d.bn[t], t) + `<b>${sqE(d.bn[t])}</b>` : `<b class="q">Qui ${half ? "va" : "commence"} sur le banc ?</b>`}<span class="car">▾</span></button>` : ""}
     ${(() => { const jk = d.jk[t] || []; // chaque sorti est associé à un joker (dans l'ordre) ; les jokers en plus s'affichent seuls
       return inj.map((p, i) => `<div class="sq-linj"><span>🩹 <b>${sqE(p)}</b> sorti${jk[i] ? ` · 🧰 remplacé par <b>${sqE(jk[i])}</b>` : ""}</span><button class="sq-mini" data-sq="dback" data-v="${sqE(p)}|${t}|${jk[i] ? sqE(jk[i]) : ""}">↩️ Revient</button>${jk[i] ? `<button class="sq-mini" data-sq="djkx" data-v="${t}|${sqE(jk[i])}" aria-label="Retirer le joker ${sqE(jk[i])}">✕</button>` : `<button class="sq-mini" data-sq="djk" data-v="${t}">🧰 Joker</button>`}</div>`).join("")
+        + (half ? [] : sqMovedOut(t).filter(p => !sqDrAway(d, t).includes(p))).map(p => `<div class="sq-linj"><span>🔁 <b>${sqE(p)}</b> joue avec les ${sqTL(sqMoved()[p])}</span><button class="sq-mini" data-sq="mvback" data-v="${sqE(p)}">↩️ Revient</button></div>`).join("")
         + jk.slice(inj.length).map(j => `<div class="sq-linj ok"><span>🧰 Joker : <b>${sqE(j)}</b></span><button class="sq-mini" data-sq="djkx" data-v="${t}|${sqE(j)}" aria-label="Retirer le joker ${sqE(j)}">✕ Retirer</button></div>`).join(""); })()}</div>`; }
 function sqDrOk(d, half, m) { return d.sel.every(t => { const fit = half ? sqFitDrM(m, t, d) : sqFitL(t, d); return d.gk[t] && (fit.length < 6 || d.bn[t]); }); }
 function sqLaunchHTML() { const d = SQ.dr, T = _activeTeams(), ok = d.sel.length === 2 && sqDrOk(d);
@@ -14306,6 +14209,8 @@ function sqKick() {
   if (!_draft.backFrom) _draft.backFrom = {};
   d.back.forEach(p => { _draft.backFrom[p] = m._id; m.log.push({ k: "inj", p, back: true, t: _playersOfTeam(b).includes(p) ? "B" : "A", h: 1, at }); });
   ["A", "B"].forEach(s => sqJk(m, s).forEach(p => m.log.push({ k: "jk", p, t: s, h: 1, at })));
+  // jokers : gardés pour la suite ; joueurs partis jouer avec une équipe absente de ce match : hors jeu (stats)
+  [["A", a, b], ["B", b, a]].forEach(([s, t, o]) => { (d.jk[t] || []).forEach(p => sqSetMoved(p, t)); m["off" + s] = sqMovedOut(t).filter(p => !(d.jk[o] || []).includes(p)); });
   if (!d.edit) { _draft.matchs.push(m); _saisieFocusedMatch = _draft.matchs.length - 1; }
   SQ.dr = null; SQ.sh = null; SQ.view = "match"; SQ.ex = null;
   _saveDraft(); sqRender(); sqToast(d.edit ? "Équipes modifiées" : "⚽ Coup d'envoi !");
@@ -14314,7 +14219,7 @@ function sqH2(m) {
   const d = SQ.dr, ch = [], at = Date.now();
   if (!_draft.backFrom) _draft.backFrom = {};
   d.back.forEach(p => { _draft.backFrom[p] = m._id; m.log = sqLog(m); m.log.push({ k: "inj", p, back: true, t: _playersOfTeam(m.eqB).includes(p) ? "B" : "A", h: 2, at }); });
-  ["A", "B"].forEach(s => { const t = sqEq(m, s); (d.jk[t] || []).forEach(p => { m["jk" + s] = [...sqJk(m, s), p]; m.log.push({ k: "jk", p, t: s, h: 2, at }); });
+  ["A", "B"].forEach(s => { const t = sqEq(m, s); (d.jk[t] || []).forEach(p => { m["jk" + s] = [...sqJk(m, s), p]; sqSetMoved(p, t); m.log.push({ k: "jk", p, t: s, h: 2, at }); });
     m["gardiens" + s] = [(m["gardiens" + s] || [])[0] || "", d.gk[t]]; if (d.gk[t] !== (m["gardiens" + s] || [])[0]) ch.push({ k: "gk", t: s, nw: d.gk[t], old: (m["gardiens" + s] || [])[0] || "" });
     const b1 = sqBench(m, s, 1); m["banc" + s] = [b1, d.bn[t] || ""]; if (d.bn[t] && d.bn[t] !== b1) ch.push({ k: "bench", t: s, sit: d.bn[t], enter: b1 || "" }); });
   m.log = sqLog(m); m.log.push({ k: "half", sc: `${sqSc(m, "A")}–${sqSc(m, "B")}`, ch, at });
@@ -14346,7 +14251,7 @@ function sqCopyChanged(m, v) {
 function sqOpenValidated(id) {
   let i = _draft.matchs.findIndex(mm => mm._id === id);
   if (i === -1) { const vm = (_liveValidatedMatchs || []).find(x => x._id === id); if (!vm) return;
-    const w = { ...vm, buteursA: [...(vm.buteursA || [])], buteursB: [...(vm.buteursB || [])], passeursA: [...(vm.passeursA || [])], passeursB: [...(vm.passeursB || [])], gardiensA: [...(vm.gardiensA || ["", ""])], gardiensB: [...(vm.gardiensB || ["", ""])], bancA: [...(vm.bancA || ["", ""])], bancB: [...(vm.bancB || ["", ""])], jkA: [...(vm.jkA || [])], jkB: [...(vm.jkB || [])], log: sqLog(vm).map(e => ({ ...e })), _phase: "mt2", _mt2A: Math.max(0, (vm.scoreA || 0) - (vm.mt1A || 0)), _mt2B: Math.max(0, (vm.scoreB || 0) - (vm.mt1B || 0)) };
+    const w = { ...vm, buteursA: [...(vm.buteursA || [])], buteursB: [...(vm.buteursB || [])], passeursA: [...(vm.passeursA || [])], passeursB: [...(vm.passeursB || [])], gardiensA: [...(vm.gardiensA || ["", ""])], gardiensB: [...(vm.gardiensB || ["", ""])], bancA: [...(vm.bancA || ["", ""])], bancB: [...(vm.bancB || ["", ""])], jkA: [...(vm.jkA || [])], jkB: [...(vm.jkB || [])], offA: [...(vm.offA || [])], offB: [...(vm.offB || [])], log: sqLog(vm).map(e => ({ ...e })), _phase: "mt2", _mt2A: Math.max(0, (vm.scoreA || 0) - (vm.mt1A || 0)), _mt2B: Math.max(0, (vm.scoreB || 0) - (vm.mt1B || 0)) };
     delete w._validated; _draft.matchs.push(w); i = _draft.matchs.length - 1; }
   _saisieFocusedMatch = i; SQ.view = "match"; SQ.ex = null; SQ.md = null; SQ.sh = null;
 }
@@ -14404,8 +14309,9 @@ document.addEventListener("click", e => {
     case "lcancel": { const ed = SQ.dr && SQ.dr.edit; SQ.dr = null; SQ.sh = null; SQ.view = ed && m ? "match" : "home"; break; }
     case "dpk": SQ.sh = { k: "dpk", w: pn, t: ps }; break;
     case "dset": { const sh = SQ.sh; (sh.w === "gk" ? SQ.dr.gk : SQ.dr.bn)[sh.t] = v; SQ.sh = null; break; }
-    case "dback": { const [bp, bt, bj] = v.split("|"); SQ.dr.back.push(bp); if (bt && bj) SQ.dr.jk[bt] = (SQ.dr.jk[bt] || []).filter(x => x !== bj); break; } // le sorti revient : son joker laisse la place
-    case "djkx": { const [jt, jp] = v.split("|"); SQ.dr.jk[jt] = (SQ.dr.jk[jt] || []).filter(x => x !== jp); break; }
+    case "dback": { const [bp, bt, bj] = v.split("|"); SQ.dr.back.push(bp); if (bt && bj) { SQ.dr.jk[bt] = (SQ.dr.jk[bt] || []).filter(x => x !== bj); if (sqMoved()[bj] === bt) { sqSetMoved(bj, ""); _saveDraft(); } } break; } // le sorti revient : son joker laisse la place
+    case "djkx": { const [jt, jp] = v.split("|"); SQ.dr.jk[jt] = (SQ.dr.jk[jt] || []).filter(x => x !== jp); if (sqMoved()[jp] === jt) { sqSetMoved(jp, ""); _saveDraft(); } break; }
+    case "mvback": { sqSetMoved(v, ""); _saveDraft(); break; } // le joker retourne dans son équipe d'origine
     case "djk": SQ.sh = { k: "jk", t: v, dr: true }; break;
     case "kickno": sqToast("Choisis le gardien et, à 6, qui commence sur le banc"); return;
     case "kick": sqKick(); return;
@@ -14436,7 +14342,7 @@ document.addEventListener("click", e => {
     case "jkopen": { if (!m) return; const inj = ["A", "B"].find(s => sqRoster(m, s).some(p => sqOutNow(p, m))); SQ.sh = { k: "jk", s: v || inj || "A" }; break; }
     case "jkno": sqToast("Aucun joueur disponible : ajoute un dépanneur dans Présences"); return;
     case "jkset": { const sh = SQ.sh; if (sh.dr) { const d = SQ.dr; d.jk[sh.t] = [...(d.jk[sh.t] || []), v]; SQ.sh = null; break; }
-      const s = sh.s, t = sqEq(m, s); m["jk" + s] = [...sqJk(m, s), v]; m.log = sqLog(m); m.log.push({ k: "jk", p: v, t: s, h: sqPh(m), at: Date.now() }); SQ.sh = null; _saveDraft(); sqToast(`🧰 ${v} rejoint les ${sqTL(t)}`); break; }
+      const s = sh.s, t = sqEq(m, s); m["jk" + s] = [...sqJk(m, s), v]; sqSetMoved(v, t); m.log = sqLog(m); m.log.push({ k: "jk", p: v, t: s, h: sqPh(m), at: Date.now() }); SQ.sh = null; _saveDraft(); sqToast(`🧰 ${v} rejoint les ${sqTL(t)}`); break; }
     case "more": SQ.ex = null; SQ.sh = { k: "more" }; break;
     case "fpick": SQ.sh = { k: "fpick" }; break;
     case "fpset": SQ.sh = { k: "fait", p: v, s: b.dataset.s, f: "" }; break;
@@ -14471,6 +14377,10 @@ function _saisieDoValidateMatch(idx) {
     if (!match.gardiensA[0] || !match.gardiensA[1] || !match.gardiensB[0] || !match.gardiensB[1]) {
       alert("Le gardien de chaque équipe doit être renseigné pour les 2 mi-temps."); return;
     }
+    // même match déjà validé sur un autre téléphone pendant qu'on le saisissait ici : on demande avant de créer un doublon
+    if (!_editMode) { const st = sqStartAt(match) || 0, pair = [match.eqA, match.eqB].sort().join("|");
+      const dup = (_liveValidatedMatchs || []).find(v => v._id !== match._id && [v.eqA, v.eqB].sort().join("|") === pair && (v.validatedAt || 0) > st && v.dev !== _hmDevice());
+      if (dup && !confirm(`Ce match ${TEAM_LABEL[dup.eqA] || dup.eqA} ${dup.scoreA}–${dup.scoreB} ${TEAM_LABEL[dup.eqB] || dup.eqB} vient d'être validé sur le téléphone${dup.by ? " de " + dup.by : " d'un autre admin"}.\n\nValider quand même celui-ci (2 matchs au lieu d'un) ?\nSinon, annule puis supprime ce doublon (⋯ Actions › Supprimer le match).`)) return; }
     match.scoreA = scoreA; match.scoreB = scoreB;
     const payload = {
       eqA: match.eqA, eqB: match.eqB, scoreA, scoreB,
@@ -14479,8 +14389,8 @@ function _saisieDoValidateMatch(idx) {
       mt1A: match.mt1A||0, mt1B: match.mt1B||0,
       gardiensA: match.gardiensA, gardiensB: match.gardiensB,
       bancA: match.bancA || ["",""], bancB: match.bancB || ["",""],
-      log: match.log || [], jkA: match.jkA || [], jkB: match.jkB || [],
-      validatedAt: Date.now()
+      log: match.log || [], jkA: match.jkA || [], jkB: match.jkB || [], offA: match.offA || [], offB: match.offB || [],
+      validatedAt: Date.now(), dev: _hmDevice(), by: (typeof _accPlayer === "function" && _accPlayer()) || ""
     };
     if (_editMode) {
       // Session deja existante : pas d ecriture Firebase individuelle, tout part
@@ -14761,7 +14671,6 @@ document.getElementById("saisie-content").addEventListener("click", e => {
     _saisiePresFilter = presFilterBtn.dataset.filter;
     renderSaisie(); return;
   }
-  { const g = e.target.closest('[data-act="saisie-auto-teams"]'); if (g) { if (g.dataset.mode === "b") { g.disabled = true; setTimeout(() => _saisieGenerateTeams("b"), 30); } else _saisieGenerateTeams("r"); return; } }
   if (e.target.closest('[data-act="saisie-reset-teams"]')) { _saisieResetTeams(); return; }
 
   if (e.target.id === "saisie-save")   { _saveDraft(); return; }
@@ -15328,7 +15237,7 @@ function renderReglement() {
 }
 
 /* Coefficient joueurs (admin uniquement) — expose le calcul reel utilise par
-   "Générer les équipes" en Saisie, avec son detail, plus un profil de poste
+   le bilan des équipes en Saisie, avec son detail, plus un profil de poste
    deduit des stats (evolue tout seul au fil des sessions, jamais saisi a la main). */
 function renderCoefficients() {
   const panel = document.getElementById('panel-coef');
@@ -15377,10 +15286,8 @@ function renderCoefficients() {
     <p class="coef-intro">
       Chaque joueur reçoit un coefficient = buts ×3 + passes décisives ×2 + taux de victoire ×30
       (toutes stats all-time — les présences ne comptent pas, l'assiduité n'indique rien sur le niveau).
-      « Générer les équipes » trie les présents par ce coefficient (avec un léger bruit aléatoire pour
-      varier les répartitions d'une fois à l'autre), puis les répartit en serpentin <b>par poste d'abord,
-      puis par niveau</b> — pour éviter à la fois les équipes trop inégales et les équipes trop
-      déséquilibrées en postes (ex. 5 attaquants dans la même équipe).<br><br>
+      Il sert au <b>bilan des équipes</b> de la Saisie (super admins) : la force d'une équipe est la somme des coefficients
+      de ses joueurs, plus le bonus des groupes qui gagnent souvent ensemble. Les équipes se font à la main.<br><br>
       Le profil de poste est déduit automatiquement des stats de chacun (plus de buts → Attaquant, plus
       de passes décisives → Milieu, moins de buts encaissés → Défenseur ; Gardien est un tag à part basé
       sur les clean sheets) — il s'affine tout seul au fil des sessions, aucune saisie manuelle.
@@ -21718,7 +21625,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Qui peut saisir la soirée ?", "Tous les joueurs connectés, le lundi dès 19h45 : pendant la soirée, le bouton du milieu du menu du bas devient « Saisie ». Pas besoin d'être super admin : n'importe quel joueur connecté peut tenir la feuille de match. La saisie s'enregistre toute seule (« ✓ Sauvegardé à … » en haut) : si l'appli se ferme, tu reprends exactement où tu en étais. « Enregistrer » force une sauvegarde, « Effacer » vide toute la saisie en cours (à éviter pendant la soirée).", "qui peut saisir saisie acces 19h45 sauvegarde enregistrer effacer", ["help/s-saisie-steps.jpg"]],
         ["Quelles sont les étapes de la saisie ?", "Quatre étapes, dans l'ordre : 1. Présences (qui est là ce soir), 2. Équipes (les couleurs), 3. Matchs (le direct, match par match), 4. Logistique (sac, maillots et clôture). Le menu déroulant en haut (« 1. Présences ▾ ») permet de passer d'une étape à l'autre, et les boutons « ← » / « → » en bas aussi. Rien n'est publié tant que la soirée n'est pas clôturée à l'étape 4.", "etapes saisie ordre presences equipes matchs logistique", ["help/s-saisie-steps.jpg"]],
         ["Étape 1 : comment faire les présences ?", "Les réponses du sondage sont reprises automatiquement. Les pastilles en haut filtrent la liste : tout le monde, présents ✅, absents ❌, blessés 🤕 et sans réponse ❓. Touche le bouton à droite d'un nom pour changer son statut (Présent, Absent, Blessé…). Quelqu'un vient sans être inscrit, ou un invité ? En bas, « Ajouter un dépanneur » : choisis-le dans la liste puis « Ajouter ». Quand la liste est juste, « Équipes → ».", "presences etape 1 filtre present absent depanneur ajouter invite", ["help/s-saisie-pres.jpg", "help/s-saisie-dep.jpg"]],
-        ["Étape 2 : comment faire les équipes ?", "« Générer les équipes : » (dès 10 présents) propose deux boutons : 🎲 Au hasard tire des équipes 100 % aléatoires ; 📊 Équilibrées cherche la répartition la plus équilibrée possible, à partir de la note de chaque joueur et des duos, trios ou quatuors qui gagnent plus que les autres ensemble (l'appli les sépare). Retouche 📊 pour voir la 2ᵉ, 3ᵉ… meilleure répartition (jusqu'à 5). 2 équipes jusqu'à 11 présents, 3 équipes à partir de 12 : le nombre s'affiche sous les boutons. Les super admins voient aussi un bilan avec la force de chaque équipe. Pour corriger, touche un joueur et choisis sa couleur ; « ↺ Reset » repart de zéro. Quand c'est bon, fais glisser le gros bouton rouge « Confirmer les équipes et lancer le DIRECT » jusqu'au bout : la saisie passe en plein écran et le direct démarre pour tout le monde dans l'appli. C'est le seul moyen de lancer le direct : passer à l'étape Matchs autrement ne lance rien, et l'étape Matchs le rappelle. Lancé par erreur ? Tant qu'aucun match n'a commencé, « ↩ Annuler le lancement de la soirée » (en bas de l'étape Matchs) arrête le direct et revient aux équipes, en gardant présences et équipes.", "equipes etape 2 generer repartition couleur confirmer glisser direct lancer annuler lancement hasard aleatoire equilibrees bilan reset", ["help/s-saisie-teams.jpg"]],
+        ["Étape 2 : comment faire les équipes ?", "Touche un joueur et choisis sa couleur, pour chaque présent. 2 équipes jusqu'à 11 présents, 3 à partir de 12. Les super admins voient aussi un bilan avec la force de chaque équipe, pour équilibrer à la main. « ↺ Tout effacer » repart de zéro. Quand c'est bon, fais glisser le gros bouton rouge « Confirmer les équipes et lancer le DIRECT » jusqu'au bout : la saisie passe en plein écran et le direct démarre pour tout le monde dans l'appli. C'est le seul moyen de lancer le direct : passer à l'étape Matchs autrement ne lance rien, et l'étape Matchs le rappelle. Lancé par erreur ? Tant qu'aucun match n'a commencé, « ↩ Annuler le lancement de la soirée » (en bas de l'étape Matchs) arrête le direct et revient aux équipes, en gardant présences et équipes.", "« Générer les équipes : » (dès 10 présents) propose deux boutons : 🎲 Au hasard tire des équipes 100 % aléatoires ; 📊 Équilibrées cherche la répartition la plus équilibrée possible, à partir de la note de chaque joueur et des duos, trios ou quatuors qui gagnent plus que les autres ensemble (l'appli les sépare). Retouche 📊 pour voir la 2ᵉ, 3ᵉ… meilleure répartition (jusqu'à 5). 2 équipes jusqu'à 11 présents, 3 équipes à partir de 12 : le nombre s'affiche sous les boutons. Les super admins voient aussi un bilan avec la force de chaque équipe. Pour corriger, touche un joueur et choisis sa couleur ; « ↺ Reset » repart de zéro. Quand c'est bon, fais glisser le gros bouton rouge « Confirmer les équipes et lancer le DIRECT » jusqu'au bout : la saisie passe en plein écran et le direct démarre pour tout le monde dans l'appli. C'est le seul moyen de lancer le direct : passer à l'étape Matchs autrement ne lance rien, et l'étape Matchs le rappelle. Lancé par erreur ? Tant qu'aucun match n'a commencé, « ↩ Annuler le lancement de la soirée » (en bas de l'étape Matchs) arrête le direct et revient aux équipes, en gardant présences et équipes.", "equipes etape 2 repartition couleur confirmer glisser direct lancer annuler lancement bilan effacer", ["help/s-saisie-teams.jpg"]],
         ["Comment lancer un match ?", "En haut de l'étape Matchs, la carte « Prochain match » propose l'affiche et dit pourquoi (tirage, le gagnant reste, rotation). Touche « LANCER › ». Sur l'écran Nouveau match : les deux couleurs en haut (tu peux en changer), puis le gardien 🧤 de chaque équipe (repris du match précédent, touche pour changer) et, à 6 joueurs, qui commence sur le banc. « Coup d'envoi » lance le chrono et le direct.", "lancer match coup d envoi gardien couleurs prochain match banc", ["help/s-saisie-next.jpg", "help/s-saisie-setup.jpg"]],
         ["Comment saisir un but ?", "Pendant le match, chaque joueur a deux boutons à droite de son nom : l'étoile ⭐ (fait notable) et le ballon ⚽ (but). Touche le ballon du buteur, puis choisis le passeur dans la liste (ou « Sans passe »). Tu peux aussi ajouter un fait notable lié au but (reprise de volée, lucarne…). « ✓ Valider le but » met à jour le score et le direct pour tout le monde ; « Annuler le but » ferme sans rien enregistrer.", "saisir but buteur passeur sans passe valider ballon score", ["help/s-saisie-live.jpg", "help/s-saisie-goal.jpg"]],
         ["Comment saisir un fait notable, un CSC ou une blessure ?", "L'étoile ⭐ d'un joueur ajoute un fait notable hors but (poteau, gros arrêt, Jingle Bells…) : choisis-le puis « Valider ». CSC : touche ⚽ sur le joueur qui a mis le ballon dans son propre but, puis « 🙃 Contre son camp » sous « Sans passe » ; le but est compté pour l'équipe adverse. Le bouton ⋯ d'un joueur ouvre deux choix : « Devient gardien » et « Sort blessé ». Après une blessure, « ⋯ Actions › Joker » fait entrer un joueur de l'équipe au repos, sans équipe ou de l'équipe adverse pour compléter.", "fait notable etoile csc contre son camp blessure blesse gants gardien joker", ["help/s-saisie-player.jpg", "help/s-saisie-csc.jpg"]],
