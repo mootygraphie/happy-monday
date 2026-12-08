@@ -20203,7 +20203,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   function detach() { subs.forEach(f => f()); subs = []; Object.values(msgSubs).forEach(f => f()); msgSubs = {}; rooms = {}; msgs = {}; reads = null; mutes = {}; roomsLoaded = false; dms = {}; online = {}; seenBy = {}; if (typOff) { typOff(); typOff = null; } }
   function attach(p) {
     on("chat/rooms", v => { rooms = v || {}; roomsLoaded = true; syncMsgs(); if (V.room && !R(V.room)) { V.room = null; V.form = null; V.sheet = null; } refresh(true); });
-    on(`chat/read/${p}`, v => { reads = Object.assign(reads || {}, v || {}); if (!v || v._init == null) _db.ref(`chat/read/${p}/_init`).set(TS()).catch(() => {}); refresh(); });
+    on(`chat/read/${p}`, v => { reads = Object.assign(reads || {}, v || {}); if (!v || v._init == null) _db.ref(`chat/read/${p}/_init`).set(TS()).catch(() => {}); refresh(); clearReadPush(); });
     on(`chat/mute/${p}`, v => { mutes = v || {}; refresh(true); });
     on("playerAccounts", v => { accounts = Object.keys(v || {}).sort((a, b) => a.localeCompare(b, "fr")); });
     on(`chat/dmIdx/${p}`, v => { dms = v || {}; syncMsgs(); refresh(); });
@@ -20243,7 +20243,24 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (reads[id] == null || last > lastRead(id)) { reads[id] = Math.max(last, Date.now()); _db.ref(`chat/read/${me()}/${id}`).set(TS()).catch(() => {}); }
     // ✓ vert chez l'autre (Messagerie), sauf si on a coupé les confirmations de lecture
     if (isDM(id) && cprefs.receipts !== false && L.some(m => m.by !== me() && (m.at || 0) > (((seenBy[id] || {})[me()]) || 0))) _db.ref(`chat/dm/${id.slice(3)}/seen/${me()}`).set(TS()).catch(() => {});
+
+    clearPush(id);
   }
+  // Notifications push du Vestiaire affichées sur le téléphone : on les retire dès qu'on ouvre le chat ou le salon
+  // (étiquettes posées par les Cloud Functions : « chat-<salon> », « dm-<clé> »). id absent : toutes celles du Vestiaire ;
+  // fn : filtre par salon (ex. salons sans message non lu, après lecture sur un autre appareil).
+  const pushTag = id => isDM(id) ? "dm-" + id.slice(3) : "chat-" + id;
+  const tagRoom = t => t.startsWith("dm-") ? "dm:" + t.slice(3) : t.startsWith("chat-") ? t.slice(5) : null;
+  function clearPush(id, fn) {
+    try {
+      const sw = navigator.serviceWorker; if (!sw || !sw.getRegistration) return;
+      sw.getRegistration().then(r => r && r.getNotifications ? r.getNotifications() : []).then(L => (L || []).forEach(n => {
+        const rid = tagRoom(n.tag || ""); if (rid == null) return;
+        if (id ? n.tag === pushTag(id) : !fn || fn(rid)) n.close();
+      })).catch(() => {});
+    } catch (e) {}
+  }
+  const clearReadPush = () => clearPush(null, rid => !!msgs[rid] && !unreadL(rid).length);
   const muted = id => !!mutes[id];
 
   // ── horaires
@@ -20780,6 +20797,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     box.hidden = false; document.documentElement.classList.add("ch-lock"); box.classList.add("fab-win"); box.classList.remove("win-in"); void box.offsetWidth; box.classList.add("win-in"); clearTimeout(V.winT); V.winT = setTimeout(() => box.classList.remove("win-in"), 420); // l'effet d'ouverture ne joue qu'une fois (les écrans du Vestiaire sont redessinés en naviguant)
    
     if (!V.pushed) { try { history.pushState({ hmChat: 1 }, ""); V.pushed = true; } catch (e) {} }
+    clearPush();
     if (rid && R(rid)) enterRoom(rid); else { V.room = null; render(); }
     fitVV();
   }
