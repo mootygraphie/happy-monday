@@ -17443,12 +17443,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
 
   /* ═════════ données du joueur connecté (sous sa fiche) ═════════ */
   let ME = null, COL = {}, PASTED = new Set(), BOOST = null, loadedFor = null, loading = false, loadErr = "", boostRef = null;
-  // Stock de boosters : chaque nouvelle valeur (base en direct, ouverture d'un booster) incrémente BGEN. Une réponse du serveur
-  // demandée AVANT (vgSync lent au démarrage, par ex.) est ignorée si BGEN a bougé entre-temps : sinon elle remettait l'ancien
-  // stock (« 5 boosters · Réserve pleine ») après des boosters déjà ouverts, jusqu'au prochain rechargement.
-  let BGEN = 0;
-  const setBoost = b => { if (b) { BOOST = b; BGEN++; } };
-  const boostIfSame = (g, b) => { if (b && BGEN === g) setBoost(b); };
+  // Stock de boosters : la SEULE source est la base (écoute en direct de vignettes/{saison}/{moi}/boosters), plus la réponse
+  // d'une ouverture de booster. Les réponses de vgSync / vgHunt ne sont jamais reprises : elles pouvaient renvoyer un état
+  // périmé ou un faux « 5 offerts » (« 5 boosters · Réserve pleine » alors que tout était ouvert, puis « Pas de booster
+  // disponible » au toucher). BREADY : la base a répondu ; avant, l'écran affiche « Chargement » au lieu d'un chiffre.
+  let BREADY = false;
+  const setBoost = b => { if (b) { BOOST = b; BREADY = true; } };
   // jamais d'écriture sans fiche : le chemin est toujours celui d'un joueur précis
   const base = () => { if (!ME) throw new Error("vignettes : aucune fiche"); return `vignettes/${SEASON}/${ME}`; };
   // Cartes et boosters : écrits uniquement par le serveur (Cloud Functions vgSync, vgOpen, vgHunt, vgGift, vgTrade).
@@ -17495,11 +17495,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     return ((24 - parts[0]) * 3600 - parts[1] * 60 - parts[2]) * 1000;
   }
   async function syncBoosters(root) {
-    const g = BGEN;
-    if (!VG_OPEN()) { boostIfSame(g, (await _db.ref(root + "/boosters").once("value")).val()); return; } // saison finie : plus de crédit
-    // crédit (minuit, midi, 5 offerts à l'ouverture) calculé par le serveur
-    try { const r = await vgCall("vgSync"); boostIfSame(g, r.boosters); }
-    catch (e) { console.warn("vgSync", e); boostIfSame(BGEN, (await _db.ref(root + "/boosters").once("value")).val()); }
+    // crédit (minuit, midi, 5 offerts à l'ouverture) écrit par le serveur dans la base : l'écoute en direct le récupère
+    if (VG_OPEN()) { try { await vgCall("vgSync"); } catch (e) { console.warn("vgSync", e); } }
+    const v = (await _db.ref(root + "/boosters").once("value")).val(); // relu dans la base (jamais la réponse du serveur)
+    if (ME === root.split("/")[2]) { if (v) setBoost(v); else BREADY = true; }
   }
   async function loadMine() {
     if (loading || !ME) return; loading = true; loadErr = "";
@@ -17511,11 +17510,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       // garde le stock de boosters synchronisé (autre téléphone, nouveau jour) et en cache local
       if (boostRef) boostRef.off();
       boostRef = _db.ref(root + "/boosters");
-      boostRef.on("value", snap => { if (snap.val() && ME === me) { setBoost(snap.val()); if (!opening && document.getElementById("vg-pack")) { try { renderPack(); } catch (e) {} } } });
+      boostRef.on("value", snap => { if (snap.val() && ME === me) { setBoost(snap.val()); if (!opening && (document.getElementById("vg-pack") || document.getElementById("vg-bload"))) { try { renderPack(); } catch (e) {} } } });
       // l'album s'affiche tout de suite avec le stock connu ; le crédit du serveur (vgSync) arrive ensuite sans bloquer
-      if (!BOOST) BOOST = v.boosters || null;
-      const st0 = BOOST && BOOST.stock;
-      syncBoosters(root).then(() => { if (ME === me && loadedFor === me && !opening && (BOOST && BOOST.stock) !== st0) { try { if (panel.classList.contains("active")) render(); } catch (e) {} } }).catch(() => {});
+      if (v.boosters) setBoost(v.boosters); // lu dans la base à l'instant
+      syncBoosters(root).then(() => { if (ME === me && loadedFor === me && !opening) { try { if (document.getElementById("vg-pack") || document.getElementById("vg-bload")) renderPack(); } catch (e) {} } }).catch(() => {});
       if (ME === me) { loadedFor = me; saveBest(); }
     } catch (e) { console.warn("vignettes:", e); loadErr = "Impossible de charger ton album. Vérifie ta connexion et réessaie."; }
     loading = false; render();
@@ -17683,7 +17681,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     document.getElementById("vg-asof").textContent = `${ALL.length} cartes · joueurs, hauts faits et faits notables · mises à jour chaque lundi`;
     const me = (typeof _accPlayer === "function") ? _accPlayer() : null;
     watchTrades();
-    if (me !== ME) { ME = me; loadedFor = null; COL = {}; PASTED = new Set(); BOOST = null; BGEN++; if (boostRef) { boostRef.off(); boostRef = null; } }
+    if (me !== ME) { ME = me; loadedFor = null; COL = {}; PASTED = new Set(); BOOST = null; BREADY = false; if (boostRef) { boostRef.off(); boostRef = null; } }
     if (!ME) { body.innerHTML = teaserHTML(); return; }
     if (loadedFor !== ME) {
       body.innerHTML = loadErr ? `<div class="vg-locked"><p>${loadErr}</p><button class="cta" data-vg="retry">Réessayer</button></div>` : `<div style="padding:30px 0">${_hmLd()}</div>`;
@@ -17750,6 +17748,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   function renderPack() {
     const st = document.getElementById("vg-stage"); if (!st) return; try { loadOpened(); } catch (e) {}
     if (!VG_OPEN()) { const nx = _vgNextAlbum(SY); st.innerHTML = `<div class="vg-pause"><span>⏸️</span><b>Boosters en pause</b><p>La saison des vignettes ${SEASON} est terminée.${nx ? ` Le nouvel album ouvre le <b>${fdt(nx)}</b>.` : ""}</p></div>`; return; }
+    if (!BREADY) { st.innerHTML = `<div class="vg-stock" id="vg-bload"><span class="vg-stock-n">⏳</span><span>Chargement de tes boosters…</span></div>`; return; }
     const n = stockNow();
     st.innerHTML = `${stockLine()}<div class="pack-msg" id="vg-packmsg"></div>
       <button class="pack" id="vg-pack" aria-label="${n < 1 ? "Booster vide" : "Ouvrir le booster"}"${n < 1 ? " aria-disabled=\"true\" style=\"opacity:.45;filter:grayscale(.6)\"" : ""}>
@@ -17842,7 +17841,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const old = document.querySelector(".hm-hunt:not(.got)");
     // trouvé par moi mais bonus pas encore crédité (connexion coupée, serveur indisponible) : on redemande au serveur, sans fin de partie perdue
     if (HUNT && HUNT.by === ME && !HUNT.credited && !huntBusy && Date.now() - huntRetryAt > 60000) { huntRetryAt = Date.now();
-      { const g = BGEN; vgCall("vgHunt", { wk: huntWk }).then(hr => { boostIfSame(g, hr.boosters); _showToast("⚽ Ton booster bonus du ballon caché est arrivé !"); try { if (panel.classList.contains("active")) renderPack(); } catch (e) {} }).catch(() => {}); } }
+      vgCall("vgHunt", { wk: huntWk }).then(() => { _showToast("⚽ Ton booster bonus du ballon caché est arrivé !"); try { if (panel.classList.contains("active")) renderPack(); } catch (e) {} }).catch(() => {}); }
     if (HUNT !== null) { if (old) old.remove(); return; } // déjà trouvé (ou pas encore chargé)
     const h = [...wk].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), host = document.getElementById(HUNT_SPOTS[h % HUNT_SPOTS.length]);
     if (!host || (old && host.contains(old))) return; if (old) old.remove();
@@ -17856,9 +17855,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     try {
       const r = await _db.ref("hunt/" + huntWk).transaction(cur => cur ? undefined : { by: ME, at: firebase.database.ServerValue.TIMESTAMP });
       if (!r.committed) { _showToast(`⚽ Raté, ${(r.snapshot.val() || {}).by || "quelqu'un"} a été plus rapide. Rendez-vous mercredi à 10h pour le prochain !`); return; }
-      let hr = null; huntRetryAt = Date.now(); const g = BGEN;
+      let hr = null; huntRetryAt = Date.now();
       try { hr = await vgCall("vgHunt", { wk: huntWk }); } catch (e) { console.warn("vgHunt", e); }
-      if (hr) boostIfSame(g, hr.boosters);
       if (typeof window._chatSys === "function") window._chatSys("hunt", `⚽ ${ME} a déniché le ballon caché de la semaine : +1 booster bonus. Un nouveau ballon se cache mercredi à 10h.`);
       _showToast(hr ? "⚽ Bien vu ! Tu as trouvé le ballon caché : +1 booster bonus" : "⚽ Bien vu ! Le ballon est à toi : ton booster bonus arrive dans un instant");
       try { if (panel.classList.contains("active")) renderPack(); } catch (e) {}
@@ -17951,7 +17949,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     try { res = pre && Array.isArray(pre.cards) ? pre : await vgCall("vgOpen"); }
     catch (e) { console.warn("vgOpen", e); opening = false; _showToast(vgErr(e)); renderPack();
       // le serveur dit qu'il n'y a plus de booster : on recale le stock affiché sur le sien
-      if (/failed-precondition/.test((e && e.code) || "")) { const g = BGEN; vgCall("vgSync").then(r => { boostIfSame(g, r && r.boosters); if (!opening) renderPack(); }).catch(() => {}); }
+      if (/failed-precondition/.test((e && e.code) || "")) vgCall("vgSync").catch(() => {}).then(() => _db.ref(`vignettes/${SEASON}/${ME}/boosters`).once("value")).then(sn => { setBoost(sn && sn.val()); if (!opening) renderPack(); }).catch(() => {});
       return; }
     setBoost(res.boosters);
     if (res.opened != null) { OPENED = res.opened; const oe = document.getElementById("vg-opened"); if (oe) oe.textContent = openedTxt(); }
@@ -18740,7 +18738,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   window.renderVignettes = () => { watchTrades(); if (panel.classList.contains("active")) render(); };
   _accReady.then(() => watchTrades()).catch(() => {});
   window._vgOnShow = () => { render();
-    try { if (ME && BOOST && VG_OPEN() && boostStock(BOOST) > (BOOST.stock || 0)) { const g = BGEN; vgCall("vgSync").then(r => { boostIfSame(g, r && r.boosters); if (!opening && document.getElementById("vg-pack")) renderPack(); }).catch(() => {}); } } catch (e) {} };
+    try { if (ME && BOOST && VG_OPEN() && boostStock(BOOST) > (BOOST.stock || 0)) vgCall("vgSync").catch(() => {}); /* le crédit écrit dans la base arrive par l'écoute en direct */ } catch (e) {} };
   // Menu du bas : boosters à ouvrir (5 offerts tant que l'album n'est pas ouvert) et échanges reçus
   window._vgInfo = () => {
     if (!watchFor || !albumsLoaded) return null;

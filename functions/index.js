@@ -272,7 +272,9 @@ exports.vgSync = onCall(callOpts, async req => {
     if (b.day === mk.day && b.lastDay === mk.lastDay && b.last === mk.last) return; // rien à créditer
     return { ...b, stock: boostStock(b, S.P), ...mk };
   });
-  return { boosters: res.snapshot.val(), open: true, season: S.key };
+  // valeur relue dans la base : le snapshot d'une transaction annulée (rien à créditer) a déjà renvoyé un faux
+  // « 5 offerts » (1er passage sur un cache vide), que l'appli affichait à tort
+  return { boosters: res.committed ? res.snapshot.val() : (await ref.get()).val(), open: true, season: S.key };
 });
 
 // ── ouvrir un booster : retire 1 booster, tire 5 cartes, les ajoute à l'album et au journal
@@ -413,7 +415,7 @@ exports.vgHunt = onCall(callOpts, async req => {
   if (!h.committed || !(h.snapshot.val() || {}).credited) throw new HttpsError("failed-precondition", "Ce ballon n'est pas à toi, ou son bonus a déjà été donné.");
   const S = await season();
   const res = await rootDb().child(`vignettes/${S.key}/${me}/boosters`).transaction(x => { const cur = boostStock(x, S.P); return { ...(x || {}), stock: Math.max(cur, Math.min(6, cur + 1)), ...boostMark(S.P) }; });
-  return { boosters: res.snapshot.val() };
+  return { boosters: (await rootDb().child(`vignettes/${S.key}/${me}/boosters`).get()).val() };
 });
 
 // ── cadeau du club (vgGifts/{joueur}/{id}, préparé par un super admin) : la carte entre dans l'album
