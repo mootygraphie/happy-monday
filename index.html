@@ -19065,12 +19065,12 @@ function _svApply() {
     if (!s) return "";
     const { M, H } = hmModel(s), w = M.stand[0], who = me();
     let perf = "";
-    if (big && who) {
+    if (who) { // « Ta soirée » : sur la grande carte comme sur la petite, jusqu'à la soirée suivante
       const t = M.team(who), st0 = ((s.presences || {})[who] || {}).statut;
       if (t) { let n = 0, v = 0; (s.matchs || []).forEach((m, i) => { const e = _eqOf(s, who, i); if ((m.eqA !== e && m.eqB !== e) || _isPlayerOutForSessionMatch(s, who, i)) return; n++; const f = m.eqA === e ? m.scoreA : m.scoreB, c = m.eqA === e ? m.scoreB : m.scoreA; if (f > c) v++; });
         const g = M.B[who] || 0, a = M.P[who] || 0;
         perf = `<span class="hm-perf">${hmAv(who, 40)}<span><b>Ta soirée${M.mvp === who ? ` : <i class="hm-mvp">★ MVP</i>` : ""} · ${g} but${g > 1 ? "s" : ""}, ${a} passe${a > 1 ? "s" : ""}</b><small>${v} victoire${v > 1 ? "s" : ""} sur ${n} avec les ${_crTL(t)}</small></span></span>`; }
-      else if (st0 === "Absent" || st0 === "Blessé") perf = `<span class="hm-perf">${hmAv(who, 40)}<span><b>Tu étais ${st0 === "Blessé" ? "blessé" : "absent"} ${when.toLowerCase()}</b><small>${st0 === "Blessé" ? "Remets-toi vite !" : "On t'attend lundi prochain."}</small></span></span>`;
+      else if (st0 === "Absent" || st0 === "Blessé") perf = `<span class="hm-perf">${hmAv(who, 40)}<span><b>Tu étais ${st0 === "Blessé" ? "blessé" : "absent"} ${big ? when.toLowerCase() : fdate(s.date)}</b><small>${st0 === "Blessé" ? "Remets-toi vite !" : "On t'attend lundi prochain."}</small></span></span>`;
     }
     const lbl = big ? `${when} · ${fdate(s.date)}` : `La dernière soirée · ${fdate(s.date).replace(/^lundi /, "")}`;
     return `<button type="button" class="hm-last${big ? " big win" : ""}" data-sv="goRecap" data-d="${s.date}"${w ? ` style="--tc:${_crTV[w.t]}"` : ""}><small>${lbl}</small><b>${_crBox(esc(H.t), H.teams)}</b>
