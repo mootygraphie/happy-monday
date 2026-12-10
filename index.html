@@ -5916,13 +5916,16 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
    Chaque emoji affiché devient une image Teams. Exceptions : champs de saisie, listes déroulantes, SVG,
    et tout ce qui porte data-noemo (le ballon de l'écran de chargement). Image introuvable : l'emoji d'origine reste. */
+// Image d'emoji introuvable : on remet l'emoji d'origine dans un <span data-noemo>, que l'observateur ne reconvertit
+// pas. Remis en simple texte, il redevenait aussitôt une image qui échouait encore : boucle sans fin quand le CDN est injoignable.
+window._emoKeep = el => { const sp = document.createElement("span"); sp.setAttribute("data-noemo", ""); sp.textContent = el.alt || ""; el.replaceWith(sp); };
 window._EMO_RE = /\p{RI}\p{RI}|[#*0-9]️⃣|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️)\p{EMod}?(?:‍(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}️?)\p{EMod}?)*/gu;
 (function () {
   const RE = window._EMO_RE, TEST = new RegExp(RE.source, "u");
   const FLU = c => `https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/${c}.webp`;
   const code = ch => [...ch].map(c => c.codePointAt(0).toString(16)).join("-");
   const SKIP = "script,style,textarea,input,select,option,svg,title,noscript,[data-noemo],[contenteditable]";
-  function fail() { const el = this, c = el.dataset.c || ""; if (!el.dataset.r && c) { el.dataset.r = 1; const alt = /-fe0f/.test(c) ? c.replace(/-fe0f/g, "") : c.includes("-") ? "" : c + "-fe0f"; if (alt) { el.src = FLU(alt); return; } } el.replaceWith(document.createTextNode(el.alt || "")); }
+  function fail() { const el = this, c = el.dataset.c || ""; if (!el.dataset.r && c) { el.dataset.r = 1; const alt = /-fe0f/.test(c) ? c.replace(/-fe0f/g, "") : c.includes("-") ? "" : c + "-fe0f"; if (alt) { el.src = FLU(alt); return; } } _emoKeep(el); }
   function conv(t) {
     const v = t.nodeValue; if (!v || !TEST.test(v)) return;
     const p = t.parentElement; if (!p || p.closest(SKIP)) return;
@@ -20375,7 +20378,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   }
   window._emoFail = el => { const u = el.getAttribute("src") || "", c = (u.match(/assets\/([0-9a-f-]+)\.webp/) || [])[1] || "";
     if (!el.dataset.r && c) { el.dataset.r = 1; const alt = /-fe0f/.test(c) ? c.replace(/-fe0f/g, "") : c.includes("-") ? "" : c + "-fe0f"; if (alt) { el.src = FLU(alt); return; } }
-    el.replaceWith(document.createTextNode(el.alt || "")); };
+    _emoKeep(el); };
   let EMOD = null, EMOL = null;
   const loadEmo = () => EMOL || (EMOL = fetch("icons/emoji-fr.json").then(r => r.json()).then(d => { EMOD = d; if (V.emo) renderComp(); }).catch(() => { EMOL = null; }));
   window._emo = { html: h => emoHTML(h), img: (ch, c) => emoImg(ch, c), load: () => Promise.resolve(loadEmo()).then(() => EMOD), data: () => EMOD }; // emojis Teams pour le reste de l'appli
