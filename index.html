@@ -17308,10 +17308,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
          Prix Yachine (buts encaissés / mi-temps au but au-dessus du seuil saisonnier, puis clean
          sheets, cf _gkCmp). Régularité : + (soirées jouées / soirées de la saison) × écart médian
          entre deux joueurs voisins de la spécialité (au plus une place gagnée).
-       - Affectation stable : chaque joueur postule dans ses spécialités, de la meilleure à la
-         moins bonne ; chaque catégorie garde ses 6 meilleurs ; un écarté passe à la suivante.
-       - Cascade : une catégorie incomplète prend d'abord un joueur libre, sinon le joueur le moins
-         bien classé de sa catégorie actuelle (puis le meilleur indice) ; sa place est reprise.
+       - Affectation stable : chaque joueur postule dans ses spécialités, de celle où il est le mieux
+         classé à la moins bonne ; chaque catégorie garde ses 6 meilleurs ; un écarté passe à la suivante.
+       - Cascade : une catégorie incomplète prend d'abord un joueur libre, sinon le dernier d'une
+         catégorie qui a au moins 2 cartes de plus (jamais son n°1) ; sinon elle reste incomplète.
        - Guerriers : tous les autres réguliers / occasionnels, classés par note globale.
        - Rareté dans chaque catégorie : 1er Légendaire, 2e Épique, 3e et 4e Rares, puis Communes. */
     const role = {}, SECK = ["ATT", "PAS", "DEF", "GAR"], CAPS = 6;
@@ -17328,19 +17328,29 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     SECK.forEach(k => { const v = cand.map(n => fit(n, k)).filter(x => x >= 0).sort((x, y) => y - x); gap[k] = med(v.slice(1).map((x, i) => v[i] - x)); });
     cand.forEach(n => { idx[n] = {}; SECK.forEach(k => { const f = fit(n, k); idx[n][k] = f >= 0 ? f + (P[n].pres / nSp) * gap[k] : null; }); });
     const held = Object.fromEntries(SECK.map(k => [k, []])), nxt = {}, byIdx = k => (x, y) => idx[y][k] - idx[x][k] || x.localeCompare(y, "fr");
-    const pref = n => SECK.filter(k => idx[n][k] != null).sort((x, y) => idx[n][y] - idx[n][x] || SECK.indexOf(x) - SECK.indexOf(y));
+    // préférence d'un joueur : la catégorie où il est le MIEUX CLASSÉ (rang parmi les candidats), à égalité Buteur > Passeur >
+    // Défenseur > Gardien. Comparer les indices bruts d'une catégorie à l'autre faussait tout (bonus de régularité différent par
+    // catégorie, Défenseur = stat d'équipe) : le meilleur buteur du club pouvait finir Passeur ou Défenseur.
+    const rankIn = {}; SECK.forEach(k => { rankIn[k] = {}; cand.filter(n => idx[n][k] != null).sort(byIdx(k)).forEach((n, i) => { rankIn[k][n] = i; }); });
+    const pref = n => SECK.filter(k => idx[n][k] != null).sort((x, y) => rankIn[x][n] - rankIn[y][n] || SECK.indexOf(x) - SECK.indexOf(y));
     const free = [...cand].sort((x, y) => x.localeCompare(y, "fr"));
     while (free.length) { const n = free.shift(), L = pref(n); nxt[n] = nxt[n] || 0; if (nxt[n] >= L.length) continue;
       const k = L[nxt[n]++]; held[k].push(n); held[k].sort(byIdx(k)); if (held[k].length > CAPS) free.push(held[k].pop()); }
     SECK.forEach(k => held[k].forEach(n => { role[n] = k; }));
+    // Cascade : une catégorie incomplète prend d'abord un joueur libre ; sinon le dernier d'une catégorie NETTEMENT plus remplie
+    // (au moins 2 cartes de plus), jamais son n°1, et chacun ne bouge qu'une fois. Avant, chaque vol ouvrait un trou comblé par
+    // un autre vol, jusqu'à déplacer les meilleurs (le top buteur finissait Passeur). Sinon la section reste avec moins de cartes.
     const moved = new Set();
     for (let guard = 0; guard < 200; guard++) {
-      const k = SECK.find(kk => held[kk].length < CAPS && cand.some(n => idx[n][kk] != null && role[n] !== kk && !moved.has(n))); if (!k) break;
-      let n = cand.filter(x => !role[x] && idx[x][k] != null).sort(byIdx(k))[0];
-      if (!n) { const rk = x => held[role[x]].indexOf(x);
-        n = cand.filter(x => role[x] && role[x] !== k && idx[x][k] != null && !moved.has(x)).sort((x, y) => rk(y) - rk(x) || idx[y][k] - idx[x][k] || x.localeCompare(y, "fr"))[0];
-        if (!n) break; held[role[n]] = held[role[n]].filter(x => x !== n); moved.add(n); }
-      held[k].push(n); held[k].sort(byIdx(k)); role[n] = k; }
+      let done = false;
+      for (const k of SECK) { if (held[k].length >= CAPS) continue;
+        let n = cand.filter(x => !role[x] && idx[x][k] != null).sort(byIdx(k))[0];
+        if (!n) { const rk = x => held[role[x]].indexOf(x);
+          n = cand.filter(x => role[x] && role[x] !== k && idx[x][k] != null && !moved.has(x) && rk(x) > 0 && held[role[x]].length >= held[k].length + 2)
+            .sort((x, y) => rk(y) - rk(x) || idx[y][k] - idx[x][k] || x.localeCompare(y, "fr"))[0];
+          if (!n) continue; held[role[n]] = held[role[n]].filter(x => x !== n); moved.add(n); }
+        held[k].push(n); held[k].sort(byIdx(k)); role[n] = k; done = true; break; }
+      if (!done) break; }
     core.forEach(n => { if (!role[n]) role[n] = "GUE"; });
     const ovOf = Object.fromEntries(pcards.map(c => [c.n, c.ov])), RAR = ["L", "E", "R", "R"], rar = {}, rkC = {};
     ["ATT", "PAS", "DEF", "GAR", "GUE", "DEP"].forEach(k => {
