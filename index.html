@@ -17352,9 +17352,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         held[k].push(n); held[k].sort(byIdx(k)); role[n] = k; done = true; break; }
       if (!done) break; }
     core.forEach(n => { if (!role[n]) role[n] = "GUE"; });
-    // Rééquilibrage Guerriers ↔ catégories : viser 6 cartes partout (ex. 7 Guerriers et 5 Gardiens → 6 et 6). On compte TOUS les
-    // Guerriers, y compris les inscrits sans match cette saison. On ne déplace que des moins bons, qui arrivent en dernier
-    // (Communes) : les Légendaires et Épiques ne bougent pas.
+    // Buteurs, Passeurs, Défenseurs et Gardiens toujours complétés à 6 avec les plus faibles des Guerriers (inscrits sans match
+    // compris, mais d'abord ceux qui ont joué) ; les Guerriers sont le reste (6 pour un effectif de 30). Les joueurs ajoutés
+    // arrivent en dernier (Communes) : les Légendaires et Épiques ne bougent pas.
     {
       const ovN = Object.fromEntries(pcards.map(c => [c.n, c.ov])), gue = () => core.filter(n => role[n] === "GUE");
       const weakest = L => L.sort((x, y) => (P[y].mj > 0) - (P[x].mj > 0) || ovN[x] - ovN[y] || x.localeCompare(y, "fr"))[0]; // d'abord ceux qui ont joué
@@ -17362,13 +17362,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         let did = false;
         for (const k of SECK) {
           const G = gue();
-          if (held[k].length < CAPS && G.length > held[k].length + 1) { // Guerriers en trop → le moins bon rejoint la catégorie
+          if (held[k].length < CAPS && G.length) { // catégorie incomplète → le plus faible des Guerriers la rejoint
             // Gardien : de préférence un joueur qui a déjà gardé les buts cette saison
             const n = weakest(k === "GAR" && G.some(x => P[x].gk > 0) ? G.filter(x => P[x].gk > 0) : G);
             idx[n] = idx[n] || {}; if (idx[n][k] == null) idx[n][k] = -1; // sans indice dans la catégorie : classé dernier
             held[k].push(n); held[k].sort(byIdx(k)); role[n] = k; did = true; break; }
-          if (held[k].length > 1 && G.length + 1 < held[k].length) { // catégorie trop pleine → son dernier devient Guerrier
-            const n = held[k].pop(); role[n] = "GUE"; did = true; break; }
         }
         if (!did) break;
       }
