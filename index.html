@@ -17352,6 +17352,26 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         held[k].push(n); held[k].sort(byIdx(k)); role[n] = k; done = true; break; }
       if (!done) break; }
     core.forEach(n => { if (!role[n]) role[n] = "GUE"; });
+    // Rééquilibrage Guerriers ↔ catégories : viser 6 cartes partout (ex. 7 Guerriers et 5 Gardiens → 6 et 6). On ne déplace que
+    // des moins bons, qui arrivent en dernier (Communes) : les Légendaires et Épiques ne bougent pas.
+    {
+      const ovN = Object.fromEntries(pcards.map(c => [c.n, c.ov])), gue = () => cand.filter(n => role[n] === "GUE");
+      for (let guard = 0; guard < 60; guard++) {
+        let did = false;
+        for (const k of SECK) {
+          const G = gue();
+          if (held[k].length < CAPS && G.length > held[k].length + 1) { // Guerriers en trop → le moins bon rejoint la catégorie
+            // Gardien : de préférence un joueur qui a déjà gardé les buts cette saison
+            const pool = k === "GAR" && G.some(n => P[n].gk > 0) ? G.filter(n => P[n].gk > 0) : G;
+            const n = pool.sort((x, y) => ovN[x] - ovN[y] || x.localeCompare(y, "fr"))[0];
+            if (idx[n][k] == null) idx[n][k] = -1; // sans indice dans la catégorie : classé dernier
+            held[k].push(n); held[k].sort(byIdx(k)); role[n] = k; did = true; break; }
+          if (held[k].length > 1 && G.length + 1 < held[k].length) { // catégorie trop pleine → son dernier devient Guerrier
+            const n = held[k].pop(); role[n] = "GUE"; did = true; break; }
+        }
+        if (!did) break;
+      }
+    }
     const ovOf = Object.fromEntries(pcards.map(c => [c.n, c.ov])), RAR = ["L", "E", "R", "R"], rar = {}, rkC = {};
     ["ATT", "PAS", "DEF", "GAR", "GUE", "DEP"].forEach(k => {
       names.filter(n => role[n] === k).sort(SECK.includes(k) ? byIdx(k) : (x, y) => ovOf[y] - ovOf[x] || x.localeCompare(y, "fr"))
