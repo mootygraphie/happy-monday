@@ -5253,6 +5253,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #chat .ch-photo button { border: none; background: none; color: var(--text2); font-size: 16px; cursor: pointer; }
   #chat .ch-img { display: block; width: min(240px, 62vw); max-height: 320px; margin: 3px 0 4px; border-radius: 12px; overflow: hidden; background: var(--bg3); cursor: zoom-in; }
   #chat .ch-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #chat .ch-fimg { min-height: 120px; } #chat .ch-fimg img { height: auto; max-height: 320px; object-fit: contain; } #chat .ch-fimg + .ch-file { display: none; } #chat .ch-fimg.gone { display: none; } #chat .ch-fimg.gone + .ch-file { display: grid; }
   #chat .ch-img img:not([src]) { visibility: hidden; } #chat .ch-img.gone::after { content: "Photo indisponible"; display: grid; place-items: center; height: 100%; font-size: 12px; color: var(--text3); }
   .ch-lb { position: fixed; inset: 0; z-index: 4000; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
   .ch-lb img { max-width: 100%; max-height: 100%; border-radius: 10px; }
@@ -20673,7 +20674,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     return `<div class="ch-msg${mine ? " me" : ""}${g.first ? "" : " cont"}${g.last ? " last" : ""}" data-id="${m.id}"><span class="ch-swipe">↩️</span>${mine ? "" : g.last ? av(m.by) : `<span class="ch-avsp"></span>`}
       <div><div class="ch-bub" data-ch="sheet" data-id="${m.id}">${mine || !g.first || (r && r.dm) ? "" : `<span class="who" style="color:${ncol(m.by)}">${esc(m.by)}</span>`}${q ? `<div class="ch-quote" data-ch="goto" data-to="${esc(q.id)}"><b>${esc(q.by || "Infos Club")}</b>${esc(plain(q.text))}</div>` : ""}${m.img ? `<span class="ch-img" data-ch="img" data-id="${m.id}" style="aspect-ratio:${+m.img.w || 4} / ${+m.img.h || 3}"><img alt="Photo"${IMGS[m.id] ? ` src="${IMGS[m.id]}"` : ""}></span>` : ""}${Array.isArray(m.imgs) ? (m.imgs.length === 1
         ? `<span class="ch-img" data-ch="img" data-id="${m.id}_0" style="aspect-ratio:${+m.imgs[0].w || 4} / ${+m.imgs[0].h || 3}"><img alt="Photo"${IMGS[m.id + "_0"] ? ` src="${IMGS[m.id + "_0"]}"` : ""}></span>`
-        : `<span class="ch-gal n${Math.min(m.imgs.length, 4)}">${m.imgs.map((x, i) => `<span class="ch-img" data-ch="img" data-id="${m.id}_${i}"><img alt="Photo ${i + 1}"${IMGS[m.id + "_" + i] ? ` src="${IMGS[m.id + "_" + i]}"` : ""}></span>`).join("")}</span>`) : ""}${m.file && m.file.name ? `<span class="ch-file" data-id="${m.id}">${fileIco(m.file.name, m.file.type)}<span class="fx"><b>${esc(m.file.name)}</b><small>${fileSize(+m.file.size || 0)}</small></span>${fileKind(m.file.name, m.file.type) === "audio" ? `<button type="button" data-ch="fileOpen" data-id="${m.id}" data-play="1">▶ Écouter</button>` : `<button type="button" data-ch="fileOpen" data-id="${m.id}">${fileKind(m.file.name, m.file.type) === "pdf" ? "Ouvrir" : "Télécharger"}</button>`}</span>` : ""}${m.gif && m.gif.u ? `<span class="ch-gif" style="aspect-ratio:${+m.gif.w || 1} / ${+m.gif.h || 1}"><img src="${esc(m.gif.u)}" alt="GIF" loading="lazy"></span>` : ""}${m.photoOnly ? "" : fmt(m.text || "", mine)}<span class="tm">${r && r.pinned && r.pinned.id === m.id ? "📌 " : ""}${hm(m.at || Date.now())}</span></div>
+        : `<span class="ch-gal n${Math.min(m.imgs.length, 4)}">${m.imgs.map((x, i) => `<span class="ch-img" data-ch="img" data-id="${m.id}_${i}"><img alt="Photo ${i + 1}"${IMGS[m.id + "_" + i] ? ` src="${IMGS[m.id + "_" + i]}"` : ""}></span>`).join("")}</span>`) : ""}${m.file && m.file.name && isImgFile(m.file.name, m.file.type) ? `<span class="ch-img ch-fimg${BADIMG.has(m.id + "_f") ? " gone" : ""}" data-ch="img" data-id="${m.id}_f" data-f="${m.id}"><img alt="Photo"${IMGS[m.id + "_f"] && !BADIMG.has(m.id + "_f") ? ` src="${IMGS[m.id + "_f"]}"` : ""}></span>` : ""}${m.file && m.file.name ? `<span class="ch-file" data-id="${m.id}">${fileIco(m.file.name, m.file.type)}<span class="fx"><b>${esc(m.file.name)}</b><small>${fileSize(+m.file.size || 0)}</small></span>${fileKind(m.file.name, m.file.type) === "audio" ? `<button type="button" data-ch="fileOpen" data-id="${m.id}" data-play="1">▶ Écouter</button>` : `<button type="button" data-ch="fileOpen" data-id="${m.id}">${fileKind(m.file.name, m.file.type) === "pdf" ? "Ouvrir" : "Télécharger"}</button>`}</span>` : ""}${m.gif && m.gif.u ? `<span class="ch-gif" style="aspect-ratio:${+m.gif.w || 1} / ${+m.gif.h || 1}"><img src="${esc(m.gif.u)}" alt="GIF" loading="lazy"></span>` : ""}${m.photoOnly ? "" : fmt(m.text || "", mine)}<span class="tm">${r && r.pinned && r.pinned.id === m.id ? "📌 " : ""}${hm(m.at || Date.now())}</span></div>
       ${reacts.length ? `<div class="ch-reacts">${reacts.map(([e, l]) => `<button type="button" data-ch="rxs" data-id="${m.id}" data-e="${e}" aria-pressed="${l.includes(p)}" title="${esc(l.join(", "))}">${emoHTML(e)} ${l.length}</button>`).join("")}</div>` : ""}</div></div>`;
   }
   // ── Mini-sondages : chat/msgs/{salon}/{id} = { by, text, at, poll: { q, opts[], multi, voters, until }, votes: { joueur: { index: true } } }
@@ -20966,13 +20967,17 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       }
     } finally { URL.revokeObjectURL(url); }
   }
-  const IMGS = {}, imgLoading = new Set();
+  const IMGS = {}, imgLoading = new Set(), BADIMG = new Set(); // BADIMG : images que ce navigateur ne sait pas afficher (HEIC…)
   function loadImgs() {
     const r = R(V.room); if (!r) return;
     box.querySelectorAll(".ch-img[data-id]").forEach(el => {
       const id = el.dataset.id, im = el.querySelector("img");
+      if (el.dataset.f) { if (BADIMG.has(id)) return; im.onerror = () => { BADIMG.add(id); el.classList.add("gone"); }; } // illisible ici : la carte « Télécharger » revient
       if (IMGS[id]) { if (im.getAttribute("src") !== IMGS[id]) im.src = IMGS[id]; return; }
       if (imgLoading.has(id)) return; imgLoading.add(id);
+      if (el.dataset.f) { // image envoyée comme fichier : rangée avec les fichiers du salon
+        _db.ref(`${fP(r.id)}/${el.dataset.f}/data`).once("value").then(sn => { const d = sn.val(); imgLoading.delete(id); if (d) { IMGS[id] = d; box.querySelectorAll(`.ch-img[data-id="${CSS.escape(id)}"] img`).forEach(x => { if (!x.onerror) x.onerror = () => { BADIMG.add(id); x.parentNode && x.parentNode.classList.add("gone"); }; x.src = d; }); } else { BADIMG.add(id); el.classList.add("gone"); } })
+          .catch(() => { imgLoading.delete(id); }); return; }
       _db.ref(`${iP(r.id)}/${id}/data`).once("value").then(sn => { const d = sn.val(); imgLoading.delete(id); if (d) { IMGS[id] = d; box.querySelectorAll(`.ch-img[data-id="${CSS.escape(id)}"] img`).forEach(x => { x.src = d; }); } else el.classList.add("gone"); })
         .catch(() => { imgLoading.delete(id); });
     });
@@ -21005,6 +21010,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   const fileSize = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1024)) + " Ko";
   const fileKind = (n, t) => { const e = (String(n).split(".").pop() || "").toLowerCase(); t = t || "";
     return /pdf/.test(t) || e === "pdf" ? "pdf" : /^audio\//.test(t) || /^(mp3|m4a|wav|ogg|aac|flac|opus)$/.test(e) ? "audio" : /^video\//.test(t) ? "video" : /^(xls|xlsx|csv|ods|numbers)$/.test(e) ? "sheet" : /^(doc|docx|odt|pages|txt|rtf|md)$/.test(e) ? "doc" : /^(ppt|pptx|odp|key)$/.test(e) ? "slides" : /^(zip|rar|7z|gz)$/.test(e) ? "zip" : "other"; };
+  // image envoyée comme fichier (bouton Fichier, ou format que le choix de photo ne prend pas) : affichée dans la discussion
+  const isImgFile = (n, t) => /^image\//.test(t || "") || /\.(jpe?g|png|gif|webp|heic|heif|bmp|avif)$/i.test(String(n || ""));
   const fileIco = (n, t) => `<span class="ch-fi ${fileKind(n, t)}">${{ pdf: "📄", audio: "🎵", video: "🎬", sheet: "📊", doc: "📝", slides: "📽️", zip: "🗜️", other: "📎" }[fileKind(n, t)]}</span>`;
   const FILES = {};
   async function fileData(rid, id) { if (FILES[id]) return FILES[id]; const sn = await _db.ref(`${fP(rid)}/${id}`).once("value"), v = sn.val(); if (!v || !v.data) throw new Error("absent");
@@ -21019,8 +21026,13 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     catch (e) { toast("Fichier introuvable ou connexion coupée."); }
     if (card) card.classList.remove("busy");
   }
-  function pickDoc(f) {
-    if (!f) return; if (f.size > FILE_MAX) { toast(`Fichier trop lourd (${fileSize(f.size)}) : 3 Mo maximum. Pour plus gros, colle un lien Drive ou WeTransfer.`); return; }
+  async function pickDoc(f) {
+    if (!f) return;
+    if (isImgFile(f.name, f.type)) { // une image : envoyée comme une photo (réduite, affichée dans la discussion) si le téléphone sait la lire
+      V.photos = V.photos || []; if (V.photos.length >= 10) { toast("10 photos maximum par message."); return; }
+      const room = V.room; V.plus = false; V.photoBusy = true; renderComp();
+      try { const x = await shrinkPhoto(f); V.photoBusy = false; if (x && V.room === room) { V.photos.push(x); renderComp(); return; } } catch (e) {}
+      V.photoBusy = false; renderComp(); } // format illisible ici (HEIC sur Android…) : envoyé tel quel comme fichier if (f.size > FILE_MAX) { toast(`Fichier trop lourd (${fileSize(f.size)}) : 3 Mo maximum. Pour plus gros, colle un lien Drive ou WeTransfer.`); return; }
     const rd = new FileReader(); rd.onload = () => { V.doc = { name: f.name.slice(0, 120), type: f.type || "", size: f.size, data: rd.result }; V.plus = false; renderComp(); }; rd.onerror = () => toast("Fichier illisible."); rd.readAsDataURL(f);
   }
   async function sendDoc(text) {
@@ -21219,7 +21231,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (e.target.id === "ch-doc") { const f = e.target.files && e.target.files[0]; e.target.value = ""; pickDoc(f); return; }
     if (e.target.id === "ch-file" || e.target.id === "ch-cam") {
       // jusqu'à 10 photos par message, réduites une par une
-      const room = V.room, all = [...(e.target.files || [])].filter(f => /^image\//.test(f.type)); e.target.value = ""; if (!all.length) return;
+      const room = V.room, all = [...(e.target.files || [])].filter(f => isImgFile(f.name, f.type)); e.target.value = ""; if (!all.length) return;
       V.photos = V.photos || []; const free = 10 - V.photos.length;
       if (all.length > free) toast(free > 0 ? `10 photos maximum : seules les ${free} premières sont gardées.` : "10 photos maximum par message.");
       V.photoBusy = true; renderComp();
@@ -21789,7 +21801,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Qu'est-ce qui sort de la bulle quand un message arrive ?", "Un petit tiroir avec la photo, le prénom et le début du message, pendant 2 secondes : tu le lis sans quitter la page. Touche le tiroir pour ouvrir directement la conversation, ou la bulle pour la liste des salons et des messages privés.", "tiroir apercu nouveau message bulle lire sans ouvrir"],
         ["Comment envoyer un message privé ?", "Onglet Messagerie, bouton ✎ rouge en haut (à côté de la roue dentée), puis choisis le joueur. Seuls vous deux voyez la conversation.", "message prive mp messagerie ecrire joueur vestiaire chat", ["help/j-chat-list.jpg"]],
         ["Comment envoyer une photo ?", "Bouton +, puis prends une photo ou choisis-en jusqu'à 10 dans la galerie.", "photo image galerie envoyer vestiaire chat message", ["help/j-chat-plus.jpg", "help/j-chat-plusmenu.jpg"]],
-["Comment envoyer un fichier (PDF, musique…) ?", "Dans le Vestiaire, touche le + à gauche du message › Joindre un fichier. Tous les types passent (PDF, Word, Excel, MP3, notes vocales…), jusqu'à 3 Mo. Tu peux écrire un message avec, puis envoyer. Dans la discussion : « Ouvrir » pour un PDF, « Écouter » pour un son (il se lit dans le message), « Télécharger » pour le reste. Pour un fichier plus lourd, colle un lien Google Drive ou WeTransfer.", "fichier piece jointe pdf document musique mp3 audio envoyer joindre", ["help/j-chat-plusmenu.jpg"]],
+["Comment envoyer un fichier (PDF, musique…) ?", "Dans le Vestiaire, touche le + à gauche du message › Joindre un fichier. Tous les types passent (PDF, Word, Excel, MP3, notes vocales…), jusqu'à 3 Mo. Tu peux écrire un message avec, puis envoyer. Dans la discussion : « Ouvrir » pour un PDF, « Écouter » pour un son (il se lit dans le message), « Télécharger » pour le reste. Une image passe en photo et s'affiche directement dans la discussion (touche-la pour l'agrandir) ; si le téléphone ne sait pas la lire (HEIC sur certains Android), elle reste à télécharger. Pour un fichier plus lourd, colle un lien Google Drive ou WeTransfer.", "fichier piece jointe pdf document musique mp3 audio envoyer joindre", ["help/j-chat-plusmenu.jpg"]],
         ["Les liens sont cliquables ?", "Oui : une adresse qui commence par https:// ou www. devient un lien dans le message. Touche-le pour l'ouvrir dans un nouvel onglet.", "lien url cliquable adresse site internet"],
                 ["Comment mettre un emoji ou un GIF ?", "Dans le Vestiaire, touche le bouton 🙂 à gauche du message. Onglet Emojis : choisis une catégorie ou cherche en français (ballon, bière, rire…), tes derniers emojis sont dans Récents. Onglet GIF : cherche un GIF et touche-le pour l'envoyer tout de suite. Touche le clavier pour revenir à la saisie.", "emoji emojis gif smiley sourire animation vestiaire", ["help/j-chat-emoji.jpg", "help/j-chat-emojipanel.jpg"]],
         ["Comment créer un sondage dans le Vestiaire ?", "Dans un salon, touche le + à gauche du message › Créer un sondage. Écris la question et jusqu'à 10 réponses. Par défaut, une seule réponse par personne et les votes sont visibles ; tu peux autoriser plusieurs réponses, cacher qui a voté quoi et fixer une date limite. Touche une réponse pour voter, touche-la encore pour retirer ton vote. L'auteur (ou un super admin) peut clore le vote. Pas de sondage dans les messages privés.", "sondage vestiaire vote question reponses date limite clore plusieurs", ["help/j-chat-plusmenu.jpg", "help/j-chat-poll.jpg"]],
