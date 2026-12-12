@@ -11,7 +11,7 @@ self.addEventListener("push", e => {
   e.waitUntil(badge.then(() => self.registration.showNotification(d.title || "Happy Monday", {
     body: d.body || "",
     icon: "icons/icon-192.png",
-    badge: "icons/favicon-64.png",
+    badge: "icons/badge-ecusson.png", // silhouette blanche sur fond transparent (barre d'état Android)
     tag: d.tag || undefined,
     // même étiquette (un salon du Vestiaire) : la notification est remplacée ; elle sonne de nouveau sauf si « quiet »
     renotify: !!d.tag && !d.quiet,
