@@ -418,6 +418,28 @@ exports.vgHunt = onCall(callOpts, async req => {
   return { boosters: (await rootDb().child(`vignettes/${S.key}/${me}/boosters`).get()).val() };
 });
 
+// ── comptes : seuls les super admins créent les comptes (plus d'inscription libre dans l'appli).
+// Crée l'identifiant (pseudo@happymonday.local + mot de passe provisoire) et le relie directement à la fiche.
+const ACC_DOMAIN = "happymonday.local";
+exports.accCreate = onCall(callOpts, async req => {
+  const me = await playerOf(req);
+  if ((await rootDb().child(`config/superAdmins/${me}`).get()).val() !== true) throw new HttpsError("permission-denied", "Réservé aux super admins.");
+  const d = req.data || {}, player = String(d.player || "").trim(), pseudo = String(d.pseudo || "").trim().toLowerCase(), pwd = String(d.pwd || "");
+  if (!player || player.length > 60 || /[.#$\[\]\/]/.test(player)) throw new HttpsError("invalid-argument", "Fiche joueur invalide.");
+  if (!/^[a-z0-9._-]{3,20}$/.test(pseudo)) throw new HttpsError("invalid-argument", "Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, point, tiret).");
+  if (pwd.length < 6 || pwd.length > 64) throw new HttpsError("invalid-argument", "Mot de passe : 6 caractères minimum.");
+  const db = rootDb();
+  if ((await db.child(`playerAccounts/${player}`).get()).exists()) throw new HttpsError("already-exists", `${player} a déjà un compte.`);
+  let u;
+  try { u = await admin.auth().createUser({ email: `${pseudo}@${ACC_DOMAIN}`, password: pwd }); }
+  catch (e) { throw new HttpsError(e.code === "auth/email-already-exists" ? "already-exists" : "internal", e.code === "auth/email-already-exists" ? "Ce pseudo est déjà pris." : "Création impossible : " + (e.message || e.code)); }
+  const t = await db.child(`playerAccounts/${player}`).transaction(x => (x ? undefined : u.uid));
+  if (!t.committed) { await admin.auth().deleteUser(u.uid).catch(() => {}); throw new HttpsError("already-exists", `${player} a déjà un compte.`); }
+  await db.child(`users/${u.uid}`).set({ player, pseudo, createdAt: ServerValue.TIMESTAMP, createdBy: me });
+  logger.info("accCreate", me, "→", player, pseudo);
+  return { uid: u.uid, player, pseudo };
+});
+
 // ── cadeau du club (vgGifts/{joueur}/{id}, préparé par un super admin) : la carte entre dans l'album
 exports.vgGift = onCall(callOpts, async req => {
   const me = await playerOf(req), id = String((req.data || {}).id || "");
