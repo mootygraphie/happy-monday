@@ -55,6 +55,7 @@
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="hm-ver" content="2.56">
+<script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
 <link rel="manifest" href="manifest.webmanifest?v=5">
@@ -3263,6 +3264,15 @@ html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(
 }
 
   /* ── Comptes joueurs : volet connexion / création ── */
+  /* Accès réservé aux membres : rien d'autre que la connexion */
+  html.hm-gate body > *:not(#acc-modal):not(script):not(style) { display: none !important; }
+  html.hm-gate #acc-modal { display: flex !important; align-items: center !important; padding: 20px !important; background: var(--bg) radial-gradient(120% 60% at 50% 0%, rgba(227,11,11,.28), transparent 70%); animation: none; }
+  html.hm-gate #acm-close { display: none; }
+  html.hm-gate .acm-card { animation: none; }
+  .acm-gate-h { text-align: center; margin: 4px 0 14px; } .acm-gate-h img { width: 74px; height: auto; display: block; margin: 0 auto 8px; } .acm-gate-h b { display: block; font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: .02em; } .acm-gate-h small { color: var(--text3); font-size: 13px; }
+  .acm-mkacc { flex: none; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--sa, #c9a227); background: transparent; color: var(--sa, #c9a227); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .acm-newpw { display: flex; gap: 8px; align-items: center; } .acm-newpw .acm-input { flex: 1; }
+  .acm-cred { background: var(--bg3); border: 1px solid var(--border2); border-radius: 12px; padding: 12px 14px; margin: 10px 0; line-height: 1.7; } .acm-cred code { font-size: 16px; font-weight: 700; user-select: all; }
   #acc-modal { position: fixed; inset: 0; z-index: 2600; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 20px; animation: acmFade .2s ease; }
   #acc-modal[hidden] { display: none; }
   @keyframes acmFade { from { opacity: 0; } }
@@ -16603,13 +16613,13 @@ function _accInit() {
     try { if (_accUser && _accProfile && _accProfile.player) localStorage.setItem("hm_home", "1"); else localStorage.removeItem("hm_home"); } catch (e) {}
     _accApplyRole();
     _accReadyResolve();
+    if (_accGate(u)) return; // non connecté ou compte sans fiche : seul l'écran de connexion reste
     if (window._hmBootRoute) window._hmBootRoute(); // compte connu après le démarrage
     if (u && _accOpenAfterLogin) {
       // connexion manuelle : fiche en plein écran, ou choix de la fiche si le compte n'en a pas encore
       _accOpenAfterLogin = false; _acc.busy = false;
       if (_accProfile) { _accClose(); _accShowMyFiche(); }
-      else { _acc.view = "bind"; _acc.err = ""; _acc.pick = null; _accRender(); _accLoadTaken(); }
-    } else if (u && !_accProfile && !_acc.busy && !document.getElementById("acc-modal").hidden) { _acc.view = "bind"; _accRender(); _accLoadTaken(); }
+    }
   });
   setTimeout(() => _accReadyResolve(), 4000); // réseau lent : on n'attend pas indéfiniment
 }
@@ -16688,15 +16698,14 @@ function _accShowMyFiche() {
 
 /* ── Volet ── */
 function _accOpen(view) {
-  _acc = { ..._acc, view: _accUser && !_accProfile ? "bind" : view, step: 1, err: "", busy: false, ok: false, show: false, fromMenu: false };
+  _acc = { ..._acc, view: _accUser && !_accProfile ? "nolink" : view, step: 1, err: "", busy: false, ok: false, show: false, fromMenu: false };
   if (view === "login") { _acc.pwd = ""; _acc.pwd2 = ""; }
   document.getElementById("acc-modal").hidden = false;
   if (_acc.view === "me") { _acc.prof = undefined; _acc.paid = undefined; _acc.editProf = false; _accLoadMe(); }
   _accRender();
-  if (_acc.view === "bind") _accLoadTaken();
   setTimeout(() => document.querySelector("#acm-body input")?.focus(), 60);
 }
-function _accClose() { document.getElementById("acc-modal").hidden = true; }
+function _accClose() { if (document.documentElement.classList.contains("hm-gate")) return; document.getElementById("acc-modal").hidden = true; }
 
 async function _accLoadTaken() {
   try { const s = await _db.ref('playerAccounts').once('value'); _acc.taken = s.val() || {}; } catch (e) { _acc.taken = {}; }
@@ -16825,7 +16834,7 @@ function _accRender(keepFocus) {
           + (_accNoCotis(r.player) ? `<span class="acm-i cot na" title="Pas de cotisation (dépanneur ou inactif)">${_ACM_IC.card}</span>` : `<span class="acm-i cot${paid ? " ok" : ""}" title="Cotisation ${paid ? "payée" : "à payer"}">${_ACM_IC.card}</span>`); })(seenOf(r))}</button></div>`).join("")}${
         // fiches sans compte rattaché, en fin de liste (ordre alphabétique), thème rouge
         rows ? [...new Set(ALL_PLAYERS)].filter(n => !rows.some(r => r.player === n) && !_accNoCotis(n)).sort((x, y) => x.localeCompare(y, "fr"))
-          .map(n => `<div class="acm-pl nocc"><span class="acm-star-sp" aria-hidden="true"></span><div class="acm-memrow">${_accAvHTML(n, "")}<b>${_accEsc(n)}<i class="ps">pas de compte</i></b><small class="ls"></small><span class="acm-i dvq no" title="Pas de compte créé">${_ACM_IC.ban}</span><button class="acm-i cot tgl${cot[n] ? " ok" : ""}" data-a="paid" data-n="${_accEsc(n)}" title="Cotisation ${cot[n] ? "payée" : "à payer"} · toucher pour changer" aria-label="Cotisation de ${_accEsc(n)} : ${cot[n] ? "payée" : "à payer"}">${_ACM_IC.card}</button></div></div>`).join("") : ""}</div>
+          .map(n => `<div class="acm-pl nocc"><span class="acm-star-sp" aria-hidden="true"></span><div class="acm-memrow">${_accAvHTML(n, "")}<b>${_accEsc(n)}<i class="ps">pas de compte</i></b><small class="ls"></small><button class="acm-mkacc" data-a="newacc" data-n="${_accEsc(n)}" aria-label="Créer le compte de ${_accEsc(n)}">+ Compte</button><button class="acm-i cot tgl${cot[n] ? " ok" : ""}" data-a="paid" data-n="${_accEsc(n)}" title="Cotisation ${cot[n] ? "payée" : "à payer"} · toucher pour changer" aria-label="Cotisation de ${_accEsc(n)} : ${cot[n] ? "payée" : "à payer"}">${_ACM_IC.card}</button></div></div>`).join("") : ""}</div>
       ${(o => o.length ? `<div class="acm-sec">Identifiants sans fiche</div><p class="acm-sub" style="margin:0 0 6px">Anciens comptes détachés ou jamais rattachés : leur pseudo reste pris tant qu'ils existent.</p><div class="acm-orph">${o.map(([uid, x]) => `<div><span><b>@${_accEsc(x.pseudo || "?")}</b><small>${x.last ? `dernière connexion le ${new Date(x.last).toLocaleDateString("fr", { day: "numeric", month: "short" })}` : "jamais connecté"}</small></span>${(a.authDelete || {})[uid] ? `<em>suppression d'ici 10 min</em>` : `<button class="acm-cbtn" data-a="orphdel" data-u="${uid}">${a.confirmOrph === uid ? "Confirmer ?" : "Libérer le pseudo"}</button>`}</div>`).join("")}</div>` : "")(Object.entries(a.authOrphans || {}))}
       <p class="acm-help">À droite : dernière ouverture (point vert sur la photo = en ligne), appli ou site, notifications, cotisation. En vert : appli installée, notifications activées, cotisation payée. ☆/★ : super admin (un toucher). Touche un membre pour ses infos, sa cotisation ou détacher sa carte.</p>`;
   } else if (a.view === "member") {
@@ -16848,16 +16857,27 @@ function _accRender(keepFocus) {
       <button class="acm-btn ghost" data-a="mfiche" data-n="${_accEsc(n)}">👤 Voir sa fiche joueur</button>
       ${r.uid && r.uid !== (_accUser && _accUser.uid) ? `<button class="acm-btn danger" data-a="detach" data-n="${_accEsc(n)}">${a.confirmDetach === n ? "Confirmer : détacher la carte ?" : "🔗 Détacher la carte de ce compte"}</button>` : ""}`;
   } else if (a.view === "login" || a.view === "create0") {
-    const seg = `<div class="acm-seg"><button aria-pressed="${a.view === "login"}" data-a="tab" data-t="login">Se connecter</button><button aria-pressed="${a.view !== "login"}" data-a="tab" data-t="create0">Créer un compte</button></div>`;
-    h = seg + (a.view === "login"
-      ? `${err}<form id="acm-login" autocomplete="on">
+    // connexion uniquement : les comptes sont créés par les super admins
+    h = `<div class="acm-gate-h"><img src="icons/ecusson-flat-s.png" alt=""><b>Happy Monday</b><small>Espace réservé aux membres du club</small></div>${err}<form id="acm-login" autocomplete="on">
           <div class="acm-field"><label for="acm-lp">Pseudo</label><div class="acm-input"><input id="acm-lp" autocomplete="username" autocapitalize="none" spellcheck="false" value="${_accEsc(a.pseudo)}"></div></div>
           <div class="acm-field"><label for="acm-lw">Mot de passe</label><div class="acm-input"><input id="acm-lw" type="${a.show ? "text" : "password"}" autocomplete="current-password" value="${_accEsc(a.pwd)}"><button type="button" class="acm-eye" data-a="eye" aria-label="Afficher le mot de passe">${a.show ? "🙈" : "👁"}</button></div></div>
           <button class="acm-btn" type="submit"${a.busy ? " disabled" : ""}>${a.busy ? "Connexion…" : "Se connecter"}</button></form>
-        <button class="acm-link" data-a="tab" data-t="create0">Pas encore de compte ? Créer mon compte</button>`
-      : `<p class="acm-sub" style="margin-top:4px">En 3 étapes : tes identifiants, ta fiche joueur, puis une vérification. Ça prend une minute.</p>
-         <div class="acm-private"><span>🔐</span><span>Un compte est nécessaire pour saisir les matchs, participer aux pronos et collectionner les vignettes. Sans compte, le site reste consultable.</span></div>
-         <button class="acm-btn" data-a="start">Commencer</button>`);
+        <p class="acm-help" style="text-align:center;margin-top:12px">Pas encore d'identifiants ? Demande-les à un responsable du club.<br><a href="confidentialite.html" target="_blank" rel="noopener" style="color:inherit">Confidentialité</a></p>`;
+  } else if (a.view === "nolink") {
+    h = `<div class="acm-gate-h"><img src="icons/ecusson-flat-s.png" alt=""><b>Happy Monday</b></div>
+      <div class="acm-private"><span>🔗</span><span>Ce compte n'est relié à aucune fiche joueur. Demande à un responsable du club de vérifier ton compte.</span></div>
+      <button class="acm-btn" data-a="logout">Se déconnecter</button>`;
+  } else if (a.view === "newacc") {
+    // ★ super admin : créer les identifiants d'un joueur (pseudo + mot de passe provisoire à lui transmettre)
+    const n = a.newFor, done = a.newDone;
+    h = `<div class="acm-top"><button class="acm-back" data-a="accounts" aria-label="Retour">‹</button><span class="acm-kicker" style="color:var(--sa)">★ Super admin</span></div>
+      <h4 class="acm-h">Compte de ${_accEsc(n)}</h4>${err}` + (done
+      ? `<p class="acm-sub">Compte créé ✓ À transmettre à ${_accEsc(n)} :</p><div class="acm-cred">Adresse : <b>happy-monday.club</b><br>Pseudo : <code>${_accEsc(done.pseudo)}</code><br>Mot de passe : <code>${_accEsc(done.pwd)}</code></div>
+         <button class="acm-btn" data-a="newcopy">${a.copied ? "Copié ✓" : "📋 Copier le message"}</button><button class="acm-btn ghost" data-a="accounts">Retour aux membres</button>`
+      : `<p class="acm-sub">Choisis son pseudo de connexion. Le mot de passe est provisoire : il pourra être réinitialisé plus tard depuis sa fiche membre.</p>
+        <div class="acm-field"><label for="acm-np">Pseudo</label><div class="acm-input"><input id="acm-np" autocapitalize="none" spellcheck="false" value="${_accEsc(a.newPseudo || "")}"></div><div class="acm-help">3 à 20 caractères : lettres sans accent, chiffres, point, tiret.</div></div>
+        <div class="acm-field"><label for="acm-nw">Mot de passe provisoire</label><div class="acm-newpw"><div class="acm-input"><input id="acm-nw" value="${_accEsc(a.newPwd || "")}" autocomplete="off" spellcheck="false"></div><button type="button" class="acm-btn ghost" style="width:auto;margin:0" data-a="newgen" aria-label="Générer un autre mot de passe">🎲</button></div></div>
+        <button class="acm-btn" data-a="newgo"${a.busy ? " disabled" : ""}>${a.busy ? "Création…" : "Créer le compte"}</button>`);
   } else if (a.view === "create" && a.step === 1) {
     const [ps, pm] = _accPseudoState(), [ws, wm] = _accPwdState(), [w2s, w2m] = _accPwd2State();
     const can = ps === "ok" && ws === "ok" && w2s === "ok";
@@ -16939,6 +16959,20 @@ async function _accDoLogin() {
     await _accAuth().signInWithEmailAndPassword(_accEmail(pseudo), pwd);
     _acc.pwd = "";
   } catch (e) { _accOpenAfterLogin = false; _acc.busy = false; _acc.err = _accErrMsg(e); _accRender(); }
+}
+// ★ super admin : création d'un compte (fonction serveur accCreate)
+const _accSuggestPseudo = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "").slice(0, 20) || "";
+function _accGenPwd() { const C = "abcdefghjkmnpqrstuvwxyz23456789", r = new Uint32Array(8); crypto.getRandomValues(r); return [...r].map(x => C[x % C.length]).join(""); }
+async function _accDoNewAccount() {
+  const a = _acc, pseudo = (a.newPseudo || "").trim().toLowerCase(), pwd = (a.newPwd || "").trim();
+  if (!/^[a-z0-9._-]{3,20}$/.test(pseudo)) { a.err = "Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, point, tiret)."; _accRender(); return; }
+  if (pwd.length < 6) { a.err = "Mot de passe : 6 caractères minimum."; _accRender(); return; }
+  a.busy = true; a.err = ""; _accRender();
+  try {
+    await firebase.app().functions("europe-west1").httpsCallable("accCreate")({ player: a.newFor, pseudo, pwd });
+    a.newDone = { pseudo, pwd }; a.accounts = null; _accLoadAccounts();
+  } catch (e) { a.err = (e && e.message) || "Création impossible."; }
+  a.busy = false; _accRender();
 }
 async function _accDoCreate() {
   const a = _acc; a.busy = true; a.err = ""; _accRender();
@@ -17039,11 +17073,26 @@ async function _accDetach(player) {
   } catch (e) { _acc.err = "Le détachement a échoué. Réessaie dans un instant."; }
   _acc.confirmDetach = null; if (_acc.view === "member") _acc.view = "accounts"; _accLoadAccounts();
 }
+// Accès réservé aux membres. Comptes reliés à une fiche : rien ne change. Sinon : écran de connexion seul.
+// Après une connexion depuis cet écran, la page est rechargée pour démarrer l'appli avec les droits du compte.
+function _accGate(u) {
+  const root = document.documentElement, member = !!(u && _accProfile && _accProfile.player);
+  if (member) {
+    if (!root.classList.contains("hm-gate")) return false;
+    let again = false; try { again = Date.now() - (+sessionStorage.getItem("hm_gate_rl") || 0) < 15000; sessionStorage.setItem("hm_gate_rl", Date.now()); } catch (e) {}
+    if (!again) { location.reload(); return true; }
+    root.classList.remove("hm-gate"); document.getElementById("acc-modal").hidden = true; return false; // stockage bloqué : pas de boucle de rechargement
+  }
+  root.classList.add("hm-gate"); _accOpenAfterLogin = false;
+  _acc = { ..._acc, view: u ? "nolink" : "login", err: _acc.view === "login" ? _acc.err : "", busy: false };
+  document.getElementById("acc-modal").hidden = false; _accRender();
+  return true;
+}
 function _accLogout() {
   _guardStaleEditDraft(() => {
-    _auth && _auth.signOut().catch(() => {});
-    _accClose();
-    closePlayerPanel();
+    try { localStorage.removeItem("hm_home"); } catch (e) {}
+    document.documentElement.classList.add("hm-gate");
+    Promise.resolve(_auth && _auth.signOut()).catch(() => {}).finally(() => location.reload()); // retour à l'écran de connexion seul
   });
 }
 
@@ -17068,6 +17117,11 @@ document.getElementById("acc-modal").addEventListener("click", e => {
   else if (act === "next2") { a.step = 3; a.ok = false; a.err = ""; }
   else if (act === "back") { a.err = ""; if (a.view === "create" && a.step > 1) a.step--; else a.view = "create0"; }
   else if (act === "create") { _accDoCreate(); return; }
+  else if (act === "newacc") { const n = t.dataset.n; Object.assign(a, { view: "newacc", newFor: n, newPseudo: _accSuggestPseudo(n), newPwd: _accGenPwd(), newDone: null, copied: false, err: "", busy: false }); _accRender(); return; }
+  else if (act === "newgen") { a.newPwd = _accGenPwd(); _accRender(); return; }
+  else if (act === "newgo") { _accDoNewAccount(); return; }
+  else if (act === "newcopy") { const d = a.newDone; if (!d) return; const txt = `Ton compte Happy Monday 🐉\nAdresse : https://happy-monday.club\nPseudo : ${d.pseudo}\nMot de passe : ${d.pwd}`;
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { a.copied = true; _accRender(); }).catch(() => toast("Copie impossible : recopie le pseudo et le mot de passe.")); return; }
   else if (act === "bindok") { _accDoBind(); return; }
   else if (act === "fiche") { _accClose(); _accShowMyFiche(); return; }
   else if (act === "csv") { _accExportCsv(); return; }
@@ -17142,6 +17196,8 @@ document.getElementById("acc-modal").addEventListener("input", e => {
   else if (id === "acm-q") a.q = e.target.value;
   else if (id === "acm-ok") a.ok = e.target.checked;
   else if (id === "acm-lp") { a.pseudo = e.target.value; return; }
+  else if (id === "acm-np") { a.newPseudo = e.target.value; return; }
+  else if (id === "acm-nw") { a.newPwd = e.target.value; return; }
   else if (id === "acm-lw") { a.pwd = e.target.value; return; }
   else return;
   // Identifiants : on met à jour les messages SANS reconstruire le formulaire. Sinon, à chaque lettre,
@@ -21742,11 +21798,11 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
       { n: "01", ico: "📲", t: "Installer l'appli", s: "Téléphone, compte, connexion", qa: [
         ["Comment installer l'appli sur iPhone ou iPad ?", "Dans Safari, touche le bouton Partager puis « Sur l'écran d'accueil ». Sur iPad, le bouton est en haut à droite. Ouvre ensuite l'appli depuis l'écran d'accueil et reconnecte-toi une fois.", "installer iphone ipad safari ecran accueil icone apple ios"],
         ["Comment installer l'appli sur Android ?", "Menu ☰ › Installer l'appli, ou menu du navigateur › « Installer l'application » (Chrome, Samsung).", "installer android chrome samsung telecharger"],
-        ["Comment créer mon compte ?", "Ouvre l'appli et touche « Créer mon compte ». Choisis un pseudo et un mot de passe (6 caractères minimum), puis ta fiche dans la liste. Le message « Bienvenue ! Ton compte est prêt » confirme que c'est bon.", "creer compte inscription inscrire pseudo mot de passe fiche"],
+        ["Comment créer mon compte ?", "Les comptes sont créés par les responsables du club : demande tes identifiants (pseudo et mot de passe) à un super admin, puis connecte-toi sur happy-monday.club. L'appli est réservée aux membres : sans compte, seul l'écran de connexion s'affiche. Super admins : Menu ☰ › ★ Membres › « + Compte » sur la ligne du joueur, puis transmets le message copié.", "creer compte inscription inscrire pseudo mot de passe fiche"],
         ["Ma fiche n'apparaît pas dans la liste", "Les fiches déjà prises n'apparaissent plus. Si la tienne est prise par erreur, demande à un super admin de la détacher.", "fiche absente prise liste introuvable"],
         ["Je peux changer mon pseudo ?", "Non, pas toi-même : ton pseudo est ton prénom tel qu'il apparaît dans l'Effectif, et il relie ton compte à ta fiche, tes stats et ton album. Une faute ou un changement à faire ? Demande à un super admin, il peut le corriger sans rien te faire perdre.", "changer modifier pseudo identifiant"],
         ["J'ai oublié mon mot de passe", "Demande à un super admin. Il te donne un mot de passe provisoire (par exemple « Crampon-4821 »), actif d'ici 10 minutes.", "oublie mot de passe perdu reinitialiser mdp connexion"],
-        ["Que peut-on faire sans compte ?", "Sans compte, tu vois seulement l'onglet Sessions (les résultats des soirées). Pour le reste (récompenses, effectif, vote, Vestiaire, vignettes, notifications), il faut se connecter.", "sans compte visiteur non connecte acces"]
+        ["Que peut-on faire sans compte ?", "Rien : l'appli est réservée aux membres du club. Sans compte, seul l'écran de connexion s'affiche. Demande tes identifiants à un responsable du club.", "sans compte visiteur non connecte acces"]
       ]},
       { n: "02", ico: "🧭", t: "Se repérer", s: "L'en-tête, le menu du bas, le menu ☰", qa: [
         ["À quoi sert le bouton en haut ?", "🔔 ouvre les notifications de l'appli, avec un compteur rouge. Le Vestiaire, lui, est dans la bulle rouge en bas à droite de l'écran.", "entete haut bouton cloche notifications", ["help/j-header.jpg"]],
