@@ -1,0 +1,19 @@
+# Booster offert à tout le monde le 12/12/2026 à 21h15 (Paris), une seule fois. À supprimer ensuite.
+name: Booster offert
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 20 12 12 *"   # 21h15 Paris (secours si le lancement manuel n'a pas eu lieu)
+concurrency: { group: boost-gift, cancel-in-progress: false }
+jobs:
+  gift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "google-auth>=2.29,<3" requests
+      - env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: python .github/scripts/boost_gift.py
