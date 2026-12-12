@@ -1,11 +1,11 @@
-"""Booster offert : +1 booster à chaque joueur, une seule fois, le 12/12/2026 à 21h15 (heure de Paris).
-Le script attend 21h15 s'il est lancé un peu avant, ne fait rien un autre jour, et pose un repère
+"""Booster offert : +1 booster à chaque joueur, une seule fois, le 12/12/2026 à 21h30 (heure de Paris).
+Le script attend 21h30 s'il est lancé un peu avant, ne fait rien un autre jour, et pose un repère
 dans la base (boostGifts/<id>) pour ne jamais créditer deux fois. Même calcul du stock que le serveur."""
 import datetime, json, os, sys, time, urllib.parse, urllib.request, zoneinfo
 sys.path.insert(0, os.path.dirname(__file__))
 from send_push import auth_headers, DB
 
-GIFT_ID, DAY, AT = "2026-12-12_2115", "2026-12-12", (21, 15)
+GIFT_ID, DAY, AT = "2026-12-12_2130", "2026-12-12", (21, 30)
 TZ = zoneinfo.ZoneInfo("Europe/Paris")
 d2n = lambda s: round(datetime.datetime.fromisoformat(s + "T00:00:00+00:00").timestamp() / 86400)
 NOON_FROM, XMAS_DAY = d2n("2026-11-28"), d2n("2026-12-25")
