@@ -3222,8 +3222,10 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 #panel-vignettes .vg-subtab { padding: 9px 16px; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; background: transparent; color: var(--text3); border: none; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(255,255,255,.11); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(0,0,0,.08); }
-@container app (max-width: 560px) { #panel-vignettes .vg-subtab { padding: 9px 9px; letter-spacing: .03em; } }
+/* téléphone : les 3 onglets prennent toute la largeur disponible (jusqu'à 520 px) pour respirer */
+@container app (max-width: 560px) { #panel-vignettes .vg-subtabs { display: flex; width: 100%; max-width: 520px; margin-inline: auto; box-sizing: border-box; } #panel-vignettes .vg-subtab { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 2px; padding: 10px 8px; letter-spacing: .04em; } #panel-vignettes .vg-subtab .vt-bd { margin-left: 6px; } }
 @container app (max-width: 440px) { #panel-vignettes .vg-subtabs { gap: 1px; padding: 3px; } #panel-vignettes .vg-subtab { padding: 9px 7px; font-size: 11px; letter-spacing: 0; } #panel-vignettes .vg-subtab .vt-bd { margin-left: 4px; min-width: 16px; height: 16px; font-size: 10px; } }
+@container app (max-width: 360px) { #panel-vignettes .vg-subtab { padding: 9px 3px; font-size: 10.5px; gap: 0; } #panel-vignettes .vg-subtab .vt-bd { margin-left: 3px; } }
 #panel-vignettes .vg-prog { flex: 0 1 330px; min-width: 240px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; }
 #panel-vignettes .vg-prog-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 7px; }
 #panel-vignettes .vg-prog-top b { color: var(--text); font-size: 13px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
