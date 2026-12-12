@@ -19774,12 +19774,15 @@ function _svApply() {
         }
         if (st === "on" && optsOpen) {
           const pr = pw.prefs();
-          h += `<button type="button" class="bm-sub" data-bm="__pref" data-k="chat" aria-pressed="${pr.chat}"><span class="bm-ck${pr.chat ? " on" : ""}">${pr.chat ? "✓" : ""}</span><span class="grow">Vestiaire <small>· salons dont la cloche est active</small></span></button>
-            <button type="button" class="bm-sub" data-bm="__pref" data-k="trades" aria-pressed="${pr.trades}"><span class="bm-ck${pr.trades ? " on" : ""}">${pr.trades ? "✓" : ""}</span><span class="grow">Échanges reçus</span></button>
-            <button type="button" class="bm-sub" data-bm="__pref" data-k="boosters" aria-pressed="${pr.boosters}"><span class="bm-ck${pr.boosters ? " on" : ""}">${pr.boosters ? "✓" : ""}</span><span class="grow">Boosters à ouvrir <small>· à 10h et 18h</small></span></button>
-            <div class="bm-sub"><span class="bm-ck on locked">✓</span><span class="grow">Sondage : ouverture et rappel 3 h</span><small>toujours</small></div>
-            <div class="bm-sub"><span class="bm-ck on locked">✓</span><span class="grow">Récap de la soirée</span><small>toujours</small></div>
-            <div class="bm-sub"><span class="bm-ck on locked">✓</span><span class="grow">Infos Club, @tous et anniversaires</span><small>toujours</small></div>`;
+          // au choix (ordre alphabétique), puis les obligatoires
+          const ck = (k, label) => `<button type="button" class="bm-sub" data-bm="__pref" data-k="${k}" aria-pressed="${pr[k]}"><span class="bm-ck${pr[k] ? " on" : ""}">${pr[k] ? "✓" : ""}</span><span class="grow">${label}</span></button>`;
+          const lock = label => `<div class="bm-sub"><span class="bm-ck on locked">✓</span><span class="grow">${label}</span><small>toujours</small></div>`;
+          h += ck("boosters", "Boosters à ouvrir <small>· à 10h et 18h</small>")
+            + ck("trades", "Échanges reçus")
+            + ck("recap", "Récap de la soirée")
+            + ck("chat", "Vestiaire <small>· salons dont la cloche est active</small>")
+            + lock("Infos Club, @tous et anniversaires")
+            + lock("Sondage : ouverture et rappel 3&nbsp;h");
         }
       }
       return h;
@@ -20135,7 +20138,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     }
     const esc = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     window._pwa = {
-      prefs: () => ({ chat: prefs.chat !== false, trades: prefs.trades !== false, boosters: prefs.boosters !== false }),
+      prefs: () => ({ chat: prefs.chat !== false, trades: prefs.trades !== false, boosters: prefs.boosters !== false, recap: prefs.recap !== false }),
       setPref: (k, v) => { const p = me(); if (p && _db) _db.ref(`pushPrefs/${p}/${k}`).set(v).catch(() => toast("Réglage non enregistré : vérifie ta connexion.")); },
       compose,
       canInstall: () => !standalone() && (!!deferred || isIOS),
@@ -21846,7 +21849,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment activer les notifications ?", "Menu ☰ › Notifications › Activer. Le téléphone demande l'autorisation en 3 étapes. Sur Android, si rien ne s'affiche : cadenas de la barre d'adresse › Notifications › Autoriser.", "activer notifications push autoriser"],
         ["Je ne reçois plus de notifications", "Rouvre l'appli une fois : ton abonnement se réenregistre tout seul. Tu peux aussi utiliser le bouton « Tester » dans Mon compte.", "plus de notifications recois pas marche pas probleme"],
         ["Que montre la cloche ?", "Les 10 dernières notifications, datées : sondage, Infos Club, boosters et échanges de vignettes.", "cloche historique echanges dates", ["help/j-bell.jpg"]],
-        ["Quelles notifications je reçois ?", "Toujours : ouverture du sondage, rappel « plus que 3 h », « Complet » et « Une place s'est libérée », session annulée, Infos Club et récap de la soirée. Au choix : boosters, échanges reçus, Vestiaire, Messagerie, anniversaires. Maximum 4 notifications automatiques par jour.", "quelles notifications choisir liste"],
+        ["Quelles notifications je reçois ?", "Toujours : ouverture du sondage, rappel « plus que 3 h », « Complet » et « Une place s'est libérée », session annulée et Infos Club. Au choix (cochées au départ, à décocher dans Menu ☰ › Notifications) : boosters, échanges reçus, récap de la soirée, Vestiaire, Messagerie, anniversaires. Maximum 4 notifications automatiques par jour.", "quelles notifications choisir liste"],
         ["Comment savoir si ma cotisation est payée ?", "Menu ☰ › ta carte profil : « À payer » en rouge ou « Payée » en vert. Le paiement se fait hors appli et un super admin le valide.", "cotisation payer paiement payee", ["help/j-compte.jpg"]],
         ["Comment modifier mes coordonnées ?", "Menu ☰ › ta carte profil, puis touche le crayon. Elles ne sont visibles que par toi et les super admins.", "coordonnees telephone email adresse modifier"],
         ["À quoi sert le Règlement ?", "Chaque saison, pendant la période de vote, indique ton statut pour la saison suivante : actif, +1 occasionnel, dépanneur ou je quitte. Sans réponse, tu passes inactif.", "reglement statut saison prochaine vote actif occasionnel"],

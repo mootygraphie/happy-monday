@@ -14,7 +14,7 @@ Notifications :
                                        (bêta : super admins seulement tant que config/chatOpen n'est pas à true)
   + message « sondage fermé » posté dans le Vestiaire général à la clôture
   - récap de la soirée prêt          → tous les abonnés, une fois, dès que la soirée est enregistrée (sessions/{date})
-Préférences : pushPrefs/{joueur} = {boosters: false} pour les couper (le sondage ne peut pas être coupé).
+Préférences : pushPrefs/{joueur} = {boosters: false, recap: false…} pour les couper (le sondage ne peut pas être coupé).
 Échanges de vignettes : plus de notification (retirée le 22/11/2026).
 Plafond : 4 notifications automatiques par joueur et par jour (pushSent/cap/{jour}/{joueur}).
 Robustesse : noms avec accents encodés dans les adresses ; une erreur dans un bloc n'arrête pas les autres
@@ -383,6 +383,8 @@ def main(fast=False):
             print("Récap prêt :", d, "·", title)
             mark(f"pushSent/recap/{d}")
             for p in subs:
+                if not allowed(p, "recap"):  # décochée dans Menu › Notifications (cochée par défaut)
+                    continue
                 auto_send(p, "📰 Le récap de la soirée est en ligne !", title, "./?n=recap#sessions", f"recap-{d}")
     block("Récap", do_recap)
 
