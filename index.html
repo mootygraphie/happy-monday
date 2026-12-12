@@ -3111,6 +3111,7 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 #panel-vignettes .vt-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 14px; max-width: 520px; }
 #panel-vignettes .vt-seg button { position: relative; border: none; background: none; color: var(--text3); font: inherit; font-size: 12.5px; font-weight: 600; padding: 10px 0 11px; cursor: pointer; border-bottom: 2px solid transparent; }
 #panel-vignettes .vt-seg button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--gold); }
+#panel-vignettes .vg-subtab .vt-bd.z { background: #8a8a93; }
 #panel-vignettes .vt-bd, .vg-subtab .vt-bd { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0; vertical-align: 1px; }
 #panel-vignettes .vt-wrap { max-width: 520px; }
 #panel-vignettes .vt-intro { font-size: 13px; color: var(--text2); margin: 0 0 12px; line-height: 1.5; }
@@ -3217,11 +3218,12 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 #panel-vignettes .vt-got .vt-btn { max-width: 280px; }
 @keyframes vt-stick { 0% { transform: scale(1.7) rotate(-10deg); opacity: 0; } 60% { transform: scale(.94) rotate(2deg); opacity: 1; } 100% { transform: none; } }
 .vt-tabbd { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: 1px; }
-@container app (max-width: 560px) { #panel-vignettes .vg-subtab { padding: 9px 9px; letter-spacing: .03em; } }
 #panel-vignettes .vg-subtabs { display: inline-flex; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; padding: 4px; gap: 3px; }
 #panel-vignettes .vg-subtab { padding: 9px 16px; border-radius: 9px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; background: transparent; color: var(--text3); border: none; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(255,255,255,.11); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.45); }
 html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(0,0,0,.08); }
+@container app (max-width: 560px) { #panel-vignettes .vg-subtab { padding: 9px 9px; letter-spacing: .03em; } }
+@container app (max-width: 440px) { #panel-vignettes .vg-subtabs { gap: 1px; padding: 3px; } #panel-vignettes .vg-subtab { padding: 9px 7px; font-size: 11px; letter-spacing: 0; } #panel-vignettes .vg-subtab .vt-bd { margin-left: 4px; min-width: 16px; height: 16px; font-size: 10px; } }
 #panel-vignettes .vg-prog { flex: 0 1 330px; min-width: 240px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; }
 #panel-vignettes .vg-prog-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 7px; }
 #panel-vignettes .vg-prog-top b { color: var(--text); font-size: 13px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -17781,7 +17783,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     }
     const owned = ALL.filter(c => COL[c.k]).length;
     body.innerHTML = `<div class="vg-bar">
-        <div class="vg-subtabs" role="tablist"><button class="vg-subtab" aria-selected="${tab === "booster"}" data-vg-tab="booster">🎁 Booster</button><button class="vg-subtab" aria-selected="${tab === "album"}" data-vg-tab="album">📒 Album</button><button class="vg-subtab" aria-selected="${tab === "trades"}" data-vg-tab="trades">🔄 Échanges<span class="vt-bd" id="vt-subbd" hidden></span></button></div>
+        <div class="vg-subtabs" role="tablist"><button class="vg-subtab" aria-selected="${tab === "booster"}" data-vg-tab="booster">🎁 Booster<span class="vt-bd z" id="vg-bd-b">0</span></button><button class="vg-subtab" aria-selected="${tab === "album"}" data-vg-tab="album">📒 Album<span class="vt-bd z" id="vg-bd-a">0</span></button><button class="vg-subtab" aria-selected="${tab === "trades"}" data-vg-tab="trades">🔄 Échanges<span class="vt-bd z" id="vt-subbd">0</span></button></div>
         <div class="vg-prog"><div class="vg-prog-top"><span>Album de ${ME}</span><b>${owned} / ${ALL.length}</b></div><div class="vg-progbar"><i style="width:${owned / ALL.length * 100}%"></i></div>
           <div class="vg-prog-r">${["M", "L", "E", "R", "C"].map(r => { const all = ALL.filter(c => c.r === r); return `<span class="${r}"><b>${all.filter(c => COL[c.k]).length}/${all.length}</b>${RL[r]}</span>`; }).join("")}</div></div>
       </div>
@@ -18594,10 +18596,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       }
     });
   }
+  // Ronds des onglets Booster / Album / Échanges : boosters en attente, vignettes à coller, échanges reçus en attente ; « 0 » gris s'il n'y a rien
+  function subBd() {
+    const i = (watchFor && window._vgInfo && window._vgInfo()) || null;
+    [["vg-bd-b", i ? i.boosters : 0], ["vg-bd-a", i ? i.paste : 0], ["vt-subbd", watchFor ? trPending().length : 0]].forEach(([id, n]) => {
+      const e = document.getElementById(id); if (!e) return; n = n || 0;
+      e.textContent = n > 99 ? "99+" : n; e.classList.toggle("z", !n);
+    });
+  }
+  window._vgSubBd = () => { try { subBd(); } catch (e) {} };
   function trBadge() {
     try { window._bnRefresh && window._bnRefresh(); } catch (e) {}
     const n = watchFor ? trPending().length : 0;
-    const sb = document.getElementById("vt-subbd"); if (sb) { sb.hidden = !n; sb.textContent = n; }
+    subBd();
     const rb = document.getElementById("vt-recvbd"); if (rb) { rb.hidden = !n; rb.textContent = n; }
     ["vg-tab-btn", "vg-drawer-btn"].forEach(id => {
       const b = document.getElementById(id); if (!b) return;
@@ -18841,7 +18852,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       if (t.to === watchFor && t.status === "wait" && !trExpired(t) && trValid(t)) events.push({ id: `trq-${t.id}`, kind: "req", who: t.from, gift, ask, at: t.at || 0 });
       else if (t.from === watchFor && (t.status === "ok" || t.status === "ko") && now - (t.doneAt || 0) < W) events.push({ id: `trr-${t.id}`, kind: t.status, who: t.to, gift, ask, at: t.doneAt || 0 });
       else if (t.to === watchFor && t.status === "cancel" && now - (t.doneAt || 0) < W) events.push({ id: `trc-${t.id}`, kind: "cancel", who: t.from, gift, ask, at: t.doneAt || 0 }); });
-    return { boosters, trades: pend.length, tradeKey: pend.map(t => t.id).sort().join(","), day: today * 2 + parisHalf(), events: events.sort((a, b) => b.at - a.at) };
+    // vignettes reçues mais pas encore collées (elles se collent en ouvrant l'album) ; les cartes club, vintage, easter eggs et anniversaires se collent seules
+    let paste = 0;
+    try { if (!SECS.length) build();
+      const slots = new Set(SECS.flatMap(x => x.items).filter(c => !c.locked).map(c => c.k)), mine = ALBUMS[watchFor] || {}, cards = mine.cards || {}, pd = mine.pasted || {};
+      const live = ME === watchFor && loadedFor === ME;
+      paste = Object.keys(cards).filter(k => cards[k] > 0 && slots.has(k) && !(live ? PASTED.has(k) : pd[k]) && !CLUB_KEYS.includes(k) && k !== VINT_KEY && !EGG_CARDS[k] && !/^b:/.test(k)).length;
+    } catch (e) { paste = 0; }
+    return { boosters, paste, trades: pend.length, tradeKey: pend.map(t => t.id).sort().join(","), day: today * 2 + parisHalf(), events: events.sort((a, b) => b.at - a.at) };
   };
   // Classements Récompenses : collectionneurs (vignettes collées), traders et généreux (échanges acceptés)
   window._vgRank = () => {
