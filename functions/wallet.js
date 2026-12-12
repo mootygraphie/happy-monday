@@ -17,7 +17,7 @@ const admin = require("firebase-admin");
 
 const HM_SA = defineSecret("HM_SA");
 const ISSUER = String(process.env.WALLET_ISSUER || "").trim();
-const SITE = "https://mootygraphie.github.io/happy-monday/";
+const SITE = "https://happy-monday.club/";
 const IMG_URL = "https://europe-west1-happy-monday-a2404.cloudfunctions.net/walletImg";
 const API = "https://walletobjects.googleapis.com/walletobjects/v1";
 const DB_URL = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app";
@@ -137,7 +137,7 @@ async function walletPassRun(req) {
   await db.update({ [`walletPasses/${p}`]: { id, at: now }, ...(first ? { [`eggs/${p}/papiers`]: now } : {}) });
   const k = sa();
   const url = "https://pay.google.com/gp/v/save/" + jwt({ iss: k.client_email, aud: "google", typ: "savetowallet", iat: Math.floor(now / 1000),
-    origins: ["https://mootygraphie.github.io"], payload: { genericObjects: [{ id }] } }, k.private_key);
+    origins: ["https://happy-monday.club", "https://www.happy-monday.club", "https://mootygraphie.github.io"], payload: { genericObjects: [{ id }] } }, k.private_key);
   return { url, egg: first };
 }
 

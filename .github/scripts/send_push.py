@@ -23,7 +23,7 @@ et ne fait jamais échouer l'Action (pas de mail d'erreur), elle est seulement �
 import datetime, json, os, sys, tempfile, time, traceback, urllib.parse, urllib.request, zoneinfo
 
 DB = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app"
-SITE = "https://mootygraphie.github.io/happy-monday/"
+SITE = "https://happy-monday.club/"
 VAPID_SUB = "https://mootygraphie.github.io"  # identifiant de l'expéditeur : adresse web SANS chemin (exigé par py_vapid)
 PARIS = zoneinfo.ZoneInfo("Europe/Paris")
 DRY = os.environ.get("DRY_RUN", "").strip() in ("1", "true", "oui")
