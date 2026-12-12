@@ -3834,6 +3834,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #bmenu .bm-links { display: flex; justify-content: center; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
   #bmenu .bm-rules { display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: none; color: var(--text3); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 0 0; }
   #bmenu .bm-rules svg { width: 15px; height: 15px; }
+  #bmenu a.bm-rules { text-decoration: none; }
   #bnotif-scrim { position: fixed; inset: 0; z-index: 805; background: rgba(0,0,0,.35); }
   #bnotif { position: fixed; left: 10px; right: 10px; top: calc(68px + env(safe-area-inset-top, 0px)); z-index: 806; max-height: 70vh; overflow-y: auto; background: var(--bg2); border: 1px solid var(--border2); border-radius: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.55); padding: 10px; flex-direction: column; gap: 6px; }
   #bnotif.open, #bnotif-scrim.open { display: flex; }
@@ -19757,7 +19758,8 @@ function _svApply() {
         ${isSA ? `<div class="bm-rows sa"><button type="button" class="bm-row" data-bm="__sa"><span class="bm-star">★</span><span class="grow">Options</span>${ic("chev", "chev")}</button></div>` : ""}
         ${acc() ? `<div class="bm-rows"><button type="button" class="bm-row danger" data-bm="__logout">${ic("out")}<span class="grow">Se déconnecter</span></button></div>` : ""}
         <div class="bm-links">${shown("footer-reglement-btn") ? `<button type="button" class="bm-rules" data-bm="__rules">${ic("rules")}Règlement 26/27</button>` : ""}
-          ${shown("footer-coef-btn") ? `<button type="button" class="bm-rules" data-bm="__coef">${ic("dash")}Coefficients joueurs</button>` : ""}</div></div>`;
+          ${shown("footer-coef-btn") ? `<button type="button" class="bm-rules" data-bm="__coef">${ic("dash")}Coefficients joueurs</button>` : ""}
+          <a class="bm-rules" href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></div></div>`;
       if (was) { const inn = m.querySelector(".bm-in"); if (inn.classList.contains("back")) inn.scrollTop = inn.scrollHeight; else { inn.classList.add("still"); inn.scrollTop = keep; } }
     }
     // Appli installable + notifications push (module « WEBAPP » plus bas)
@@ -19901,7 +19903,10 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
   try {
     const hasSW = "serviceWorker" in navigator;
     const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    // appli Google Play (Trusted Web Activity) : ouverte depuis Android avec un référent android-app://, déjà « installée »
+    try { if (/^android-app:\/\//.test(document.referrer)) sessionStorage.setItem("hm_twa", "1"); } catch (e) {}
+    const isTWA = () => { try { return sessionStorage.getItem("hm_twa") === "1"; } catch (e) { return false; } };
+    const standalone = () => isTWA() || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     const pushOK = () => hasSW && "PushManager" in window && "Notification" in window;
     const OWNER = "hmft_push_owner";
     let reg = null, sub = null, deferred = null, checked = !("serviceWorker" in navigator); // checked : abonnement du téléphone déjà lu
