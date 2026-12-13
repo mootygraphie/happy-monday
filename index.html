@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.62">
+<meta name="hm-ver" content="2.63">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -3342,6 +3342,7 @@ html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(
   .acm-cot.due .acm-cbtn { border-color: rgba(31,164,99,.6); color: var(--good); }
   .acm-sec { margin: 16px 0 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
   .acm-sec.sa { color: var(--sa); }
+  .acm-psd { display: flex; align-items: center; justify-content: flex-end; gap: 8px; } .acm-pen { border: 1px solid var(--border2); background: transparent; border-radius: 8px; width: 30px; height: 28px; font-size: 13px; line-height: 1; cursor: pointer; padding: 0; }
   .acm-ren { margin: 8px 0 4px; } .acm-renb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .acm-renb .acm-btn { margin: 0; }
   .acm-newacc { margin: 2px 0 10px; border-color: var(--sa, #c9a227); color: var(--sa, #c9a227); }
   .acm-seg.acm-seg3 { grid-template-columns: 1fr 1fr 1fr; margin: 4px 0 4px; }
@@ -5934,7 +5935,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.62</span> · 13/12/2026 - 09:40</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.63</span> · 13/12/2026 - 09:43</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -16883,7 +16884,7 @@ function _accRender(keepFocus) {
       <div class="acm-cot ${paid ? "ok" : "due"}"><span><b>Cotisation ${cl}</b>${paid && a.cot[n].by ? `<small>validée par ${_accEsc(a.cot[n].by)}</small>` : ""}</span>
         <button class="acm-cbtn" data-a="paid" data-n="${_accEsc(n)}">${paid ? "Annuler" : "✓ Valider le paiement"}</button></div>
       <div class="acm-sec">Compte</div>
-      <div class="acm-kv">${kv("Pseudo", r.pseudo ? "@" + r.pseudo : "")}${(d => `<span>Notifications</span><b>${d ? (d.ok ? `<span style="color:var(--good)">✓ actives</span>` : `<span style="color:#ff9f0a">✕ ${_accEsc(d.err || d.step || "échec")}</span>`) + `<small class="acm-kvs">${_accEsc(d.ua || "")} · ${new Date(d.at || 0).toLocaleDateString("fr", { day: "numeric", month: "short" })}</small>` : "—"}</b>`)((a.pushDebug || {})[n])}${(devs => devs.length ? `<div class="acm-devs">${devs.map(d => { const f = t => t ? new Date(t).toLocaleString("fr", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "jamais"; const bad = d.err && d.err.at && (!d.ok || d.err.at > d.ok);
+      <div class="acm-kv">${r.uid ? `<span>Pseudo</span><b class="acm-psd">${r.pseudo ? "@" + _accEsc(r.pseudo) : "—"}<button class="acm-pen" data-a="renacc" data-n="${_accEsc(n)}" aria-label="Modifier le pseudo de ${_accEsc(n)}" title="Modifier le pseudo">✏️</button></b>` : kv("Pseudo", r.pseudo ? "@" + r.pseudo : "")}${(d => `<span>Notifications</span><b>${d ? (d.ok ? `<span style="color:var(--good)">✓ actives</span>` : `<span style="color:#ff9f0a">✕ ${_accEsc(d.err || d.step || "échec")}</span>`) + `<small class="acm-kvs">${_accEsc(d.ua || "")} · ${new Date(d.at || 0).toLocaleDateString("fr", { day: "numeric", month: "short" })}</small>` : "—"}</b>`)((a.pushDebug || {})[n])}${(devs => devs.length ? `<div class="acm-devs">${devs.map(d => { const f = t => t ? new Date(t).toLocaleString("fr", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "jamais"; const bad = d.err && d.err.at && (!d.ok || d.err.at > d.ok);
         return `<div><b>📱 ${_accEsc(_accDevName(d.ua))}</b><span>ouvert ${f(d.at)}</span><span class="${bad ? "ko" : ""}">${bad ? `✕ échec ${f(d.err.at)}${d.err.code ? " (" + _accEsc(String(d.err.code)) + ")" : ""}` : `reçu ${f(d.ok)}`}</span></div>`; }).join("")}</div>` : "")(Object.values(((a.subsRaw || {})[n]) || {}).filter(x => x && typeof x === "object").sort((x, y) => (y.at || 0) - (x.at || 0)))}</div>
       ${(() => { const pend = Object.values(a.pwReset || {}).filter(x => x && x.player === n).sort((x, y) => (y.at || 0) - (x.at || 0))[0], shown = (a.pwShown || {})[n];
         if (shown || (pend && pend.status === "wait")) return `<div class="acm-pw"><b>🔑 Mot de passe provisoire : <code>${_accEsc(shown || pend.pwd || "")}</code></b><small>${pend && pend.status === "done" ? "Actif ✓" : "Actif d'ici 10 minutes"} · à transmettre à ${_accEsc(n)}${r.pseudo ? ` avec son pseudo <b>@${_accEsc(r.pseudo)}</b>` : ""}. Il pourra se connecter avec.</small></div>`;
@@ -16894,7 +16895,7 @@ function _accRender(keepFocus) {
            <div class="acm-renb"><button class="acm-btn ghost" data-a="rencancel">Annuler</button><button class="acm-btn" data-a="rengo" data-n="${_accEsc(n)}"${a.busy ? " disabled" : ""}>${a.busy ? "Enregistrement…" : "Enregistrer"}</button></div></div>`
         : a.renDone && a.renDone.player === n
           ? `<div class="acm-pw"><b>✏️ Nouveau pseudo : <code>${_accEsc(a.renDone.pseudo)}</code></b><small>Actif tout de suite. Son mot de passe ne change pas : préviens ${_accEsc(n)} qu'il se connecte désormais avec ce pseudo.</small></div><button class="acm-btn ghost" data-a="rencopy">${a.copied ? "Copié ✓" : "📋 Copier le message"}</button>`
-          : `<button class="acm-btn ghost" data-a="renacc" data-n="${_accEsc(n)}">✏️ Modifier le pseudo</button>`}
+          : ""}
       <div class="acm-sec">Infos</div>
       ${pf === undefined ? _hmLd() : `<div class="acm-kv">${kv("Prénom", pf.prenom)}${kv("Nom", pf.nom)}${kv("Naissance", fd(pf.naissance))}${kv("Téléphone", pf.tel)}${kv("E-mail", pf.email)}</div>`}
       <button class="acm-btn ghost" data-a="mfiche" data-n="${_accEsc(n)}">👤 Voir sa fiche joueur</button>
@@ -17027,7 +17028,7 @@ async function _accDoRename() {
     a.renDone = { player: n, pseudo }; a.renFor = null; a.copied = false;
     const r = (a.accounts || []).find(x => x.player === n); if (r) r.pseudo = pseudo;
     _accLoadAccounts();
-  } catch (e) { a.err = (e && e.message) || "Modification impossible."; }
+  } catch (e) { const m = (e && e.message) || ""; a.err = !m || /^internal$/i.test(m) ? "Modification impossible pour le moment (service indisponible). Réessaie dans quelques minutes." : m; }
   a.busy = false; _accRender();
 }
 async function _accDoNewAccount() {
@@ -22029,8 +22030,8 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Comment créer le compte d'un joueur ?", "Membres › « + Compte » sur la ligne d'un joueur sans compte (dépanneurs et inactifs compris, en bas de la liste), ou « ＋ Nouveau compte » : choisis une fiche sans compte, ou « ＋ Nouvelle fiche » pour créer le joueur en même temps (nom affiché et statut). Le pseudo est proposé à partir du nom, le mot de passe provisoire est généré (🎲 pour en tirer un autre). « 📋 Copier le message » prépare le texte à lui envoyer.", "creer compte joueur nouveau fiche pseudo mot de passe identifiants depanneur inactif"],
         ["Comment valider une cotisation ?", "Joueur avec compte : touche sa ligne › Cotisation › marquer payée. Joueur sans compte 🚫 : touche directement la carte au bout de sa ligne. Un second toucher la remet « à payer ».", "valider cotisation payee paiement"],
         ["Comment réinitialiser le mot de passe d'un joueur ?", "Membres › sa fiche › Réinitialiser le mot de passe (double toucher). Transmets-lui le mot de passe provisoire : il marche d'ici 10 minutes.", "reinitialiser mot de passe oublie joueur mdp"],
-        ["Comment modifier le pseudo d'un joueur ?", "Membres › sa fiche › « ✏️ Modifier le pseudo », tape le nouveau puis « Enregistrer ». Actif tout de suite ; son mot de passe, sa fiche, ses stats et son album ne changent pas. « 📋 Copier le message » prépare le texte à lui envoyer.", "modifier changer pseudo identifiant joueur renommer"],
-        ["Un joueur veut recréer son compte", "Membres › sa fiche › Détacher la carte (double toucher) : ça délie le compte et libère le pseudo d'ici 10 minutes. Recrée-lui ensuite un compte avec « + Compte » sur sa ligne. Si un vieux pseudo bloque : section « Identifiants sans fiche » › Libérer le pseudo. Pour un simple changement de pseudo, pas besoin de tout ça : « ✏️ Modifier le pseudo ».", "recreer compte detacher carte liberer pseudo"],
+        ["Comment modifier le pseudo d'un joueur ?", "Membres › sa fiche › crayon ✏️ à côté de son pseudo, tape le nouveau puis « Enregistrer ». Actif tout de suite ; son mot de passe, sa fiche, ses stats et son album ne changent pas. « 📋 Copier le message » prépare le texte à lui envoyer.", "modifier changer pseudo identifiant joueur renommer"],
+        ["Un joueur veut recréer son compte", "Membres › sa fiche › Détacher la carte (double toucher) : ça délie le compte et libère le pseudo d'ici 10 minutes. Recrée-lui ensuite un compte avec « + Compte » sur sa ligne. Si un vieux pseudo bloque : section « Identifiants sans fiche » › Libérer le pseudo. Pour un simple changement de pseudo, pas besoin de tout ça : le crayon ✏️ à côté de son pseudo, sur sa fiche.", "recreer compte detacher carte liberer pseudo"],
         ["Comment exporter la liste des membres ?", "Bouton ★ Export CSV dans Mon compte : coordonnées et cotisations, lisible dans Excel.", "export csv excel liste membres"]
       ]},
       { n: "03", ico: "🗓️", t: "Le sondage du lundi", s: "Ouvrir, annuler, corriger les présences", qa: [
