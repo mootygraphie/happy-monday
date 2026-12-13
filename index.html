@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.64">
+<meta name="hm-ver" content="2.65">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -714,7 +714,10 @@
   .pph-pills { display: flex; flex-wrap: wrap; justify-content: flex-start; align-self: stretch; width: 100%; gap: 6px; margin-top: 8px; }
   .pph-pills .pph-freq-pill { margin-top: 0; background: transparent; border-width: 1.5px; }
   .pph-arr-ed { border: 1.5px dashed var(--border2); background: transparent; color: var(--text2); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1.4; }
-  .pph-arr-sel { font: inherit; font-size: 16px; border-radius: 999px; border: 1.5px solid var(--sa, #c9a227); background: var(--bg2); color: var(--text); padding: 3px 10px; max-width: 100%; }
+  .pph-arr-f { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pph-arr-f input[type="number"] { width: 84px; font: inherit; font-size: 16px; border-radius: 999px; border: 1.5px solid var(--sa, #c9a227); background: var(--bg2); color: var(--text); padding: 3px 10px; }
+  .pph-arr-f label { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text2); }
+  .pph-arr-f button { border: none; border-radius: 999px; background: var(--sa, #c9a227); color: #111; font: inherit; font-size: 13px; font-weight: 700; padding: 5px 12px; cursor: pointer; }
   .pph-freq-pill.st-reg { color: #34c77b; border-color: rgba(52,199,123,.6); background: rgba(52,199,123,.1); }
   .pph-freq-pill.st-occ { color: #60A5FA; border-color: rgba(96,165,250,.6); background: rgba(96,165,250,.1); }
   .pph-freq-pill.st-dep { color: #b892ff; border-color: rgba(184,146,255,.6); background: rgba(184,146,255,.1); }
@@ -5937,7 +5940,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.64</span> · 13/12/2026 - 11:17</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.65</span> · 13/12/2026 - 11:21</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -16589,25 +16592,26 @@ const _HM_ARRIVEES_BASE = {
 };
 var _HM_ARRIVEES = { ..._HM_ARRIVEES_BASE };
 // Pastille de la fiche : « Membre fondateur » ou « Au club depuis 2019 »
-/* ★ super admin : crayon à côté de la pastille d'ancienneté → liste (Fondateur, années) enregistrée dans config/arrivees */
+/* ★ super admin : crayon à côté de la pastille d'ancienneté → année ou « Membre fondateur », enregistré dans config/arrivees */
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest(".pph-arr-ed"); if (!b || typeof _accIsSuper === "undefined" || !_accIsSuper || !_db) return;
   e.preventDefault(); e.stopPropagation();
-  const name = b.dataset.arr, cur = _HM_ARRIVEES[name], curS = cur == null ? "" : /fondateur/i.test(String(cur)) ? "Fondateur" : String(cur).replace(/[^0-9]/g, "");
-  const now = new Date().getFullYear(), ys = []; for (let y = now; y >= 2008; y--) ys.push(y);
-  const sel = document.createElement("select"); sel.className = "pph-arr-sel"; sel.setAttribute("aria-label", `Année d'arrivée de ${name}`);
-  sel.innerHTML = `<option value="__keep" disabled${curS ? "" : " selected"}>Choisir…</option><option value="Fondateur"${curS === "Fondateur" ? " selected" : ""}>Membre fondateur</option>` + ys.map(y => `<option value="${y}"${curS === String(y) ? " selected" : ""}>Au club depuis ${y}</option>`).join("") + `<option value="">Ne pas afficher</option>`;
-  b.replaceWith(sel); try { sel.focus(); sel.showPicker && sel.showPicker(); } catch (er) {}
-  let done = false;
-  const back = () => { if (!done && typeof openPlayerPanel === "function") openPlayerPanel(name); };
-  sel.addEventListener("change", async () => {
-    done = true; const v = sel.value === "Fondateur" ? "Fondateur" : sel.value === "" ? "" : +sel.value;
-    sel.disabled = true;
-    try { await _db.ref("config/arrivees/" + name).set(v); _HM_ARRIVEES = { ..._HM_ARRIVEES, [name]: v }; if (typeof _showToast === "function") _showToast(v === "" ? `Ancienneté masquée pour ${name}` : `${name} : ${_hmSinceLabel(name)}`); }
+  const name = b.dataset.arr, cur = _HM_ARRIVEES[name], fond = /fondateur/i.test(String(cur || "")), y = fond ? "" : String(cur == null ? "" : cur).replace(/[^0-9]/g, "");
+  const f = document.createElement("form"); f.className = "pph-arr-f";
+  f.innerHTML = `<input type="number" inputmode="numeric" min="1990" max="${new Date().getFullYear()}" placeholder="Année" value="${y}" aria-label="Année d'arrivée"${fond ? " disabled" : ""}><label><input type="checkbox"${fond ? " checked" : ""}> Fondateur</label><button type="submit">OK</button>`;
+  b.replaceWith(f);
+  const yi = f.querySelector('input[type="number"]'), ck = f.querySelector('input[type="checkbox"]');
+  ck.addEventListener("change", () => { yi.disabled = ck.checked; });
+  if (!fond) yi.focus();
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const n = parseInt(yi.value, 10), v = ck.checked ? "Fondateur" : n >= 1990 && n <= new Date().getFullYear() ? n : yi.value.trim() === "" ? "" : null;
+    if (v === null) { yi.focus(); return; }
+    f.querySelector("button").disabled = true;
+    try { await _db.ref("config/arrivees/" + name).set(v); _HM_ARRIVEES = { ..._HM_ARRIVEES, [name]: v }; if (typeof _showToast === "function") _showToast(v === "" ? `Ancienneté retirée pour ${name}` : `${name} : ${_hmSinceLabel(name)}`); }
     catch (er) { if (typeof _showToast === "function") _showToast("Enregistrement impossible : il faut être super admin."); }
     if (typeof openPlayerPanel === "function") openPlayerPanel(name);
   });
-  sel.addEventListener("blur", () => setTimeout(back, 200));
 }, true);
 function _hmSinceLabel(p) {
   const v = _HM_ARRIVEES[p]; if (v == null || v === "") return "";
@@ -22108,7 +22112,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
                 ["Que se passe-t-il à la clôture du vote du Règlement ?", "L'Effectif se met à jour tout seul, une seule fois : actif › Réguliers, +1 › Occasionnels, dépanneur › Dépanneurs, quitte ou sans réponse › Inactifs. Ensuite, ce sont les changements des super admins dans l'Effectif qui font foi : la clôture ne repasse jamais par-dessus.", "cloture vote reglement effectif statuts une fois"],
         ["Quelles sont les autres fonctions ★ ?", "Datas (une trentaine de stats pointues dans Statistiques), Récompenses ★ (Ballon de Plomb, Calamity James), ★ Pronostics et les Coefficients joueurs dans le menu ☰.", "datas pronos coefficients fonctions"],
         ["Comment activer ou couper les pronostics ?", "Menu ☰ › ★ Options › Pronostics : c'est un interrupteur, comme les notifications (activés ou désactivés écrit à côté). Un appui demande confirmation puis bascule. Activés, les joueurs votent sur chaque match du soir dès que ses 2 équipes sont choisies dans la Saisie, jusqu'à la mi-temps.", "activer desactiver pronos pronostics interrupteur", ["help/s-pronos.jpg"]],
-        ["Comment renseigner l'année d'arrivée d'un joueur ?", "Sur sa fiche (touche son nom ou sa photo), touche le crayon ✏️ à côté de la pastille « Au club depuis… » (ou « ✏️ Année d'arrivée » s'il n'en a pas encore), puis choisis l'année, « Membre fondateur » ou « Ne pas afficher ». C'est enregistré aussitôt pour tout le monde. Réservé aux super admins.", "annee arrivee renseigner club depuis fondateur"],
+        ["Comment renseigner l'année d'arrivée d'un joueur ?", "Sur sa fiche (touche son nom ou sa photo), touche le crayon ✏️ à côté de la pastille « Au club depuis… » (ou « ✏️ Année d'arrivée » s'il n'en a pas encore), tape l'année ou coche « Fondateur », puis OK (laisse vide pour retirer la pastille). C'est enregistré aussitôt pour tout le monde. Réservé aux super admins.", "annee arrivee renseigner club depuis fondateur"],
         ["Comment supprimer une soirée ?", "Onglet Sessions, sélectionne la date de la soirée : une croix ronde apparaît sur la date (super admins seulement). Après confirmation, la soirée est supprimée des stats et des classements. C'est définitif.", "supprimer soiree session date"]
       ]},
       { n: "10", ico: "🧯", t: "Que faire si…", s: "Les procédures express", qa: [
