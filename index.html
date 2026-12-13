@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.59">
+<meta name="hm-ver" content="2.60">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -5933,7 +5933,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.59</span> · 13/12/2026 - 07:35</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.60</span> · 13/12/2026 - 08:35</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -6621,7 +6621,7 @@ function _showToast(msg) {
   t.innerHTML = `<span class="hmft-toast-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${bad ? '<path d="M7 7l10 10M17 7L7 17"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>'}</svg></span><span>${msg}</span>`;
   document.body.appendChild(t);
   requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add('show')));
-  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 450); }, 4000);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 450); }, Math.min(12000, Math.max(4000, txt.length * 55))); // long message = plus de temps pour lire
 }
 function teamCls(t) { return t === "Bleue" ? "bleu" : t ? t.toLowerCase() : ""; }
 function scoreColors(m) {
@@ -19881,7 +19881,7 @@ function _svApply() {
       if (pw.canInstall()) h += `<button type="button" class="bm-row" data-bm="__install">${ic("dl")}<span class="grow">Installer l'appli</span>${ic("chev", "chev")}</button>`;
       const st = acc() ? pw.pushState() : "unsupported";
       if (st !== "unsupported") {
-        const sub = st === "denied" ? "bloquées dans les réglages" : st === "install" ? "installe d'abord l'appli" : st === "checking" ? "vérification…" : "";
+        const sub = st === "denied" ? (pw.iosApp && pw.iosApp() ? "réinstalle l'icône (voir Aide)" : "bloquées dans les réglages") : st === "install" ? "installe d'abord l'appli" : st === "checking" ? "vérification…" : "";
         h += `<button type="button" class="bm-row" data-bm="__push" aria-pressed="${st === "on"}">${ic("bell")}<span class="grow">Notifications${sub ? ` <small>· ${sub}</small>` : ""}</span><span class="sw"></span></button>`;
         if (st === "on") {
           h += `<button type="button" class="bm-sub bm-opts" data-bm="__opts" aria-expanded="${optsOpen}"><span class="grow">Choisir les notifications</span>${ic("chev", "chev")}</button>`;
@@ -20269,6 +20269,9 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
           toast(v.sent ? `✅ Notification de test envoyée sur ${v.sent} appareil${v.sent > 1 ? "s" : ""}` : "❌ Aucun appareil n'a pu la recevoir : désactive puis réactive les notifications"); });
         setTimeout(() => ref.off("value", off), 120000);
       },
+      // iPhone, appli de l'écran d'accueil : un « bloqué » vient presque toujours d'une icône installée
+      // avant le passage à happy-monday.club (l'autorisation reste attachée à l'ancienne adresse).
+      iosApp: () => isIOS && standalone(),
       pushState: () => {
         if (!pushOK()) return isIOS && !standalone() ? "install" : "unsupported";
         if (Notification.permission === "denied") return "denied";
@@ -20290,6 +20293,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
           const st = this.pushState();
           if (st === "install") { guide(); return; }
           if (st === "unsupported") { dbg(false, "non compatible"); toast(nav === "navigateur intégré" ? "Ouvre le site dans Chrome ou Samsung Internet (pas depuis WhatsApp ou Messenger) pour activer les notifications." : "Ce navigateur ne gère pas les notifications. Essaie avec Chrome, ou installe l'appli."); return; }
+          if (st === "denied" && isIOS && standalone()) { dbg(false, "bloquées (iPhone, appli à réinstaller ?)"); toast("Notifications bloquées sur cette icône. Si elle a été installée avant le passage à happy-monday.club : supprime l'icône Happy Monday de l'écran d'accueil, ouvre happy-monday.club dans Safari, puis Partager › Sur l'écran d'accueil, et réactive les notifications ici. Sinon : Réglages › Notifications › Happy Monday."); return; }
           if (st === "denied") { dbg(false, "bloquées dans les réglages"); toast("Les notifications sont bloquées : autorise-les pour ce navigateur dans les réglages du téléphone (Applications › " + (nav === "autre" ? "ton navigateur" : nav) + " › Notifications)."); return; }
           if (st === "checking") { toast("Vérification des notifications en cours, réessaie dans une seconde."); return; }
           if (st === "on") {
@@ -21964,6 +21968,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
       ]},
       { n: "09", ico: "🔔", t: "Notifications et Mon compte", s: "Être prévenu, gérer ses infos", qa: [
         ["Comment activer les notifications ?", "Menu ☰ › Notifications › Activer. Le téléphone demande l'autorisation en 3 étapes. Sur Android, si rien ne s'affiche : cadenas de la barre d'adresse › Notifications › Autoriser.", "activer notifications push autoriser"],
+        ["iPhone : « Notifications bloquées » alors qu'elles sont activées", "L'icône a sans doute été installée avant le passage à happy-monday.club : l'autorisation est restée sur l'ancienne adresse. Supprime l'icône Happy Monday de l'écran d'accueil, ouvre happy-monday.club dans Safari, Partager › Sur l'écran d'accueil, ouvre l'appli et connecte-toi, puis Menu ☰ › Notifications. Si ça bloque encore : Réglages de l'iPhone › Notifications › Happy Monday › Autoriser.", "iphone bloquees bloque safari reinstaller icone ecran accueil adresse domaine"],
         ["Je ne reçois plus de notifications", "Rouvre l'appli une fois : ton abonnement se réenregistre tout seul. Tu peux aussi utiliser le bouton « Tester » dans Mon compte.", "plus de notifications recois pas marche pas probleme"],
         ["Que montre la cloche ?", "Les 10 dernières notifications, datées : sondage, Infos Club, boosters et échanges de vignettes.", "cloche historique echanges dates", ["help/j-bell.jpg"]],
         ["Quelles notifications je reçois ?", "Toujours : ouverture du sondage, rappel « plus que 3 h », « Complet » et « Une place s'est libérée », session annulée et Infos Club. Au choix (cochées au départ, à décocher dans Menu ☰ › Notifications) : boosters, échanges reçus, récap de la soirée, Vestiaire, Messagerie, anniversaires. Maximum 4 notifications automatiques par jour.", "quelles notifications choisir liste"],
