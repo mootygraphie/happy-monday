@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.57">
+<meta name="hm-ver" content="2.58">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -3342,6 +3342,11 @@ html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(
   .acm-cot.due .acm-cbtn { border-color: rgba(31,164,99,.6); color: var(--good); }
   .acm-sec { margin: 16px 0 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
   .acm-sec.sa { color: var(--sa); }
+  .acm-newacc { margin: 2px 0 10px; border-color: var(--sa, #c9a227); color: var(--sa, #c9a227); }
+  .acm-seg.acm-seg3 { grid-template-columns: 1fr 1fr 1fr; margin: 4px 0 4px; }
+  .acm-input select { width: 100%; background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 12px; color: var(--text); font: inherit; font-size: 16px; padding: 12px 14px; outline: none; }
+  .acm-input select:focus { border-color: var(--sa, #c9a227); }
+  .acm-input select option, .acm-input select optgroup { background: var(--bg2); color: var(--text); }
   .acm-kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; padding: 12px 14px; border-radius: 14px; background: var(--bg3); font-size: 13.5px; margin-bottom: 12px; }
   .acm-kv span { color: var(--text3); } .acm-kv b { font-weight: 600; text-align: right; word-break: break-word; }
   .acm-btn.danger { background: transparent; border: 1px solid rgba(255,59,48,.45); color: #ff6b5e; }
@@ -5926,7 +5931,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.57</span> · 13/12/2026 - 07:11</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.58</span> · 13/12/2026 - 07:28</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -6317,7 +6322,7 @@ async function _fbLoadFromNetwork() {
   const cfg = cfgSnap.val() || {};
 
   if (cfg.extraPlayers) {
-    cfg.extraPlayers.forEach(n => { if (!ALL_PLAYERS.includes(n)) { ALL_PLAYERS.push(n); if (!ABSENTS.has(n) && !INACTIFS.has(n)) JOKERS.add(n); } });
+    cfg.extraPlayers.forEach(n => { if (!ALL_PLAYERS.includes(n)) ALL_PLAYERS.push(n); });
     localStorage.setItem('hmft_extra_players', JSON.stringify(cfg.extraPlayers));
   } else {
     // Bootstrap Firebase depuis localStorage (migration automatique one-shot)
@@ -6325,22 +6330,10 @@ async function _fbLoadFromNetwork() {
     if (localExtra.length) _db.ref('config/extraPlayers').set(localExtra).catch(() => {});
   }
 
-  if (cfg.jokers) {
-    JOKERS = new Set(cfg.jokers);
-    localStorage.setItem('hmft_jokers', JSON.stringify(cfg.jokers));
-  } else {
-    _db.ref('config/jokers').set([...JOKERS]).catch(() => {});
-  }
-  if (cfg.absents) {
-    ABSENTS = new Set(cfg.absents);
-    localStorage.setItem('hmft_absents', JSON.stringify(cfg.absents));
-  }
-  if (cfg.inactifs) {
-    INACTIFS = new Set(cfg.inactifs);
-    localStorage.setItem('hmft_inactifs', JSON.stringify(cfg.inactifs));
-  } else {
-    _db.ref('config/inactifs').set([...INACTIFS]).catch(() => {});
-  }
+  /* Statuts : Firebase fait foi. Une liste vidée n'existe plus en base (Firebase ne garde pas les tableaux vides) :
+     absente = vide, jamais recréée depuis l'appareil (sinon un statut retiré par un admin revenait au rechargement). */
+  _applyStatusLists(cfg);
+  _watchStatusLists();
   _statutsUniques();
   if (cfg.customAch) {
     CUSTOM_ACH_AWARDS = cfg.customAch;
@@ -6517,6 +6510,27 @@ _statutsUniques();
 function _isOccOrDep(p) { return JOKERS.has(p) || ABSENTS.has(p); }
 // « Pas répondu » non compté pour les Dépanneurs et Inactifs (jamais sollicités par défaut)
 function _ignoreNR(p) { return ABSENTS.has(p) || INACTIFS.has(p); }
+// Listes de statuts reçues de Firebase (absente = vide)
+function _applyStatusLists(cfg) {
+  JOKERS = new Set(cfg.jokers || []); ABSENTS = new Set(cfg.absents || []); INACTIFS = new Set(cfg.inactifs || []);
+  _statutsUniques();
+  try { localStorage.setItem('hmft_jokers', JSON.stringify([...JOKERS])); localStorage.setItem('hmft_absents', JSON.stringify([...ABSENTS])); localStorage.setItem('hmft_inactifs', JSON.stringify([...INACTIFS])); } catch (e) {}
+}
+/* Suivi en direct : un appareil resté ouvert garde les statuts à jour, et n'écrase donc pas
+   le déplacement fait entre-temps par un admin quand il enregistre à son tour. */
+let _statusWatched = false;
+function _watchStatusLists() {
+  if (_statusWatched || !_db) return; _statusWatched = true;
+  let t = 0;
+  // chaque liste ne remplace qu'elle-même (un déplacement enregistre les trois listes l'une après l'autre)
+  const W = { jokers: ['hmft_jokers', v => { JOKERS = v; }, () => JOKERS], absents: ['hmft_absents', v => { ABSENTS = v; }, () => ABSENTS], inactifs: ['hmft_inactifs', v => { INACTIFS = v; }, () => INACTIFS] };
+  Object.entries(W).forEach(([k, [ls, put, cur]]) => _db.ref('config/' + k).on('value', snap => {
+    const arr = snap.val() || [];
+    if (JSON.stringify([...cur()].sort()) === JSON.stringify([...arr].sort())) return;
+    put(new Set(arr)); try { localStorage.setItem(ls, JSON.stringify(arr)); } catch (e) {}
+    clearTimeout(t); t = setTimeout(() => { _statutsUniques(); try { if (typeof renderJoueurs === 'function' && document.getElementById('panel-joueurs')?.classList.contains('active')) renderJoueurs(); } catch (e) {} }, 300);
+  }, () => {}));
+}
 function _saveJokers() {
   const arr = [...JOKERS];
   localStorage.setItem('hmft_jokers', JSON.stringify(arr));
@@ -6536,7 +6550,7 @@ function _saveInactifs() {
 /* Joueurs ajoutés via saisie (+1 temp) — localStorage pour rendu instantané, Firebase source de vérité */
 const _BASE_PLAYERS = new Set(ALL_PLAYERS);
 JSON.parse(localStorage.getItem('hmft_extra_players') || '[]').forEach(n => {
-  if (!ALL_PLAYERS.includes(n)) { ALL_PLAYERS.push(n); JOKERS.add(n); }
+  if (!ALL_PLAYERS.includes(n)) ALL_PLAYERS.push(n); // statut : celui enregistré (jamais forcé en Occasionnel)
 });
 /* Initiales d avatar : toujours exactement 2 lettres. Noms composes (espace
    ou tiret) -> initiale de chaque mot (Pierre-Olivier -> PO, Raph P -> RP).
@@ -15074,6 +15088,12 @@ async function _reglApplyIfDue() {
   try {
     const ri = _reglInfo();
     if (!_db || ri.open || ri.legacy || ri.applied || typeof _accIsSuper === 'undefined' || !_accIsSuper) return;
+    /* Vérifié en base (pas sur le réglage gardé par l'appareil, qui peut être en retard) et réservé d'abord :
+       la clôture ne passe qu'une fois. Ensuite ce sont les déplacements des admins qui font foi. */
+    const sRef = _db.ref(`config/seasons/${ri.sy}`), cur = (await sRef.once('value')).val() || {};
+    if (cur.reglApplied || !cur.voteEnd || cur.voteEnd >= _parisNowIso()) return;
+    const claim = await sRef.child('reglApplied').transaction(v => v ? undefined : true);
+    if (!claim.committed) return;
     const ans = (await _db.ref(_reglPath(ri.sy)).once('value')).val() || {};
     ALL_PLAYERS.forEach(pl => {
       const act = _REGL_TO_EFF[(ans[pl] || {}).statut] || 'to-inactif';
@@ -15081,7 +15101,6 @@ async function _reglApplyIfDue() {
       if (act === 'to-joker') JOKERS.add(pl); else if (act === 'to-absent') ABSENTS.add(pl); else if (act === 'to-inactif') INACTIFS.add(pl);
     });
     _saveJokers(); _saveAbsents(); _saveInactifs();
-    await _db.ref(`config/seasons/${ri.sy}/reglApplied`).set(true);
     if (typeof renderJoueurs === 'function') renderJoueurs();
     if (typeof _showToast === 'function') _showToast(`Règlement ${ri.sy}-${ri.sy + 1} : Effectif mis à jour`);
   } catch (e) { console.warn('règlement :', e); }
@@ -16824,6 +16843,7 @@ function _accRender(keepFocus) {
     h = `<div class="acm-top"><button class="acm-back" data-a="tome" aria-label="Retour">‹</button><span class="acm-kicker" style="color:var(--sa)">★ Super admin</span></div>
       <h4 class="acm-h">Membres</h4>
       <p class="acm-sub">${rows ? `<b>${rows.length}</b> compte${rows.length > 1 ? "s" : ""} sur ${total} joueurs · <span style="color:var(--good)">${nPaidAll} cotisation${nPaidAll > 1 ? "s" : ""} payée${nPaidAll > 1 ? "s" : ""}</span> · <span style="color:#ff9f0a">${nDue} à payer</span>` : "Échauffement…"}</p>${err}
+      ${rows ? `<button class="acm-btn ghost acm-newacc" data-a="newacc0">＋ Nouveau compte</button>` : ""}
       <div class="acm-list acm-accl acm-mem" style="max-height:58vh">${(rows || []).map(r => `<div class="acm-pl${r.uid === myUid ? " me" : ""}">
         <button class="acm-star${r.super ? " on" : ""}" data-a="star" data-n="${_accEsc(r.player)}"${r.uid === myUid ? " disabled" : ""} aria-label="${r.super ? `Retirer les droits super admin de ${_accEsc(r.player)}` : `Passer ${_accEsc(r.player)} super admin`}">${r.super ? "★" : "☆"}</button>
         <button class="acm-memrow" data-a="member" data-n="${_accEsc(r.player)}">${(s0 => { const live = s0 && Date.now() - s0.t < 3 * 60000, pst = (a.subs || {})[r.player] || "none", on = pst === "ok", paid = !!cot[r.player];
@@ -16869,15 +16889,23 @@ function _accRender(keepFocus) {
       <button class="acm-btn" data-a="logout">Se déconnecter</button>`;
   } else if (a.view === "newacc") {
     // ★ super admin : créer les identifiants d'un joueur (pseudo + mot de passe provisoire à lui transmettre)
-    const n = a.newFor, done = a.newDone;
+    // fiche : une fiche libre (sans compte) ou une nouvelle fiche créée en même temps que le compte
+    const done = a.newDone, isNew = a.newFor === "__new", n = isNew ? (a.newName || "").trim() : a.newFor;
+    const free = _accFreeFiches(), ST = [["R", "Régulier"], ["O", "Occasionnel"], ["D", "Dépanneur"]];
+    const ficheF = done ? "" : `<div class="acm-field"><label for="acm-nf">Fiche joueur</label><div class="acm-input"><select id="acm-nf">
+        <option value=""${!a.newFor ? " selected" : ""} disabled>Choisir une fiche…</option>
+        <option value="__new"${isNew ? " selected" : ""}>＋ Nouvelle fiche</option>
+        ${free.length ? `<optgroup label="Fiches sans compte">${free.map(x => `<option value="${_accEsc(x)}"${a.newFor === x ? " selected" : ""}>${_accEsc(x)}</option>`).join("")}</optgroup>` : ""}
+      </select></div></div>` + (isNew ? `<div class="acm-field"><label for="acm-nn">Nom affiché sur le site</label><div class="acm-input"><input id="acm-nn" autocomplete="off" maxlength="30" value="${_accEsc(a.newName || "")}" placeholder="ex. Jérémie"></div></div>
+      <div class="acm-field"><label>Statut</label><div class="acm-seg acm-seg3">${ST.map(([k, l]) => `<button type="button" data-a="newst" data-s="${k}" aria-pressed="${(a.newSt || "R") === k}">${l}</button>`).join("")}</div></div>` : "");
     h = `<div class="acm-top"><button class="acm-back" data-a="accounts" aria-label="Retour">‹</button><span class="acm-kicker" style="color:var(--sa)">★ Super admin</span></div>
-      <h4 class="acm-h">Compte de ${_accEsc(n)}</h4>${err}` + (done
-      ? `<p class="acm-sub">Compte créé ✓ À transmettre à ${_accEsc(n)} :</p><div class="acm-cred">Adresse : <b>happy-monday.club</b><br>Pseudo : <code>${_accEsc(done.pseudo)}</code><br>Mot de passe : <code>${_accEsc(done.pwd)}</code></div>
+      <h4 class="acm-h">${done || (n && !isNew) ? `Compte de ${_accEsc(done ? done.player : n)}` : "Nouveau compte"}</h4>${err}${ficheF}` + (done
+      ? `<p class="acm-sub">Compte créé ✓${done.fiche ? " Fiche ajoutée à l'Effectif." : ""} À transmettre à ${_accEsc(done.player)} :</p><div class="acm-cred">Adresse : <b>happy-monday.club</b><br>Pseudo : <code>${_accEsc(done.pseudo)}</code><br>Mot de passe : <code>${_accEsc(done.pwd)}</code></div>
          <button class="acm-btn" data-a="newcopy">${a.copied ? "Copié ✓" : "📋 Copier le message"}</button><button class="acm-btn ghost" data-a="accounts">Retour aux membres</button>`
-      : `<p class="acm-sub">Choisis son pseudo de connexion. Le mot de passe est provisoire : il pourra être réinitialisé plus tard depuis sa fiche membre.</p>
+      : `<p class="acm-sub" style="margin-top:4px">Choisis son pseudo de connexion. Le mot de passe est provisoire : il pourra être réinitialisé plus tard depuis sa fiche membre.</p>
         <div class="acm-field"><label for="acm-np">Pseudo</label><div class="acm-input"><input id="acm-np" autocapitalize="none" spellcheck="false" value="${_accEsc(a.newPseudo || "")}"></div><div class="acm-help">3 à 20 caractères : lettres sans accent, chiffres, point, tiret.</div></div>
         <div class="acm-field"><label for="acm-nw">Mot de passe provisoire</label><div class="acm-newpw"><div class="acm-input"><input id="acm-nw" value="${_accEsc(a.newPwd || "")}" autocomplete="off" spellcheck="false"></div><button type="button" class="acm-btn ghost" style="width:auto;margin:0" data-a="newgen" aria-label="Générer un autre mot de passe">🎲</button></div></div>
-        <button class="acm-btn" data-a="newgo"${a.busy ? " disabled" : ""}>${a.busy ? "Création…" : "Créer le compte"}</button>`);
+        <button class="acm-btn" data-a="newgo"${a.busy || !n ? " disabled" : ""}>${a.busy ? "Création…" : "Créer le compte"}</button>`);
   } else if (a.view === "create" && a.step === 1) {
     const [ps, pm] = _accPseudoState(), [ws, wm] = _accPwdState(), [w2s, w2m] = _accPwd2State();
     const can = ps === "ok" && ws === "ok" && w2s === "ok";
@@ -16963,14 +16991,31 @@ async function _accDoLogin() {
 // ★ super admin : création d'un compte (fonction serveur accCreate)
 const _accSuggestPseudo = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "").slice(0, 20) || "";
 function _accGenPwd() { const C = "abcdefghjkmnpqrstuvwxyz23456789", r = new Uint32Array(8); crypto.getRandomValues(r); return [...r].map(x => C[x % C.length]).join(""); }
+// fiches de l'Effectif sans compte rattaché
+function _accFreeFiches() { const t = new Set((_acc.accounts || []).map(r => r.player)); return [...new Set(ALL_PLAYERS)].filter(n => !t.has(n)).sort((x, y) => x.localeCompare(y, "fr")); }
 async function _accDoNewAccount() {
   const a = _acc, pseudo = (a.newPseudo || "").trim().toLowerCase(), pwd = (a.newPwd || "").trim();
+  const isNew = a.newFor === "__new", player = isNew ? (a.newName || "").trim().replace(/\s+/g, " ") : a.newFor;
+  if (!player) { a.err = isNew ? "Indique le nom de la nouvelle fiche." : "Choisis une fiche."; _accRender(); return; }
+  if (isNew) {
+    if (player.length < 2 || /[.#$\[\]\/]/.test(player)) { a.err = "Nom : 2 caractères minimum, sans . # $ [ ] /"; _accRender(); return; }
+    const same = ALL_PLAYERS.find(x => x.toLowerCase() === player.toLowerCase());
+    if (same) { a.err = `La fiche « ${same} » existe déjà : choisis-la dans la liste.`; _accRender(); return; }
+  }
   if (!/^[a-z0-9._-]{3,20}$/.test(pseudo)) { a.err = "Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, point, tiret)."; _accRender(); return; }
   if (pwd.length < 6) { a.err = "Mot de passe : 6 caractères minimum."; _accRender(); return; }
   a.busy = true; a.err = ""; _accRender();
   try {
-    await firebase.app().functions("europe-west1").httpsCallable("accCreate")({ player: a.newFor, pseudo, pwd });
-    a.newDone = { pseudo, pwd }; a.accounts = null; _accLoadAccounts();
+    await firebase.app().functions("europe-west1").httpsCallable("accCreate")({ player, pseudo, pwd });
+    // nouvelle fiche : ajoutée à l'Effectif avec le statut choisi, une fois le compte créé
+    if (isNew && !ALL_PLAYERS.includes(player)) {
+      const st = a.newSt || "R"; ALL_PLAYERS.push(player);
+      JOKERS.delete(player); ABSENTS.delete(player); INACTIFS.delete(player);
+      if (st === "O") JOKERS.add(player); else if (st === "D") ABSENTS.add(player);
+      _saveExtraPlayers(); _saveJokers(); _saveAbsents(); _saveInactifs();
+      try { if (typeof computeAllInitials === "function" && typeof INITIALS !== "undefined") Object.assign(INITIALS, computeAllInitials([player])); } catch (e) {}
+    }
+    a.newDone = { pseudo, pwd, player, fiche: isNew }; a.accounts = null; _accLoadAccounts();
   } catch (e) { a.err = (e && e.message) || "Création impossible."; }
   a.busy = false; _accRender();
 }
@@ -17117,7 +17162,9 @@ document.getElementById("acc-modal").addEventListener("click", e => {
   else if (act === "next2") { a.step = 3; a.ok = false; a.err = ""; }
   else if (act === "back") { a.err = ""; if (a.view === "create" && a.step > 1) a.step--; else a.view = "create0"; }
   else if (act === "create") { _accDoCreate(); return; }
-  else if (act === "newacc") { const n = t.dataset.n; Object.assign(a, { view: "newacc", newFor: n, newPseudo: _accSuggestPseudo(n), newPwd: _accGenPwd(), newDone: null, copied: false, err: "", busy: false }); _accRender(); return; }
+  else if (act === "newacc") { const n = t.dataset.n; Object.assign(a, { view: "newacc", newFor: n, newName: "", newSt: "R", pseudoTouched: false, newPseudo: _accSuggestPseudo(n), newPwd: _accGenPwd(), newDone: null, copied: false, err: "", busy: false }); _accRender(); return; }
+  else if (act === "newacc0") { Object.assign(a, { view: "newacc", newFor: "", newName: "", newSt: "R", newPseudo: "", pseudoTouched: false, newPwd: _accGenPwd(), newDone: null, copied: false, err: "", busy: false }); _accRender(); return; }
+  else if (act === "newst") { a.newSt = t.dataset.s; _accRender(); return; }
   else if (act === "newgen") { a.newPwd = _accGenPwd(); _accRender(); return; }
   else if (act === "newgo") { _accDoNewAccount(); return; }
   else if (act === "newcopy") { const d = a.newDone; if (!d) return; const txt = `Ton compte Happy Monday 🐉\nAdresse : https://happy-monday.club\nPseudo : ${d.pseudo}\nMot de passe : ${d.pwd}`;
@@ -17196,7 +17243,10 @@ document.getElementById("acc-modal").addEventListener("input", e => {
   else if (id === "acm-q") a.q = e.target.value;
   else if (id === "acm-ok") a.ok = e.target.checked;
   else if (id === "acm-lp") { a.pseudo = e.target.value; return; }
-  else if (id === "acm-np") { a.newPseudo = e.target.value; return; }
+  else if (id === "acm-np") { a.newPseudo = e.target.value; a.pseudoTouched = true; return; }
+  else if (id === "acm-nf") { a.newFor = e.target.value; a.err = ""; if (!a.pseudoTouched) a.newPseudo = a.newFor === "__new" ? _accSuggestPseudo(a.newName) : _accSuggestPseudo(a.newFor); _accRender(); return; }
+  else if (id === "acm-nn") { a.newName = e.target.value; if (!a.pseudoTouched) { a.newPseudo = _accSuggestPseudo(a.newName); const pi = document.getElementById("acm-np"); if (pi) pi.value = a.newPseudo; }
+    const go = document.querySelector('#acc-modal [data-a="newgo"]'); if (go && !a.busy) go.disabled = !a.newName.trim(); return; }
   else if (id === "acm-nw") { a.newPwd = e.target.value; return; }
   else if (id === "acm-lw") { a.pwd = e.target.value; return; }
   else return;
@@ -21798,7 +21848,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
       { n: "01", ico: "📲", t: "Installer l'appli", s: "Téléphone, compte, connexion", qa: [
         ["Comment installer l'appli sur iPhone ou iPad ?", "Dans Safari, touche le bouton Partager puis « Sur l'écran d'accueil ». Sur iPad, le bouton est en haut à droite. Ouvre ensuite l'appli depuis l'écran d'accueil et reconnecte-toi une fois.", "installer iphone ipad safari ecran accueil icone apple ios"],
         ["Comment installer l'appli sur Android ?", "Menu ☰ › Installer l'appli, ou menu du navigateur › « Installer l'application » (Chrome, Samsung).", "installer android chrome samsung telecharger"],
-        ["Comment créer mon compte ?", "Les comptes sont créés par les responsables du club : demande tes identifiants (pseudo et mot de passe) à un super admin, puis connecte-toi sur happy-monday.club. L'appli est réservée aux membres : sans compte, seul l'écran de connexion s'affiche. Super admins : Menu ☰ › ★ Membres › « + Compte » sur la ligne du joueur, puis transmets le message copié.", "creer compte inscription inscrire pseudo mot de passe fiche"],
+        ["Comment créer mon compte ?", "Les comptes sont créés par les responsables du club : demande tes identifiants (pseudo et mot de passe) à un super admin, puis connecte-toi sur happy-monday.club. L'appli est réservée aux membres : sans compte, seul l'écran de connexion s'affiche. Super admins : Menu ☰ › ★ Membres › « + Compte » sur la ligne du joueur, ou « ＋ Nouveau compte » pour choisir une fiche sans compte ou créer une nouvelle fiche (nom et statut) en même temps, puis transmets le message copié.", "creer compte inscription inscrire pseudo mot de passe fiche"],
         ["Ma fiche n'apparaît pas dans la liste", "Les fiches déjà prises n'apparaissent plus. Si la tienne est prise par erreur, demande à un super admin de la détacher.", "fiche absente prise liste introuvable"],
         ["Je peux changer mon pseudo ?", "Non, pas toi-même : ton pseudo est ton prénom tel qu'il apparaît dans l'Effectif, et il relie ton compte à ta fiche, tes stats et ton album. Une faute ou un changement à faire ? Demande à un super admin, il peut le corriger sans rien te faire perdre.", "changer modifier pseudo identifiant"],
         ["J'ai oublié mon mot de passe", "Demande à un super admin. Il te donne un mot de passe provisoire (par exemple « Crampon-4821 »), actif d'ici 10 minutes.", "oublie mot de passe perdu reinitialiser mdp connexion"],
