@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.58">
+<meta name="hm-ver" content="2.59">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -3380,6 +3380,8 @@ html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(
   .acm-mem .acm-pl.nocc { background: rgba(255,59,48,.06) !important; border-color: rgba(255,59,48,.28); margin-top: 2px; }
   .acm-mem .acm-pl.nocc .acm-memrow { cursor: default; } .acm-mem .acm-pl.nocc b { color: var(--text2); } .acm-mem .acm-pl.nocc .ps { color: #ff6b5e; }
   .acm-mem .acm-pl.nocc .acm-av { opacity: .7; }
+  .acm-mem .acm-pl.nocc.dep { background: var(--bg3) !important; border-color: var(--border2); } .acm-mem .acm-pl.nocc.dep .ps { color: var(--text3); }
+  .acm-mem .acm-depsec { margin: 14px 2px 4px; }
   .acm-mem .acm-star-sp { flex: none; width: 34px; }
   .acm-mem .acm-i.dvq.no { color: #ff453a; border-color: rgba(255,59,48,.55); background: rgba(255,59,48,.12); }
   .acm-mem .acm-avw.live::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; background: #34c77b; border: 2.5px solid var(--bg2); }
@@ -5931,7 +5933,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.58</span> · 13/12/2026 - 07:28</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.59</span> · 13/12/2026 - 07:35</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -16854,9 +16856,13 @@ function _accRender(keepFocus) {
           + (_accNoCotis(r.player) ? `<span class="acm-i cot na" title="Pas de cotisation (dépanneur ou inactif)">${_ACM_IC.card}</span>` : `<span class="acm-i cot${paid ? " ok" : ""}" title="Cotisation ${paid ? "payée" : "à payer"}">${_ACM_IC.card}</span>`); })(seenOf(r))}</button></div>`).join("")}${
         // fiches sans compte rattaché, en fin de liste (ordre alphabétique), thème rouge
         rows ? [...new Set(ALL_PLAYERS)].filter(n => !rows.some(r => r.player === n) && !_accNoCotis(n)).sort((x, y) => x.localeCompare(y, "fr"))
-          .map(n => `<div class="acm-pl nocc"><span class="acm-star-sp" aria-hidden="true"></span><div class="acm-memrow">${_accAvHTML(n, "")}<b>${_accEsc(n)}<i class="ps">pas de compte</i></b><small class="ls"></small><button class="acm-mkacc" data-a="newacc" data-n="${_accEsc(n)}" aria-label="Créer le compte de ${_accEsc(n)}">+ Compte</button><button class="acm-i cot tgl${cot[n] ? " ok" : ""}" data-a="paid" data-n="${_accEsc(n)}" title="Cotisation ${cot[n] ? "payée" : "à payer"} · toucher pour changer" aria-label="Cotisation de ${_accEsc(n)} : ${cot[n] ? "payée" : "à payer"}">${_ACM_IC.card}</button></div></div>`).join("") : ""}</div>
+          .map(n => `<div class="acm-pl nocc"><span class="acm-star-sp" aria-hidden="true"></span><div class="acm-memrow">${_accAvHTML(n, "")}<b>${_accEsc(n)}<i class="ps">pas de compte</i></b><small class="ls"></small><button class="acm-mkacc" data-a="newacc" data-n="${_accEsc(n)}" aria-label="Créer le compte de ${_accEsc(n)}">+ Compte</button><button class="acm-i cot tgl${cot[n] ? " ok" : ""}" data-a="paid" data-n="${_accEsc(n)}" title="Cotisation ${cot[n] ? "payée" : "à payer"} · toucher pour changer" aria-label="Cotisation de ${_accEsc(n)} : ${cot[n] ? "payée" : "à payer"}">${_ACM_IC.card}</button></div></div>`).join("") : ""}${
+        // dépanneurs et inactifs sans compte (pas de cotisation) : on peut aussi leur créer un compte
+        rows ? (L => L.length ? `<div class="acm-sec acm-depsec">Dépanneurs et inactifs sans compte</div>` + L.map(n => { const ina = (_accStatusInact || INACTIFS).has(n);
+          return `<div class="acm-pl nocc dep"><span class="acm-star-sp" aria-hidden="true"></span><div class="acm-memrow">${_accAvHTML(n, "")}<b>${_accEsc(n)}<i class="ps">${ina ? "inactif" : "dépanneur"}</i></b><small class="ls"></small><button class="acm-mkacc" data-a="newacc" data-n="${_accEsc(n)}" aria-label="Créer le compte de ${_accEsc(n)}">+ Compte</button><span class="acm-i cot na" title="Pas de cotisation (dépanneur ou inactif)">${_ACM_IC.card}</span></div></div>`; }).join("") : "")(
+          [...new Set(ALL_PLAYERS)].filter(n => !rows.some(r => r.player === n) && _accNoCotis(n)).sort((x, y) => x.localeCompare(y, "fr"))) : ""}</div>
       ${(o => o.length ? `<div class="acm-sec">Identifiants sans fiche</div><p class="acm-sub" style="margin:0 0 6px">Anciens comptes détachés ou jamais rattachés : leur pseudo reste pris tant qu'ils existent.</p><div class="acm-orph">${o.map(([uid, x]) => `<div><span><b>@${_accEsc(x.pseudo || "?")}</b><small>${x.last ? `dernière connexion le ${new Date(x.last).toLocaleDateString("fr", { day: "numeric", month: "short" })}` : "jamais connecté"}</small></span>${(a.authDelete || {})[uid] ? `<em>suppression d'ici 10 min</em>` : `<button class="acm-cbtn" data-a="orphdel" data-u="${uid}">${a.confirmOrph === uid ? "Confirmer ?" : "Libérer le pseudo"}</button>`}</div>`).join("")}</div>` : "")(Object.entries(a.authOrphans || {}))}
-      <p class="acm-help">À droite : dernière ouverture (point vert sur la photo = en ligne), appli ou site, notifications, cotisation. En vert : appli installée, notifications activées, cotisation payée. ☆/★ : super admin (un toucher). Touche un membre pour ses infos, sa cotisation ou détacher sa carte.</p>`;
+      <p class="acm-help">À droite : dernière ouverture (point vert sur la photo = en ligne), appli ou site, notifications, cotisation. En vert : appli installée, notifications activées, cotisation payée. ☆/★ : super admin (un toucher). Touche un membre pour ses infos, sa cotisation ou détacher sa carte. En bas : les fiches sans compte (« + Compte » pour leur en créer un), dépanneurs et inactifs compris.</p>`;
   } else if (a.view === "member") {
     const n = a.member, r = (a.accounts || []).find(x => x.player === n) || {}, pf = a.mprof, paid = !!(a.cot || {})[n], cy = _currentSeason(), cl = `${String(cy).slice(2)}/${String(cy + 1).slice(2)}`;
     const kv = (l, v) => `<span>${l}</span><b>${v ? _accEsc(v) : "—"}</b>`;
