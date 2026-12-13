@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.61">
+<meta name="hm-ver" content="2.62">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -3342,6 +3342,7 @@ html.light #panel-vignettes .vg-subtab[aria-selected="true"] { background: rgba(
   .acm-cot.due .acm-cbtn { border-color: rgba(31,164,99,.6); color: var(--good); }
   .acm-sec { margin: 16px 0 8px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
   .acm-sec.sa { color: var(--sa); }
+  .acm-ren { margin: 8px 0 4px; } .acm-renb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .acm-renb .acm-btn { margin: 0; }
   .acm-newacc { margin: 2px 0 10px; border-color: var(--sa, #c9a227); color: var(--sa, #c9a227); }
   .acm-seg.acm-seg3 { grid-template-columns: 1fr 1fr 1fr; margin: 4px 0 4px; }
   .acm-input select { width: 100%; background: var(--bg3); border: 1.5px solid var(--border2); border-radius: 12px; color: var(--text); font: inherit; font-size: 16px; padding: 12px 14px; outline: none; }
@@ -5933,7 +5934,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.61</span> · 13/12/2026 - 08:52</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.62</span> · 13/12/2026 - 09:40</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -16888,6 +16889,12 @@ function _accRender(keepFocus) {
         if (shown || (pend && pend.status === "wait")) return `<div class="acm-pw"><b>🔑 Mot de passe provisoire : <code>${_accEsc(shown || pend.pwd || "")}</code></b><small>${pend && pend.status === "done" ? "Actif ✓" : "Actif d'ici 10 minutes"} · à transmettre à ${_accEsc(n)}${r.pseudo ? ` avec son pseudo <b>@${_accEsc(r.pseudo)}</b>` : ""}. Il pourra se connecter avec.</small></div>`;
         if (pend && pend.status === "error") return `<p class="acm-err">Réinitialisation impossible : ${_accEsc(pend.err || "")}</p>`;
         return r.uid ? `<button class="acm-btn ghost" data-a="pwreset" data-n="${_accEsc(n)}">${a.confirmPw === n ? "Confirmer : nouveau mot de passe ?" : "🔑 Réinitialiser le mot de passe"}</button>` : ""; })()}
+      ${!r.uid ? "" : a.renFor === n
+        ? `<div class="acm-field acm-ren"><label for="acm-rn">Nouveau pseudo de connexion</label><div class="acm-input"><input id="acm-rn" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" value="${_accEsc(a.renPseudo || "")}"></div><div class="acm-help">3 à 20 caractères : lettres sans accent, chiffres, point, tiret. Le mot de passe ne change pas.</div>
+           <div class="acm-renb"><button class="acm-btn ghost" data-a="rencancel">Annuler</button><button class="acm-btn" data-a="rengo" data-n="${_accEsc(n)}"${a.busy ? " disabled" : ""}>${a.busy ? "Enregistrement…" : "Enregistrer"}</button></div></div>`
+        : a.renDone && a.renDone.player === n
+          ? `<div class="acm-pw"><b>✏️ Nouveau pseudo : <code>${_accEsc(a.renDone.pseudo)}</code></b><small>Actif tout de suite. Son mot de passe ne change pas : préviens ${_accEsc(n)} qu'il se connecte désormais avec ce pseudo.</small></div><button class="acm-btn ghost" data-a="rencopy">${a.copied ? "Copié ✓" : "📋 Copier le message"}</button>`
+          : `<button class="acm-btn ghost" data-a="renacc" data-n="${_accEsc(n)}">✏️ Modifier le pseudo</button>`}
       <div class="acm-sec">Infos</div>
       ${pf === undefined ? _hmLd() : `<div class="acm-kv">${kv("Prénom", pf.prenom)}${kv("Nom", pf.nom)}${kv("Naissance", fd(pf.naissance))}${kv("Téléphone", pf.tel)}${kv("E-mail", pf.email)}</div>`}
       <button class="acm-btn ghost" data-a="mfiche" data-n="${_accEsc(n)}">👤 Voir sa fiche joueur</button>
@@ -17009,6 +17016,20 @@ const _accSuggestPseudo = n => String(n || "").normalize("NFD").replace(/[\u0300
 function _accGenPwd() { const C = "abcdefghjkmnpqrstuvwxyz23456789", r = new Uint32Array(8); crypto.getRandomValues(r); return [...r].map(x => C[x % C.length]).join(""); }
 // fiches de l'Effectif sans compte rattaché
 function _accFreeFiches() { const t = new Set((_acc.accounts || []).map(r => r.player)); return [...new Set(ALL_PLAYERS)].filter(n => !t.has(n)).sort((x, y) => x.localeCompare(y, "fr")); }
+// ★ super admin : nouveau pseudo de connexion (fonction serveur accRename ; mot de passe et données inchangés)
+async function _accDoRename() {
+  const a = _acc, n = a.renFor, pseudo = (a.renPseudo || "").trim().toLowerCase();
+  if (!n) return;
+  if (!/^[a-z0-9._-]{3,20}$/.test(pseudo)) { a.err = "Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, point, tiret)."; _accRender(); return; }
+  a.busy = true; a.err = ""; _accRender();
+  try {
+    await firebase.app().functions("europe-west1").httpsCallable("accRename")({ player: n, pseudo });
+    a.renDone = { player: n, pseudo }; a.renFor = null; a.copied = false;
+    const r = (a.accounts || []).find(x => x.player === n); if (r) r.pseudo = pseudo;
+    _accLoadAccounts();
+  } catch (e) { a.err = (e && e.message) || "Modification impossible."; }
+  a.busy = false; _accRender();
+}
 async function _accDoNewAccount() {
   const a = _acc, pseudo = (a.newPseudo || "").trim().toLowerCase(), pwd = (a.newPwd || "").trim();
   const isNew = a.newFor === "__new", player = isNew ? (a.newName || "").trim().replace(/\s+/g, " ") : a.newFor;
@@ -17181,6 +17202,11 @@ document.getElementById("acc-modal").addEventListener("click", e => {
   else if (act === "newacc") { const n = t.dataset.n; Object.assign(a, { view: "newacc", newFor: n, newName: "", newSt: "R", pseudoTouched: false, newPseudo: _accSuggestPseudo(n), newPwd: _accGenPwd(), newDone: null, copied: false, err: "", busy: false }); _accRender(); return; }
   else if (act === "newacc0") { Object.assign(a, { view: "newacc", newFor: "", newName: "", newSt: "R", newPseudo: "", pseudoTouched: false, newPwd: _accGenPwd(), newDone: null, copied: false, err: "", busy: false }); _accRender(); return; }
   else if (act === "newst") { a.newSt = t.dataset.s; _accRender(); return; }
+  else if (act === "renacc") { const n = t.dataset.n, r = (a.accounts || []).find(x => x.player === n) || {}; Object.assign(a, { renFor: n, renPseudo: r.pseudo || _accSuggestPseudo(n), renDone: null, copied: false, err: "", busy: false }); _accRender(); setTimeout(() => { const i = document.getElementById("acm-rn"); if (i) { i.focus(); i.select(); } }, 50); return; }
+  else if (act === "rencancel") { a.renFor = null; a.err = ""; _accRender(); return; }
+  else if (act === "rengo") { _accDoRename(); return; }
+  else if (act === "rencopy") { const d = a.renDone; if (!d) return; const txt = `Ton pseudo Happy Monday a changé 🐉\nNouveau pseudo : ${d.pseudo}\nTon mot de passe ne change pas.\nAdresse : https://happy-monday.club`;
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { a.copied = true; _accRender(); }).catch(() => toast("Copie impossible : recopie le nouveau pseudo.")); return; }
   else if (act === "newgen") { a.newPwd = _accGenPwd(); _accRender(); return; }
   else if (act === "newgo") { _accDoNewAccount(); return; }
   else if (act === "newcopy") { const d = a.newDone; if (!d) return; const txt = `Ton compte Happy Monday 🐉\nAdresse : https://happy-monday.club\nPseudo : ${d.pseudo}\nMot de passe : ${d.pwd}`;
@@ -17211,7 +17237,7 @@ document.getElementById("acc-modal").addEventListener("click", e => {
       .catch(() => { a.err = "Impossible pour l'instant. Réessaie dans un instant."; _accRender(); });
     return;
   }
-  else if (act === "member") { a.view = "member"; a.member = t.dataset.n; a.err = ""; a.confirmDetach = null; _accLoadMember(a.member); return; }
+  else if (act === "member") { a.view = "member"; a.member = t.dataset.n; a.err = ""; a.confirmDetach = null; a.renFor = null; a.renDone = null; _accLoadMember(a.member); return; }
   else if (act === "mfiche") { _accClose(); if (typeof openPlayerPanel === "function") openPlayerPanel(t.dataset.n); return; }
   else if (act === "star") {
     const n = t.dataset.n, row = (a.accounts || []).find(r => r.player === n); if (!row || row.uid === (_accUser && _accUser.uid)) return;
@@ -17259,6 +17285,7 @@ document.getElementById("acc-modal").addEventListener("input", e => {
   else if (id === "acm-q") a.q = e.target.value;
   else if (id === "acm-ok") a.ok = e.target.checked;
   else if (id === "acm-lp") { a.pseudo = e.target.value; return; }
+  else if (id === "acm-rn") { a.renPseudo = e.target.value; return; }
   else if (id === "acm-np") { a.newPseudo = e.target.value; a.pseudoTouched = true; return; }
   else if (id === "acm-nf") { a.newFor = e.target.value; a.err = ""; if (!a.pseudoTouched) a.newPseudo = a.newFor === "__new" ? _accSuggestPseudo(a.newName) : _accSuggestPseudo(a.newFor); _accRender(); return; }
   else if (id === "acm-nn") { a.newName = e.target.value; if (!a.pseudoTouched) { a.newPseudo = _accSuggestPseudo(a.newName); const pi = document.getElementById("acm-np"); if (pi) pi.value = a.newPseudo; }
@@ -21866,11 +21893,13 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   const HELP = {
     joueur: { t: "Guide du joueur", ch: [
       { n: "01", ico: "📲", t: "Installer l'appli", s: "Téléphone, compte, connexion", qa: [
-        ["Comment installer l'appli sur iPhone ou iPad ?", "Dans Safari, touche le bouton Partager puis « Sur l'écran d'accueil ». Sur iPad, le bouton est en haut à droite. Ouvre ensuite l'appli depuis l'écran d'accueil et reconnecte-toi une fois.", "installer iphone ipad safari ecran accueil icone apple ios"],
-        ["Comment installer l'appli sur Android ?", "Menu ☰ › Installer l'appli, ou menu du navigateur › « Installer l'application » (Chrome, Samsung).", "installer android chrome samsung telecharger"],
+        ["Comment installer l'appli sur iPhone ou iPad ?", "Dans Safari, ouvre happy-monday.club, touche le bouton Partager puis « Sur l'écran d'accueil ». Sur iPad, le bouton est en haut à droite. Ouvre ensuite l'appli depuis l'écran d'accueil et connecte-toi une fois. Icône installée avant le passage à happy-monday.club ? Supprime-la et réinstalle-la de la même façon, sinon les notifications restent bloquées.", "installer iphone ipad safari ecran accueil icone apple ios reinstaller adresse"],
+        ["Comment installer l'appli sur Android ?", "Ouvre happy-monday.club dans Chrome ou Samsung Internet, puis Menu ☰ › Installer l'appli, ou menu du navigateur › « Installer l'application ».", "installer android chrome samsung telecharger"],
+        ["Quelle est l'adresse de l'appli ?", "https://happy-monday.club. L'ancienne adresse (mootygraphie.github.io) renvoie automatiquement vers la nouvelle. Sur iPhone, si l'icône date d'avant ce changement, réinstalle-la depuis Safari pour garder les notifications.", "adresse site lien url domaine happy-monday.club ancienne nouvelle"],
         ["Comment créer mon compte ?", "Les comptes sont créés par les responsables du club : demande tes identifiants (pseudo et mot de passe) à un super admin, puis connecte-toi sur happy-monday.club. L'appli est réservée aux membres : sans compte, seul l'écran de connexion s'affiche. Super admins : Menu ☰ › ★ Membres › « + Compte » sur la ligne du joueur, ou « ＋ Nouveau compte » pour choisir une fiche sans compte ou créer une nouvelle fiche (nom et statut) en même temps, puis transmets le message copié.", "creer compte inscription inscrire pseudo mot de passe fiche"],
         ["Ma fiche n'apparaît pas dans la liste", "Les fiches déjà prises n'apparaissent plus. Si la tienne est prise par erreur, demande à un super admin de la détacher.", "fiche absente prise liste introuvable"],
-        ["Je peux changer mon pseudo ?", "Non, pas toi-même : ton pseudo est ton prénom tel qu'il apparaît dans l'Effectif, et il relie ton compte à ta fiche, tes stats et ton album. Une faute ou un changement à faire ? Demande à un super admin, il peut le corriger sans rien te faire perdre.", "changer modifier pseudo identifiant"],
+        ["Je peux changer mon pseudo ?", "Ton pseudo est ton identifiant de connexion (il reste privé : les autres voient ton nom de joueur). Tu ne peux pas le changer toi-même : demande à un super admin, il le modifie en un instant. Ton mot de passe, ta fiche, tes stats et ton album ne bougent pas : tu te connectes simplement avec le nouveau pseudo.", "changer modifier pseudo identifiant connexion"],
+        ["Où voir la politique de confidentialité ?", "Menu ☰ › tout en bas, lien « Confidentialité » : quelles données l'appli garde, pourquoi, qui y a accès et comment demander leur suppression.", "confidentialite donnees personnelles rgpd vie privee suppression"],
         ["J'ai oublié mon mot de passe", "Demande à un super admin. Il te donne un mot de passe provisoire (par exemple « Crampon-4821 »), actif d'ici 10 minutes.", "oublie mot de passe perdu reinitialiser mdp connexion"],
         ["Que peut-on faire sans compte ?", "Rien : l'appli est réservée aux membres du club. Sans compte, seul l'écran de connexion s'affiche. Demande tes identifiants à un responsable du club.", "sans compte visiteur non connecte acces"]
       ]},
@@ -21942,7 +21971,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Qu'est-ce que le Panthéon ?", "Les légendes qui ont marqué l'histoire du club, en cartes Mythiques, dans la section « Le Panthéon » de l'Album. Selon la carte, elle est offerte à tous ou en jeu : dans ce cas elle sort très rarement d'un booster, avec sa propre animation de révélation.", "pantheon legendes mythiques", ["help/j-pantheon.jpg"]],
         ["C'est quoi l'encadré doré dans le fil du match ?", "Un palier de la saison vient de tomber : 10e, 20e, 25e, 50e but ou passe décisive… (« 🎯 40e but de la saison pour Jérémie ! »). Il s'affiche sous le but concerné, dans le fil du match en direct et dans la Saisie. Le compte se fait sur toute la saison, soirée en cours comprise.", "palier record fil match encadre dore 40e but passe saison"],
         ["C'est quoi le ballon caché ?", "Chaque mercredi à 10h, un petit ⚽ se cache sur un des onglets de l'appli (Sessions, Statistiques, Effectif, Récompenses ou Vignettes), et l'annonce tombe dans le Vestiaire général. Le premier qui le touche gagne un booster bonus (jusqu'à 6 en réserve) et la carte « Ballon trouvé » l'annonce à tout le monde dans le Vestiaire. Un seul gagnant par semaine : une fois trouvé, le ballon disparaît pour tous. Il ne se cache que pendant la saison des vignettes.", "ballon cache chasse mercredi booster bonus trouver vestiaire"],
-        ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert. Sous le bouton « Ouvrir un booster », un compteur indique combien tu en as ouvert depuis le début de la saison.", "boosters combien par jour pastille ouvrir compteur ouverts", ["help/j-booster.jpg"]],
+        ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. En haut de Vignettes, chaque onglet a son chiffre : boosters à ouvrir sur Booster, vignettes à coller sur Album, échanges en cours sur Échanges (0 en gris = rien à faire). Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert. Sous le bouton « Ouvrir un booster », un compteur indique combien tu en as ouvert depuis le début de la saison.", "boosters combien par jour pastille chiffre onglet ouvrir compteur ouverts coller echanges", ["help/j-booster.jpg"]],
         ["Quelles sont les raretés ?", "Légendaire (1er de chaque section), Épique (2e), Rare (3e et 4e), Commune (les suivants) et Mythique (cartes du Club).", "rarete legendaire epique rare commune mythique", ["help/j-rarete.jpg"]],
         ["Comment sont rangés les joueurs ?", "Chaque joueur est rangé dans sa meilleure spécialité de la saison : Buteurs, Passeurs, Défenseurs, Gardiens (6 joueurs chacune), Guerriers (tous les autres) et Dépanneurs. Après chaque soirée, un joueur peut changer de section ou de rareté, mais une carte collée le reste.", "sections rangement specialite change", ["help/j-album.jpg"]],
         ["Comment demander une carte qui me manque ?", "Vignettes › 🔄 Échanges › « 🙏 Demander ». Chaque carte qui te manque s'affiche avec les joueurs qui l'ont en double. Touche un joueur puis « 🙏 Demander cette carte en don » : tu ne donnes rien en échange. Il a 3 jours pour te la donner ou refuser. Tu peux aussi le faire depuis la fiche d'un joueur, en ne choisissant que dans « Mes manques ».", "demander demande don carte manque manquante gratuit echange"],
@@ -21984,7 +22013,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Quelles notifications je reçois ?", "Toujours : ouverture du sondage, rappel « plus que 3 h », « Complet » et « Une place s'est libérée », session annulée et Infos Club. Au choix (cochées au départ, à décocher dans Menu ☰ › Notifications) : boosters, échanges reçus, récap de la soirée, Vestiaire, Messagerie, anniversaires. Maximum 4 notifications automatiques par jour.", "quelles notifications choisir liste"],
         ["Comment savoir si ma cotisation est payée ?", "Menu ☰ › ta carte profil : « À payer » en rouge ou « Payée » en vert. Le paiement se fait hors appli et un super admin le valide.", "cotisation payer paiement payee", ["help/j-compte.jpg"]],
         ["Comment modifier mes coordonnées ?", "Menu ☰ › ta carte profil, puis touche le crayon. Elles ne sont visibles que par toi et les super admins.", "coordonnees telephone email adresse modifier"],
-        ["À quoi sert le Règlement ?", "Chaque saison, pendant la période de vote, indique ton statut pour la saison suivante : actif, +1 occasionnel, dépanneur ou je quitte. Sans réponse, tu passes inactif.", "reglement statut saison prochaine vote actif occasionnel"],
+        ["À quoi sert le Règlement ?", "Chaque saison, pendant la période de vote, indique ton statut pour la saison suivante : actif, +1 occasionnel, dépanneur ou je quitte. Sans réponse, tu passes inactif. À la clôture, l'Effectif se met à jour une seule fois ; ensuite, ce sont les super admins qui ajustent les statuts.", "reglement statut saison prochaine vote actif occasionnel depanneur quitter"],
         ["J'ai une autre question", "Pose-la dans le Vestiaire, dans le salon général ou en message privé : un super admin te répondra.", "autre question contact aide"]
       ]}
     ]},
@@ -21993,13 +22022,15 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Qu'est-ce qu'un super admin voit en plus ?", "Sur l'Accueil, une case ★ Super admin ou, avant l'ouverture du sondage, une roue dentée ⚙️ dans la case verte ; le bouton « ★ Options » du menu ☰, qui ouvre un sous-menu (Membres, Notifications, Événements, Paramètres saison, Pronostics ; « ‹ Menu » pour revenir), et « ★ Modifier la photo » sur les fiches, les stats Datas, les classements ★ (Ballon de Plomb, Calamity James) et les nouveautés ★ dans « Quoi de neuf ? ».", "super admin voit plus etoile droits", ["help/s-home.jpg"]],
         ["Où sont les options super admin ?", "Menu ☰ › ★ Options (en bas, au-dessus de Se déconnecter). Le sous-menu regroupe Membres, Notifications, Événements, Paramètres saison et l'interrupteur Pronostics, avec une ligne d'explication sous chacun. « ‹ Menu » en haut ramène au menu.", "options super admin sous-menu membres notifications evenements parametres saison pronostics ou", ["help/s-options.jpg", "help/s-options-sub.jpg"]],
         ["Comment nommer ou retirer un super admin ?", "Menu ☰ › Mon compte › ★ Membres, puis touche l'étoile ☆ / ★ à gauche du joueur. Tu ne peux pas te retirer l'étoile toi-même.", "nommer retirer super admin etoile droits"],
-        ["Comment changer le statut d'un joueur ?", "Menu ☰ › Effectif, appui long sur un joueur : Régulier, Occasionnel, Dépanneur ou Inactif. Un message permet d'annuler juste après. Les dépanneurs sont exclus des classements, sauf du leur.", "statut joueur regulier occasionnel depanneur inactif appui long"]
+        ["Comment changer le statut d'un joueur ?", "Menu ☰ › Effectif, appui long sur un joueur : Régulier, Occasionnel, Dépanneur ou Inactif. Un message permet d'annuler juste après. Le changement s'applique aussitôt pour tout le monde, même sur les téléphones déjà ouverts, et c'est lui qui fait foi (la clôture du Règlement ne l'écrase pas). Les dépanneurs sont exclus des classements, sauf du leur.", "statut joueur regulier occasionnel depanneur inactif appui long changer"]
       ]},
       { n: "02", ico: "👥", t: "Gérer les membres", s: "Comptes, cotisations, mots de passe", qa: [
-        ["Comment lire la liste des membres ?", "Menu ☰ › Mon compte › ★ Membres. D'abord les super admins, puis les comptes créés, puis en rouge 🚫 les joueurs sans compte. Point vert = en ligne (moins de 3 min), téléphone vert = appli installée, cloche verte = notifications activées, carte verte = cotisation payée.", "membres liste lire icones en ligne", ["help/s-members.jpg"]],
+        ["Comment lire la liste des membres ?", "Menu ☰ › Mon compte › ★ Membres. D'abord les super admins, puis les comptes créés, puis en rouge 🚫 les joueurs sans compte, et tout en bas les dépanneurs et inactifs sans compte (gris, sans cotisation). Point vert = en ligne (moins de 3 min), téléphone vert = appli installée, cloche verte = notifications activées, carte verte = cotisation payée. Bouton « ＋ Nouveau compte » en haut de la liste.", "membres liste lire icones en ligne depanneurs inactifs nouveau compte", ["help/s-members.jpg"]],
+        ["Comment créer le compte d'un joueur ?", "Membres › « + Compte » sur la ligne d'un joueur sans compte (dépanneurs et inactifs compris, en bas de la liste), ou « ＋ Nouveau compte » : choisis une fiche sans compte, ou « ＋ Nouvelle fiche » pour créer le joueur en même temps (nom affiché et statut). Le pseudo est proposé à partir du nom, le mot de passe provisoire est généré (🎲 pour en tirer un autre). « 📋 Copier le message » prépare le texte à lui envoyer.", "creer compte joueur nouveau fiche pseudo mot de passe identifiants depanneur inactif"],
         ["Comment valider une cotisation ?", "Joueur avec compte : touche sa ligne › Cotisation › marquer payée. Joueur sans compte 🚫 : touche directement la carte au bout de sa ligne. Un second toucher la remet « à payer ».", "valider cotisation payee paiement"],
         ["Comment réinitialiser le mot de passe d'un joueur ?", "Membres › sa fiche › Réinitialiser le mot de passe (double toucher). Transmets-lui le mot de passe provisoire : il marche d'ici 10 minutes.", "reinitialiser mot de passe oublie joueur mdp"],
-        ["Un joueur veut recréer son compte", "Membres › sa fiche › Détacher la carte (double toucher). Ça délie le compte et libère le pseudo d'ici 10 minutes. Si un vieux pseudo bloque : section « Identifiants sans fiche » › Libérer le pseudo.", "recreer compte detacher carte liberer pseudo"],
+        ["Comment modifier le pseudo d'un joueur ?", "Membres › sa fiche › « ✏️ Modifier le pseudo », tape le nouveau puis « Enregistrer ». Actif tout de suite ; son mot de passe, sa fiche, ses stats et son album ne changent pas. « 📋 Copier le message » prépare le texte à lui envoyer.", "modifier changer pseudo identifiant joueur renommer"],
+        ["Un joueur veut recréer son compte", "Membres › sa fiche › Détacher la carte (double toucher) : ça délie le compte et libère le pseudo d'ici 10 minutes. Recrée-lui ensuite un compte avec « + Compte » sur sa ligne. Si un vieux pseudo bloque : section « Identifiants sans fiche » › Libérer le pseudo. Pour un simple changement de pseudo, pas besoin de tout ça : « ✏️ Modifier le pseudo ».", "recreer compte detacher carte liberer pseudo"],
         ["Comment exporter la liste des membres ?", "Bouton ★ Export CSV dans Mon compte : coordonnées et cotisations, lisible dans Excel.", "export csv excel liste membres"]
       ]},
       { n: "03", ico: "🗓️", t: "Le sondage du lundi", s: "Ouvrir, annuler, corriger les présences", qa: [
@@ -22051,7 +22082,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
       ]},
       { n: "09", ico: "⚙️", t: "Saisons et autres réglages", s: "Les fonctions ★ à connaître", qa: [
         ["Comment régler les dates de saison ?", "Menu ☰ › ★ Options › Paramètres saison : début, fin, album des vignettes, fin des échanges et période de vote du Règlement. Après la fin officielle, l'appli propose de créer la saison suivante avec des dates pré-remplies.", "saison dates reglage album echanges", ["help/s-seasons.jpg"]],
-                ["Que se passe-t-il à la clôture du vote du Règlement ?", "L'Effectif se met à jour tout seul : actif › Réguliers, +1 › Occasionnels, dépanneur › Dépanneurs, quitte ou sans réponse › Inactifs.", "cloture vote reglement effectif"],
+                ["Que se passe-t-il à la clôture du vote du Règlement ?", "L'Effectif se met à jour tout seul, une seule fois : actif › Réguliers, +1 › Occasionnels, dépanneur › Dépanneurs, quitte ou sans réponse › Inactifs. Ensuite, ce sont les changements des super admins dans l'Effectif qui font foi : la clôture ne repasse jamais par-dessus.", "cloture vote reglement effectif statuts une fois"],
         ["Quelles sont les autres fonctions ★ ?", "Datas (une trentaine de stats pointues dans Statistiques), Récompenses ★ (Ballon de Plomb, Calamity James), ★ Pronostics et les Coefficients joueurs dans le menu ☰.", "datas pronos coefficients fonctions"],
         ["Comment activer ou couper les pronostics ?", "Menu ☰ › ★ Options › Pronostics : c'est un interrupteur, comme les notifications (activés ou désactivés écrit à côté). Un appui demande confirmation puis bascule. Activés, les joueurs votent sur chaque match du soir dès que ses 2 équipes sont choisies dans la Saisie, jusqu'à la mi-temps.", "activer desactiver pronos pronostics interrupteur", ["help/s-pronos.jpg"]],
         ["Comment renseigner l'année d'arrivée d'un joueur ?", "Elle n'est pas modifiable dans l'appli. Les années de l'effectif actuel sont déjà intégrées. Pour un nouveau joueur ou une correction : base Firebase, sous config/arrivees (par exemple « Boris » : 2016, ou « Fondateur »). Ce qui est en base passe avant la liste intégrée.", "annee arrivee renseigner club depuis fondateur"],

@@ -440,6 +440,26 @@ exports.accCreate = onCall(callOpts, async req => {
   return { uid: u.uid, player, pseudo };
 });
 
+// ── super admin : modifier le pseudo de connexion d'un joueur (le mot de passe et toutes ses données restent)
+exports.accRename = onCall(callOpts, async req => {
+  const me = await playerOf(req);
+  if ((await rootDb().child(`config/superAdmins/${me}`).get()).val() !== true) throw new HttpsError("permission-denied", "Réservé aux super admins.");
+  const d = req.data || {}, player = String(d.player || "").trim(), pseudo = String(d.pseudo || "").trim().toLowerCase();
+  if (!player || player.length > 60 || /[.#$\[\]\/]/.test(player)) throw new HttpsError("invalid-argument", "Fiche joueur invalide.");
+  if (!/^[a-z0-9._-]{3,20}$/.test(pseudo)) throw new HttpsError("invalid-argument", "Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, point, tiret).");
+  const db = rootDb(), uid = (await db.child(`playerAccounts/${player}`).get()).val();
+  if (!uid || typeof uid !== "string") throw new HttpsError("not-found", `${player} n'a pas de compte.`);
+  const email = `${pseudo}@${ACC_DOMAIN}`;
+  let u;
+  try { u = await admin.auth().getUser(uid); } catch (e) { throw new HttpsError("not-found", "Compte introuvable."); }
+  if ((u.email || "").toLowerCase() === email) return { uid, player, pseudo, same: true };
+  try { await admin.auth().updateUser(uid, { email }); }
+  catch (e) { throw new HttpsError(e.code === "auth/email-already-exists" ? "already-exists" : "internal", e.code === "auth/email-already-exists" ? "Ce pseudo est déjà pris." : "Modification impossible : " + (e.message || e.code)); }
+  await db.child(`users/${uid}`).update({ pseudo, pseudoBy: me, pseudoAt: ServerValue.TIMESTAMP });
+  logger.info("accRename", me, "→", player, (u.email || "").split("@")[0], "→", pseudo);
+  return { uid, player, pseudo };
+});
+
 // ── cadeau du club (vgGifts/{joueur}/{id}, préparé par un super admin) : la carte entre dans l'album
 exports.vgGift = onCall(callOpts, async req => {
   const me = await playerOf(req), id = String((req.data || {}).id || "");
