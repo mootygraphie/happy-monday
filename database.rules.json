@@ -7,7 +7,7 @@
       ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('users/' + auth.uid + '/player').exists()"
     },
     "liveMatchs": {
-      ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
+      ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() || (auth != null && auth.token.email === 'chrono@happymonday.local')",
       ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('users/' + auth.uid + '/player').exists()"
     },
     "pronos": {
@@ -72,7 +72,7 @@
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()"
     },
     "config": {
-      ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
+      ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() || (auth != null && auth.token.email === 'chrono@happymonday.local')",
       "$k": {
         ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('users/' + auth.uid + '/player').exists()"
       },

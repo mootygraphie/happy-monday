@@ -101,7 +101,7 @@ def accounts_sync(now_ms):
         if u.uid in users:
             if pseudo and not (users[u.uid] or {}).get("pseudo") and not DRY:
                 req(f"users/{u.uid}/pseudo", "PUT", pseudo)
-        else:
+        elif pseudo != "chrono":  # compte de l'écran du match : sans fiche, par conception
             meta = u.user_metadata
             orphans[u.uid] = {"pseudo": pseudo, "created": meta.creation_timestamp or 0, "last": meta.last_sign_in_timestamp or 0}
     print("Identifiants sans fiche :", ", ".join(o["pseudo"] for o in orphans.values()) or "aucun")
