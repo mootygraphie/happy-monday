@@ -52,6 +52,11 @@ Happy Monday Football Team, c'est l'appli privée de notre bande de foot en sall
 💬 LE VESTIAIRE
 • Discussions du club, photos, réactions et messages privés
 
+⏱ L'ÉCRAN DU MATCH
+• Chrono géant à projeter au gymnase, synchronisé avec la saisie
+• Score, buteurs, animations des buts, annonces du temps restant et sifflets
+• Équipes du soir pendant le tirage, classement et meilleurs buteurs entre les matchs
+
 🔔 LES NOTIFICATIONS
 • Ouverture du sondage, rappels, récap de soirée, échanges : tu choisis ce que tu reçois
 
@@ -99,6 +104,8 @@ L'appli demande une connexion : Google doit avoir un compte de test, sinon l'app
   - Mot de passe : le mot de passe provisoire
   - Instructions : `Ouvrir l'appli, saisir le pseudo et le mot de passe sur l'écran de connexion.`
 - Garder ce compte actif tant que l'appli est sur le Play Store.
+
+⚠️ Ne donne **pas** à Google le compte `chrono` : il n'affiche que l'écran du match, Google ne pourrait pas tester l'appli.
 
 ### Annonces
 Non, l'appli ne contient pas d'annonces.
