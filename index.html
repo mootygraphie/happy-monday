@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.65">
+<meta name="hm-ver" content="2.66">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{if(!localStorage.getItem("hm_home"))document.documentElement.classList.add("hm-gate")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -2377,7 +2377,8 @@
   .sq-off { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 11px 8px; border-top: 1px dashed rgba(255,255,255,.1); font-size: 11.5px; color: var(--text3); font-weight: 700; }
   .sq-off span { display: inline-flex; align-items: center; gap: 5px; } .sq-off .inj { color: #ff8a80; } .sq-off small { font-size: 9.5px; opacity: .7; }
   .sq-off button { padding: 2px 8px !important; border-radius: 999px; border: 1px solid rgba(255,255,255,.22) !important; color: #fff !important; font-size: 10.5px; }
-  .sq-trio { display: grid; grid-template-columns: 46px 1fr 1.3fr; gap: 7px; } .sq-trio .sq-btn { padding: 12px 6px; } .sq-trio .sq-btn:first-child { font-size: 22px; line-height: 1; }
+  .sq-trio { display: grid; grid-template-columns: 46px 46px 1fr 1.3fr; gap: 7px; } .sq-trio .sq-rcb { font-size: 19px; line-height: 1; }
+  .sq-rcl .sq-card { margin: 0 0 10px; } .sq-rcm { display: flex; align-items: center; gap: 8px; padding: 9px 2px; border-top: 1px solid rgba(127,127,140,.18); font-size: 14px; } .sq-rcm:first-of-type { border-top: 0; } .sq-rcm .n { font-weight: 800; color: #77778a; min-width: 30px; font-size: 12px; } .sq-rcm .t { flex: 1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .sq-rcm .t b { font-variant-numeric: tabular-nums; padding: 0 4px; } .sq-rcm.cur { font-weight: 700; } .sq-rcm .sq-live { font-size: 10px; } .sq-trio .sq-btn { padding: 12px 6px; } .sq-trio .sq-btn:first-child { font-size: 22px; line-height: 1; }
   /* pop-in du but */
   .sq-pdim { position: fixed; inset: 0; z-index: 950; background: rgba(6,6,9,.5); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
   .sq-gp { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 24px)); max-height: calc(100% - 40px); overflow-y: auto; z-index: 951; border-radius: 22px; background: #17171d; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); box-shadow: 0 24px 60px rgba(0,0,0,.6); padding: 12px; display: flex; flex-direction: column; gap: 9px; }
@@ -3807,6 +3808,12 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #bticker { position: fixed; left: 10px; right: 10px; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); z-index: 801; align-items: center; gap: 9px; border-radius: 14px; padding: 9px 10px 9px 12px; font: inherit; font-size: 13px; cursor: pointer; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); text-align: left; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
   body.bn-on.bn-tk #bticker { display: flex; }
   #bticker .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Pastille « match en cours » : seulement sur le téléphone qui a le brouillon de la saisie */
+  #hm-resume { position: fixed; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 802; display: none; align-items: center; gap: 8px; max-width: calc(100% - 96px); padding: 9px 14px 9px 11px; border-radius: 999px; border: 0; background: #e30b0b; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.35); white-space: nowrap; }
+  #hm-resume.on { display: flex; animation: hmResIn .35s ease-out; } #hm-resume .t { overflow: hidden; text-overflow: ellipsis; } #hm-resume .r { opacity: .9; font-weight: 800; }
+  #hm-resume i { width: 8px; height: 8px; border-radius: 50%; background: #fff; flex: none; animation: hmResDot 1.2s infinite; }
+  body.bn-on #hm-resume { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); } body.bn-on.bn-tk #hm-resume { bottom: calc(148px + env(safe-area-inset-bottom, 0px)); }
+  @keyframes hmResIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } } @keyframes hmResDot { 50% { opacity: .3; } }
   #bticker .go { color: var(--gold); font-weight: 700; white-space: nowrap; }
   #bticker.warn { border-color: var(--gold-border); background: color-mix(in srgb, var(--gold) 10%, var(--bg3)); }
   #bticker.ok b { color: var(--good); }
@@ -4739,6 +4746,76 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #hm-help .hh-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: max(16px, env(safe-area-inset-right, 0px)); width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border2); background: var(--bg2); color: var(--text); font-size: 15px; cursor: pointer; }
   #hm-help .hh-title { margin: 6px 0 12px; padding-right: 48px; font-size: clamp(28px, 7.5vw, 44px); line-height: 1.04; font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: -.015em; }
   #hm-help .hh-search { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 50px; border-radius: 16px; background: linear-gradient(135deg, rgba(255,59,48,.16), rgba(255,59,48,.03) 70%), var(--bg2); border: 1.5px solid rgba(255,59,48,.5); margin-bottom: 6px; position: sticky; top: 0; z-index: 2; }
+  /* Aide : bouton « Premiers pas » (tutoriel animé) */
+  #hm-help .hh-fs { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #e30b0b, #9c0606); color: #fff; box-shadow: 0 6px 18px rgba(227,11,11,.28); }
+  #hm-help .hh-fs .pl { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; flex: none; font-size: 15px; }
+  #hm-help .hh-fs b { display: block; font-size: 16px; font-weight: 800; font-style: italic; text-transform: uppercase; } #hm-help .hh-fs small { display: block; font-size: 12px; opacity: .85; margin-top: 1px; }
+  #hm-help .hh-fs .car { margin-left: auto; font-size: 20px; opacity: .8; } #hm-help .hh-fs:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* ══ Premiers pas : 5 étapes animées (≈ 5 s chacune), suivant / précédent / quitter ══ */
+  #hm-fs { position: fixed; inset: 0; z-index: 1500; background: radial-gradient(120% 70% at 50% 30%, #2a0b0d 0%, #0b0b0f 60%); color: #fff; display: flex; justify-content: center; align-items: stretch; -webkit-user-select: none; user-select: none; }
+  #hm-fs[hidden] { display: none; }
+  #hm-fs .fs-in { position: relative; width: 100%; max-width: 440px; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  #hm-fs .fs-bars { display: flex; gap: 5px; } #hm-fs .fs-bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; } #hm-fs .fs-bars i b { display: block; height: 100%; width: 0; background: #fff; }
+  #hm-fs .fs-bars i.done b { width: 100%; } #hm-fs .fs-bars i.cur b { animation: fsBar var(--fs-d, 5s) linear forwards; } #hm-fs.paused .fs-bars i.cur b { animation-play-state: paused; }
+  @keyframes fsBar { to { width: 100%; } }
+  #hm-fs .fs-hd { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; } #hm-fs .fs-eb { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  #hm-fs .fs-x { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.12); } #hm-fs .fs-x:focus-visible, #hm-fs .fs-nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #hm-fs .fs-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 14px 0 6px; }
+  #hm-fs .fs-ph { position: relative; width: min(230px, 62vw); aspect-ratio: 9 / 15.5; max-height: 46vh; border-radius: 28px; background: #15151b; border: 2px solid #2c2c36; box-shadow: 0 24px 60px rgba(0,0,0,.6), inset 0 0 0 5px #0d0d12; overflow: hidden; display: flex; flex-direction: column; }
+  #hm-fs .fs-top { height: 34px; flex: none; background: #c40000; display: flex; align-items: center; padding: 0 10px; gap: 6px; font-size: 10px; font-weight: 900; font-style: italic; letter-spacing: .04em; }
+  #hm-fs .fs-top .sp { flex: 1; } #hm-fs .fs-top .ic { width: 22px; height: 22px; border-radius: 7px; background: rgba(0,0,0,.28); display: grid; place-items: center; font-size: 11px; font-style: normal; position: relative; }
+  #hm-fs .fs-sc { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  #hm-fs .fs-bn { height: 40px; flex: none; background: #fff; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; justify-items: center; box-shadow: inset 0 2px 0 #e30b0b; }
+  #hm-fs .fs-bn span { position: relative; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; color: #15151b; filter: grayscale(1) brightness(.55); opacity: .75; }
+  #hm-fs .fs-bn span.c { width: 34px; height: 34px; margin-top: -14px; border-radius: 50%; background: #2a2a33; filter: none; opacity: 1; box-shadow: 0 0 0 3px #fff; }
+  #hm-fs .fs-bn span.c.red { background: #e30b0b; }
+  #hm-fs .hl { filter: none !important; opacity: 1 !important; } #hm-fs .hl::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; border: 2px solid #ffd23f; animation: fsRing 1.1s ease-out infinite; }
+  #hm-fs .fs-bn span.hl:not(.c) { border-radius: 50%; } #hm-fs .fs-top .ic.hl::after { border-radius: 10px; }
+  #hm-fs .hl::before { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 4px rgba(255,255,255,.25); left: 60%; top: 60%; opacity: 0; animation: fsTap .9s .35s ease-out both; z-index: 2; }
+  @keyframes fsRing { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
+  @keyframes fsTap { 0% { opacity: 0; transform: translate(14px, 18px) scale(1.4); } 45% { opacity: 1; transform: translate(0, 0) scale(1); } 60% { transform: scale(.75); } 100% { opacity: 0; transform: scale(1); } }
+  #hm-fs .fs-txt { text-align: center; padding: 6px 4px 0; } #hm-fs .fs-txt h3 { margin: 0; font-size: 30px; line-height: 1.05; font-weight: 800; font-style: italic; text-transform: uppercase; animation: fsUp .45s ease-out both; }
+  #hm-fs .fs-wh { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: rgba(255,210,63,.14); color: #ffd23f; font-size: 13px; font-weight: 700; animation: fsUp .45s .15s ease-out both; }
+  #hm-fs .fs-kw { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 12px; } #hm-fs .fs-kw span { padding: 7px 12px; border-radius: 10px; background: rgba(255,255,255,.1); font-size: 14px; font-weight: 700; animation: fsPop .4s ease-out both; }
+  #hm-fs .fs-kw span:nth-child(1) { animation-delay: .5s; } #hm-fs .fs-kw span:nth-child(2) { animation-delay: .9s; } #hm-fs .fs-kw span:nth-child(3) { animation-delay: 1.3s; }
+  @keyframes fsUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } } @keyframes fsPop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+  #hm-fs .fs-nav { display: grid; grid-template-columns: 52px 1fr; gap: 10px; margin-top: 16px; } #hm-fs .fs-nav button { all: unset; box-sizing: border-box; cursor: pointer; text-align: center; padding: 14px 10px; border-radius: 14px; font-size: 16px; font-weight: 800; }
+  #hm-fs .fs-nav .pv { background: rgba(255,255,255,.12); } #hm-fs .fs-nav .pv[disabled] { opacity: .3; pointer-events: none; } #hm-fs .fs-nav .nx { background: #e30b0b; }
+  /* scènes */
+  #hm-fs .sc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; }
+  #hm-fs .vg-pk { position: absolute; width: 74px; height: 98px; border-radius: 10px; background: linear-gradient(160deg, #e30b0b, #7a0505); border: 2px solid #ffd23f; display: grid; place-items: center; font-size: 10px; font-weight: 900; font-style: italic; text-align: center; line-height: 1.1; animation: fsShake .5s .1s 2, fsOut .35s 1.1s forwards; }
+  #hm-fs .vg-c { position: absolute; width: 58px; height: 80px; border-radius: 8px; background: linear-gradient(180deg, #2b2b38, #1b1b24); border: 2px solid #555566; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 22px; opacity: 0; }
+  #hm-fs .vg-c small { font-size: 8px; font-weight: 800; letter-spacing: .05em; } #hm-fs .vg-c.r { border-color: #ffd23f; box-shadow: 0 0 18px rgba(255,210,63,.6); } #hm-fs .vg-c.r small { color: #ffd23f; }
+  #hm-fs .vg-c:nth-of-type(2) { animation: fsCard .5s 1.25s ease-out forwards; --x: -62px; --r: -14deg; } #hm-fs .vg-c:nth-of-type(3) { animation: fsCard .5s 1.45s ease-out forwards; --x: 0px; --r: 0deg; --y: -10px; } #hm-fs .vg-c:nth-of-type(4) { animation: fsCard .5s 1.65s ease-out forwards; --x: 62px; --r: 14deg; }
+  @keyframes fsShake { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } } @keyframes fsOut { to { transform: translateY(60px) scale(.6); opacity: 0; } }
+  @keyframes fsCard { from { opacity: 0; transform: translateY(40px) scale(.5); } to { opacity: 1; transform: translate(var(--x), var(--y, 0)) rotate(var(--r)); } }
+  #hm-fs .sd-k { font-size: 10px; font-weight: 800; letter-spacing: .1em; color: rgba(255,255,255,.6); text-transform: uppercase; } #hm-fs .sd-d { font-size: 16px; font-weight: 800; font-style: italic; text-transform: uppercase; }
+  #hm-fs .sd-b { display: flex; gap: 6px; } #hm-fs .sd-b span { padding: 7px 10px; border-radius: 9px; background: #262630; font-size: 11px; font-weight: 800; } #hm-fs .sd-b span.y { animation: fsYes .3s 1.05s forwards; }
+  @keyframes fsYes { to { background: #19a35b; transform: scale(1.06); } }
+  #hm-fs .sd-n { position: relative; height: 22px; width: 100%; overflow: hidden; text-align: center; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  #hm-fs .sd-n span { position: absolute; inset: 0; } #hm-fs .sd-n span:nth-child(1) { animation: fsRollOut .35s 1.7s forwards; } #hm-fs .sd-n span:nth-child(2) { transform: translateY(100%); color: #3ddc84; animation: fsRollIn .35s 1.7s forwards; }
+  @keyframes fsRollOut { to { transform: translateY(-100%); } } @keyframes fsRollIn { to { transform: none; } }
+  #hm-fs .sd-av { display: flex; } #hm-fs .sd-av i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #15151b; margin-left: -5px; background: hsl(var(--h), 55%, 50%); animation: fsPop .3s both; }
+  #hm-fs .sd-tap { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.85); left: calc(50% - 30px); top: calc(50% + 4px); opacity: 0; animation: fsTap .8s .55s ease-out both; }
+  #hm-fs .ch-b { max-width: 80%; padding: 7px 10px; border-radius: 13px; font-size: 11px; line-height: 1.3; opacity: 0; animation: fsPop .35s ease-out forwards; }
+  #hm-fs .sc.ch { justify-content: flex-end; align-items: stretch; padding-bottom: 14px; } #hm-fs .ch-b.l { align-self: flex-start; background: #2a2a35; border-bottom-left-radius: 4px; } #hm-fs .ch-b.r { align-self: flex-end; background: #e30b0b; border-bottom-right-radius: 4px; }
+  #hm-fs .ch-b b { display: block; font-size: 9px; color: #ffd23f; margin-bottom: 1px; } #hm-fs .ch-p { align-self: flex-start; width: 78%; padding: 7px 9px; border-radius: 12px; background: #23232d; border: 1px solid #383846; font-size: 10px; opacity: 0; animation: fsPop .35s 2.2s forwards; }
+  #hm-fs .ch-p i { display: block; height: 6px; margin-top: 5px; border-radius: 4px; background: #e30b0b; width: 0; animation: fsW .8s 2.6s ease-out forwards; } #hm-fs .ch-p i + i { background: #555566; animation-name: fsW2; }
+  @keyframes fsW { to { width: 72%; } } @keyframes fsW2 { to { width: 28%; } }
+  #hm-fs .sq-tm { display: flex; width: 100%; justify-content: space-around; font-size: 11px; font-weight: 900; text-transform: uppercase; } #hm-fs .sq-tm .a { color: #ff5fa2; } #hm-fs .sq-tm .b { color: #4aa3ff; }
+  #hm-fs .sq-sc { display: flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; } #hm-fs .sq-sc em { font-size: 22px; opacity: .5; font-style: normal; }
+  #hm-fs .sq-dg { position: relative; display: inline-block; width: 28px; height: 46px; overflow: hidden; } #hm-fs .sq-dg span { position: absolute; inset: 0; text-align: center; line-height: 46px; }
+  #hm-fs .sq-dg.go span:nth-child(1) { animation: fsRollOut .3s 1.65s forwards; } #hm-fs .sq-dg.go span:nth-child(2) { transform: translateY(100%); color: #ffd23f; animation: fsRollIn .3s 1.65s forwards; }
+  #hm-fs .sq-ball { position: absolute; font-size: 22px; left: 50%; bottom: 14px; opacity: 0; animation: fsBall .7s 1s ease-in forwards; }
+  @keyframes fsBall { 0% { opacity: 1; transform: translate(10px, 0) rotate(0); } 100% { opacity: 0; transform: translate(-60px, -120px) rotate(-540deg) scale(.6); } }
+  #hm-fs .sq-but { padding: 5px 14px; border-radius: 8px; background: #ffd23f; color: #15151b; font-size: 14px; font-weight: 900; font-style: italic; opacity: 0; animation: fsPop .4s 1.75s forwards; }
+  #hm-fs .sq-live { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 900; letter-spacing: .1em; color: #ff6b6b; } #hm-fs .sq-live i { width: 6px; height: 6px; border-radius: 50%; background: #e30b0b; animation: hmResDot 1s infinite; }
+  #hm-fs .st-r { display: grid; grid-template-columns: 70px 1fr 18px; white-space: nowrap; align-items: center; gap: 6px; width: 100%; font-size: 10px; font-weight: 700; }
+  #hm-fs .st-r i { display: block; height: 12px; border-radius: 4px; background: linear-gradient(90deg, #e30b0b, #ff6b4a); width: 0; animation: fsBarW .7s ease-out forwards; } #hm-fs .st-r em { font-style: normal; font-weight: 900; text-align: right; opacity: 0; animation: fsUp .3s forwards; }
+  @keyframes fsBarW { to { width: var(--w); } }
+  #hm-fs .st-mn { position: absolute; right: 8px; bottom: 6px; padding: 6px 9px; border-radius: 10px; background: #fff; color: #15151b; font-size: 10px; font-weight: 800; box-shadow: 0 6px 16px rgba(0,0,0,.4); opacity: 0; animation: fsPop .3s .7s forwards, fsOut .3s 1.5s forwards; }
+  #hm-fs .st-mn b { display: block; padding: 3px 5px; border-radius: 6px; background: #ffe3e3; color: #c40000; }
+  @media (prefers-reduced-motion: reduce) { #hm-fs *, #hm-fs *::before, #hm-fs *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
   #hm-help .hh-search svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; }
   #hm-help .hh-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; outline: none; }
   #hm-help .hh-search input::placeholder { color: var(--text3); }
@@ -5939,8 +6016,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="06/12/2026"><li>L'appli se <b>met à jour toute seule</b> dès qu'une nouvelle version sort.</li><li data-sa>Saisie : bilan réservé aux super admins.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.65</span> · 13/12/2026 - 11:21</footer>
+<template id="hm-news" data-date="15/12/2026"><li><b>Premiers pas</b> : un tutoriel animé, tout en haut de l'Aide.</li><li>Saisie : bouton 🏆 pour voir le <b>classement et les scores</b> sans quitter le match.</li><li>Saisie : une pastille rouge permet de <b>reprendre le match en cours</b> depuis n'importe quel onglet.</li><li>Nouveaux faits notables : <b>Rideau 🎀, Poutre 🪵 et Panier ! 🏀</b>.</li><li data-sa>Membres est maintenant dans le menu ☰, juste sous Effectif.</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.66</span> · 15/12/2026 - 07:15</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -6604,6 +6681,9 @@ const CUSTOM_ACH_DEFS = [
   { id: 'varrefusee',    icon: '🚫',        name: 'VAR Refusée',         desc: 'But refusé après vérification vidéo' },
   { id: 'jinglebells',   icon: '🪩',        name: 'Jingle Bells',        desc: 'Recevoir un ballon dans les grelots' },
   { id: 'immanquable',   icon: '🤦',        name: 'Inratable',           desc: 'Rater un but inratable' },
+  { id: 'rideau',        icon: '🎀',        name: 'Rideau',              desc: 'Un dégagement qui finit dans le rideau' },
+  { id: 'poutre',        icon: '🪵',        name: 'Poutre',              desc: 'Un dégagement du gardien qui tape le plafond : ballon rendu à l\'adversaire' },
+  { id: 'panier',        icon: '🏀',        name: 'Panier !',            desc: 'Le ballon finit dans un panier de basket' },
 ];
 // Ordre alphabetique pour les selecteurs (Saisie + fiche joueur), l ordre de definition
 // ci-dessus restant celui de creation.
@@ -11245,6 +11325,7 @@ const _CR_NT = {
   immanquable: ["Le but était vide… et pourtant.", "Seul face au but, raté.", "On en parlera encore la semaine prochaine."],
   sangfroid: ["Le penalty décisif, avec le calme d'un pro."], poteau: ["Le poteau a dit non.", "À un centimètre près…", "Le poteau tremble encore."], vengeur: ["But contre son ancienne équipe de la soirée."],
   reprisecanon: ["Une reprise de volée en pleine course."], ciseau: ["Un retourné acrobatique qui fait mouche."], jinglebells: ["Un ballon là où ça fait mal."],
+  rideau: ["Un dégagement qui finit dans le rideau.", "Le rideau a tout arrêté."], poutre: ["Le dégagement tape le plafond, ballon rendu à l'adversaire.", "Le plafond a dit non."], panier: ["Le ballon finit dans le panier de basket.", "Deux points, mais zéro but."],
 };
 function _crTempsForts(M) {
   const L = M.notes.map(n => ({ ic: n.d.icon, t: n.d.name, who: n.player, txt: _crPick(_CR_NT[n.defiId] || [n.d.desc], "n" + n.i + n.player), ctx: `Match ${n.i + 1} · ${_crTL(n.m.eqA)} ${n.m.scoreA}–${n.m.scoreB} ${_crTL(n.m.eqB)}`, notable: true }));
@@ -11553,6 +11634,34 @@ function _goToSaisie() {
   });
 }
 document.getElementById("saisie-nav-btn").addEventListener("click", _goToSaisie);
+/* Retrouver le match en cours : le brouillon de saisie vit sur le téléphone qui l'a ouvert. Tant qu'un match y est
+   en cours (ou la soirée lancée), une pastille rouge ramène directement à l'écran du match depuis n'importe quel onglet. */
+function _hmResumeInfo() {
+  try {
+    const sn = document.getElementById("saisie-nav-btn");
+    if (!sn || sn.style.display === "none" || typeof _draft === "undefined" || !_draft || _editMode) return null;
+    if (document.getElementById("panel-saisie")?.classList.contains("active")) return null;
+    const vids = new Set((typeof _liveValidatedMatchs !== "undefined" && _liveValidatedMatchs || []).map(v => v._id));
+    const i = (_draft.matchs || []).findIndex(m => m && m._id && !vids.has(m._id));
+    if (i >= 0) { const m = _draft.matchs[i]; return { i, txt: `${sqTL(m.eqA)} ${sqSc(m, "A")}–${sqSc(m, "B")} ${sqTL(m.eqB)}` }; }
+    if (_draft.liveStartedAt) return { i: -1, txt: "Soirée en cours de saisie" };
+  } catch (e) {}
+  return null;
+}
+function _hmResumeChk() {
+  let b = document.getElementById("hm-resume"); const r = _hmResumeInfo();
+  if (!r) { if (b) b.classList.remove("on"); return; }
+  if (!b) { b = document.createElement("button"); b.id = "hm-resume"; b.type = "button"; document.body.appendChild(b);
+    b.addEventListener("click", () => { const x = _hmResumeInfo(); _goToSaisie();
+      setTimeout(() => { if (!document.getElementById("panel-saisie")?.classList.contains("active")) return;
+        _saisieStep = "matchs"; if (_draft) _draft.step = "matchs";
+        if (x && x.i >= 0 && _draft.matchs[x.i]) { _saisieFocusedMatch = x.i; SQ.view = "match"; SQ.ex = null; SQ.md = null; SQ.sh = null; }
+        renderSaisie(); _hmResumeChk(); }, 60); }); }
+  const h = `<i></i><span class="t">${sqE(r.txt)}</span><span class="r">Reprendre ›</span>`;
+  if (b.innerHTML !== h) b.innerHTML = h;
+  b.setAttribute("aria-label", (r.i >= 0 ? "Match en cours, " : "") + r.txt + " : reprendre la saisie"); b.classList.add("on");
+}
+setInterval(_hmResumeChk, 2000); document.addEventListener("click", () => setTimeout(_hmResumeChk, 80));
 
 document.getElementById("session-date").addEventListener("change", e => {
   _syncSessDd(e.target.value);
@@ -14025,6 +14134,9 @@ const SQ_NC = { poteau: [p => `Poteau pour <b>${p}</b> ! Le montant dit merci, p
   jinglebells: [p => `<b>${p}</b> prend le ballon là où ça fait très mal. Tout le gymnase compatit 🔔`, p => `Ding dong ! <b>${p}</b> sonne les cloches… les siennes.`],
   immanquable: [p => `<b>${p}</b> réussit l'exploit de rater l'inratable.`, p => `La cage était vide. <b>${p}</b> aussi, visiblement.`, p => `<b>${p}</b> rate un but tout fait. On en reparlera longtemps.`],
   arretfolie: [p => `Arrêt monumental de <b>${p}</b> ! Le gymnase fait OUUUUHH !`, p => `<b>${p}</b> sort une parade de chat. Miaou.`],
+  rideau: [p => `Rideau ! Le dégagement de <b>${p}</b> finit dans le rideau 🎀`, p => `<b>${p}</b> dégage… droit dans le rideau. Joli paquet cadeau 🎀`],
+  poutre: [p => `Poutre ! Le dégagement de <b>${p}</b> tape le plafond : ballon rendu à l'adversaire 🪵`, p => `<b>${p}</b> vise le plafond et le trouve. Ballon à l'adversaire 🪵`],
+  panier: [p => `Panier ! <b>${p}</b> envoie le ballon dans le panier de basket 🏀`, p => `<b>${p}</b> s'essaie au basket. Deux points, zéro but 🏀`],
   varrefusee: [p => `La VAR refuse le but de <b>${p}</b>. Il râle encore.`, p => `But de <b>${p}</b>… annulé ! La VAR est sans pitié.`] };
 function sqComment(m, e, i) {
   const k = (m._id || "x").split("").reduce((a, c) => a + c.charCodeAt(0), 0) + i * 13;
@@ -14038,6 +14150,7 @@ function sqComment(m, e, i) {
     return t; }
   if (e.k === "goal") { const gk = sqGk(m, sqOpp(e.t), e.h) || "le gardien"; let t;
     if (e.s === "CSC") t = sqPick([`Oups… <b>${e.p}</b> trompe son propre gardien. Cadeau pour les ${L(e.t)} !`, `<b>${e.p}</b> marque… mais du mauvais côté.`, `CSC de <b>${e.p}</b>. On dira que c'était un centre.`, `<b>${e.p}</b> confond les cages. Ça arrive aux meilleurs (pas souvent).`], k);
+    else if (e.p && e.p === sqGk(m, e.t, e.h)) t = sqPick([`Relance express de <b>${e.p}</b> depuis ses cages : <b>${e.s}</b>, lancé en profondeur, conclut !`, `<b>${e.p}</b> dégage long, <b>${e.s}</b> file en profondeur et ne tremble pas.`, `Le gardien <b>${e.p}</b> trouve <b>${e.s}</b> dans la course. ${gk} est pris de vitesse.`, `D'une cage à l'autre : <b>${e.p}</b> lance <b>${e.s}</b> en profondeur, et c'est au fond !`], k);
     else if (e.p) t = sqPick([`<b>${e.s}</b> conclut un caviar de <b>${e.p}</b> !`, `Servi sur un plateau par <b>${e.p}</b>, <b>${e.s}</b> ne se fait pas prier.`, `Combo <b>${e.p}</b> → <b>${e.s}</b>, propre comme un lundi soir.`, `<b>${e.s}</b> fait trembler les filets. Merci qui ? Merci <b>${e.p}</b> !`, `Une passe de <b>${e.p}</b>, une frappe de <b>${e.s}</b>, et ${gk} va chercher le ballon au fond.`, `<b>${e.p}</b> régale, <b>${e.s}</b> termine le travail !`], k);
     else t = sqPick([`<b>${e.s}</b> s'en va tout seul et ne laisse aucune chance à ${gk} !`, `Exploit perso de <b>${e.s}</b>, qui n'avait besoin de personne.`, `<b>${e.s}</b> dribble la moitié du gymnase et conclut.`, `Solo de <b>${e.s}</b>. ${gk} n'a rien vu venir.`], k);
     if (e.f) { const d = CUSTOM_ACH_DEFS.find(x => x.id === e.f); if (d) t += " " + (SQ_FC[e.f] || `${d.icon} ${d.name} !`); }
@@ -14195,7 +14308,7 @@ function sqMatchHTML(m) {
     return `<div class="sq-tsec" style="--c:${sqC(t)}"><div class="sq-tsh"><i></i>${sqTL(t)}</div>${rows}${off ? `<div class="sq-off">${off}</div>` : ""}</div>`; };
   return `<div class="sq-tv"><div class="tn"><span style="color:${sqC(m.eqA)}">${sqTL(m.eqA)}</span><span style="color:${sqC(m.eqB)}">${sqTL(m.eqB)}</span></div><div class="sc"><b>${sqSc(m, "A")}</b><em><span class="sq-live"><i></i>MT${ph}</span></em><b>${sqSc(m, "B")}</b></div><div class="sq-hint">Match ${num} · ${ph === 1 ? "1ʳᵉ mi-temps" : `2ᵉ mi-temps (MT1 ${sqSc(m, "A", 1)}–${sqSc(m, "B", 1)})`}</div></div>
   ${sec("A")}${sec("B")}<div class="sq-fill"></div>
-  <div class="sq-trio"><button class="sq-btn g" data-sq="home" aria-label="Récap">‹</button><button class="sq-btn g" data-sq="more">⋯ Actions</button>${ph === 1 ? `<button class="sq-btn" data-sq="half">⏸ Mi-temps</button>` : `<button class="sq-btn ok" data-sq="end">🏁 Fin du match</button>`}</div>`; }
+  <div class="sq-trio"><button class="sq-btn g" data-sq="home" aria-label="Récap">‹</button><button class="sq-btn g sq-rcb" data-sq="recap" aria-label="Classement et scores">🏆</button><button class="sq-btn g" data-sq="more">⋯ Actions</button>${ph === 1 ? `<button class="sq-btn" data-sq="half">⏸ Mi-temps</button>` : `<button class="sq-btn ok" data-sq="end">🏁 Fin du match</button>`}</div>`; }
 // ── pop-in du but (passeur + fait notable + valider)
 function sqGoalPopHTML(m) { const md = SQ.md, s = md.s, t = sqEq(m, s);
   const csc = !!md.csc, mates = csc ? [] : sqOn(m, s).filter(p => p !== md.sc), gk = sqGk(m, s);
@@ -14235,6 +14348,10 @@ function sqSheetHTML(m) { const sh = SQ.sh; if (!sh) return ""; let h = "";
   if (sh.k === "injlist") h = T("🩹 Blessure", "touche un joueur") + ["A", "B"].map(s => `<div class="sq-k" style="color:${sqC(sqEq(m, s))}">${sqTL(sqEq(m, s))}</div><div class="sq-pg">${sqRoster(m, s).map(p => `<button class="${sqOutNow(p, m) ? "on" : ""}" data-sq="${sqOutNow(p, m) ? "back" : "inj"}" data-v="${sqE(p)}|${s}" style="--c:${sqC(sqEq(m, s))}">${sqAv(p, sqEq(m, s))}<span>${sqE(p)}</span><small>${sqOutNow(p, m) ? "↩️ revient" : "sort"}</small></button>`).join("")}</div>`).join("");
   if (sh.k === "goals") { const G = []; ["A", "B"].forEach(s => (m["buteurs" + s] || []).forEach((b, j) => { if (j < sqSc(m, s)) G.push({ s, j, b, p: (m["passeurs" + s] || [])[j] || "", h: j < (m["mt1" + s] || 0) ? 1 : 2 }); }));
     h = T("⚽ Buts du match") + (G.length ? `<div class="sq-alist">${G.map(g => `<div class="gl"><span class="ai">${dot(sqEq(m, g.s))}</span><span class="at"><b>${g.b === "CSC" ? "CSC " + sqE(g.p) : sqE(g.b)}</b><small>MT${g.h} · ${g.b === "CSC" ? "contre son camp" : g.p ? "passe " + sqE(g.p) : "sans passe"}</small></span><button class="sq-mini" data-sq="gdel" data-v="${g.s}|${g.j}">Retirer</button></div>`).join("")}</div>` : `<p class="sq-hint">Aucun but pour l'instant.</p>`); }
+  if (sh.k === "recap") { const vids = new Set((_liveValidatedMatchs || []).map(x => x._id));
+    const rows = sqAll().map((x, n) => { const mm = x.m, sh2 = x.kind === "shared", a = mm.scoreA != null && sh2 ? mm.scoreA : sqSc(mm, "A"), b = mm.scoreB != null && sh2 ? mm.scoreB : sqSc(mm, "B"), cur = mm === m, live = x.kind === "local" && !vids.has(x.id);
+      return `<div class="sq-rcm${cur ? " cur" : ""}"><span class="n">${sqNum(n + 1)}</span><span class="t">${dot(mm.eqA)}${sqTL(mm.eqA)}<b>${a}–${b}</b>${sqTL(mm.eqB)}${dot(mm.eqB)}</span>${live ? `<span class="sq-live"><i></i>${cur ? "CE MATCH" : "EN COURS"}</span>` : ""}</div>`; }).join("");
+    h = T("🏆 Classement et scores", "la soirée en un coup d'œil") + `<div class="sq-rcl">${sqStandHTML() || `<p class="sq-hint">Pas encore de classement : aucun match validé.</p>`}<div class="sq-k">Matchs de la soirée</div>${rows || `<p class="sq-hint">Aucun match pour l'instant.</p>`}</div><button class="sq-btn g" data-sq="shx" style="width:100%;margin-top:12px">Revenir au match</button>`; }
   if (sh.k === "del") h = T("🗑️ Supprimer ce match ?") + `<p class="sq-hint" style="text-align:left">Ses buts et ses faits notables seront effacés.</p><div class="sq-two"><button class="sq-btn g" data-sq="shx">Annuler</button><button class="sq-btn" data-sq="delok">Supprimer</button></div>`;
   if (sh.k === "lp") { const it = sh.it, P = sqLogiPresent(), cnt = sqLogiCount(it);
     h = T(it === "sac" ? "🎒 Qui ramène le sac ?" : "👕 Qui ramène les maillots ?", "lundi prochain") + `<input class="sq-srch" data-sqsrch placeholder="🔍 Rechercher un joueur…" autocomplete="off"><div class="sq-lrl">${P.map(p => `<button class="${_draft[it] === p ? "on" : ""}" data-sq="lset" data-v="${it}|${sqE(p)}" data-n="${sqE(p.toLowerCase())}">${sqAv(p, _draft.presences[p] && _draft.presences[p].equipe)}<b>${sqE(p)}</b><small>${cnt[p] || 0}× cette saison</small>${_draft[it] === p ? "<em>✓</em>" : ""}</button>`).join("")}</div>`; }
@@ -14449,6 +14566,7 @@ document.addEventListener("click", e => {
     case "jkset": { const sh = SQ.sh; if (sh.dr) { const d = SQ.dr; d.jk[sh.t] = [...(d.jk[sh.t] || []), v]; SQ.sh = null; break; }
       const s = sh.s, t = sqEq(m, s); m["jk" + s] = [...sqJk(m, s), v]; if (sqJk(m, s).length <= sqRoster(m, s).filter(p => sqOutNow(p, m)).length) sqSetMoved(v, t); /* remplace un blessé : gardé jusqu'à son retour */ m.log = sqLog(m); m.log.push({ k: "jk", p: v, t: s, h: sqPh(m), at: Date.now() }); SQ.sh = null; _saveDraft(); sqToast(`🧰 ${v} rejoint les ${sqTL(t)}`); break; }
     case "more": SQ.ex = null; SQ.sh = { k: "more" }; break;
+    case "recap": SQ.ex = null; SQ.sh = { k: "recap" }; break;
     case "fpick": SQ.sh = { k: "fpick" }; break;
     case "fpset": SQ.sh = { k: "fait", p: v, s: b.dataset.s, f: "" }; break;
     case "injlist": SQ.sh = { k: "injlist" }; break;
@@ -19899,6 +20017,7 @@ function _svApply() {
       if (soiree() && acc()) pages.push(row("vote", "next", "Prochaine session"));
       pages.push(row("dashboard", "dash", "Statistiques"));
       if (acc()) pages.push(row("joueurs", "team", "Effectif"));
+      if (acc() && typeof _accIsSuper !== "undefined" && _accIsSuper) pages.push(row("__accounts", "user", "Membres", "★ super admin")); // les comptes des joueurs, juste sous l'Effectif
       if (!soiree() && !voteOpen() && sessionStorage.getItem("hmft_role") === "admin" && canSaisie()) pages.push(row("saisie", "saisie", "Saisie", "★ super admin")); // pas de Saisie tant que le sondage est ouvert
       }
       const prof = acc()
@@ -19912,7 +20031,6 @@ function _svApply() {
           <button type="button" class="bm-back" data-bm="__saback">${ic("chev", "chev")}Menu</button>
           <b class="bm-satitle"><span>★</span> Options</b>
           <div class="bm-rows sa">
-            ${srow("__accounts", "Membres", "Les comptes des joueurs")}
             ${srow("__compose", "Notifications", "Envoyer une notification aux joueurs")}
             ${srow("__events", "Événements", "Créer et gérer les repas, tournois, sorties…")}
             ${srow("__seasons", "Paramètres saison", "Dates de la saison, ouverture de l'album")}
@@ -21931,6 +22049,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Que peut-on faire sans compte ?", "Rien : l'appli est réservée aux membres du club. Sans compte, seul l'écran de connexion s'affiche. Demande tes identifiants à un responsable du club.", "sans compte visiteur non connecte acces"]
       ]},
       { n: "02", ico: "🧭", t: "Se repérer", s: "L'en-tête, le menu du bas, le menu ☰", qa: [
+        ["C'est quoi « Premiers pas » ?", "Le gros bouton rouge tout en haut de l'Aide lance un petit tutoriel animé : les vignettes, le sondage, le vestiaire, la saisie et les stats, avec où les trouver et le principe en 3 mots. Chaque étape dure 5 secondes ; « Suivant › » pour avancer, ‹ pour revenir, appui long sur l'animation pour faire pause, « Quitter ✕ » pour sortir.", "premiers pas tutoriel tuto animation decouvrir debuter nouveau"],
         ["À quoi sert le bouton en haut ?", "🔔 ouvre les notifications de l'appli, avec un compteur rouge. Le Vestiaire, lui, est dans la bulle rouge en bas à droite de l'écran.", "entete haut bouton cloche notifications", ["help/j-header.jpg"]],
         ["À quoi sert le menu du bas ?", "Sessions (les soirées passées, devient En direct pendant la soirée), Récomp. (les récompenses de la saison), l'écusson Accueil (prochaine session et sondage), Vignettes (ton album) et Menu ☰ pour tout le reste.", "menu bas barre onglets ecusson accueil", ["help/j-nav.jpg"]],
         ["Pourquoi les emojis ont un style différent ?", "Tous les emojis de l'appli sont au style Teams : ils s'affichent pareil sur iPhone, Android et ordinateur. Seuls les notifications, le texte que tu tapes et les listes déroulantes gardent les emojis de ton téléphone.", "emoji emojis style teams dessin different"],
@@ -21966,7 +22085,10 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         ["Étape 2 : comment faire les équipes ?", "Touche un joueur et choisis sa couleur, pour chaque présent. 2 équipes jusqu'à 11 présents, 3 à partir de 12. Les super admins voient aussi un bilan avec la force de chaque équipe, pour équilibrer à la main. « ↺ Tout effacer » repart de zéro. Quand c'est bon, fais glisser le gros bouton rouge « Confirmer les équipes et lancer le DIRECT » jusqu'au bout : la saisie passe en plein écran et le direct démarre pour tout le monde dans l'appli. C'est le seul moyen de lancer le direct : passer à l'étape Matchs autrement ne lance rien, et l'étape Matchs le rappelle. Lancé par erreur ? Tant qu'aucun match n'a commencé, « ↩ Annuler le lancement de la soirée » (en bas de l'étape Matchs) arrête le direct et revient aux équipes, en gardant présences et équipes.", "equipes etape 2 repartition couleur confirmer glisser direct lancer annuler lancement bilan effacer manuel main tirage hasard equilibrees", ["help/s-saisie-teams.jpg"]],
         ["Comment lancer un match ?", "En haut de l'étape Matchs, la carte « Prochain match » propose l'affiche et dit pourquoi (tirage, le gagnant reste, rotation). Touche « LANCER › ». Sur l'écran Nouveau match : les deux couleurs en haut (tu peux en changer), puis le gardien 🧤 de chaque équipe (repris du match précédent, touche pour changer) et, à 6 joueurs, qui commence sur le banc. Si un joueur est sorti blessé ou a changé d'équipe plus tôt dans la soirée, c'est rappelé ici : « 🩹 X sorti · 🧰 remplacé par Y » ou « 🔁 X joue avec les … ». Le joker qui remplace un blessé est repris à chaque match de cette équipe jusqu'au retour du blessé (sauf quand sa propre équipe joue : il joue alors avec elle) ; touche « ↩️ Revient » si le blessé reprend sa place, ou ✕ pour retirer le joker. Un joker qui dépanne sans remplacer de blessé ne joue que ce match. Pour changer un joueur d'équipe pour le reste de la soirée : « 🔁 Changer un joueur d'équipe » (ou ⋯ du joueur pendant un match) ; « ↩️ Annuler » le remet dans son équipe. « Coup d'envoi » lance le chrono et le direct.", "lancer match coup d envoi gardien couleurs prochain match banc joker garde revient sorti remplace", ["help/s-saisie-next.jpg", "help/s-saisie-setup.jpg"]],
         ["Comment saisir un but ?", "Pendant le match, chaque joueur a deux boutons à droite de son nom : l'étoile ⭐ (fait notable) et le ballon ⚽ (but). Touche le ballon du buteur, puis choisis le passeur dans la liste (ou « Sans passe »). Tu peux aussi ajouter un fait notable lié au but (reprise de volée, lucarne…). « ✓ Valider le but » met à jour le score et le direct pour tout le monde ; « Annuler le but » ferme sans rien enregistrer.", "saisir but buteur passeur sans passe valider ballon score", ["help/s-saisie-live.jpg", "help/s-saisie-goal.jpg"]],
-        ["Comment saisir un fait notable, un CSC ou une blessure ?", "L'étoile ⭐ d'un joueur ajoute un fait notable hors but (poteau, gros arrêt, Jingle Bells…) : choisis-le puis « Valider ». CSC : touche ⚽ sur le joueur qui a mis le ballon dans son propre but, puis « 🙃 Contre son camp » sous « Sans passe » ; le but est compté pour l'équipe adverse. Le bouton ⋯ d'un joueur ouvre trois choix : « Devient gardien », « Sort blessé » et « Changer d'équipe » (à partir du match suivant ; les matchs déjà joués restent comptés avec son ancienne équipe). Après une blessure, « ⋯ Actions › Joker » fait entrer un joueur de l'équipe au repos, sans équipe ou de l'équipe adverse pour compléter.", "fait notable etoile csc contre son camp blessure blesse gants gardien joker", ["help/s-saisie-player.jpg", "help/s-saisie-csc.jpg"]],
+        ["Comment saisir un fait notable, un CSC ou une blessure ?", "L'étoile ⭐ d'un joueur ajoute un fait notable hors but (poteau, gros arrêt, Jingle Bells, Rideau 🎀, Poutre 🪵, Panier ! 🏀…) : choisis-le puis « Valider ». CSC : touche ⚽ sur le joueur qui a mis le ballon dans son propre but, puis « 🙃 Contre son camp » sous « Sans passe » ; le but est compté pour l'équipe adverse. Le bouton ⋯ d'un joueur ouvre trois choix : « Devient gardien », « Sort blessé » et « Changer d'équipe » (à partir du match suivant ; les matchs déjà joués restent comptés avec son ancienne équipe). Après une blessure, « ⋯ Actions › Joker » fait entrer un joueur de l'équipe au repos, sans équipe ou de l'équipe adverse pour compléter.", "fait notable etoile csc contre son camp blessure blesse gants gardien joker", ["help/s-saisie-player.jpg", "help/s-saisie-csc.jpg"]],
+        ["Que veulent dire Rideau, Poutre et Panier ?", "Trois faits notables du gymnase, à mettre avec l'étoile ⭐ du joueur : 🎀 Rideau, un dégagement qui finit dans le rideau ; 🪵 Poutre, un dégagement du gardien qui tape le plafond (ballon rendu à l'adversaire) ; 🏀 Panier !, le ballon finit dans un panier de basket.", "rideau poutre panier plafond basket degagement fait notable"],
+        ["Comment voir le classement sans quitter le match ?", "Pendant un match, touche le bouton 🏆 en bas de l'écran (à côté de ‹) : un volet s'ouvre avec le classement de la soirée et le score de chaque match. « Revenir au match » ou ✕ le referme, tu restes sur ton match.", "classement scores volet match en cours sans quitter trophee"],
+        ["J'ai quitté la saisie, comment retrouver mon match ?", "Le match en cours est gardé sur le téléphone qui l'a lancé. Tant qu'il n'est pas validé, une pastille rouge « Match en cours · Reprendre › » reste en bas de l'écran, quel que soit l'onglet : touche-la pour revenir directement sur le match. Une fois la soirée lancée, sans match en cours, elle affiche « Soirée en cours de saisie ».", "retrouver match en cours brouillon reprendre pastille quitter saisie telephone"],
         ["Que contient le bouton « ⋯ Actions » ?", "En bas de l'écran du match : Gardiens (changer de gardien en cours de match), Blessure (un joueur sort ou revient), Joker (seulement après une blessure : un joueur de l'équipe au repos, sans équipe ou de l'équipe adverse vient compléter ; s'il remplace un blessé, il est repris aux matchs suivants de cette équipe jusqu'au retour du blessé ; ses buts contre son équipe de départ comptent pour le haut fait « Traître »), Buts du match (corriger le buteur, le passeur ou retirer un but), Changer les équipes (tant qu'aucun but n'est marqué) et Supprimer le match.", "actions menu gardiens blessure joker buts du match changer equipes supprimer match traitre", ["help/s-saisie-actions.jpg"]],
         ["Comment gérer la mi-temps et la fin du match ?", "« Mi-temps » ouvre un écran avec le score et les gardiens de la 2ᵉ mi-temps : les mêmes par défaut, touche pour changer. « ▶ Lancer la 2ᵉ mi-temps » reprend le match. À la fin, « 🏁 Fin du match » (bouton vert) : tu arrives sur le classement de la soirée, le prochain match proposé (« LANCER › ») et la liste des matchs joués, avec l'œil pour revoir un match et le crayon pour le corriger.", "mi-temps fin du match deuxieme mi-temps classement prochain match corriger", ["help/s-saisie-ht.jpg", "help/s-saisie-2mt.jpg", "help/s-saisie-end.jpg"]],
         ["Comment retirer un but saisi par erreur ?", "Match en cours : « ⋯ Actions › Buts du match », puis retire ou corrige le but (buteur, passeur). Match déjà terminé : dans la liste des matchs de la soirée, touche le crayon du match (il est marqué « correction »), corrige, puis termine à nouveau avec « 🏁 Fin du match ». Si tu le rouvres sans rien changer, la copie disparaît toute seule. Le score et les stats sont recalculés.", "retirer but erreur corriger buteur passeur crayon match termine"],
@@ -22046,13 +22168,13 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     ]},
     sa: { t: "Guide super admin", ch: [
       { n: "01", ico: "★", t: "Le rôle de super admin", s: "L'étoile et ce qu'elle débloque", qa: [
-        ["Qu'est-ce qu'un super admin voit en plus ?", "Sur l'Accueil, une case ★ Super admin ou, avant l'ouverture du sondage, une roue dentée ⚙️ dans la case verte ; le bouton « ★ Options » du menu ☰, qui ouvre un sous-menu (Membres, Notifications, Événements, Paramètres saison, Pronostics ; « ‹ Menu » pour revenir), et « ★ Modifier la photo » sur les fiches, les stats Datas, les classements ★ (Ballon de Plomb, Calamity James) et les nouveautés ★ dans « Quoi de neuf ? ».", "super admin voit plus etoile droits", ["help/s-home.jpg"]],
-        ["Où sont les options super admin ?", "Menu ☰ › ★ Options (en bas, au-dessus de Se déconnecter). Le sous-menu regroupe Membres, Notifications, Événements, Paramètres saison et l'interrupteur Pronostics, avec une ligne d'explication sous chacun. « ‹ Menu » en haut ramène au menu.", "options super admin sous-menu membres notifications evenements parametres saison pronostics ou", ["help/s-options.jpg", "help/s-options-sub.jpg"]],
-        ["Comment nommer ou retirer un super admin ?", "Menu ☰ › Mon compte › ★ Membres, puis touche l'étoile ☆ / ★ à gauche du joueur. Tu ne peux pas te retirer l'étoile toi-même.", "nommer retirer super admin etoile droits"],
+        ["Qu'est-ce qu'un super admin voit en plus ?", "Sur l'Accueil, une case ★ Super admin ou, avant l'ouverture du sondage, une roue dentée ⚙️ dans la case verte ; le bouton « ★ Options » du menu ☰, qui ouvre un sous-menu (Notifications, Événements, Paramètres saison, Pronostics ; « ‹ Menu » pour revenir), la ligne « Membres » juste sous Effectif dans le menu ☰, et « ★ Modifier la photo » sur les fiches, les stats Datas, les classements ★ (Ballon de Plomb, Calamity James) et les nouveautés ★ dans « Quoi de neuf ? ».", "super admin voit plus etoile droits", ["help/s-home.jpg"]],
+        ["Où sont les options super admin ?", "Menu ☰ › ★ Options (en bas, au-dessus de Se déconnecter). Le sous-menu regroupe Notifications, Événements, Paramètres saison et l'interrupteur Pronostics. Membres est directement dans le menu ☰, juste sous Effectif (★ super admin), avec une ligne d'explication sous chacun. « ‹ Menu » en haut ramène au menu.", "options super admin sous-menu membres notifications evenements parametres saison pronostics ou", ["help/s-options.jpg", "help/s-options-sub.jpg"]],
+        ["Comment nommer ou retirer un super admin ?", "Menu ☰ › Membres (juste sous Effectif), puis touche l'étoile ☆ / ★ à gauche du joueur. Tu ne peux pas te retirer l'étoile toi-même.", "nommer retirer super admin etoile droits"],
         ["Comment changer le statut d'un joueur ?", "Menu ☰ › Effectif, appui long sur un joueur : Régulier, Occasionnel, Dépanneur ou Inactif. Un message permet d'annuler juste après. Le changement s'applique aussitôt pour tout le monde, même sur les téléphones déjà ouverts, et c'est lui qui fait foi (la clôture du Règlement ne l'écrase pas). Les dépanneurs sont exclus des classements, sauf du leur.", "statut joueur regulier occasionnel depanneur inactif appui long changer"]
       ]},
       { n: "02", ico: "👥", t: "Gérer les membres", s: "Comptes, cotisations, mots de passe", qa: [
-        ["Comment lire la liste des membres ?", "Menu ☰ › Mon compte › ★ Membres. D'abord les super admins, puis les comptes créés, puis en rouge 🚫 les joueurs sans compte, et tout en bas les dépanneurs et inactifs sans compte (gris, sans cotisation). Point vert = en ligne (moins de 3 min), téléphone vert = appli installée, cloche verte = notifications activées, carte verte = cotisation payée. Bouton « ＋ Nouveau compte » en haut de la liste.", "membres liste lire icones en ligne depanneurs inactifs nouveau compte", ["help/s-members.jpg"]],
+        ["Comment lire la liste des membres ?", "Menu ☰ › Membres (juste sous Effectif, réservé aux super admins). D'abord les super admins, puis les comptes créés, puis en rouge 🚫 les joueurs sans compte, et tout en bas les dépanneurs et inactifs sans compte (gris, sans cotisation). Point vert = en ligne (moins de 3 min), téléphone vert = appli installée, cloche verte = notifications activées, carte verte = cotisation payée. Bouton « ＋ Nouveau compte » en haut de la liste.", "membres liste lire icones en ligne depanneurs inactifs nouveau compte", ["help/s-members.jpg"]],
         ["Comment créer le compte d'un joueur ?", "Membres › « + Compte » sur la ligne d'un joueur sans compte (dépanneurs et inactifs compris, en bas de la liste), ou « ＋ Nouveau compte » : choisis une fiche sans compte, ou « ＋ Nouvelle fiche » pour créer le joueur en même temps (nom affiché et statut). Le pseudo est proposé à partir du nom, le mot de passe provisoire est généré (🎲 pour en tirer un autre). « 📋 Copier le message » prépare le texte à lui envoyer.", "creer compte joueur nouveau fiche pseudo mot de passe identifiants depanneur inactif"],
         ["Comment valider une cotisation ?", "Joueur avec compte : touche sa ligne › Cotisation › marquer payée. Joueur sans compte 🚫 : touche directement la carte au bout de sa ligne. Un second toucher la remet « à payer ».", "valider cotisation payee paiement"],
         ["Comment réinitialiser le mot de passe d'un joueur ?", "Membres › sa fiche › Réinitialiser le mot de passe (double toucher). Transmets-lui le mot de passe provisoire : il marche d'ici 10 minutes.", "reinitialiser mot de passe oublie joueur mdp"],
@@ -22177,6 +22299,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     if (!el) return;
     const D = HELP[G];
     el.querySelector(".hh-top").innerHTML = `<span class="rw-eb">Aide · guides Happy Monday</span><div class="hh-title">${esc(D.t)}</div>
+      ${typeof window._hmFirstSteps === "function" ? `<button type="button" class="hh-fs" data-hh="fs"><span class="pl" aria-hidden="true">▶</span><span><b>Premiers pas</b><small>5 fonctionnalités clés en 25 secondes</small></span><span class="car" aria-hidden="true">›</span></button>` : ""}
       ${isSA() ? `<div class="rw-tseg" role="tablist"><button type="button" data-hg="joueur" aria-pressed="${G === "joueur"}">Guide joueur</button><button type="button" data-hg="sa" aria-pressed="${G === "sa"}">★ Super admin</button></div>` : ""}`;
     el.querySelector(".hh-body").innerHTML = body();
     if (!keepFocus) { const i = el.querySelector("#hh-q"); if (i) i.value = Q; }
@@ -22196,6 +22319,7 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
         const t = e.target.closest("[data-hh],[data-hg],[data-hq],[data-hs]"); if (!t) return;
         if (t.dataset.hs != null) { if (t.disabled || t.dataset.hs === "") return; goSec(t.dataset.hs === "toc" ? null : +t.dataset.hs); return; }
         if (t.dataset.hh === "close") return close();
+        if (t.dataset.hh === "fs") { window._hmFirstSteps && window._hmFirstSteps(); return; }
         if (t.dataset.hh === "chat") { close(); document.getElementById("chat-btn")?.click(); return; }
         if (t.dataset.hg) { G = t.dataset.hg; OPEN = null; SEC = null; render(true); el.scrollTop = 0; return; }
         if (t.dataset.hq) { OPEN = OPEN === t.dataset.hq ? null : t.dataset.hq; render(true); }
@@ -22207,6 +22331,63 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   function goSec(i) { SEC = i; OPEN = null; render(true); el.scrollTop = 0; }
   function close() { if (el) el.hidden = true; document.documentElement.classList.remove("bn-lock"); }
   window._hmHelp = open;
+})();
+
+/* ══════════ PREMIERS PAS : tutoriel animé (bouton tout en haut de l'Aide) ══════════
+   5 étapes façon « stories » : où trouver la fonctionnalité (mini téléphone, bouton qui clignote)
+   et le principe en 3 mots-clés. Chaque étape dure 5 s puis passe à la suivante ; on peut avancer,
+   revenir, mettre en pause (appui long sur l'écran) ou quitter à tout moment. */
+(function () {
+  const D = 5000;
+  const BN = (hl, cRed, cIco) => `<div class="fs-bn"><span${hl === 0 ? ' class="hl"' : ""}>📋</span><span${hl === 1 ? ' class="hl"' : ""}>🏆</span><span class="c${cRed ? " red" : ""}${hl === 2 ? " hl" : ""}">${cIco || "🏠"}</span><span${hl === 3 ? ' class="hl"' : ""}>🃏</span><span${hl === 4 ? ' class="hl"' : ""}>☰</span></div>`;
+  const TOP = hlChat => `<div class="fs-top">HAPPY MONDAY<span class="sp"></span><span class="ic">🔔</span><span class="ic${hlChat ? " hl" : ""}">💬</span></div>`;
+  const S = [
+    { t: "Les vignettes", w: "Barre du bas · Vignettes", k: ["Boosters", "Collection", "Échanges"],
+      ph: () => TOP() + `<div class="fs-sc"><div class="sc"><div class="vg-pk">BOOSTER<br>HMFT</div><div class="vg-c">⚽<small>BUTEUR</small></div><div class="vg-c r">🦁<small>★ RARE</small></div><div class="vg-c">🧤<small>GARDIEN</small></div></div></div>` + BN(3) },
+    { t: "Le sondage", w: "Bouton central · Sondage", k: ["Présent ou pas", "Complet à 15", "Rappels"],
+      ph: () => TOP() + `<div class="fs-sc"><div class="sc"><span class="sd-k">Prochaine session</span><span class="sd-d">Lundi 21h</span><div class="sd-b"><span class="y">✓ Je viens</span><span>Pas dispo</span></div><div class="sd-n"><span>14 / 15</span><span>15 / 15 · COMPLET</span></div><div class="sd-av">${[0, 40, 90, 160, 210, 280, 330].map((h, i) => `<i style="--h:${h};animation-delay:${.2 + i * .08}s"></i>`).join("")}</div><span class="sd-tap"></span></div></div>` + BN(2, true, "🗓️") },
+    { t: "Le vestiaire", w: "Bulle 💬 en haut à droite", k: ["Salons", "Messages privés", "Mini-sondages"],
+      ph: () => TOP(true) + `<div class="fs-sc"><div class="sc ch"><div class="ch-b l" style="animation-delay:.6s"><b>Karim</b>Quelqu'un a vu mon protège-tibia ? 😅</div><div class="ch-b r" style="animation-delay:1.2s">Dans le sac, comme d'hab 👀</div><div class="ch-b l" style="animation-delay:1.7s"><b>Tom</b>On fait un 5 contre 5 ce soir ?</div><div class="ch-p">📊 Bière après le match ?<i></i><i></i></div></div></div>` + BN(-1) },
+    { t: "La saisie", w: "Lundi soir · bouton rouge « Saisie »", k: ["Équipes", "Buts en direct", "Clôture"],
+      ph: () => TOP() + `<div class="fs-sc"><div class="sc"><span class="sq-live"><i></i>DIRECT · MT1</span><div class="sq-tm"><span class="a">Roses</span><span class="b">Bleus</span></div><div class="sq-sc"><span class="sq-dg go"><span>0</span><span>1</span></span><em>–</em><span class="sq-dg"><span>0</span></span></div><span class="sq-but">⚽ BUT !</span><span class="sq-ball">⚽</span></div></div>` + BN(2, true, "📝") },
+    { t: "Les stats", w: "Menu ☰ · Statistiques", k: ["Classements", "Records", "Fiches joueurs"],
+      ph: () => TOP() + `<div class="fs-sc"><div class="sc">${[["Buteurs", 92, 23, "👑"], ["Passeurs", 70, 17], ["Victoires", 56, 14], ["Présences", 40, 31]].map(([n, w, v, c], i) => `<div class="st-r"><span>${c ? c + " " : ""}${n}</span><i style="--w:${w}%;animation-delay:${1.6 + i * .18}s"></i><em style="animation-delay:${2 + i * .18}s">${v}</em></div>`).join("")}<div class="st-mn">Menu<b>📊 Statistiques</b></div></div></div>` + BN(4) },
+  ];
+  let el = null, i = 0, T = null, t0 = 0, left = D, paused = false;
+  function timer(ms) { clearTimeout(T); T = null; if (i >= S.length - 1) return; left = ms; t0 = Date.now(); T = setTimeout(() => go(i + 1), ms); }
+  function pause(on) { if (!el || i >= S.length - 1 || paused === on) return; paused = on; el.classList.toggle("paused", on);
+    el.querySelectorAll(".fs-ph *").forEach(x => { x.style.animationPlayState = on ? "paused" : ""; });
+    if (on) { clearTimeout(T); T = null; left = Math.max(300, left - (Date.now() - t0)); } else timer(left); }
+  function go(n) {
+    if (!el) return; i = Math.max(0, Math.min(S.length - 1, n)); paused = false; el.classList.remove("paused");
+    const s = S[i], last = i === S.length - 1;
+    el.querySelector(".fs-bars").innerHTML = S.map((_, j) => `<i class="${j < i ? "done" : j === i ? (last ? "done" : "cur") : ""}"><b></b></i>`).join("");
+    el.querySelector(".fs-eb").textContent = `Premiers pas · ${i + 1}/${S.length}`;
+    el.querySelector(".fs-stage").innerHTML = `<div class="fs-ph" aria-hidden="true">${s.ph()}</div>`;
+    el.querySelector(".fs-txt").innerHTML = `<h3>${s.t}</h3><div class="fs-wh">📍 ${s.w}</div><div class="fs-kw">${s.k.map(x => `<span>${x}</span>`).join("")}</div>`;
+    el.querySelector(".fs-txt").setAttribute("aria-label", `${s.t}. Où : ${s.w}. ${s.k.join(", ")}.`);
+    const pv = el.querySelector(".pv"), nx = el.querySelector(".nx"); pv.disabled = i === 0; nx.textContent = last ? "C'est parti ! ✓" : "Suivant ›";
+    timer(D);
+  }
+  function close() { clearTimeout(T); T = null; if (el) el.hidden = true; }
+  function open() {
+    if (!el) {
+      el = document.createElement("div"); el.id = "hm-fs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Premiers pas");
+      el.style.setProperty("--fs-d", D / 1000 + "s");
+      el.innerHTML = `<div class="fs-in"><div class="fs-bars"></div><div class="fs-hd"><span class="fs-eb"></span><button type="button" class="fs-x" data-fs="x">Quitter ✕</button></div><div class="fs-stage"></div><div class="fs-txt" role="status"></div><div class="fs-nav"><button type="button" class="pv" data-fs="pv" aria-label="Étape précédente">‹</button><button type="button" class="nx" data-fs="nx"></button></div></div>`;
+      el.addEventListener("click", e => { const b = e.target.closest("[data-fs]"); if (!b) return; const k = b.dataset.fs;
+        if (k === "x") close(); else if (k === "pv") go(i - 1); else if (k === "nx") { if (i >= S.length - 1) close(); else go(i + 1); } });
+      // appui long sur l'animation : pause (comme les stories)
+      const st = el.querySelector(".fs-stage"); let h = null;
+      st.addEventListener("pointerdown", () => { h = setTimeout(() => pause(true), 180); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(ev => st.addEventListener(ev, () => { clearTimeout(h); pause(false); }));
+      document.addEventListener("keydown", e => { if (!el || el.hidden) return; if (e.key === "Escape") { e.stopImmediatePropagation(); close(); } else if (e.key === "ArrowRight") go(i + 1); else if (e.key === "ArrowLeft") go(i - 1); }, true);
+      document.addEventListener("visibilitychange", () => { if (el && !el.hidden) pause(document.hidden); });
+      document.body.appendChild(el);
+    }
+    el.hidden = false; go(0); setTimeout(() => el.querySelector(".nx")?.focus(), 50);
+  }
+  window._hmFirstSteps = open;
 })();
 
 /* ══════════ SAISIE : voir le direct sans quitter la saisie ══════════
