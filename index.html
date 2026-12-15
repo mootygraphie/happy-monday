@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.72">
+<meta name="hm-ver" content="2.73">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -4810,6 +4810,7 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #hm-ec .ls { text-align: center; padding: 0 3cqw 2.2cqw; font-size: 1.9cqw; font-weight: 700; color: #ffffffb0; } #hm-ec .ls b { color: #fff; font-variant-numeric: tabular-nums; margin: 0 .6cqw; }
   #hm-ec .ec-tap .bs { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 6px; }
   #hm-ec .ec-tap button, #hm-ec .ec-dm { font: inherit; font-weight: 800; font-size: clamp(15px, 2vw, 19px); min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; cursor: pointer; background: #e30b0b; color: #fff; }
+  #hm-ec .ec-tap button.bk { margin-top: 18px; background: transparent; color: #fff; border: 1px solid #ffffff66; }
   #hm-ec .ec-tap button.d, #hm-ec .ec-dm { background: #ffd23f; color: #111; }
   #hm-ec .ec-dm { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 68px); z-index: 6; min-height: 46px; font-size: 15px; opacity: 0; transition: opacity .3s; } #hm-ec.ui .ec-dm, #hm-ec.dm .ec-dm { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { #hm-ec *, #hm-ec *::before { animation-duration: .01s !important; animation-delay: 0s !important; } }
@@ -6084,7 +6085,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-date="15/12/2026"><li><b>Compte Chrono</b> pour l'appareil du gymnase : il n'affiche que l'écran du match.</li><li>Étape Équipes : bouton <b>📺 Utiliser l'écran externe ? On/Off</b>. Coupé, le chrono est tenu à la main et les temps de but sont indicatifs.</li><li>Démo de l'écran : bouton « Arrêter la démo » toujours visible.</li><li><b>Écran du match</b> (menu ☰) : le chrono géant de 3:35 à projeter au gymnase, avec score, buteurs, animations, annonces du temps restant et sifflets.</li><li>Écran du match : <b>mode démo</b> 🎬 pour tester sons et animations, équipes affichées pendant le tirage, classement et 5 meilleurs buteurs et passeurs entre les matchs.</li><li>Saisie : pastille ⏱ du chrono avec <b>pause</b> ; les buts sont notés à la seconde.</li><li><b>Premiers pas</b> : un tutoriel animé, tout en haut de l'Aide.</li><li>Saisie : bouton 🏆 pour voir le <b>classement et les scores</b> sans quitter le match.</li><li>Saisie : une pastille rouge permet de <b>reprendre le match en cours</b> depuis n'importe quel onglet.</li><li>Nouveaux faits notables : <b>Rideau 🎀, Poutre 🪵 et Panier ! 🏀</b>.</li><li data-sa>Membres est maintenant dans le menu ☰, juste sous Effectif.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.72</span> · 15/12/2026 - 09:03</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.73</span> · 15/12/2026 - 09:05</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -22576,12 +22577,12 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     if (typeof _accUser === "undefined" || !_accUser) { _showToast("Connecte-toi d'abord pour afficher l'écran du match."); return; }
     el = document.createElement("div"); el.id = "hm-ec"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Écran du match");
     el.innerHTML = `<div class="ec-b"><div class="ec-base"></div><div class="ec-ov"></div><div class="lc"><i></i><span></span><small></small></div></div><button type="button" class="ec-dm">🎬 Mode démo</button>${KIOSK ? `<button type="button" class="ec-x ko" aria-label="Se déconnecter du compte Chrono">Déconnexion</button>` : `<button type="button" class="ec-x" aria-label="Fermer l'écran du match">✕</button>`}
-      <div class="ec-tap" role="button" tabindex="0"><i>🔊</i><b>Touche l'écran pour lancer</b><span>Le son (sifflets, annonces du temps restant) ne peut démarrer qu'après un toucher. Monte le volume de l'appareil.</span><span class="bs"><button type="button" class="g">▶ Lancer l'écran</button><button type="button" class="d">🎬 Mode démo</button></span></div>`;
+      <div class="ec-tap" role="button" tabindex="0"><i>🔊</i><b>Touche l'écran pour lancer</b><span>Le son (sifflets, annonces du temps restant) ne peut démarrer qu'après un toucher. Monte le volume de l'appareil.</span><span class="bs"><button type="button" class="g">▶ Lancer l'écran</button><button type="button" class="d">🎬 Mode démo</button></span>${KIOSK ? "" : `<button type="button" class="bk">← Retour à l'appli</button>`}</div>`;
     document.body.appendChild(el); document.documentElement.classList.add("bn-lock");
     el.addEventListener("pointerdown", showUi); el.addEventListener("pointermove", showUi);
     el.querySelector(".ec-x").addEventListener("click", () => { if (!KIOSK) close(); else if (confirm("Se déconnecter du compte Chrono ?")) _accLogout(); });
     const tap = el.querySelector(".ec-tap"), go = () => { audio(); loadClips(); try { const a = audio(), b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(); } catch (e) {} wake(); tap.remove(); };
-    tap.addEventListener("click", e => { go(); if (e.target.closest(".d")) demoStart(); });
+    tap.addEventListener("click", e => { if (e.target.closest(".bk")) { close(); return; } go(); if (e.target.closest(".d")) demoStart(); });
     el.querySelector(".ec-dm").addEventListener("click", () => { audio(); if (DEMO) demoStop(); else demoStart(); }); tap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") go(); });
     lastBase = ""; track = {}; frame(); T = setInterval(frame, 200);
     if (location.hash !== "#ecran") history.replaceState(null, "", "#ecran");
