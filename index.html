@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.80">
+<meta name="hm-ver" content="2.81">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -4762,7 +4762,9 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #hm-ec { position: fixed; inset: 0; z-index: 4000; background: #0b0b0f; color: #fff; display: grid; place-items: center; overflow: hidden; transition: background .6s; font-family: 'Google Sans', system-ui, sans-serif; -webkit-user-select: none; user-select: none; cursor: none; }
   #hm-ec.lo { background: #3a0507; } #hm-ec.end { background: #e30b0b; } #hm-ec.ui { cursor: default; }
   #hm-ec .ec-b { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; container-type: inline-size; display: grid; grid-template-rows: auto 1fr auto auto; }
-  #hm-ec .ec-base, #hm-ec .ec-ov { position: absolute; inset: 0; } #hm-ec .ec-ov { pointer-events: none; overflow: hidden; }
+  #hm-ec .ec-base, #hm-ec .ec-ov { position: absolute; inset: 0; }
+  .sq-ha { font-size: 12px; font-weight: 700; color: var(--text3); margin: 6px 2px 4px; letter-spacing: .02em; } .sq-ha.k b { color: #3ddc84; }
+  .sq-tv .tn small { display: block; font-size: 11px; font-weight: 600; color: var(--text3); margin-top: 2px; letter-spacing: .02em; font-style: normal; text-transform: none; } #hm-ec .ec-ov { pointer-events: none; overflow: hidden; } #hm-ec .ec-ov:not(:empty) { position: fixed; inset: 0; } /* animations de but : tout l'écran, même hors 16:9 */
   #hm-ec .ec-in { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto auto; }
   #hm-ec .hd { display: flex; align-items: center; justify-content: space-between; padding: 2cqw 3cqw 0; font-weight: 700; font-style: italic; text-transform: uppercase; font-size: 2.2cqw; color: #ffffffb3; }
   #hm-ec .hd img { height: 3.6cqw; opacity: .95; filter: brightness(0) invert(1); }
@@ -4780,6 +4782,17 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #hm-ec .lc { position: absolute; top: 2.4cqw; left: 50%; transform: translateX(-50%); z-index: 3; display: none; align-items: center; gap: 1cqw; padding: .7cqw 1.8cqw; border-radius: 99px; background: #000c; font-weight: 700; font-size: 3.4cqw; font-variant-numeric: tabular-nums; }
   #hm-ec.anim .lc { display: flex; } #hm-ec .lc i { width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: #e30b0b; animation: hmResDot 1s infinite; } #hm-ec .lc small { font-size: 1.8cqw; font-style: italic; color: #ffd23f; }
   #hm-ec .msg { position: absolute; inset: 0; display: grid; place-items: center; }
+  /* coup d'envoi, 2e mi-temps, mi-temps, fin : plein écran de couleur (plus de « sticker ») */
+  #hm-ec .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6cqw; background: var(--pb); animation: phIn .45s ease-out; }
+  #hm-ec .ph b { font: italic 800 13cqw/1 var(--ff); text-transform: uppercase; color: #fff; text-align: center; letter-spacing: -.01em; text-shadow: 0 .6cqw 2cqw #0006; }
+  #hm-ec .ph-half b { color: #1a1200; text-shadow: none; } #hm-ec .ph-half small { color: #1a1200; }
+  #hm-ec .ph small { font-size: 3.8cqw; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 1.4cqw; }
+  #hm-ec .ph small i { font-style: normal; padding: .4cqw 2cqw; border-radius: 99px; background: var(--tc); color: var(--tx); box-shadow: 0 0 0 .3cqw #fff8; }
+  #hm-ec.t-led .ph b svg { height: 16cqw; max-width: 92cqw; display: block; } #hm-ec.t-led .ph small { font-family: 'Bebas Neue', var(--ff); font-weight: 400; font-size: 5cqw; color: var(--pc); letter-spacing: .06em; }
+  #hm-ec.t-led .ph { box-shadow: inset 0 0 0 1.2cqw var(--pc); } #hm-ec.t-led .ph small i { box-shadow: none; border-radius: 0; }
+  #hm-ec.t-paper .ph b { font-family: Anton, var(--ff); font-style: normal; font-weight: 400; text-shadow: none; } #hm-ec.t-paper .ph small i { border-radius: 0; box-shadow: none; }
+  #hm-ec:has(.ec-top .ph) .lc { display: none; }
+  @keyframes phIn { 0% { opacity: 0; transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
   #hm-ec .msg b { font-weight: 700; font-style: italic; text-transform: uppercase; font-size: 9cqw; padding: 1cqw 4cqw; background: #0b0b0f; border: .4cqw solid #fff; border-radius: 1.4cqw; transform: rotate(-4deg); box-shadow: 0 2cqw 5cqw #000a; animation: ecPop .5s ease-out; } #hm-ec .msg b.g { background: #ffd23f; color: #111; border-color: #ffd23f; }
   @keyframes ecPop { 0% { transform: rotate(-4deg) scale(.4); opacity: 0; } 70% { transform: rotate(-4deg) scale(1.08); } 100% { transform: rotate(-4deg) scale(1); } }
   #hm-ec .an { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; background: #0b0b0f; animation: ecAnF 2.4s ease forwards; } #hm-ec .an.u { background: #3a0507; }
@@ -4788,9 +4801,10 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   @keyframes ecAnF { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } } @keyframes ecAnB { 0% { transform: scale(1.8); } 14% { transform: scale(.95); } 22%, 100% { transform: scale(1); } }
   /* ── thèmes de l'écran : Actuel (t-cur), LED rétro (t-led, par défaut), Journal (t-paper) ── */
   #hm-ec { --ff: 'Google Sans', system-ui, sans-serif; } #hm-ec .ec-base { transition: opacity .3s; } #hm-ec.anim .ec-base { opacity: .1; } #hm-ec.anim .lc { left: 3cqw; transform: none; }
-  #hm-ec .ec-ov { z-index: 1; } #hm-ec .ec-top { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  #hm-ec .ec-ov { z-index: 1; } #hm-ec .ec-top { position: fixed; inset: 0; pointer-events: none; z-index: 2; } /* animations : tout l'écran, même hors 16:9 */
   #hm-ec.t-led, #hm-ec.t-led.lo, #hm-ec.t-led.end { background: #050302; }
-  #hm-ec.t-led .ec-b { background: radial-gradient(circle, #2a0a06 .16cqw, transparent .2cqw) 0 0 / 1.1cqw 1.1cqw; }
+  #hm-ec.t-led .ec-b { background: radial-gradient(circle, #170504 .14cqw, transparent .18cqw) 0 0 / 1.1cqw 1.1cqw; }
+  #hm-ec.t-led .ck .t svg { filter: drop-shadow(0 0 .7cqw rgba(255,70,30,.55)); } #hm-ec.t-led.lo .ck .t svg { filter: drop-shadow(0 0 .9cqw rgba(255,30,10,.7)); }
   #hm-ec.t-led :is(.hd, .ck .l, .tm .w, .tq, .tq *, .sv, .sv *, .ls, .ls *, .lc, .lc *) { font-family: 'Bebas Neue', var(--ff); font-weight: 400; font-style: normal; letter-spacing: .06em; }
   #hm-ec.t-led .hd { color: #ff3b1f99; font-size: 2.6cqw; letter-spacing: .2em; } #hm-ec.t-led .hd img { opacity: .5; }
   #hm-ec.t-led .ck .t svg { width: 84cqw; display: block; } #hm-ec.t-led .ck .t.sm svg { width: auto; height: 6cqw; max-width: 92cqw; margin: 0 auto; }
@@ -4876,10 +4890,10 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   #hm-ec.t-led .g-gname :is(em, b) { background: #000; padding: .8cqw; } #hm-ec.t-led .g-gname em svg { height: 6cqw; display: block; } #hm-ec.t-led .g-gname b svg { height: 9cqw; display: block; }
   #hm-ec.t-led .g-gname small { font-family: 'Bebas Neue', var(--ff); font-weight: 400; font-size: 4cqw; color: #ff3b1f; background: #000; padding: 0 .8cqw; }
   #hm-ec.t-paper .g-gname :is(em, b) { font-family: Anton, var(--ff); font-weight: 400; font-style: normal; } #hm-ec.t-paper .g-gname em { color: #111; } #hm-ec.t-paper .g-gname :is(b, small) { background: #fff; color: #111; text-shadow: none; padding: 0 1.4cqw; }
-  #hm-ec .g-ech { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: .6cqw; overflow: hidden; }
+  #hm-ec .g-ech { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: .4cqw; overflow: hidden; }
   #hm-ec .g-ech div { white-space: nowrap; font: italic 700 10.5cqw/1 var(--ff); color: transparent; -webkit-text-stroke: .25cqw var(--tq); animation: gExl 4.5s linear both; }
   #hm-ec .g-ech div:nth-child(even) { animation-name: gExr; } #hm-ec .g-ech .f { color: var(--tq); -webkit-text-stroke: 0; } #hm-ec .g-ech.le div svg { height: 9cqw; display: block; }
-  @keyframes gExl { from { transform: translateX(0); } to { transform: translateX(-35%); } } @keyframes gExr { from { transform: translateX(-35%); } to { transform: translateX(0); } }
+  @keyframes gExl { from { transform: translateX(0); } to { transform: translateX(-30%); } } @keyframes gExr { from { transform: translateX(-30%); } to { transform: translateX(0); } }
   #hm-ec.t-paper .g-ech div { font-family: Anton, var(--ff); font-weight: 400; font-style: normal; }
   #hm-ec .g-estp { position: absolute; z-index: 2; font: italic 700 16cqw/1 var(--ff); background: var(--tc); color: var(--tx); padding: 1cqw 4cqw; transform: rotate(-6deg); animation: gStamp .45s cubic-bezier(.3,1.5,.5,1) both; text-align: center; box-shadow: 0 2cqw 4cqw #0009; }
   #hm-ec .g-estp small { display: block; font: 600 2.8cqw var(--ff); margin-top: .4cqw; }
@@ -6209,8 +6223,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="20/12/2026"><li data-sa>Menu ☰ › <b>Tableau de bord</b> : présences, intendance, blessures, effectif, cotisations et ce qui est à surveiller, au même endroit.</li><li><b>Album</b> : bouton « 👤 Voir sa fiche joueur » sous une carte joueur ouverte en grand.</li><li><b>En direct</b> : le chrono du match en cours s'affiche sous le score quand l'écran du match est utilisé.</li><li><b>Écran du match</b> : 3 thèmes au choix (<b>LED rétro</b> par défaut, Actuel, Journal), à changer en cours de soirée depuis le <b>⋯</b> du chrono ou sur l'écran.</li><li>Nouvelles animations de but tirées au hasard, avec le portrait du buteur en grand, et un <b>compteur</b> pour les doublés et triplés.</li><li>Faits notables : tampon ou carte du joueur avec macaron.</li><li>Saisie : bouton <b>⋯</b> à côté du chrono pour la pause et pour couper la voix ou les sons de l'écran.</li><li><b>Compte Chrono</b> pour l'appareil du gymnase : il n'affiche que l'écran du match.</li><li>Étape Équipes : bouton <b>📺 Utiliser l'écran externe ? On/Off</b>. Coupé, le chrono est tenu à la main et les temps de but sont indicatifs.</li><li>Démo de l'écran : bouton « Arrêter la démo » toujours visible.</li><li><b>Écran du match</b> (menu ☰) : le chrono géant de 3:35 à projeter au gymnase, avec score, buteurs, animations, annonces du temps restant et sifflets.</li><li>Écran du match : <b>mode démo</b> 🎬 pour tester sons et animations, équipes affichées pendant le tirage, classement et 5 meilleurs buteurs et passeurs entre les matchs.</li><li>Saisie : pastille ⏱ du chrono avec <b>pause</b> ; les buts sont notés à la seconde.</li><li><b>Premiers pas</b> : un tutoriel animé, tout en haut de l'Aide.</li><li>Saisie : bouton 🏆 pour voir le <b>classement et les scores</b> sans quitter le match.</li><li>Saisie : une pastille rouge permet de <b>reprendre le match en cours</b> depuis n'importe quel onglet.</li><li>Nouveaux faits notables : <b>Rideau 🎀, Poutre 🪵 et Panier ! 🏀</b>.</li><li data-sa>Membres est maintenant dans le menu ☰, juste sous Effectif.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.80</span> · 20/12/2026 - 12:12</footer>
+<template id="hm-news" data-date="20/12/2026"><li><b>Écran du match</b> : coup d'envoi, mi-temps, reprise et fin du match en plein écran de couleur, avec l'équipe qui engage ; chrono LED plus lisible ; animations de but sur tout l'écran.</li><li>Saisie : 🏠 Domicile et ✈️ Visiteurs indiqués ; les visiteurs engagent la 1re mi-temps, le domicile la 2e.</li><li data-sa>Menu ☰ › <b>Tableau de bord</b> : présences, intendance, blessures, effectif, cotisations et ce qui est à surveiller, au même endroit.</li><li><b>Album</b> : bouton « 👤 Voir sa fiche joueur » sous une carte joueur ouverte en grand.</li><li><b>En direct</b> : le chrono du match en cours s'affiche sous le score quand l'écran du match est utilisé.</li><li><b>Écran du match</b> : 3 thèmes au choix (<b>LED rétro</b> par défaut, Actuel, Journal), à changer en cours de soirée depuis le <b>⋯</b> du chrono ou sur l'écran.</li><li>Nouvelles animations de but tirées au hasard, avec le portrait du buteur en grand, et un <b>compteur</b> pour les doublés et triplés.</li><li>Faits notables : tampon ou carte du joueur avec macaron.</li><li>Saisie : bouton <b>⋯</b> à côté du chrono pour la pause et pour couper la voix ou les sons de l'écran.</li><li><b>Compte Chrono</b> pour l'appareil du gymnase : il n'affiche que l'écran du match.</li><li>Étape Équipes : bouton <b>📺 Utiliser l'écran externe ? On/Off</b>. Coupé, le chrono est tenu à la main et les temps de but sont indicatifs.</li><li>Démo de l'écran : bouton « Arrêter la démo » toujours visible.</li><li><b>Écran du match</b> (menu ☰) : le chrono géant de 3:35 à projeter au gymnase, avec score, buteurs, animations, annonces du temps restant et sifflets.</li><li>Écran du match : <b>mode démo</b> 🎬 pour tester sons et animations, équipes affichées pendant le tirage, classement et 5 meilleurs buteurs et passeurs entre les matchs.</li><li>Saisie : pastille ⏱ du chrono avec <b>pause</b> ; les buts sont notés à la seconde.</li><li><b>Premiers pas</b> : un tutoriel animé, tout en haut de l'Aide.</li><li>Saisie : bouton 🏆 pour voir le <b>classement et les scores</b> sans quitter le match.</li><li>Saisie : une pastille rouge permet de <b>reprendre le match en cours</b> depuis n'importe quel onglet.</li><li>Nouveaux faits notables : <b>Rideau 🎀, Poutre 🪵 et Panier ! 🏀</b>.</li><li data-sa>Membres est maintenant dans le menu ☰, juste sous Effectif.</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.81</span> · 20/12/2026 - 12:23</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -14516,13 +14530,15 @@ function sqLaunchHTML() { const d = SQ.dr, T = _activeTeams(), ok = d.sel.length
   const nx = sqNext();
   return `<div class="sq-lh"><button data-sq="lcancel" aria-label="Retour">‹</button><div>${d.edit ? "CHANGER LES ÉQUIPES" : "NOUVEAU MATCH"}<small>${!d.edit && nx && nx.a === d.sel[0] && nx.b === d.sel[1] ? sqE(nx.why) : "Domicile en premier"}</small></div></div>
   <div class="sq-tsel">${T.map(t => `<button class="${d.sel.includes(t) ? "on" : ""}" data-sq="lt" data-v="${t}" style="--c:${sqC(t)}"><i></i>${sqTL(t)}</button>`).join("")}</div>
-  ${d.sel.length === 2 ? `<div class="sq-lrows">${d.sel.map(t => sqDrRow(t, d)).join(`<div class="sq-vs">VS</div>`)}</div><p class="sq-hint">Gardiens repris du dernier match · touche pour changer</p>` : `<p class="sq-hint">Choisis les 2 équipes qui jouent</p>`}${d.edit ? "" : `<button class="sq-lnk" data-sq="trp">🔁 Changer un joueur d'équipe</button>`}
+  ${d.sel.length === 2 ? `<div class="sq-lrows">${d.sel.map((t, i) => sqHaTag(i, 1) + sqDrRow(t, d)).join(`<div class="sq-vs">VS</div>`)}</div><p class="sq-hint">Gardiens repris du dernier match · touche pour changer</p>` : `<p class="sq-hint">Choisis les 2 équipes qui jouent</p>`}${d.edit ? "" : `<button class="sq-lnk" data-sq="trp">🔁 Changer un joueur d'équipe</button>`}
   <div class="sq-fill"></div><button class="sq-btn big${ok ? "" : " dis"}" data-sq="${ok ? "kick" : "kickno"}">${d.edit ? "✓ Enregistrer" : "⚽ Coup d'envoi"}</button>`; }
 function sqHalfHTML(m) { const d = SQ.dr, ok = sqDrOk(d, true, m);
   return `<div class="sq-lh"><button data-sq="hcancel" aria-label="Retour">‹</button><div>MI-TEMPS<small>Match ${sqAll().findIndex(x => x.m === m) + 1}</small></div></div>
   <div class="sq-hsc"><span style="color:${sqC(m.eqA)}">${sqTL(m.eqA)}</span><b>${sqSc(m, "A")}–${sqSc(m, "B")}</b><span style="color:${sqC(m.eqB)}">${sqTL(m.eqB)}</span></div>
-  <div class="sq-lrows">${d.sel.map(t => sqDrRow(t, d, true, m)).join(`<div class="sq-vs">2ᵉ MT</div>`)}</div><p class="sq-hint">Mêmes gardiens qu'en MT1 par défaut · touche pour changer</p>
+  <div class="sq-lrows">${d.sel.map((t, i) => sqHaTag(i, 2) + sqDrRow(t, d, true, m)).join(`<div class="sq-vs">2ᵉ MT</div>`)}</div><p class="sq-hint">Mêmes gardiens qu'en MT1 par défaut · touche pour changer</p>
   <div class="sq-fill"></div><button class="sq-btn big${ok ? "" : " dis"}" data-sq="${ok ? "h2" : "h2no"}">▶ Lancer la 2ᵉ mi-temps</button>`; }
+// Domicile (équipe A, restée sur le terrain) / Visiteurs (équipe B, qui rentre) : les visiteurs engagent en 1re mi-temps, le domicile en 2e
+function sqHaTag(i, h) { const k = (i === 1) === (h === 1); return `<div class="sq-ha${k ? " k" : ""}">${i ? "✈️ Visiteurs" : "🏠 Domicile"}${k ? ` · <b>⚽ coup d'envoi${h === 2 ? " de la 2ᵉ MT" : ""}</b>` : ""}</div>`; }
 // ── écran du match : une ligne par joueur
 function sqMatchHTML(m) {
   const num = sqAll().findIndex(x => x.m === m) + 1, ph = sqPh(m);
@@ -14533,7 +14549,7 @@ function sqMatchHTML(m) {
       ${ex ? `<div class="sq-pact">${[["🧤", "Devient gardien", "gants"], ["🩹", "Sort blessé", "inj"], ["🔁", "Changer d'équipe", "trq"]].map(([i, l, a]) => `<button data-sq="${a}" data-v="${sqE(p)}|${s}"><i>${i}</i>${l}</button>`).join("")}<button class="cl" data-sq="exx" aria-label="Fermer">✕</button></div>` : ""}`; }).join("");
     const off = (bn && !sqOutNow(bn, m) ? `<span>🪑 ${sqE(bn)} <small>MT${ph}</small></span>` : "") + inj.map(p => `<span class="inj">🩹 ${sqE(p)} <button data-sq="back" data-v="${sqE(p)}">↩️ Revient</button></span>`).join("");
     return `<div class="sq-tsec" style="--c:${sqC(t)}"><div class="sq-tsh"><i></i>${sqTL(t)}</div>${rows}${off ? `<div class="sq-off">${off}</div>` : ""}</div>`; };
-  return `<div class="sq-tv"><div class="tn"><span style="color:${sqC(m.eqA)}">${sqTL(m.eqA)}</span><span style="color:${sqC(m.eqB)}">${sqTL(m.eqB)}</span></div><div class="sc"><b>${sqSc(m, "A")}</b><em><span class="sq-live"><i></i>MT${ph}</span></em><b>${sqSc(m, "B")}</b></div><div class="sq-hint">Match ${num} · ${ph === 1 ? "1ʳᵉ mi-temps" : `2ᵉ mi-temps (MT1 ${sqSc(m, "A", 1)}–${sqSc(m, "B", 1)})`}</div>${(() => { const c = hmClock(m); return c && c.ext ? `<div class="sq-chr ext" title="Écran externe coupé : le chrono est tenu à la main">⏱ <b data-sqchr>${hmEl(c.el, 1)}</b><span>chrono à la main</span></div>` : c ? `<div class="sq-chrw"><button type="button" class="sq-chr${c.paused ? " pz" : ""}${c.left <= 0 ? " end" : ""}" data-sq="pz" aria-label="${c.paused ? "Reprendre le chrono" : "Mettre le chrono en pause"}">⏱ <b data-sqchr>${hmFmt(c.left)}</b><span>${c.paused ? "▶ Reprendre" : "⏸ Pause"}</span></button><button type="button" class="sq-mo" data-sq="chro" aria-label="Pause et options du chrono">⋯</button></div>` : ""; })()}</div>
+  return `<div class="sq-tv"><div class="tn"><span style="color:${sqC(m.eqA)}">${sqTL(m.eqA)}<small>🏠 Domicile${ph === 2 ? " · ⚽" : ""}</small></span><span style="color:${sqC(m.eqB)}">${sqTL(m.eqB)}<small>✈️ Visiteurs${ph === 1 ? " · ⚽" : ""}</small></span></div><div class="sc"><b>${sqSc(m, "A")}</b><em><span class="sq-live"><i></i>MT${ph}</span></em><b>${sqSc(m, "B")}</b></div><div class="sq-hint">Match ${num} · ${ph === 1 ? "1ʳᵉ mi-temps" : `2ᵉ mi-temps (MT1 ${sqSc(m, "A", 1)}–${sqSc(m, "B", 1)})`}</div>${(() => { const c = hmClock(m); return c && c.ext ? `<div class="sq-chr ext" title="Écran externe coupé : le chrono est tenu à la main">⏱ <b data-sqchr>${hmEl(c.el, 1)}</b><span>chrono à la main</span></div>` : c ? `<div class="sq-chrw"><button type="button" class="sq-chr${c.paused ? " pz" : ""}${c.left <= 0 ? " end" : ""}" data-sq="pz" aria-label="${c.paused ? "Reprendre le chrono" : "Mettre le chrono en pause"}">⏱ <b data-sqchr>${hmFmt(c.left)}</b><span>${c.paused ? "▶ Reprendre" : "⏸ Pause"}</span></button><button type="button" class="sq-mo" data-sq="chro" aria-label="Pause et options du chrono">⋯</button></div>` : ""; })()}</div>
   ${sec("A")}${sec("B")}<div class="sq-fill"></div>
   <div class="sq-trio"><button class="sq-btn g" data-sq="home" aria-label="Récap">‹</button><button class="sq-btn g sq-rcb" data-sq="recap" aria-label="Classement et scores">🏆</button><button class="sq-btn g" data-sq="more">⋯ Actions</button>${ph === 1 ? `<button class="sq-btn" data-sq="half">⏸ Mi-temps</button>` : `<button class="sq-btn ok" data-sq="end">🏁 Fin du match</button>`}</div>`; }
 // ── pop-in du but (passeur + fait notable + valider)
@@ -22699,6 +22715,13 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
   // ── calque d'animation (posé une fois, pas redessiné à chaque image : le chrono continue de tourner dessous)
   function ov(h, ms) { if (!el) return; clearTimeout(ovT); el.querySelector(".ec-top").innerHTML = h; ovT = setTimeout(() => { if (el) el.querySelector(".ec-top").innerHTML = ""; }, ms); }
   const banner = (t, g, ms) => ov(`<div class="msg"><b class="${g ? "g" : ""}">${TX(t, g ? LA : LR)}</b></div>`, ms);
+  // plein écran de phase : kick (coup d'envoi / reprise, vert), half (mi-temps, ambre), end (fin, rouge)
+  const PHC = { kick: ["#0a7a35", "#3dff6a", "#001a08"], half: ["#f2a900", "#ffb020", "#1a1000"], end: ["#c80a0a", "#ff3b1f", "#1a0302"] };
+  function phase(kind, title, sub, ms) { const K = PHC[kind], L = theme === "led";
+    ov(`<div class="ph ph-${kind}" style="--pb:${L ? K[2] : K[0]};--pc:${K[1]}"><b>${L ? led(title, K[1]) : E(title)}</b>${sub ? `<small>${sub}</small>` : ""}</div>`, ms); }
+  // l'équipe B (celle qui rentre sur le terrain, « visiteuse ») engage en 1re mi-temps, l'équipe A (« home ») en 2e
+  const kickSub = (m, s) => { const t = tOf(s === "A" ? m.eqA : m.eqB); return `Engagement <i style="--tc:${t.c};--tx:${t.tx}">${E(t.n)}</i>`; };
+  const scoreSub = m => { const a = tOf(m.eqA), b = tOf(m.eqB); return `<i style="--tc:${a.c};--tx:${a.tx}">${E(a.n)} ${m.scoreA || 0}</i>–<i style="--tc:${b.c};--tx:${b.tx}">${m.scoreB || 0} ${E(b.n)}</i>`; };
   // ── thèmes : LED rétro (par défaut), Actuel, Journal. Réglés dans le ⋯ du chrono de la saisie (partagé par config/draft)
   //    ou sur l'écran lui-même (bouton ⋯ en bas à gauche, choix gardé sur cet appareil jusqu'au prochain changement dans la saisie).
   const THEMES = { led: "LED rétro", cur: "Actuel", paper: "Journal" };
@@ -22782,8 +22805,8 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
       const tiles = Array.from({ length: 40 }, (_, k) => { const i = k % 8, j = (k / 8) | 0; return `<i style="--bp:${-i * 12.5}cqw ${s.y - j * 11.25}cqw;--d:${(Math.random() * 1.1).toFixed(2)}s"></i>`; }).join("");
       O().innerHTML = `<div class="g-fx" style="--tc:${t.c};background:var(--fb,#000)"><div class="g-mos" style="--im:url(&quot;${s.u}&quot;);--bs:${s.s}">${tiles}</div></div>`; await wait(1900);
       O().firstChild.insertAdjacentHTML("beforeend", `<div class="g-gname" style="--tc:${t.c};--tx:${t.tx}"><em>${TX("But !", t.c)}</em><b>${TX(p, LA)}</b><small>${sub}</small></div>`); await wait(2600); },
-    async echo(t, p, sub) { const L = theme === "led", n = String(p).toUpperCase() + " ", row = f => L ? led(n.repeat(4), f ? t.c : "#3a1510") : E(n.repeat(4));
-      O().innerHTML = `<div class="g-fx" style="background:var(--fb,#000);--tq:${tq(t)}"><div class="g-ech${L ? " le" : ""}">${[0, 0, 1, 0, 0].map(f => `<div class="${f ? "f" : ""}">${row(f)}</div>`).join("")}</div></div>`; await wait(2300);
+    async echo(t, p, sub) { const L = theme === "led", n = String(p).toUpperCase() + " ", row = f => L ? led(n.repeat(7), f ? t.c : "#3a1510") : E(n.repeat(7));
+      O().innerHTML = `<div class="g-fx" style="background:var(--fb,#000);--tq:${tq(t)}"><div class="g-ech${L ? " le" : ""}">${[0, 0, 0, 1, 0, 0, 0].map(f => `<div class="${f ? "f" : ""}">${row(f)}</div>`).join("")}</div></div>`; await wait(2300);
       O().firstChild.insertAdjacentHTML("beforeend", `<div class="g-estp" style="--tc:${t.c};--tx:${t.tx}">${TX("But !", t.c)}<small>${sub}</small></div>`); await wait(2200); },
     async compteur(t, p, sub, im, n) { const L = theme === "led", K = ["", "1er but !", "Doublé !", "Triplé !", "Quadruplé !", "Quintuplé !"][n] || n + "e but !";
       O().innerHTML = `<div class="g-fx" style="--tc:${t.c};--tx:${t.tx};background:var(--fb,#000)"><div class="g-rays"></div><div class="g-crow"><div class="g-avb">${pic(p, im)}</div>
@@ -22828,15 +22851,15 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
     } else if (x) { const { m, c } = x, run = !c.paused && c.left > 0, k = m._id + "|" + c.h;
       // annonces, sifflets et animations : seulement pour ce qui arrive pendant que l'écran est ouvert
       const tr = track[m._id] || (track[m._id] = { k, left: c.left, n: logOf(m).length, fresh: now - c.base < 8000 && c.el < 8 });
-      if (tr.k !== k) { tr.k = k; tr.left = c.left; if (c.el < 15) { whistle(1); banner("2e mi-temps", true, 1800); } }
-      if (tr.fresh) { tr.fresh = false; whistle(1); banner("Coup d'envoi", true, 1800); }
+      if (tr.k !== k) { tr.k = k; tr.left = c.left; if (c.el < 15) { whistle(1); phase("kick", "2e mi-temps", kickSub(m, "A"), 2800); } }
+      if (tr.fresh) { tr.fresh = false; whistle(1); phase("kick", "Coup d'envoi", kickSub(m, "B"), 2800); }
       if (run || c.left <= 0) { AN.forEach(a => { if (tr.left > a.s && c.left <= a.s && c.left > a.s - 3) { beep(a.u ? 2 : 1); setTimeout(() => play(a.f), a.u ? 420 : 260); ov(`<div class="an${a.u ? " u" : ""}"><b>${TX(a.t, a.u ? "#ff1a0a" : LA)}</b><small>${a.w}</small></div>`, 2400); } });
-        if (tr.left > 0 && c.left <= 0) { whistle(c.h === 1 ? 2 : 3); banner(c.h === 1 ? "Mi-temps" : "Fin du match", false, 4000); } }
+        if (tr.left > 0 && c.left <= 0) { whistle(c.h === 1 ? 2 : 3); phase(c.h === 1 ? "half" : "end", c.h === 1 ? "Mi-temps" : "Fin du match", scoreSub(m), 4000); } }
       tr.left = c.left;
       const L = logOf(m); if (L.length > tr.n) { L.slice(tr.n).forEach(e => { if (e.k === "goal") goalAnim(m, e); else if (e.k === "note") noteAnim(m, e); }); } tr.n = L.length;
       cls = c.paused ? "pz" : c.left <= 0 ? "end" : c.left <= 30 ? "lo" : "";
       const lab = c.paused ? "Chrono en pause" : c.left <= 0 ? (c.h === 1 ? "Mi-temps" : "Fin du temps") : c.h === 1 ? "1re mi-temps" : "2e mi-temps";
-      h = `<div class="ec-in"><div class="hd"><span>Mi-temps ${c.h} / 2${tag}</span>${dr}</div><div class="ck"><div class="t">${TX(hmFmt(c.left), c.left <= 30 ? "#ff1a0a" : LR)}</div><div class="l">${lab}</div></div>
+      h = `<div class="ec-in"><div class="hd"><span>Mi-temps ${c.h} / 2${tag}</span>${dr}</div><div class="ck"><div class="t">${theme === "led" ? led(hmFmt(c.left), c.left <= 30 ? "#ff2a12" : "#ff5a2e", "#120403") : E(hmFmt(c.left))}</div><div class="l">${lab}</div></div>
         <div class="pg"><i style="width:${(c.el / HM_HALF * 100).toFixed(2)}%"></i></div><div class="bt">${team(m.eqA, m.scoreA || 0, scorers(m, "A"))}${team(m.eqB, m.scoreB || 0, scorers(m, "B"))}</div></div>`;
       el.querySelector(".lc span").textContent = hmFmt(c.left); el.querySelector(".lc small").textContent = "MT" + c.h;
     } else {
