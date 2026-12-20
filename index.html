@@ -23895,12 +23895,12 @@ try { localStorage.removeItem("hmft_vid"); } catch (e) {} // ancien outil Vidéo
 #hm-pilot .pl-card { background: var(--bg2); border: 1px solid var(--border2); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
 #hm-pilot .pl-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
 #hm-pilot .pl-card > p { margin: 0 0 10px; font-size: 13px; color: var(--text3); }
-#hm-pilot .pl-bars { display: flex; align-items: flex-end; gap: 3px; height: 130px; padding-top: 16px; position: relative; }
+#hm-pilot .pl-bars { display: flex; align-items: flex-end; gap: 3px; height: 130px; margin-top: 22px; padding: 0; position: relative; } /* pas de padding : la ligne de moyenne (bottom en %) et les barres (height en %) partagent la même hauteur */
 #hm-pilot .pl-bars i { flex: 1; min-width: 0; border-radius: 4px 4px 0 0; background: #5b8cff; position: relative; }
 #hm-pilot .pl-bars i.lo { background: #ef5350; } #hm-pilot .pl-bars i.hi { background: #66bb6a; }
 #hm-pilot .pl-bars i em { position: absolute; left: 0; right: 0; bottom: 0; background: #b892ff; border-radius: 0; }
 #hm-pilot .pl-bars .avg { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text3); }
-#hm-pilot .pl-bars .avg span { position: absolute; right: 0; top: -17px; font-size: 11px; color: var(--text3); }
+#hm-pilot .pl-bars .avg span { position: absolute; right: 0; top: -19px; font-size: 11px; color: var(--text2); background: #000a; padding: 0 5px; border-radius: 4px; }
 #hm-pilot .pl-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-top: 4px; }
 #hm-pilot .pl-lg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text3); margin-top: 8px; }
 #hm-pilot .pl-lg span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; background: var(--c); }
@@ -23970,7 +23970,7 @@ html.pl-lock, html.pl-lock body { overflow: hidden; }
       return { date: s.date, n: reg + dep, reg, dep, ans, nr, s };
     });
     // soirées d'affilée sans venir (réguliers et occasionnels) en partant de la plus récente
-    Object.keys(P).forEach(p => { let k = 0; for (let i = S.length - 1; i >= 0; i--) { const st = ((S[i].presences || {})[p] || {}).statut; if (st === "Présent") break; k++; } P[p].seq = k; });
+    Object.keys(P).forEach(p => { let k = 0; const why = { bl: 0, abs: 0, nr: 0 }; for (let i = S.length - 1; i >= 0; i--) { const st = ((S[i].presences || {})[p] || {}).statut; if (st === "Présent") break; k++; if (st === "Blessé") why.bl++; else if (st === "Absent") why.abs++; else why.nr++; } P[p].seq = k; P[p].why = why; });
     // première venue de la saison sans aucune présence avant : nouveaux
     const before = new Set(); SESSIONS.forEach(s => { if (S.length && s.date < S[0].date) Object.entries(s.presences || {}).forEach(([p, i]) => { if (i && i.statut === "Présent") before.add(p); }); });
     return { sy, S, N, P, per, before };
@@ -24014,7 +24014,7 @@ html.pl-lock, html.pl-lock body { overflow: hidden; }
     const { P, N, per } = D, A = [];
     const regs = ALL_PLAYERS.filter(p => isReg(p));
     const gone = regs.filter(p => P[p] && P[p].pres && P[p].seq >= 3 && N >= 3).sort((a, b) => P[b].seq - P[a].seq);
-    if (gone.length) A.push(["red", "📉", `${gone.length} régulier${gone.length > 1 ? "s" : ""} pas venu${gone.length > 1 ? "s" : ""} depuis 3 soirées ou plus`, "Un petit message pour prendre des nouvelles ?", gone.map(p => `${esc(p)} · ${P[p].seq} soirées`)]);
+    if (gone.length) A.push(["red", "📉", `${gone.length} régulier${gone.length > 1 ? "s" : ""} pas venu${gone.length > 1 ? "s" : ""} depuis 3 soirées ou plus`, "Un petit message pour prendre des nouvelles ?", gone.map(p => { const w = P[p].why || {}, c = [w.bl ? `${w.bl}× blessé` : "", w.abs ? `${w.abs}× absent` : "", w.nr ? `${w.nr}× sans réponse` : ""].filter(Boolean).join(", "); return `${esc(p)} · ${P[p].seq} soirées${c ? ` : ${c}` : ""}`; })]);
     const never = regs.filter(p => P[p] && !P[p].pres && N >= 3);
     if (never.length) A.push(["amb", "👻", `${never.length} régulier${never.length > 1 ? "s" : ""} jamais venu${never.length > 1 ? "s" : ""} cette saison`, "Toujours partants ? Sinon, à passer en Occasionnels ou Inactifs dans l'Effectif", never.map(esc)]);
     const nr = ALL_PLAYERS.filter(p => !_ignoreNR(p) && P[p] && P[p].nr >= 3).sort((a, b) => P[b].nr - P[a].nr);
