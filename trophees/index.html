@@ -62,6 +62,8 @@ b { font-weight: 700; color: var(--text); }
 .trombi { display: grid; grid-template-columns: repeat(var(--cols, 14), minmax(0, 1fr)); gap: 5px; width: calc(100% + 24px); margin-inline: -12px; height: clamp(300px, 58vh, 620px); align-content: start; overflow: hidden; }
 .tile { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--bg3); border: 1px solid var(--border); display: grid; place-items: center; font-weight: 800; font-size: 15px; color: var(--text2); transition: opacity .32s ease, transform .32s ease, filter .32s ease; position: relative; }
 .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cr { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+.cr img { position: absolute; max-width: none; height: auto !important; object-fit: initial !important; }
 .tile.out { opacity: 0; transform: scale(.55) rotate(-6deg); filter: grayscale(1); }
 .tile.keep { border-color: var(--red); box-shadow: 0 0 0 2px var(--red-border), 0 10px 30px -10px rgba(255,59,48,.6); transform: scale(1.08); z-index: 1; }
 
@@ -214,10 +216,15 @@ section > h2 { font-size: clamp(30px, 5vw, 46px); }
 </div>
 
 <script>
-let PH = {}, ROSTER = [], LOCK = "";
+let PH = {}, CROP = {}, ROSTER = [], LOCK = "../portraits/locked.jpeg";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const ini = n => n.replace(/[^A-Za-zÀ-ÿ ]/g, "").split(" ").filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
-const ph = n => PH[n] ? `<img src="${PH[n]}" alt="">` : LOCK ? `<img src="${LOCK}" alt=""><span class="lk">${esc(ini(n))}</span>` : esc(ini(n));
+/* Portraits : les photos de l'appli (../portraits/), recadrées sur le visage d'après portraits.json ; sans cadrage
+   connu, cadrage par défaut ; sans photo, la carte grise avec les initiales. */
+const lockH = n => `<img src="${LOCK}" alt=""><span class="lk">${esc(ini(n))}</span>`;
+window.phFail = img => { const c = img.closest(".cr"); if (c) c.outerHTML = lockH(c.dataset.n); };
+const ph = n => { if (PH[n]) return `<img src="${PH[n]}" alt="">`; const c = CROP[n] || ["jpeg", 208, -54, -44];
+  return `<span class="cr" data-n="${esc(n)}"><img src="../portraits/${encodeURIComponent(n)}.${c[0]}" alt="" loading="lazy" style="width:${c[1]}%;left:${c[2]}%;top:${c[3]}%" onerror="phFail(this)"></span>`; };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Chiffres extraits de l'appli et des feuilles de match, saison 2026-2027 au 23/11/2026.
@@ -391,7 +398,7 @@ document.getElementById("facts").addEventListener("change", e => { if (e.target.
 document.getElementById("acts").addEventListener("click", e => { const b = e.target.closest(".step"); if (!b || busy) return; i = +b.dataset.i; phase = 0; delete STEPS[i]._ord; render(); scr.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
 i = LIVE ? 0 : Math.max(0, STEPS.findIndex(s => s.title === "La Valise")); render();
-fetch("portraits.json", { cache: "no-cache" }).then(r => r.json()).then(d => { PH = d.ph || {}; ROSTER = LIVE && LIVE.roster && LIVE.roster.length ? LIVE.roster : d.names || []; LOCK = d.locked || ""; render(); }).catch(() => {});
+fetch("portraits.json", { cache: "no-cache" }).then(r => r.json()).then(d => { PH = d.ph || {}; CROP = d.crop || {}; ROSTER = LIVE && LIVE.roster && LIVE.roster.length ? LIVE.roster : d.names || []; if (d.locked) LOCK = d.locked; render(); }).catch(() => {});
 </script>
 
 </body></html>
