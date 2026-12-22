@@ -303,6 +303,9 @@ def main(fast=False):
         mon18 = datetime.datetime(monday.year, monday.month, monday.day, 18, 0, tzinfo=PARIS).timestamp() * 1000
         if now_ms >= mon18:
             return
+        # lundi annulé d'avance (jusqu'à une reprise) : notifié le samedi 9h, à la place de l'ouverture du sondage
+        if v.get("by") == "auto" and not ((now.weekday() == 5 and now.hour >= 9) or now.weekday() == 6 or now.weekday() == 0):
+            return
         back = v.get("backDate") if v.get("msg") == "date" and v.get("backDate") else (monday + datetime.timedelta(days=7)).isoformat()
         try:
             bd = datetime.date.fromisoformat(back)
