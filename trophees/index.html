@@ -79,6 +79,23 @@ b { font-weight: 700; color: var(--text); }
 .nom .nm { font-weight: 700; font-size: 15px; line-height: 1.2; }
 .nom .vl { font-style: italic; font-weight: 800; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
 .nom .vl.hid { color: var(--text3); }
+.nom .rk { font-style: italic; font-weight: 800; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); min-height: 15px; }
+.nom.win .rk { color: var(--sa); }
+.top10 { list-style: none; margin: 0 auto 14px; padding: 0; width: min(520px, 100%); display: grid; gap: 6px; }
+.top10 li { display: grid; grid-template-columns: 34px 40px 1fr auto; align-items: center; gap: 10px; padding: 6px 12px 6px 8px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border2); opacity: 0; transform: translateX(-24px); transition: opacity .4s, transform .5s cubic-bezier(.2,.9,.3,1.2); }
+.top10 li.on { opacity: 1; transform: none; }
+.top10 .r { font-style: italic; font-weight: 800; font-size: 18px; color: var(--text3); text-align: center; }
+.top10 .ph { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: block; position: relative; }
+.top10 b { font-size: 15px; } .top10 em { font-style: italic; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+.mys { width: 156px; height: 190px; border-radius: 16px; display: grid; place-items: center; font-style: italic; font-weight: 800; font-size: 54px; color: var(--text3); background: repeating-linear-gradient(135deg, var(--bg), var(--bg) 10px, var(--bg2) 10px, var(--bg2) 20px); border: 1px dashed var(--border2); opacity: 0; transition: opacity .6s; animation: pulse 1.4s ease-in-out infinite; }
+.mys.on { opacity: 1; }
+@keyframes pulse { 50% { transform: scale(1.04); } }
+.podium { align-items: flex-end; margin-top: 34px; }
+.podium .nom { animation: boom .7s cubic-bezier(.2,1.4,.4,1) both; }
+.podium .nom.p1 { order: 2; transform: scale(1.18); margin: 0 10px 26px; } .podium .nom.p2 { order: 1; } .podium .nom.p3 { order: 3; }
+@keyframes boom { 0% { opacity: 0; transform: scale(.3); filter: brightness(3); } 60% { opacity: 1; filter: brightness(1.6); } }
+.flash { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 55%, rgba(255,240,190,.95), rgba(245,200,66,.35) 40%, transparent 70%); animation: flash 1.1s ease-out forwards; z-index: 5; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
 .nom .dt { font-size: 11.5px; color: var(--text3); line-height: 1.35; }
 .nom.gone { opacity: .22; transform: scale(.9); filter: grayscale(1); }
 .nom.win { border-color: var(--sa); background: linear-gradient(180deg, var(--sa-bg), transparent 70%), var(--bg); transform: scale(1.14); box-shadow: 0 0 0 1px rgba(245,200,66,.3), 0 20px 60px -14px rgba(245,200,66,.55); z-index: 1; }
@@ -324,8 +341,9 @@ function fillWall(s) {
 function trombiHTML(s) { const K = new Set(keepOf(s)); return `<div class="trombi">${ORDER.map(n => `<div class="tile" data-n="${esc(n)}"${K.has(n) ? ' data-k="1"' : ""} title="${esc(n)}">${ph(n)}</div>`).join("")}</div>`; }
 function nomCard(n, k, s, state) {
   const names = n[0], win = k < (s.win || 1), pics = names.length > 1 ? `<div class="duo">${names.map(x => `<span class="ph">${ph(x)}</span>`).join("")}</div>` : `<span class="ph">${ph(names[0])}</span>`;
-  const shown = state === "final", cls = shown ? (win ? " win" : " gone") : "";
-  return `<div class="nom${cls}" data-k="${k}">${pics}<span class="nm">${esc(names.join(" & "))}</span><span class="vl${shown ? "" : " hid"}">${shown ? n[1] : "?"}</span><span class="dt">${shown ? esc(n[2]) : "&nbsp;"}</span></div>`;
+  const shown = state === "final" || state === "pod", cls = shown ? (win ? " win" : state === "pod" ? "" : " gone") : "";
+  const rk = shown ? (win ? (s.final ? "1er" : "Lauréat") : `${k + 1}e`) : "";
+  return `<div class="nom${cls}${state === "pod" ? ` p${Math.min(k + 1, 3)}` : ""}" data-k="${k}">${shown || state === "pod" ? `<span class="rk">${state === "pod" ? (k < (s.win || 1) ? "1er" : `${k + 1}e`) : rk}</span>` : ""}${pics}<span class="nm">${esc(names.join(" & "))}</span><span class="vl${shown ? "" : " hid"}">${shown ? n[1] : "?"}</span><span class="dt">${shown ? esc(n[2]) : "&nbsp;"}</span></div>`;
 }
 function render() {
   clearT();
@@ -333,6 +351,9 @@ function render() {
   if (s.kind === "award" || s.kind === "team") {
     if (phase === 0) { ORDER = shuffle(ROSTER.length ? ROSTER : keepOf(s)); h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p>${trombiHTML(s)}<span class="count" id="cnt">${ORDER.length} joueurs en lice</span>`; }
     else if (s.kind === "team") { h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="pitch">${s.team.map((p, k) => `<div class="pl" style="--x:${p[2]}%;--y:${p[3]}%;animation-delay:${k * .25}s"><span class="ph">${ph(p[0])}</span><b>${esc(p[0])}</b><small>${esc(p[1])}</small></div>`).join("")}</div>`; }
+    else if (s.final && s.noms.length > 3 && phase === 1) { const W = Math.max(3, s.win || 1), low = s.noms.map((n, k) => [n, k]).slice(W).reverse();
+      h += `<h2>${esc(s.title)}</h2><p class="sub">Le top ${s.noms.length}…</p><ol class="top10">${low.map(([n, k]) => `<li><span class="r">${k + 1}</span><span class="ph">${ph(n[0][0])}</span><b>${esc(n[0].join(" & "))}</b><em>${n[1]} pts</em></li>`).join("")}</ol><div class="noms">${s.noms.slice(0, W).map(() => `<div class="mys">?</div>`).join("")}</div><span class="drum" style="visibility:hidden">Et sur le podium…</span>`; }
+    else if (s.final && s.noms.length > 3) { const W = Math.max(3, s.win || 1); h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="noms podium">${s.noms.slice(0, W).map((n, k) => nomCard(n, k, s, "pod")).join("")}</div><span class="ribbon">${(s.win || 1) > 1 ? "Ex æquo" : "Ballon d'Or 2026-2027"}</span>`; }
     else if (phase === 1) { const ord = s._ord || (s._ord = shuffle(s.noms.map((_, k) => k))); h += `<h2>${esc(s.title)}</h2><p class="sub">Les nommés sont…</p><div class="noms">${ord.map(k => nomCard(s.noms[k], k, s, "nom")).join("")}</div><span class="drum">Et le trophée revient à…</span>`; }
     else { const ord = s._ord || s.noms.map((_, k) => k); h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="noms">${ord.map(k => nomCard(s.noms[k], k, s, "final")).join("")}</div><span class="ribbon">${(s.win || 1) > 1 ? "Ex æquo" : s.final ? "Ballon d'Or 2026-2027" : "Lauréat"}</span>`; }
   } else if (s.kind === "data") {
@@ -346,14 +367,15 @@ function render() {
   } else { h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p>`; }
   scr.innerHTML = h; ui();
   if (phase === 0 && (s.kind === "award" || s.kind === "team")) fillWall(s);
-  if (phase === 2 && s.kind === "award" && !reduce) finalAnim(s);
+  if (s.final && s.noms.length > 3) { if (phase === 1) countdown(); else if (phase === 2 && !reduce) { scr.style.position = "relative"; const f = document.createElement("div"); f.className = "flash"; scr.appendChild(f); timers.push(setTimeout(() => f.remove(), 1200)); } }
+  else if (phase === 2 && s.kind === "award" && !reduce) finalAnim(s);
 }
 function ui() {
   const s = STEPS[i], n = stages(s);
   document.getElementById("pos").textContent = `Écran ${i + 1} sur ${STEPS.length}`;
   prevB.disabled = busy || (i === 0 && phase === 0);
   nextB.disabled = busy || (i === STEPS.length - 1 && phase >= n - 1);
-  nextB.textContent = phase === 0 && n > 1 ? "Révéler les nommés" : phase === 1 && s.kind === "award" ? "Révéler le lauréat" : "Suivant";
+  nextB.textContent = phase === 0 && n > 1 ? (s.final && s.noms.length > 3 ? `Révéler le top ${s.noms.length}` : "Révéler les nommés") : phase === 1 && s.kind === "award" ? (s.final && s.noms.length > 3 ? "Révéler le podium" : "Révéler le lauréat") : "Suivant";
   if (s.kind === "team" && phase === 0) nextB.textContent = "Dévoiler l'équipe";
   document.querySelectorAll(".step").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
 }
@@ -367,13 +389,21 @@ function eliminate(done) {
   timers.push(setTimeout(() => keep.forEach(t => t.classList.add("keep")), T + 150));
   timers.push(setTimeout(() => { busy = false; done(); }, T + 1100));
 }
+/* Ballon d'Or : du 10e au 4e, une ligne après l'autre, puis les trois cartes mystère */
+function countdown() {
+  const rows = [...scr.querySelectorAll(".top10 li")], mys = [...scr.querySelectorAll(".mys")], dr = scr.querySelector(".drum");
+  const end = () => { mys.forEach(m => m.classList.add("on")); if (dr) dr.style.visibility = ""; busy = false; ui(); };
+  if (reduce) { rows.forEach(r => r.classList.add("on")); return end(); }
+  busy = true; ui(); rows.forEach((r, k) => timers.push(setTimeout(() => r.classList.add("on"), 600 + k * 1300)));
+  timers.push(setTimeout(end, 600 + rows.length * 1300 + 500));
+}
 /* Lauréat : les nommés s'éteignent un par un, le gagnant reste et passe en doré */
 function finalAnim(s) {
   const cards = [...scr.querySelectorAll(".nom")], losers = cards.filter(c => c.classList.contains("gone")), winners = cards.filter(c => c.classList.contains("win")), rib = scr.querySelector(".ribbon");
-  cards.forEach(c => { c.classList.remove("gone", "win"); c.style.animation = "none"; c.querySelector(".vl").classList.add("hid"); c.dataset.v = c.querySelector(".vl").textContent; c.querySelector(".vl").textContent = "?"; });
+  cards.forEach(c => { c.classList.remove("gone", "win"); c.style.animation = "none"; c.querySelector(".vl").classList.add("hid"); c.dataset.v = c.querySelector(".vl").textContent; c.querySelector(".vl").textContent = "?"; const r = c.querySelector(".rk"); if (r) r.style.visibility = "hidden"; });
   if (rib) rib.style.visibility = "hidden"; busy = true; ui();
-  losers.reverse().forEach((c, k) => timers.push(setTimeout(() => { c.classList.add("gone"); c.querySelector(".vl").classList.remove("hid"); c.querySelector(".vl").textContent = c.dataset.v; }, 700 + k * 900)));
-  timers.push(setTimeout(() => { winners.forEach(c => { c.classList.add("win"); c.querySelector(".vl").classList.remove("hid"); c.querySelector(".vl").textContent = c.dataset.v; }); if (rib) rib.style.visibility = ""; busy = false; ui(); }, 700 + losers.length * 900 + 400));
+  losers.sort((a, b) => b.dataset.k - a.dataset.k).forEach((c, k) => timers.push(setTimeout(() => { c.classList.add("gone"); c.querySelector(".vl").classList.remove("hid"); const r = c.querySelector(".rk"); if (r) r.style.visibility = ""; c.querySelector(".vl").textContent = c.dataset.v; }, 700 + k * 900)));
+  timers.push(setTimeout(() => { winners.forEach(c => { c.classList.add("win"); c.querySelector(".vl").classList.remove("hid"); const r = c.querySelector(".rk"); if (r) r.style.visibility = ""; c.querySelector(".vl").textContent = c.dataset.v; }); if (rib) rib.style.visibility = ""; busy = false; ui(); }, 700 + losers.length * 900 + 400));
 }
 function next() {
   if (busy) return; const s = STEPS[i], n = stages(s);
