@@ -446,6 +446,28 @@ def main(fast=False):
         mark(f"pushSent/hunt/{day_iso}")
     block("Ballon caché", do_hunt)
 
+    # ── fin de saison : rappel aux super admins de verrouiller l'album (★ Super admin › « Terminer l'album de la saison »).
+    # Le lendemain de la fin officielle à 11h, puis tous les 3 jours, tant que vgArchive/{saison} n'existe pas.
+    def do_album_lock():
+        if now.hour != 11:
+            return
+        for sy_s, cfg in sorted((req("config/seasons") or {}).items()):
+            end = (cfg or {}).get("end") or ""
+            if not sy_s.isdigit() or not end or day_iso <= end:
+                continue
+            key = f"{sy_s}-{(int(sy_s) + 1) % 100:02d}"
+            days = (today - datetime.date.fromisoformat(end[:10])).days
+            if days > 60 or (days - 1) % 3 or (sent.get("albumLock") or {}).get(key, {}).get(day_iso):
+                continue
+            if fetch(f"{DB}/vgArchive/{key}/sy.json") is not None:
+                continue
+            mark(f"pushSent/albumLock/{key}/{day_iso}")  # noté AVANT d'envoyer : jamais deux fois
+            lbl = f"{key[2:4]}/{key[5:7]}"
+            for p in [s for s, ok in supers.items() if ok is True and s in subs]:
+                print("Album à verrouiller :", key, "→", p)
+                auto_send(p, f"🔒 Album {lbl} à terminer", f"La saison est finie : ouvre l'album, page ★ Super admin, et touche « Terminer l'album de la saison » pour figer prix, cartes et photos.", "./?n=vg#vignettes", f"albumlock-{key}")
+    block("Album à verrouiller", do_album_lock)
+
     # ── événements du club : rappel à 18h, X jours avant (réglé à la création), à ceux qui viennent (ou peut-être), une fois
     def do_event_reminders():
         if now.hour != 18:

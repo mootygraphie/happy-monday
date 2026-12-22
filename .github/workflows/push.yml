@@ -66,3 +66,9 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           GH_TOKEN: ${{ github.token }}
         run: python .github/scripts/import_portraits.py
+      # Album verrouillé en fin de saison (★ Super admin › Terminer l'album) : photos copiées dans portraits/archive/{saison}/
+      - name: Archiver les photos des saisons terminées
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/scripts/archive_portraits.py
