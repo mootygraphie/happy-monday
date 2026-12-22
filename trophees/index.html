@@ -48,6 +48,7 @@ b { font-weight: 700; color: var(--text); }
 .facts { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill { font-size: 12px; font-weight: 600; color: var(--text2); background: var(--bg2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; }
 .pill b { color: var(--text); }
+.pill select { font: inherit; font-weight: 700; color: var(--text); background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; padding: 2px 6px; margin-left: 4px; }
 
 /* scène */
 .stage { position: relative; border-radius: 20px; background: radial-gradient(110% 70% at 50% 0%, rgba(255,59,48,.16), transparent 60%), var(--bg2); border: 1px solid var(--border); overflow: hidden; }
@@ -161,7 +162,7 @@ section > h2 { font-size: clamp(30px, 5vw, 46px); }
     <div class="kick">Happy Monday · version de travail</div>
     <h1>La Nuit des <em>Trophées</em></h1>
     <p class="lede">Un écran « Cérémonie » dans l'appli, projeté et suivi en direct sur les téléphones. Pour chaque prix, tout le trombinoscope s'affiche, les joueurs disparaissent un à un jusqu'aux nommés, puis le lauréat se dévoile en dernier.</p>
-    <div class="facts"><span class="pill">Chiffres réels au <b>23/11/2026</b></span><span class="pill"><b>11</b> soirées</span><span class="pill"><b>126</b> matchs</span><span class="pill"><b>280</b> buts</span><span class="pill"><b>37</b> joueurs</span></div>
+    <div class="facts" id="facts"><span class="pill">Chiffres réels au <b>23/11/2026</b></span><span class="pill"><b>11</b> soirées</span><span class="pill"><b>126</b> matchs</span><span class="pill"><b>280</b> buts</span><span class="pill"><b>37</b> joueurs</span></div>
   </header>
 
   <div class="stage" aria-live="polite">
@@ -283,21 +284,16 @@ const STEPS = [
   { act: "Clôture", kind: "end", tag: "show", title: "Merci la saison", sub: "Les lauréats trouvent leur carte Trophée dans l'album. Photo de groupe, et rendez-vous lundi." },
 ];
 
-/* Records de temps, calculés en direct par l'appli quand la page est ouverte depuis ★ Options (iframe) :
-   but le plus rapide, but le plus tardif, doublé et triplé les plus rapides. Absents si la page est ouverte seule. */
-(function () {
-  let T = null; try { T = window.parent !== window && window.parent.hmSeasonTimeRecords ? window.parent.hmSeasonTimeRecords() : null; } catch (e) {}
-  if (!T || !T.n) return;
-  const H = 215, f = v => { v = Math.max(0, Math.floor(v)); return Math.floor(v / 60) + "'" + String(v % 60).padStart(2, "0"); }, d = x => x.date.slice(8, 10) + "/" + x.date.slice(5, 7);
-  const A = "Acte II · Les stats insolites", S = [];
-  const mk = (title, sub, L, val, det) => { if (!L.length) return; const top = L.slice(0, 3);
-    S.push({ act: A, kind: "award", tag: "fun", title, sub, win: Math.max(1, top.filter(x => val(x) === val(top[0])).length), noms: top.map(x => [[x.p], val(x), det(x)]) }); };
-  mk("Éclair", "Le but le plus rapide après un coup d'envoi.", T.fast, x => f(x.el), x => `MT${x.h} · le ${d(x)}`);
-  mk("Au buzzer", "Le but le plus tardif dans une mi-temps.", T.late, x => x.el >= H ? "3'35" : f(x.el), x => `MT${x.h} · le ${d(x)}`);
-  mk("Doublé express", "Deux buts dans le même match, le plus vite possible.", T.dbl, x => f(x.gap), x => `le ${d(x)}`);
-  if (T.tpl.length) mk("Triplé express", "Trois buts dans le même match, le plus vite possible.", T.tpl, x => f(x.gap), x => `le ${d(x)}`);
-  const k = STEPS.findIndex(s => s.title === "Money time"); STEPS.splice(k < 0 ? STEPS.length - 1 : k, 0, ...S);
-})();
+
+/* Chiffres en direct : ouverte depuis l'appli (★ Options), la page recalcule tous les prix jusqu'à la soirée choisie
+   (par défaut la dernière jouée). Ouverte seule, elle garde la version figée ci-dessus. */
+let LIVE = null;
+function live(d) { try { LIVE = window.parent !== window && window.parent.hmTroBuild ? window.parent.hmTroBuild(d) : null; } catch (e) { LIVE = null; }
+  if (!LIVE || !LIVE.steps.length) return false; STEPS.length = 0; STEPS.push(...LIVE.steps);
+  const dl = x => x.slice(8, 10) + "/" + x.slice(5, 7) + "/" + x.slice(0, 4);
+  document.getElementById("facts").innerHTML = `<span class="pill">Chiffres au <select id="tro-d" aria-label="Résultats à la soirée du">${LIVE.dates.slice().reverse().map(x => `<option value="${x}"${x === LIVE.upto ? " selected" : ""}>${dl(x)}</option>`).join("")}</select></span><span class="pill"><b>${LIVE.nS}</b> soirée${LIVE.nS > 1 ? "s" : ""}</span><span class="pill"><b>${LIVE.N}</b> matchs</span><span class="pill"><b>${LIVE.goals}</b> buts</span><span class="pill"><b>${LIVE.players}</b> joueurs</span>`;
+  return true; }
+live();
 
 let i = 0, phase = 0, busy = false, timers = [];
 const scr = document.getElementById("screen"), nextB = document.getElementById("next"), prevB = document.getElementById("prev");
@@ -383,14 +379,18 @@ nextB.onclick = next; prevB.onclick = prev;
 document.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); } if (e.key === "ArrowLeft") prev(); });
 
 const TAG = { prix: "Prix", data: "Datas", hum: "Prix qui pique", fun: "Stat insolite", show: "Écran" };
+function drawActs() {
 const acts = []; STEPS.forEach((s, k) => { let a = acts.find(x => x.n === s.act); if (!a) acts.push(a = { n: s.act, s: [] }); a.s.push([s, k]); });
 const DUR = { "Ouverture": "4 min", "Acte I · Les prix qui piquent": "10 min", "Acte II · Les stats insolites": "9 min", "Acte III · Les spécialistes": "9 min", "Acte IV · Les soirées": "5 min", "Acte V · Les grands prix": "12 min", "Clôture": "2 min" };
 const lead = s => s.kind === "award" ? `${s.noms.slice(0, s.win || 1).map(n => n[0].join(" & ")).join(", ")}${(s.win || 1) > 1 ? " (ex æquo)" : ""} · ${s.noms[0][1]}` : s.kind === "team" ? s.team.map(p => p[0]).join(", ") : s.kind === "data" ? `${s.big} · ${s.sub.replace(/<[^>]+>/g, "")}` : s.sub.replace(/<[^>]+>/g, "");
 document.getElementById("deroule-t").textContent = `5 actes, ${STEPS.length} écrans, environ 50 minutes`;
 document.getElementById("acts").innerHTML = acts.map(a => `<div class="actblk"><div class="acthd"><h3>${esc(a.n)}</h3><span>${DUR[a.n] || ""}</span></div><ol class="steps">${a.s.map(([s, k]) => `<li><button type="button" class="step" data-i="${k}"><span class="n">${String(k + 1).padStart(2, "0")}</span><span class="t"><b>${esc(s.title)}</b><small>${esc(lead(s))}</small></span><span class="tag ${s.tag}">${TAG[s.tag]}</span></button></li>`).join("")}</ol></div>`).join("");
+}
+drawActs();
+document.getElementById("facts").addEventListener("change", e => { if (e.target.id !== "tro-d" || busy) return; if (live(e.target.value)) { i = 0; phase = 0; drawActs(); render(); } });
 document.getElementById("acts").addEventListener("click", e => { const b = e.target.closest(".step"); if (!b || busy) return; i = +b.dataset.i; phase = 0; delete STEPS[i]._ord; render(); scr.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
-i = STEPS.findIndex(s => s.title === "La Valise"); render();
+i = LIVE ? 0 : Math.max(0, STEPS.findIndex(s => s.title === "La Valise")); render();
 fetch("portraits.json").then(r => r.json()).then(d => { PH = d.ph || {}; ROSTER = d.names || []; LOCK = d.locked || ""; render(); }).catch(() => {});
 </script>
 
