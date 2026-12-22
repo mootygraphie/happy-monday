@@ -84,7 +84,8 @@
       },
       "pronosEnabled": {
         ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
-      }, "pollAutoFull": {
+      },
+      "pollAutoFull": {
         ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
       },
       "seasons": {
@@ -396,6 +397,10 @@
           ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() && (root.child('users/' + auth.uid + '/player').val() === $p || root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true)"
         }
       }
+    },
+    "vgArchive": {
+      ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
+      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
     }
   }
 }
