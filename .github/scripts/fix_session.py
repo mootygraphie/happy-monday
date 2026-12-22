@@ -4,6 +4,7 @@ Lance par .github/workflows/fix-session.yml (a la main). Sans APPLY=1 : simulati
 - Ordre : matchs de la soiree dans l'ordre, puis dans chaque match l'ordre des buts de la feuille.
 - Le journal du match (log) suit, pour que l'ecran et le recap restent coherents.
 - TEAM (facultatif) : TO est note Present dans cette equipe pour la soiree (ex. Bleue).
+- UNBENCH=1 : TO est retire du banc de tous les matchs (equipe a 6 : personne sur le banc).
 - Avant d'ecrire : copie de la soiree d'origine dans backups/fixSession/<date>_<heure>.
 Le journal de l'Action ne montre que FROM, TO et les buts deplaces.
 """
@@ -40,6 +41,7 @@ def main():
     ng, na = int(os.environ.get("GOALS") or 0), int(os.environ.get("ASSISTS") or 0)
     team = os.environ.get("TEAM", "").strip()
     apply = os.environ.get("APPLY", "").strip() in ("1", "oui", "true")
+    unbench = os.environ.get("UNBENCH", "").strip() in ("1", "oui", "true")
     if not date or not fr or not to or fr == to:
         sys.exit("Parametres invalides.")
     h = headers()
@@ -69,6 +71,17 @@ def main():
             for k in ("jk" + sd, "gardiens" + sd, "banc" + sd):
                 if fr in lst(m.get(k)) or to in lst(m.get(k)):
                     print(f"  match {i + 1} {k} : {[x for x in lst(m.get(k)) if x in (fr, to)]}")
+    if unbench:
+        for i, m in enumerate(matchs):
+            for sd in ("A", "B"):
+                bn = lst(m.get("banc" + sd))
+                if to in bn:
+                    m["banc" + sd] = ["" if x == to else x for x in bn]
+                    moved.append(f"match {i + 1} : {to} retire du banc ({m.get('eq' + sd)})")
+            L = m.get("log")
+            for e in (L.values() if isinstance(L, dict) else (L or [])):
+                if isinstance(e, dict) and isinstance(e.get("bench"), dict):
+                    e["bench"] = {k: ("" if v == to else v) for k, v in e["bench"].items()}
     # journal : memes deplacements dans l'ordre chronologique
     g2, a2 = ng - g_left, na - a_left
     for i, m in enumerate(matchs):

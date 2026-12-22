@@ -26,6 +26,10 @@ on:
         description: "Équipe de « to » pour la soirée (facultatif, ex. Bleue)"
         required: false
         default: ""
+      unbench:
+        description: "1 = retirer « to » du banc de tous les matchs (équipe à 6)"
+        required: false
+        default: ""
       apply:
         description: "1 = enregistrer ; vide = simulation"
         required: false
@@ -50,5 +54,6 @@ jobs:
           GOALS: ${{ github.event.inputs.goals }}
           ASSISTS: ${{ github.event.inputs.assists }}
           TEAM: ${{ github.event.inputs.team }}
+          UNBENCH: ${{ github.event.inputs.unbench }}
           APPLY: ${{ github.event.inputs.apply }}
         run: python .github/scripts/fix_session.py
