@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.88">
+<meta name="hm-ver" content="2.89">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6246,8 +6246,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="22/12/2026"><li><b>Album</b> : sur la couverture, ta carte au centre est ta vraie carte du moment (rareté et catégorie à jour).</li><li><b>Statistiques › Joueurs</b> : nouvelle case Défaites, la moyenne de l'effectif sous les victoires, défaites, buts et passes, et la couleur la plus portée.</li><li data-sa><b>Datas</b> : nouvelle catégorie ⚡ Records (but le plus rapide, le plus tardif, doublé et triplé les plus rapides), reprise dans la Nuit des Trophées.</li><li><b>Sondage clos</b> : les présents s'affichent en grille avec leur prénom, toi compris, pour voir d'un coup d'œil qui vient.</li><li><b>Saisie</b> : « 🚫 Personne sur le banc » quand une équipe joue à 6.</li><li><b>Nuit des Trophées</b> : de nouveau accessible depuis ★ Options.</li><li data-sa><b>Tableau de bord</b> : nouvel onglet Statuts (propositions de changement de statut) ; blessures en « soirées manquées – nombre de blessures ».</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.88</span> · 22/12/2026 - 10:56</footer>
+<template id="hm-news" data-date="22/12/2026"><li data-sa><b>Annuler une session</b> : avec une date de reprise lointaine, les lundis entre les deux sont annulés automatiquement (et rétablis si tu rétablis la session).</li><li><b>Album</b> : sur la couverture, ta carte au centre est ta vraie carte du moment (rareté et catégorie à jour).</li><li><b>Statistiques › Joueurs</b> : nouvelle case Défaites, la moyenne de l'effectif sous les victoires, défaites, buts et passes, et la couleur la plus portée.</li><li data-sa><b>Datas</b> : nouvelle catégorie ⚡ Records (but le plus rapide, le plus tardif, doublé et triplé les plus rapides), reprise dans la Nuit des Trophées.</li><li><b>Sondage clos</b> : les présents s'affichent en grille avec leur prénom, toi compris, pour voir d'un coup d'œil qui vient.</li><li><b>Saisie</b> : « 🚫 Personne sur le banc » quand une équipe joue à 6.</li><li><b>Nuit des Trophées</b> : de nouveau accessible depuis ★ Options.</li><li data-sa><b>Tableau de bord</b> : nouvel onglet Statuts (propositions de changement de statut) ; blessures en « soirées manquées – nombre de blessures ».</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.89</span> · 22/12/2026 - 11:03</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -19646,6 +19646,12 @@ function _svApply() {
   const me = () => (typeof _accPlayer === "function" ? _accPlayer() : null);
   const isSA = () => !!(me() && _accIsSuper);
   const ref0 = () => _db.ref("sessionVotes/" + _svDate);
+  // Annulation avec une date de reprise lointaine : les lundis entre les deux sont annulés aussi (même raison, même
+  // reprise), sans écraser un lundi déjà ouvert ou annoncé. auto = le lundi d'origine, pour pouvoir défaire si on rétablit.
+  const _svMondaysUntil = back => { const L = []; if (!back) return L; const d = new Date(_svDate + "T12:00:00");
+    for (let k = 0; k < 26; k++) { d.setDate(d.getDate() + 7); const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (iso >= back) break; L.push(iso); } return L; };
+  const _svCancelUntil = (back, who, reason) => Promise.all(_svMondaysUntil(back).map(iso => _db.ref("sessionVotes/" + iso).transaction(cur => cur ? undefined : { status: "cancelled", by: "auto", auto: _svDate, cancelledBy: who, cancelledAt: Date.now(), reason, msg: "date", backDate: back })));
+  const _svUncancelAuto = () => ref0().once("value").then(sn => { const v = sn.val() || {}; return Promise.all(_svMondaysUntil(v.backDate).map(iso => _db.ref("sessionVotes/" + iso).transaction(cur => cur && cur.auto === _svDate && cur.status === "cancelled" && !cur.votes ? null : undefined))); });
   const closesAt = () => (_svData && _svData.closesAt) || _svClosesAt(_svDate);
   const left = () => closesAt() - _liveNow();
   const closed = () => left() <= 0;
@@ -19977,12 +19983,13 @@ function _svApply() {
     else if (a === "reason") ui.reason = t.dataset.r;
     else if (a === "publishOpen" && sa) return write(async () => { const r = await ref0().transaction(cur => cur ? undefined : { status: "open", by: who, at: Date.now(), closesAt: _svClosesAt(_svDate) }); if (r && r.committed) window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
     else if (a === "publishNone" && sa) { const reason = ui.reason === "Autre" ? (ui.other.trim() || "Autre") : ui.reason;
-      return write(() => ref0().transaction(cur => cur ? undefined : { status: "none", by: who, at: Date.now(), reason, msg: ui.msg, backDate: ui.msg === "date" ? ui.back : null }), "Annonce publiée"); }
-    else if (a === "reannounce" && sa) return write(async () => { await ref0().update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), by: who }); window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
-    else if (a === "reopen" && sa) return write(() => ref0().update({ status: "open" }), "Session rétablie");
+      return write(async () => { const r = await ref0().transaction(cur => cur ? undefined : { status: "none", by: who, at: Date.now(), reason, msg: ui.msg, backDate: ui.msg === "date" ? ui.back : null }); if (r && r.committed && ui.msg === "date") await _svCancelUntil(ui.back, who, reason); }, ui.msg === "date" && _svMondaysUntil(ui.back).length ? `Annonce publiée : ${_svMondaysUntil(ui.back).length + 1} lundis annulés jusqu'à la reprise` : "Annonce publiée"); }
+    else if (a === "reannounce" && sa) return write(async () => { await _svUncancelAuto(); await ref0().update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), by: who }); window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
+    else if (a === "reopen" && sa) return write(async () => { await _svUncancelAuto(); await ref0().update({ status: "open" }); }, "Session rétablie");
     else if (a === "cancel" && sa) { ui.mode = "none"; ui.pres = false; window.scrollTo(0, 0); }
     else if (a === "publishCancel" && sa) { const reason = ui.reason === "Autre" ? (ui.other.trim() || "Autre") : ui.reason; ui.mode = "open";
-      return write(() => ref0().update({ status: "cancelled", cancelledBy: who, cancelledAt: Date.now(), reason, msg: ui.msg, backDate: ui.msg === "date" ? ui.back : null }), "Session annulée : tout le monde sera prévenu"); }
+      const nA = ui.msg === "date" ? _svMondaysUntil(ui.back).length : 0;
+      return write(async () => { await ref0().update({ status: "cancelled", cancelledBy: who, cancelledAt: Date.now(), reason, msg: ui.msg, backDate: ui.msg === "date" ? ui.back : null }); if (nA) await _svCancelUntil(ui.back, who, reason); }, nA ? `Session annulée, et ${nA === 1 ? "le lundi suivant aussi" : `les ${nA} lundis suivants aussi`} jusqu'à la reprise : tout le monde sera prévenu` : "Session annulée : tout le monde sera prévenu"); }
     else if (a === "goSaisie") { document.getElementById("saisie-nav-btn")?.click(); return; }
     else if (a === "goRecap") { document.querySelector('.main-tab[data-tab="session"]')?.click(); const sel = document.getElementById("session-date"); if (sel && t.dataset.d) { sel.value = t.dataset.d; sel.dispatchEvent(new Event("change")); } window.scrollTo(0, 0); return; }
     else if (a === "goVg") { if (t.dataset.t && typeof window._vgSetTab === "function") { const [tb, sb] = t.dataset.t.split("|"); window._vgSetTab(tb, sb); } document.querySelector('.main-tab[data-tab="vignettes"]')?.click(); return; }
