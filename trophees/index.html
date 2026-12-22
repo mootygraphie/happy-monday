@@ -160,6 +160,77 @@ section > h2 { font-size: clamp(30px, 5vw, 46px); }
 .qi .n { font-style: italic; font-weight: 800; font-size: 20px; color: var(--red); line-height: 1; }
 .qi p { color: var(--text2); }
 .note { font-size: 12.5px; color: var(--text3); }
+
+/* Clôture : la page « Récompenses 26/27 » de l'album, chaque carte Trophée vient s'y coller, le Ballon d'Or en dernier */
+.end-t { font-size: clamp(34px, 6.6vw, 68px); color: var(--sa); min-height: 1em; text-shadow: 0 0 30px rgba(245,200,66,.35); }
+.end-t .w { display: inline-block; white-space: nowrap; opacity: 1; transform: none; animation: none !important; }
+.end-t span { display: inline-block; opacity: 0; transform: translateY(.4em) scale(.6) rotate(-8deg); }
+.end-t.on span { animation: lt .6s cubic-bezier(.2,1.5,.4,1) forwards; animation-delay: calc(var(--k) * 45ms); }
+@keyframes lt { to { opacity: 1; transform: none; } }
+.end-s { opacity: 0; transition: opacity .8s .9s; } .end-s.on { opacity: 1; }
+.alb { width: min(860px, 100%); border-radius: 18px; padding: 12px 14px 16px; text-align: left; position: relative;
+  background: radial-gradient(90% 60% at 50% 0%, rgba(245,200,66,.10), transparent 70%), linear-gradient(180deg, #1d1d28, #15151d);
+  border: 1px solid var(--border2); box-shadow: 0 30px 80px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+  transform-origin: 50% 100%; animation: albIn .8s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes albIn { from { opacity: 0; transform: perspective(900px) rotateX(38deg) translateY(30px) scale(.9); } }
+.alb.done { animation: albGlow 2.4s ease-in-out 2 alternate; }
+@keyframes albGlow { to { box-shadow: 0 30px 80px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(245,200,66,.45), 0 0 60px -10px rgba(245,200,66,.45); } }
+.alb-hd { display: flex; align-items: center; gap: 10px; padding: 2px 2px 10px; border-bottom: 1px dashed var(--border2); margin-bottom: 12px; }
+.alb-hd .ic { font-size: 18px; } .alb-hd .kick { color: var(--text3); }
+.alb-hd b { font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 18px; letter-spacing: -.01em; }
+.alb-c { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text2); font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 999px; background: var(--bg3); transition: color .3s, background .3s; }
+.alb-c.full { color: #1d1604; background: var(--sa); }
+.alb-pg { display: grid; grid-template-columns: minmax(150px, 200px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
+.slot { position: relative; aspect-ratio: 3 / 4; border-radius: 10px; border: 1.5px dashed rgba(255,255,255,.13); background: rgba(255,255,255,.02); display: grid; place-items: center; padding: 6px; }
+.slot-l { font-size: 9px; font-weight: 700; color: var(--text3); text-align: center; line-height: 1.2; text-transform: uppercase; letter-spacing: .04em; }
+.slot.hero { border-color: rgba(245,200,66,.35); border-radius: 16px; }
+.slot.hero .slot-l { font-size: 12px; color: rgba(245,200,66,.6); }
+.tc { position: absolute; inset: 0; opacity: 0; transform-style: preserve-3d; z-index: 2; }
+.tc-f, .tc-b { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.tc-f { padding: 2px; background: linear-gradient(120deg,#9c6d05,#ffe680 18%,#f5c842 34%,#fffbe6 48%,#d9a521 64%,#ffe680 80%,#9c6d05) 0 0 / 240% 240%; box-shadow: 0 6px 16px -6px rgba(0,0,0,.8), 0 0 12px -2px rgba(245,200,66,.5); }
+.tc-in { position: relative; height: 100%; border-radius: 8.5px; overflow: hidden; background: radial-gradient(90% 60% at 50% 0%, rgba(245,200,66,.22), transparent 70%), #121219; display: flex; flex-direction: column; align-items: center; padding: 5px 4px 4px; gap: 3px; }
+.tc-ph { width: 100%; flex: 1 1 auto; min-height: 0; border-radius: 6px; overflow: hidden; position: relative; display: grid; place-items: center; background: var(--bg3); font-weight: 800; font-size: 14px; color: var(--text2); }
+.tc-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tc-t { font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: var(--sa); text-align: center; line-height: 1.1; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; flex: none; }
+.tc-n { font-size: 10px; font-weight: 700; text-align: center; line-height: 1.15; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tc-holo { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 46%, rgba(255,240,180,.25) 52%, transparent 64%) -120% 0 / 250% 100% no-repeat; mix-blend-mode: overlay; }
+.tc-b { transform: rotateY(180deg); background: radial-gradient(70% 55% at 50% 45%, rgba(255,59,48,.45), transparent 70%), repeating-linear-gradient(135deg, #1b1b26 0 8px, #15151e 8px 16px); border: 2px solid var(--sa); display: grid; place-items: center; }
+.tc-b img { width: 58%; filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
+.tc.in { animation: stick .55s cubic-bezier(.3,.7,.2,1) forwards; }
+.tc.in .tc-holo { animation: sheen .9s .45s ease-out forwards; }
+@keyframes stick { 0% { opacity: 0; transform: translate(var(--fx, 0), -170%) rotate(var(--fr, -14deg)) scale(1.7); }
+  20% { opacity: 1; } 72% { transform: translate(0, 0) rotate(0) scale(.92); } 86% { transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+@keyframes sheen { to { background-position: 160% 0; } }
+.slot.got::after { content: ""; position: absolute; inset: -6px; border-radius: 14px; border: 2px solid rgba(245,200,66,.8); animation: ring .6s ease-out forwards; pointer-events: none; }
+@keyframes ring { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(1.18); } }
+.slot.hero .tc-f, .slot.hero .tc-b { border-radius: 16px; } .slot.hero .tc-f { padding: 3px; } .slot.hero .tc-in { border-radius: 13px; padding: 10px 8px 8px; gap: 6px; }
+.slot.hero .tc-ph { border-radius: 10px; font-size: 30px; } .slot.hero .tc-t { font-size: 14px; } .slot.hero .tc-n { font-size: 17px; }
+.slot.hero .tc-f { animation: flow 5s linear infinite; }
+@keyframes flow { to { background-position: 240% 240%; } }
+.tc.hero-in { z-index: 7; animation: heroFly 3.1s cubic-bezier(.45,.05,.2,1) forwards; }
+@keyframes heroFly { 0% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4) rotateY(180deg); }
+  12% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--sc)) rotateY(180deg); }
+  40% { transform: translate(var(--dx), var(--dy)) scale(var(--sc)) rotateY(0deg); }
+  72% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(var(--sc)) rotateY(0deg); }
+  90% { transform: translate(0, 0) scale(.94) rotate(0); } 100% { opacity: 1; transform: none; } }
+.tc.hero-in .tc-holo { animation: sheen 1s 1.3s ease-out forwards; }
+.stamp { position: absolute; z-index: 8; right: -12px; top: 30%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: 15px; letter-spacing: .06em; color: var(--red); border: 3px solid var(--red); border-radius: 8px; padding: 2px 9px; background: rgba(15,15,19,.75); transform: rotate(14deg) scale(2.4); opacity: 0; }
+.stamp.on { animation: stamp .35s cubic-bezier(.5,0,.6,1.6) forwards; }
+@keyframes stamp { to { opacity: 1; transform: rotate(14deg) scale(1); } }
+.shake { animation: shake .4s ease-out; }
+@keyframes shake { 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-2px, 1px); } 80% { transform: translate(1px, 0); } }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+.confetti i { position: absolute; top: -20px; width: var(--w); height: calc(var(--w) * .45); background: var(--c); border-radius: 2px; animation: fall var(--t) cubic-bezier(.25,.4,.55,1) var(--d) forwards; opacity: 0; }
+@keyframes fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: .9; transform: translate(var(--x), 640px) rotate(var(--r)); } }
+.replay { opacity: 0; transition: opacity .6s 1.6s; font-size: 12.5px; padding: 6px 12px; } .replay.on { opacity: 1; }
+@media (max-width: 720px) {
+  .alb { padding: 10px 10px 12px; } .alb-hd b { font-size: 15px; }
+  .alb-pg { grid-template-columns: 1fr; } .slot.hero { width: min(170px, 52%); margin: 0 auto; }
+  .slots { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 6px; }
+  .tc-t { font-size: 7.5px; } .tc-n { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .alb, .alb.done, .slot.hero .tc-f { animation: none; } }
 @media (max-width: 720px) {
   .cols { grid-template-columns: 1fr; }
   .screen { min-height: 480px; padding: 20px 12px 16px; }
@@ -305,7 +376,7 @@ const STEPS = [
   { act: "Acte V · Les grands prix", kind: "award", tag: "prix", title: "Ballon d'Or", sub: "1 point par but, 2 points par passe décisive.", final: true,
     noms: [[["Jérémie"], "75", "39 buts · 18 passes"], [["Loïc"], "60", "20 buts · 20 passes"], [["Boris"], "57", "13 buts · 22 passes"]] },
 
-  { act: "Clôture", kind: "end", tag: "show", title: "Merci la saison", sub: "Les lauréats trouvent leur carte Trophée dans l'album. Photo de groupe, et rendez-vous lundi." },
+  { act: "Clôture", kind: "end", tag: "show", title: "Merci pour la saison", sub: "Chaque lauréat retrouve sa carte Trophée dans l'album, page Récompenses 26/27. Photo de groupe, et rendez-vous lundi !" },
 ];
 
 
@@ -364,8 +435,10 @@ function render() {
     h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="bars">${s.bars.map(b => `<div class="bar"><span>${b[0]}</span><u><i style="--c:${b[2]};--w:${b[1] * 2}%"></i></u><em>${b[1]} %</em></div>`).join("")}</div><p class="sub">${s.foot}</p>`;
   } else if (s.kind === "soiree") {
     h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="noms">${s.who.map(n => `<div class="nom"><span class="ph">${ph(n[0])}</span><span class="nm">${esc(n[0])}</span><span class="dt">${esc(n[1])}</span></div>`).join("")}</div>`;
+  } else if (s.kind === "end") { h += endHTML(s);
   } else { h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p>`; }
   scr.innerHTML = h; ui();
+  if (s.kind === "end") endAnim();
   if (phase === 0 && (s.kind === "award" || s.kind === "team")) fillWall(s);
   if (s.final && s.noms.length > 3) { if (phase === 1) countdown(); else if (phase === 2 && !reduce) { scr.style.position = "relative"; const f = document.createElement("div"); f.className = "flash"; scr.appendChild(f); timers.push(setTimeout(() => f.remove(), 1200)); } }
   else if (phase === 2 && s.kind === "award" && !reduce) finalAnim(s);
@@ -404,6 +477,48 @@ function finalAnim(s) {
   if (rib) rib.style.visibility = "hidden"; busy = true; ui();
   losers.sort((a, b) => b.dataset.k - a.dataset.k).forEach((c, k) => timers.push(setTimeout(() => { c.classList.add("gone"); c.querySelector(".vl").classList.remove("hid"); const r = c.querySelector(".rk"); if (r) r.style.visibility = ""; c.querySelector(".vl").textContent = c.dataset.v; }, 700 + k * 900)));
   timers.push(setTimeout(() => { winners.forEach(c => { c.classList.add("win"); c.querySelector(".vl").classList.remove("hid"); const r = c.querySelector(".rk"); if (r) r.style.visibility = ""; c.querySelector(".vl").textContent = c.dataset.v; }); if (rib) rib.style.visibility = ""; busy = false; ui(); }, 700 + losers.length * 900 + 400));
+}
+/* Clôture : la page « Récompenses 26/27 » se remplit, carte après carte, le Ballon d'Or arrive en dernier */
+function endHTML(s) {
+  const T = STEPS.filter(x => x.kind === "award" && x.noms && x.noms.length), fin = T.find(x => x.final), rest = T.filter(x => x !== fin);
+  const card = x => { const n = x.noms[0][0]; return `<div class="tc"><div class="tc-b"><img src="../icons/ecusson.png" alt=""></div><div class="tc-f"><div class="tc-in"><span class="tc-ph">${ph(n[0])}</span><span class="tc-t">${esc(x.title)}</span><span class="tc-n">${esc(n.join(" & "))}</span><i class="tc-holo"></i></div></div></div>`; };
+  const slot = (x, hero) => `<div class="slot${hero ? " hero" : ""}"><span class="slot-l">${esc(x.title)}</span>${card(x)}${hero ? `<span class="stamp">Collée !</span>` : ""}</div>`;
+  return `<h2 class="end-t" aria-label="${esc(s.title)}">${(() => { let k = 0; return s.title.split(" ").map(w => `<span class="w">${[...w].map(c => `<span style="--k:${k++}">${esc(c)}</span>`).join("")}</span>`).join(" "); })()}</h2>
+    <div class="alb"><div class="alb-hd"><span class="ic">📒</span><span><span class="kick">Album</span><br><b>Récompenses 26/27</b></span><span class="alb-c" id="alb-c">0/${T.length} collées</span></div>
+    <div class="alb-pg">${fin ? slot(fin, true) : "<span></span>"}<div class="slots">${rest.map(x => slot(x)).join("")}</div></div></div>
+    <p class="sub end-s">${s.sub}</p><button type="button" class="btn replay" id="replay">↻ Rejouer</button>`;
+}
+function endAnim() {
+  const slots = [...scr.querySelectorAll(".slot:not(.hero)")], hero = scr.querySelector(".slot.hero"), cnt = document.getElementById("alb-c");
+  const alb = scr.querySelector(".alb"), N = slots.length + (hero ? 1 : 0); let got = 0;
+  const tick = () => { got++; if (cnt) { cnt.textContent = `${got}/${N} collées`; cnt.classList.toggle("full", got === N); } };
+  const finish = () => { scr.querySelector(".end-t").classList.add("on"); scr.querySelector(".end-s").classList.add("on"); const r = document.getElementById("replay"); r.classList.add("on"); r.onclick = () => { if (!busy) render(); };
+    if (alb) alb.classList.add("done"); if (!reduce) confetti(); };
+  if (reduce) { scr.querySelectorAll(".tc").forEach(t => { t.style.opacity = 1; }); got = N - 1; tick(); return finish(); }
+  const T0 = 900, G = Math.max(120, Math.min(260, 4200 / Math.max(1, slots.length)));
+  slots.forEach((sl, k) => { const t = sl.querySelector(".tc");
+    t.style.setProperty("--fx", `${Math.round((Math.random() - .5) * 120)}%`); t.style.setProperty("--fr", `${Math.round((Math.random() - .5) * 40)}deg`);
+    timers.push(setTimeout(() => t.classList.add("in"), T0 + k * G));
+    timers.push(setTimeout(() => { sl.classList.add("got"); tick(); }, T0 + k * G + 420)); });
+  let tEnd = T0 + slots.length * G + 500;
+  if (hero) { const t = hero.querySelector(".tc");
+    timers.push(setTimeout(() => {
+      const a = scr.getBoundingClientRect(), b = hero.getBoundingClientRect();
+      t.style.setProperty("--dx", `${Math.round(a.left + a.width / 2 - (b.left + b.width / 2))}px`);
+      t.style.setProperty("--dy", `${Math.round(a.top + a.height / 2 - (b.top + b.height / 2))}px`);
+      t.style.setProperty("--sc", Math.min(1.9, (a.height * .62) / b.height).toFixed(2));
+      t.classList.add("hero-in"); }, tEnd));
+    timers.push(setTimeout(() => { hero.classList.add("got"); tick(); if (alb) { alb.classList.remove("shake"); void alb.offsetWidth; alb.classList.add("shake"); }
+      const f = document.createElement("div"); f.className = "flash"; scr.appendChild(f); timers.push(setTimeout(() => f.remove(), 1200));
+      hero.querySelector(".stamp").classList.add("on"); }, tEnd + 2850));
+    tEnd += 3300; }
+  timers.push(setTimeout(finish, tEnd));
+}
+function confetti() {
+  const c = document.createElement("div"), C = ["#f5c842", "#ff3b30", "#FF2D95", "#00BBFF", "#edff00", "#ffffff", "#fff3b0"];
+  c.className = "confetti";
+  c.innerHTML = Array.from({ length: 90 }, (_, k) => `<i style="left:${Math.random() * 100}%;--w:${6 + Math.random() * 7}px;--c:${C[k % C.length]};--t:${2.6 + Math.random() * 2.2}s;--d:${Math.random() * 1.4}s;--x:${Math.round((Math.random() - .5) * 160)}px;--r:${Math.round((Math.random() - .5) * 1440)}deg"></i>`).join("");
+  scr.appendChild(c); timers.push(setTimeout(() => c.remove(), 6500));
 }
 function next() {
   if (busy) return; const s = STEPS[i], n = stages(s);
