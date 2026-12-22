@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.07">
+<meta name="hm-ver" content="3.08">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -4161,6 +4161,11 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   .vg-prev i { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-style: normal; font-size: 8px; font-weight: 700; text-transform: uppercase; background: var(--fc); color: #fff; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
   .vg-prev.pan i { color: #2a1e00; }
   .sz-ov { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.65); }
+  /* FENÊTRES : tant qu'une fenêtre est ouverte, la page en fond ne défile plus. Vaut pour toutes celles de la liste
+     (événements, confirmations, Bingo…) : pour une nouvelle fenêtre, réutiliser .sz-ov ou l'ajouter ici ET dans HM_WINS.
+     Seulement sur html : sur body, l'en-tête collant se décrocherait. */
+  html:has(.sz-ov, .ch-cf, .ch-lb, .bgo-pop, .bgo-sheet, #push-compose, #pwa-guide, #pf-lightbox:not([hidden])) { overflow: hidden !important; overscroll-behavior: none; }
+  .sz-ov, .sz-box, .ch-cf, .ch-cf-in, .bgo-pop, .bgo-sheet { overscroll-behavior: contain; }
   .sz-box, .sz-box * { box-sizing: border-box; }
   .sz-box { width: 100%; min-width: 0; max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 20px; padding: 18px; background: var(--bg2); border: 1px solid var(--border2); color: var(--text); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
   .sz-h { display: flex; justify-content: space-between; align-items: center; }
@@ -6264,8 +6269,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="22/12/2026"><li><b>Événements du club</b> : on voit d'un coup d'œil qui vient, avec les visages, qui hésite et qui ne vient pas. Tu réponds ou tu changes ta réponse directement depuis l'Accueil, et l'ajout au calendrier s'ouvre d'un bouton.</li><li data-sa><b>Album</b> : retour à la version qui fonctionnait (les ajouts Récompenses de l'après-midi sont retirés en attendant d'être testés) ; le Kit Vintage ne peut plus être masqué.</li><li data-sa><b>Nuit des Trophées</b> : les résultats tombent toujours du 3e au 1er ; pour le Ballon d'Or, le top 10 défile du 10e au 4e, puis le podium apparaît d'un coup.</li><li data-sa><b>Nuit des Trophées</b> : les photos viennent directement des portraits de l'appli (toujours à jour), recadrées sur le visage.</li><li data-sa><b>Nuit des Trophées</b> : portraits mis à jour (32 joueurs, recadrés sur le visage) et trombinoscope limité aux joueurs de la saison jusqu'à la date choisie.</li><li data-sa><b>Nuit des Trophées</b> : tous les prix sont recalculés en direct après chaque soirée, avec un sélecteur « Chiffres au » pour voir les résultats à une date précise (la dernière soirée par défaut).</li><li data-sa><b>Annuler une session</b> : avec une date de reprise lointaine, les lundis entre les deux sont annulés aussi. Sous l'annulation, « Options + » liste les lundis jusqu'à la reprise : chacun s'ouvre ou s'annule à part (interrupteur vert/rouge) et garde son motif ; il est notifié le samedi d'avant, à la place du sondage.</li><li><b>Album</b> : sur la couverture, ta carte mythique au centre et, autour, le légendaire de chaque catégorie (Buteur, Passeur, Gardien, Défenseur, Guerrier, Dépanneur).</li><li><b>Statistiques › Joueurs</b> : nouvelle case Défaites, la moyenne de l'effectif sous les victoires, défaites, buts et passes, et la couleur la plus portée.</li><li data-sa><b>Datas</b> : nouvelle catégorie ⚡ Records (but le plus rapide, le plus tardif, doublé et triplé les plus rapides), reprise dans la Nuit des Trophées.</li><li><b>Sondage clos</b> : les présents s'affichent en grille avec leur prénom, toi compris, pour voir d'un coup d'œil qui vient.</li><li><b>Saisie</b> : « 🚫 Personne sur le banc » quand une équipe joue à 6.</li><li><b>Nuit des Trophées</b> : de nouveau accessible depuis ★ Options.</li><li data-sa><b>Tableau de bord</b> : nouvel onglet Statuts (propositions de changement de statut) ; blessures en « soirées manquées – nombre de blessures ».</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.07</span> · 22/12/2026 - 19:31</footer>
+<template id="hm-news" data-date="22/12/2026"><li><b>Fenêtres</b> : la page derrière ne défile plus quand une fenêtre est ouverte.</li><li><b>Événements du club</b> : on voit d'un coup d'œil qui vient, avec les visages, qui hésite et qui ne vient pas. Tu réponds ou tu changes ta réponse directement depuis l'Accueil, et l'ajout au calendrier s'ouvre d'un bouton.</li><li data-sa><b>Album</b> : retour à la version qui fonctionnait (les ajouts Récompenses de l'après-midi sont retirés en attendant d'être testés) ; le Kit Vintage ne peut plus être masqué.</li><li data-sa><b>Nuit des Trophées</b> : les résultats tombent toujours du 3e au 1er ; pour le Ballon d'Or, le top 10 défile du 10e au 4e, puis le podium apparaît d'un coup.</li><li data-sa><b>Nuit des Trophées</b> : les photos viennent directement des portraits de l'appli (toujours à jour), recadrées sur le visage.</li><li data-sa><b>Nuit des Trophées</b> : portraits mis à jour (32 joueurs, recadrés sur le visage) et trombinoscope limité aux joueurs de la saison jusqu'à la date choisie.</li><li data-sa><b>Nuit des Trophées</b> : tous les prix sont recalculés en direct après chaque soirée, avec un sélecteur « Chiffres au » pour voir les résultats à une date précise (la dernière soirée par défaut).</li><li data-sa><b>Annuler une session</b> : avec une date de reprise lointaine, les lundis entre les deux sont annulés aussi. Sous l'annulation, « Options + » liste les lundis jusqu'à la reprise : chacun s'ouvre ou s'annule à part (interrupteur vert/rouge) et garde son motif ; il est notifié le samedi d'avant, à la place du sondage.</li><li><b>Album</b> : sur la couverture, ta carte mythique au centre et, autour, le légendaire de chaque catégorie (Buteur, Passeur, Gardien, Défenseur, Guerrier, Dépanneur).</li><li><b>Statistiques › Joueurs</b> : nouvelle case Défaites, la moyenne de l'effectif sous les victoires, défaites, buts et passes, et la couleur la plus portée.</li><li data-sa><b>Datas</b> : nouvelle catégorie ⚡ Records (but le plus rapide, le plus tardif, doublé et triplé les plus rapides), reprise dans la Nuit des Trophées.</li><li><b>Sondage clos</b> : les présents s'affichent en grille avec leur prénom, toi compris, pour voir d'un coup d'œil qui vient.</li><li><b>Saisie</b> : « 🚫 Personne sur le banc » quand une équipe joue à 6.</li><li><b>Nuit des Trophées</b> : de nouveau accessible depuis ★ Options.</li><li data-sa><b>Tableau de bord</b> : nouvel onglet Statuts (propositions de changement de statut) ; blessures en « soirées manquées – nombre de blessures ».</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.08</span> · 22/12/2026 - 19:35</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -22154,6 +22159,23 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     if (who && document.visibilityState === "visible" && cprefs.online !== false && Date.now() - onlineAt > 60000) { onlineAt = Date.now(); _db.ref(`chat/online/${who}`).set(TS()).catch(() => { onlineAt = 0; }); }
   }
   setInterval(tick, 1500); setTimeout(tick, 300);
+})();
+
+/* Fenêtres ouvertes, sur téléphone : un glissement ne passe jamais à la page en fond (l'iPhone ignore parfois
+   overflow: hidden). Autorisé seulement si le doigt est sur une zone de la fenêtre qui défile vraiment. */
+(function () {
+  const HM_WINS = ".sz-ov, .ch-cf, .ch-lb, .bgo-pop, .bgo-sheet, #push-compose, #pwa-guide, #pf-lightbox:not([hidden])";
+  document.addEventListener("touchmove", e => {
+    if (e.touches.length > 1 || !e.cancelable || !e.target.closest) return;
+    const w = e.target.closest(HM_WINS); if (!w) return;
+    for (let el = e.target; el; el = el.parentElement) {
+      if (el.matches('input[type="range"], textarea, select')) return;
+      const c = getComputedStyle(el);
+      if ((/auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight + 1) || (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 1)) return;
+      if (el === w) break;
+    }
+    e.preventDefault();
+  }, { passive: false });
 })();
 
 /* ══════════ ÉVÉNEMENTS DU CLUB (repas, tournoi, sortie…) ══════════
