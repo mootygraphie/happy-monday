@@ -1,0 +1,54 @@
+# Corriger une soirée validée : donner des buts / passes d'un joueur à un autre.
+# D'abord en simulation (apply vide), puis avec apply = 1. Copie d'origine gardée dans backups/fixSession.
+name: Corriger une soirée
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Soirée (AAAA-MM-JJ, ex. 2026-12-21)"
+        required: true
+      from:
+        description: "Joueur crédité à tort (ex. Ben)"
+        required: true
+      to:
+        description: "Vrai buteur / passeur (ex. Robin)"
+        required: true
+      goals:
+        description: "Nombre de buts à déplacer (les premiers de la soirée)"
+        required: false
+        default: "0"
+      assists:
+        description: "Nombre de passes à déplacer (les premières de la soirée)"
+        required: false
+        default: "0"
+      team:
+        description: "Équipe de « to » pour la soirée (facultatif, ex. Bleue)"
+        required: false
+        default: ""
+      apply:
+        description: "1 = enregistrer ; vide = simulation"
+        required: false
+        default: ""
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "google-auth>=2.29,<3" requests
+      - name: Corriger
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          DATE: ${{ github.event.inputs.date }}
+          FROM: ${{ github.event.inputs.from }}
+          TO: ${{ github.event.inputs.to }}
+          GOALS: ${{ github.event.inputs.goals }}
+          ASSISTS: ${{ github.event.inputs.assists }}
+          TEAM: ${{ github.event.inputs.team }}
+          APPLY: ${{ github.event.inputs.apply }}
+        run: python .github/scripts/fix_session.py
