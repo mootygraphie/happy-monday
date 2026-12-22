@@ -54,7 +54,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="2.85">
+<meta name="hm-ver" content="2.86">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -4580,7 +4580,8 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   .st2 .phero b.nm { font-size: 26px; font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1; display: block; }
   .st2 .phero .sub { font-size: 12.5px; color: var(--text2); margin-top: 4px; }
   .st2 .ptiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  @media (min-width: 900px) { .st2 .ptiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { .st2 .ptiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .st2 .ptiles > div em.avg { display: block; margin-top: 3px; font-size: 11px; font-style: normal; color: var(--text3); }
   .st2 .ptiles > div small { font-size: 10.5px; font-weight: 800; font-style: italic; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); }
   .st2 .ptiles > div b { display: block; font-size: 28px; font-style: italic; font-weight: 800; line-height: 1.1; }
   .st2 .ptiles > div > span { font-size: 11.5px; color: var(--text2); }
@@ -6245,8 +6246,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="22/12/2026"><li><b>Sondage clos</b> : les présents s'affichent en grille avec leur prénom, toi compris, pour voir d'un coup d'œil qui vient.</li><li><b>Saisie</b> : « 🚫 Personne sur le banc » quand une équipe joue à 6.</li><li><b>Nuit des Trophées</b> : de nouveau accessible depuis ★ Options.</li><li data-sa><b>Tableau de bord</b> : nouvel onglet Statuts (propositions de changement de statut) ; blessures en « soirées manquées – nombre de blessures ».</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.85</span> · 22/12/2026 - 07:24</footer>
+<template id="hm-news" data-date="22/12/2026"><li><b>Statistiques › Joueurs</b> : nouvelle case Défaites, la moyenne de l'effectif sous les victoires, défaites, buts et passes, et la couleur la plus portée.</li><li data-sa><b>Datas</b> : nouvelle catégorie ⚡ Records (but le plus rapide, le plus tardif, doublé et triplé les plus rapides), reprise dans la Nuit des Trophées.</li><li><b>Sondage clos</b> : les présents s'affichent en grille avec leur prénom, toi compris, pour voir d'un coup d'œil qui vient.</li><li><b>Saisie</b> : « 🚫 Personne sur le banc » quand une équipe joue à 6.</li><li><b>Nuit des Trophées</b> : de nouveau accessible depuis ★ Options.</li><li data-sa><b>Tableau de bord</b> : nouvel onglet Statuts (propositions de changement de statut) ; blessures en « soirées manquées – nombre de blessures ».</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v2.86</span> · 22/12/2026 - 07:59</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -9998,16 +9999,23 @@ function joueurs(wide) {
       def: rankOf(y => y.gc / y.m, y => y.m >= minM, true),
       gk: x.gkH ? rankOf(y => y.gkC / y.gkH, y => y.gkH >= mh, true) : 0,
     };
-    const tile = (l, v, s, dlt, rk) => `<div class="card">${rk ? `<i class="rk" title="${rk}${rk > 1 ? "e" : "er"} du classement sur la période">${rk}<sup>${rk > 1 ? "e" : "er"}</sup></i>` : ""}<small>${l}</small><b>${v}${dlt}</b><span>${s}</span></div>`;
+    const tile = (l, v, s, dlt, rk, avg) => `<div class="card">${rk ? `<i class="rk" title="${rk}${rk > 1 ? "e" : "er"} du classement sur la période">${rk}<sup>${rk > 1 ? "e" : "er"}</sup></i>` : ""}<small>${l}</small><b>${v}${dlt}</b><span>${s}</span>${avg ? `<em class="avg">${avg}</em>` : ""}</div>`;
+    // niveau moyen de l'effectif sur la période (dépanneurs exclus, joueurs avec assez de matchs) : chaque joueur compte pour un
+    const EF = Object.entries(A.P).filter(([q, y]) => !DEPS.has(q) && y.m >= minM).map(([, y]) => y), mean = f => EF.length ? EF.reduce((t, y) => t + f(y), 0) / EF.length : null;
+    const AV = { w: mean(y => y.w / y.m), l: mean(y => (y.m - y.w - y.d) / y.m), g: mean(y => y.g / y.m), a: mean(y => y.a / y.m) };
+    const avP = v => v == null ? "" : `moy. effectif ${Math.round(v * 100)}%`, avN = v => v == null ? "" : `moy. effectif ${f2(v)} / match`;
+    const lo = x.m - x.w - x.d, worn = Object.entries(x.cols).map(([t, v]) => [TLB[t], v[0]]).sort((a, b) => b[1] - a[1])[0];
     return `<div class="phero"><div class="pic">${_crPh(p, "")}</div><div><b class="nm">${esc(p)}</b><div class="sub">${x.m} matchs ${perLabel(st.per, perKey())} · ${Object.keys(x.sess).length} soirée${Object.keys(x.sess).length > 1 ? "s" : ""}</div></div></div>
     <div class="ptiles">
-      ${tile("Victoires", Math.round(x.w / x.m * 100) + "%", `${x.w}V ${x.d}N ${x.m - x.w - x.d}D`, delta(x.w / x.m * 100, b && b.m ? b.w / b.m * 100 : null, { pct: true }))}
-      ${tile("Buts", x.g, `${f2(x.g / x.m)} par match`, delta(x.g, b ? b.g : null), RK.but)}
-      ${tile("Passes", x.a, `${f2(x.a / x.m)} par match`, delta(x.a, b ? b.a : null), RK.pas)}
+      ${tile("Victoires", Math.round(x.w / x.m * 100) + "%", `${x.w}V ${x.d}N ${lo}D`, delta(x.w / x.m * 100, b && b.m ? b.w / b.m * 100 : null, { pct: true }), 0, avP(AV.w))}
+      ${tile("Défaites", Math.round(lo / x.m * 100) + "%", `${lo} sur ${x.m} matchs`, delta(lo / x.m * 100, b && b.m ? (b.m - b.w - b.d) / b.m * 100 : null, { pct: true, inv: true }), 0, avP(AV.l))}
+      ${tile("Buts", x.g, `${f2(x.g / x.m)} par match`, delta(x.g, b ? b.g : null), RK.but, avN(AV.g))}
+      ${tile("Passes", x.a, `${f2(x.a / x.m)} par match`, delta(x.a, b ? b.a : null), RK.pas, avN(AV.a))}
       ${tile("Décisif", Math.round(x.md / x.m * 100) + "%", "des matchs (but ou passe)", delta(x.md / x.m * 100, b && b.m ? b.md / b.m * 100 : null, { pct: true }), RK.dec)}
       ${tile("Défense", f1(x.gc / x.m), "but encaissé / match", delta(x.gc / x.m, b && b.m ? b.gc / b.m : null, { dec: 1, inv: true }), RK.def)}
       ${tile("Gardien", x.gkH ? f2(x.gkC / x.gkH) : "—", x.gkH ? `but / mi-temps · ${x.gkCS} clean sheets` : "pas gardé", "", RK.gk)}
       ${tile("Équipe fétiche", `<span class="${TCLS[fav[0]]}" style="color:var(--tc)">${fav[0]}</span>`, `${Math.round(fav[2] / fav[1] * 100)}% de victoires (${fav[2]}/${fav[1]})`, "")}
+      ${tile("Couleur habituelle", `<span class="${TCLS[worn[0]]}" style="color:var(--tc)">${worn[0]}</span>`, `${worn[1]} match${worn[1] > 1 ? "s" : ""} sur ${x.m} (${Math.round(worn[1] / x.m * 100)}%)`, "")}
       ${tile("Meilleur duo", duo ? esc(duo[0]) : "—", duo ? `${Math.round(duo[1][1] / duo[1][0] * 100)}% de victoires ensemble (${duo[1][0]} m.)` : "", "")}
     </div>
     <div class="g2"><div><div class="h2">Buts et passes ${st.per === "soir" ? "de la soirée" : "soirée par soirée"}</div>${gaBars(sess)}</div>
@@ -10138,6 +10146,13 @@ function datasCards() {
   if (X.ord.fin[0] && X.ord.debut[0]) { const f = X.ord.fin[1] / X.ord.fin[0], d = X.ord.debut[1] / X.ord.debut[0]; add("scen", "var(--rouge)", f >= d ? "Fin de soirée" : "Début de soirée", f2(Math.max(f, d)), `buts par match dans les <b>${f >= d ? "derniers" : "premiers"} matchs</b> de la soirée, contre ${f2(Math.min(f, d))} ${f >= d ? "en début" : "en fin"} de soirée.`, null, null, `${X.ord.fin[0] + X.ord.debut[0]} matchs`); }
   if (X.b1.length && X.b0.length) add("scen", "var(--text2)", "Enchaîner deux matchs", pct(X.b1.filter(r => r.w).length / X.b1.length), `Une équipe qui <b>enchaîne</b> gagne ${pct(X.b1.filter(r => r.w).length / X.b1.length)} de ses matchs, contre ${pct(X.b0.filter(r => r.w).length / X.b0.length)} après une pause.`, null, null, `${X.b1.length} matchs`);
   if (X.scores.length > 2) add("scen", "var(--gold)", "Score roi", X.scores[0][0], `Le score le plus fréquent : <b>${X.scores[0][1]} fois ${X.scores[0][0]}</b>, puis ${X.scores[1][1]} fois ${X.scores[1][0]} et ${X.scores[2][1]} fois ${X.scores[2][0]}.`, null, null, `${X.N} matchs`);
+  // records de temps (journal des matchs chronométrés)
+  const TR = hmTimeRecords(X.S), tm = v => hmEl(Math.min(v, HM_HALF)), qd = x => `${dl(x.date)}, match ${x.mi + 1} contre les ${TLB[x.o] || x.o}`;
+  const nx = (L, f) => L.slice(1, 3).map(f).join(" · ");
+  if (TR.fast[0]) { const x = TR.fast[0]; add("rec", "var(--good)", "But le plus rapide", tm(x.el), `<b>${esc(x.p)}</b> a marqué ${tm(x.el)} après ${x.h === 2 ? "la reprise" : "le coup d'envoi"} (${qd(x)}).${TR.fast[1] ? `<br><small>Puis ${nx(TR.fast, y => `${esc(y.p)} ${tm(y.el)}`)}</small>` : ""}`, [x.p], null, `${TR.n} buts chronométrés`); }
+  if (TR.late[0]) { const x = TR.late[0], bz = v => v >= HM_HALF ? "au buzzer" : tm(v); add("rec", "var(--rouge)", "But le plus tardif", bz(x.el), `<b>${esc(x.p)}</b> a marqué ${x.el >= HM_HALF ? "sur la sirène" : `à ${tm(x.el)}`} de la ${x.h === 2 ? "2e" : "1re"} mi-temps (${qd(x)}).${TR.late[1] ? `<br><small>Puis ${nx(TR.late, y => `${esc(y.p)} ${bz(y.el)}`)}</small>` : ""}`, [x.p], null, `${TR.n} buts chronométrés`); }
+  if (TR.dbl[0]) { const x = TR.dbl[0]; add("rec", "var(--gold)", "Doublé le plus rapide", hmEl(x.gap, true), `<b>${esc(x.p)}</b> a marqué 2 buts en ${hmEl(x.gap, true)} (${qd(x)}).${TR.dbl[1] ? `<br><small>Puis ${nx(TR.dbl, y => `${esc(y.p)} ${hmEl(y.gap, true)}`)}</small>` : ""}`, [x.p], null, "même match"); }
+  if (TR.tpl[0]) { const x = TR.tpl[0]; add("rec", "var(--gold)", "Triplé le plus rapide", hmEl(x.gap, true), `<b>${esc(x.p)}</b> a marqué 3 buts en ${hmEl(x.gap, true)} (${qd(x)}).${TR.tpl[1] ? `<br><small>Puis ${nx(TR.tpl, y => `${esc(y.p)} ${hmEl(y.gap, true)}`)}</small>` : ""}`, [x.p], null, "même match"); }
   add("gard", "var(--bleu)", "Clean sheet", pct(X.cs), `On garde sa cage inviolée dans <b>${pct(X.cs)}</b> des matchs.`, null, null, `${X.N} matchs`);
   X.gk.slice(0, 2).forEach(r => add("gard", "var(--bleu)", "Avec lui au but", f2(r.rate), `Avec <b>${esc(r.name)}</b> dans les cages, on encaisse ${f2(r.rate)} but par mi-temps (${r.buts} en ${r.matchs} mi-temps).`, [r.name], null, `${r.matchs} mi-temps`));
   return C;
@@ -10159,7 +10174,7 @@ function personal(p) {
   const giver = Object.entries(x.giver).sort((a, b) => b[1] - a[1]);
   return { m: x.m, best, worst, cols, ps: Math.round(x.ms / x.m * 100), sw: x.ms ? Math.round(x.sw / x.ms * 100) : null, giver };
 }
-const DCATS = [["tous", "Tout"], ["coeq", "🤝 Coéquipiers"], ["coul", "🎨 Couleurs"], ["buts", "⚽ Buts"], ["scen", "⏱️ Scénarios"], ["gard", "🧤 Gardiens"]];
+const DCATS = [["tous", "Tout"], ["coeq", "🤝 Coéquipiers"], ["coul", "🎨 Couleurs"], ["buts", "⚽ Buts"], ["scen", "⏱️ Scénarios"], ["gard", "🧤 Gardiens"], ["rec", "⚡ Records"]];
 function datas() {
   const D = datasCards(), L = D.filter(c => st.dcat === "tous" || c.cat === st.dcat), H = heroFacts(), X = datasData();
   const players = Object.keys(X.pl).filter(p => !ABSENTS.has(p) && X.pl[p].m >= 3).sort((a, b) => a.localeCompare(b, "fr"));
@@ -14461,6 +14476,29 @@ function hmClock(m, now) {
   const el = Math.max(0, ((pz || now) - base - paused) / 1000);
   return { h, el, left: Math.max(0, HM_HALF - el), paused: !!pz, base, ext: !!st.ext }; // ext : écran externe coupé, chrono tenu à la main
 }
+/* Records de temps de la saison (Datas + Nuit des Trophées) : lus dans le journal des matchs, avec le même chrono
+   que la saisie (hmClock). Matchs au chrono tenu à la main (écran coupé) et buts contre son camp exclus ; un but
+   retiré ensuite de la feuille n'est pas compté. Le temps est celui où le but a été noté dans la saisie. */
+function hmTimeRecords(sessions) {
+  const G = [];
+  (sessions || []).forEach(s => (s.matchs || []).forEach((m, mi) => {
+    const L = (Array.isArray(m.log) ? m.log : Object.values(m.log || {})).filter(e => e && e.at).sort((a, b) => a.at - b.at);
+    const st = L.find(e => e.k === "start"); if (!st || st.ext) return;
+    const left = { A: (m.buteursA || []).slice(), B: (m.buteursB || []).slice() };
+    L.forEach(e => { if (e.k !== "goal" || !e.s || e.s === "CSC") return; const sd = e.t === "B" ? "B" : "A", i = left[sd].indexOf(e.s); if (i < 0) return; left[sd].splice(i, 1);
+      const c = hmClock(m, e.at); if (!c || c.ext || c.el < 3 || c.el > HM_HALF + 20) return;
+      G.push({ p: e.s, h: c.h, el: c.el, tot: c.el + (c.h === 2 ? HM_HALF : 0), date: s.date, mi, eq: m["eq" + sd], o: m["eq" + (sd === "A" ? "B" : "A")] }); });
+  }));
+  // un record par joueur (son meilleur), classé
+  const per = (L, key) => { const seen = new Set(); return L.filter(x => !seen.has(x.p) && seen.add(x.p)).slice(0, 5); };
+  const fast = per(G.slice().sort((a, b) => a.el - b.el)), late = per(G.slice().sort((a, b) => Math.min(b.el, HM_HALF) - Math.min(a.el, HM_HALF) || a.el - b.el));
+  const by = {}; G.forEach(x => (by[x.date + "|" + x.mi + "|" + x.p] = by[x.date + "|" + x.mi + "|" + x.p] || []).push(x));
+  const multi = n => { const R = []; Object.values(by).forEach(L => { L.sort((a, b) => a.tot - b.tot); for (let k = 0; k + n - 1 < L.length; k++) R.push({ ...L[k], gap: L[k + n - 1].tot - L[k].tot, to: L[k + n - 1] }); });
+    return per(R.sort((a, b) => a.gap - b.gap)); };
+  return { n: G.length, fast, late, dbl: multi(2), tpl: multi(3) };
+}
+window.hmTimeRecords = hmTimeRecords;
+window.hmSeasonTimeRecords = () => hmTimeRecords((SESSIONS || []).filter(s => _seasonStart(s.date) === _currentSeason())); // lu par la Nuit des Trophées (iframe)
 const hmFmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }; // compte à rebours 2:10
 const hmEl = (s, ext) => { s = Math.max(0, Math.min(ext ? 5999 : HM_HALF, Math.floor(s))); return Math.floor(s / 60) + "'" + String(s % 60).padStart(2, "0"); }; // temps écoulé 1'25
 function sqHM(t) { return t ? new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""; }
@@ -22576,6 +22614,7 @@ window._troOpen = () => {
         ["Où voir le tableau de bord de l'asso ?", "Menu ☰ › Tableau de bord (super admins) : ce qui est à surveiller (réguliers absents depuis 3 soirées, oublis du sondage, blessures à répétition, cotisations, comptes manquants), les présences par soirée, l'intendance (sac et maillots, et qui n'a encore rien pris en charge), les blessures et l'effectif. Toucher un nom ouvre sa fiche.", "tableau de bord stats super admin presences intendance sac maillots blessures cotisations effectif organisateur"],
         ["Comment lire les blessures du tableau de bord ?", "Pour chaque joueur : soirées manquées – nombre de blessures. Une blessure, c'est une suite de soirées « Blessé » au sondage ; elle s'arrête quand il rejoue. 8 soirées d'affilée = 8 – 1 ; 8 soirées mais revenu 2 fois entre-temps = 8 – 3. Une sortie blessé en cours de soirée compte comme une nouvelle blessure. « Blessés à répétition » = 2 blessures ou plus ; « Longues blessures » = 4 soirées manquées ou plus sur une même blessure.", "blessures tableau de bord soirees manquees nombre blessures repetition longue super admin"],
         ["À quoi sert l'onglet Statuts du tableau de bord ?", "Il propose des changements de statut d'après la saison : un régulier qui ne vient presque plus (moins de 30 % des soirées) → occasionnel ; jamais venu en 6 soirées ou plus → inactif ; qui ne répond plus au sondage → dépanneur (il ne compte plus en « sans réponse » et reste appelable) ; un occasionnel très présent → régulier ; un dépanneur appelé souvent → occasionnel. Les joueurs blessés ne sont jamais proposés en baisse. Le bouton applique le changement comme dans l'Effectif ; « Ignorer » cache la proposition sur ton appareil.", "statuts propositions changement regulier occasionnel depanneur inactif tableau de bord super admin"],
+        ["Comment sont calculés les records de temps ?", "Dans Statistiques › Datas › ⚡ Records (et dans la Nuit des Trophées) : but le plus rapide après un coup d'envoi ou une reprise, but le plus tardif dans une mi-temps, doublé et triplé les plus rapides (même joueur, même match). Le temps est celui du chrono de la Saisie au moment où le but est noté, pauses déduites. Seuls les matchs lancés avec le chrono comptent : pas les matchs au chrono tenu à la main, ni les buts contre son camp. Un seul record par joueur dans chaque classement.", "records temps but rapide tardif double triple chrono datas trophees"],
         ["Comment régler les dates de saison ?", "Menu ☰ › ★ Options › Paramètres saison : début, fin, album des vignettes, fin des échanges et période de vote du Règlement. Après la fin officielle, l'appli propose de créer la saison suivante avec des dates pré-remplies.", "saison dates reglage album echanges", ["help/s-seasons.jpg"]],
                 ["Que se passe-t-il à la clôture du vote du Règlement ?", "L'Effectif se met à jour tout seul, une seule fois : actif › Réguliers, +1 › Occasionnels, dépanneur › Dépanneurs, quitte ou sans réponse › Inactifs. Ensuite, ce sont les changements des super admins dans l'Effectif qui font foi : la clôture ne repasse jamais par-dessus.", "cloture vote reglement effectif statuts une fois"],
         ["Quelles sont les autres fonctions ★ ?", "Datas (une trentaine de stats pointues dans Statistiques), Récompenses ★ (Ballon de Plomb, Calamity James), ★ Pronostics et les Coefficients joueurs dans le menu ☰.", "datas pronos coefficients fonctions"],

@@ -283,6 +283,22 @@ const STEPS = [
   { act: "Clôture", kind: "end", tag: "show", title: "Merci la saison", sub: "Les lauréats trouvent leur carte Trophée dans l'album. Photo de groupe, et rendez-vous lundi." },
 ];
 
+/* Records de temps, calculés en direct par l'appli quand la page est ouverte depuis ★ Options (iframe) :
+   but le plus rapide, but le plus tardif, doublé et triplé les plus rapides. Absents si la page est ouverte seule. */
+(function () {
+  let T = null; try { T = window.parent !== window && window.parent.hmSeasonTimeRecords ? window.parent.hmSeasonTimeRecords() : null; } catch (e) {}
+  if (!T || !T.n) return;
+  const H = 215, f = v => { v = Math.max(0, Math.floor(v)); return Math.floor(v / 60) + "'" + String(v % 60).padStart(2, "0"); }, d = x => x.date.slice(8, 10) + "/" + x.date.slice(5, 7);
+  const A = "Acte II · Les stats insolites", S = [];
+  const mk = (title, sub, L, val, det) => { if (!L.length) return; const top = L.slice(0, 3);
+    S.push({ act: A, kind: "award", tag: "fun", title, sub, win: Math.max(1, top.filter(x => val(x) === val(top[0])).length), noms: top.map(x => [[x.p], val(x), det(x)]) }); };
+  mk("Éclair", "Le but le plus rapide après un coup d'envoi.", T.fast, x => f(x.el), x => `MT${x.h} · le ${d(x)}`);
+  mk("Au buzzer", "Le but le plus tardif dans une mi-temps.", T.late, x => x.el >= H ? "3'35" : f(x.el), x => `MT${x.h} · le ${d(x)}`);
+  mk("Doublé express", "Deux buts dans le même match, le plus vite possible.", T.dbl, x => f(x.gap), x => `le ${d(x)}`);
+  if (T.tpl.length) mk("Triplé express", "Trois buts dans le même match, le plus vite possible.", T.tpl, x => f(x.gap), x => `le ${d(x)}`);
+  const k = STEPS.findIndex(s => s.title === "Money time"); STEPS.splice(k < 0 ? STEPS.length - 1 : k, 0, ...S);
+})();
+
 let i = 0, phase = 0, busy = false, timers = [];
 const scr = document.getElementById("screen"), nextB = document.getElementById("next"), prevB = document.getElementById("prev");
 const shuffle = a => { const b = a.slice(); for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [b[k], b[j]] = [b[j], b[k]]; } return b; };
