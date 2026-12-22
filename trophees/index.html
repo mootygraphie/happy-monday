@@ -289,7 +289,7 @@ const STEPS = [
    (par défaut la dernière jouée). Ouverte seule, elle garde la version figée ci-dessus. */
 let LIVE = null;
 function live(d) { try { LIVE = window.parent !== window && window.parent.hmTroBuild ? window.parent.hmTroBuild(d) : null; } catch (e) { LIVE = null; }
-  if (!LIVE || !LIVE.steps.length) return false; STEPS.length = 0; STEPS.push(...LIVE.steps);
+  if (!LIVE || !LIVE.steps.length) return false; STEPS.length = 0; STEPS.push(...LIVE.steps); if (LIVE.roster && LIVE.roster.length) ROSTER = LIVE.roster;
   const dl = x => x.slice(8, 10) + "/" + x.slice(5, 7) + "/" + x.slice(0, 4);
   document.getElementById("facts").innerHTML = `<span class="pill">Chiffres au <select id="tro-d" aria-label="Résultats à la soirée du">${LIVE.dates.slice().reverse().map(x => `<option value="${x}"${x === LIVE.upto ? " selected" : ""}>${dl(x)}</option>`).join("")}</select></span><span class="pill"><b>${LIVE.nS}</b> soirée${LIVE.nS > 1 ? "s" : ""}</span><span class="pill"><b>${LIVE.N}</b> matchs</span><span class="pill"><b>${LIVE.goals}</b> buts</span><span class="pill"><b>${LIVE.players}</b> joueurs</span>`;
   return true; }
@@ -391,7 +391,7 @@ document.getElementById("facts").addEventListener("change", e => { if (e.target.
 document.getElementById("acts").addEventListener("click", e => { const b = e.target.closest(".step"); if (!b || busy) return; i = +b.dataset.i; phase = 0; delete STEPS[i]._ord; render(); scr.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
 i = LIVE ? 0 : Math.max(0, STEPS.findIndex(s => s.title === "La Valise")); render();
-fetch("portraits.json").then(r => r.json()).then(d => { PH = d.ph || {}; ROSTER = d.names || []; LOCK = d.locked || ""; render(); }).catch(() => {});
+fetch("portraits.json", { cache: "no-cache" }).then(r => r.json()).then(d => { PH = d.ph || {}; ROSTER = LIVE && LIVE.roster && LIVE.roster.length ? LIVE.roster : d.names || []; LOCK = d.locked || ""; render(); }).catch(() => {});
 </script>
 
 </body></html>
