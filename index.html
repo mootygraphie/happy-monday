@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.10">
+<meta name="hm-ver" content="3.11">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6276,7 +6276,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.10</span> · 23/12/2026 - 10:50</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.11</span> · 23/12/2026 - 11:26</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -10203,6 +10203,7 @@ function personal(p) {
   const giver = Object.entries(x.giver).sort((a, b) => b[1] - a[1]);
   return { m: x.m, best, worst, cols, ps: Math.round(x.ms / x.m * 100), sw: x.ms ? Math.round(x.sw / x.ms * 100) : null, giver };
 }
+window.hmDatasCards = () => { DKEY = ""; try { return datasCards().map(c => ({ ...c, g: (DCATS.find(z => z[0] === c.cat) || ["", ""])[1] })); } finally { DKEY = ""; } }; // Nuit des Trophées
 const DCATS = [["tous", "Tout"], ["coeq", "🤝 Coéquipiers"], ["coul", "🎨 Couleurs"], ["buts", "⚽ Buts"], ["scen", "⏱️ Scénarios"], ["gard", "🧤 Gardiens"], ["rec", "⚡ Records"]];
 function datas() {
   const D = datasCards(), L = D.filter(c => st.dcat === "tous" || c.cat === st.dcat), H = heroFacts(), X = datasData();
@@ -14544,11 +14545,11 @@ function hmTroBuild(upto) {
   const S = ALLS.filter(s => s.date <= upto), DEP = p => ABSENTS.has(p), TL = t => TEAM_LABEL[t] || t;
   const esc = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const dd = d => +d.slice(8, 10) + "/" + d.slice(5, 7), fr2 = v => v.toFixed(2).replace(".", ","), pc = v => Math.round(v * 100) + " %", pl2 = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
-  const P = {}, X = n => P[n] || (P[n] = { m: 0, w: 0, ga: 0, g: 0, a: 0, h1: 0, h2: 0, last: 0, gkH: 0, gkC: 0, gkCS: 0, so: 0, abs: 0, ms: 0, sw: 0 });
+  const P = {}, X = n => P[n] || (P[n] = { m: 0, w: 0, ga: 0, g: 0, a: 0, h1: 0, h2: 0, last: 0, gkH: 0, gkC: 0, gkCS: 0, so: 0, abs: 0, ms: 0, sw: 0, l: 0, nr: 0, bg: 0, bga: 0, df: 0 });
   const pair = {}, link = {}, col = {}, hh = {}, scs = {}, hats = [], lead = [], trail = [];
   let N = 0, goals = 0, csc = 0, sides = 0, wins = 0, feu = null, rec = null, val = null, parf = null;
   S.forEach(s => { const pr = s.presences || {}, M = s.matchs || [], sg = {}, sa = {}, gks = {}, ts = {};
-    Object.entries(pr).forEach(([p, i]) => { if (!i) return; if (i.statut === "Absent") X(p).abs++; if (i.statut === "Présent") X(p).so++; });
+    Object.entries(pr).forEach(([p, i]) => { if (!i) return; if (i.statut === "Absent") X(p).abs++; if (i.statut === "Présent") X(p).so++; if (i.statut === "Pas répondu") X(p).nr++; });
     M.forEach((m, k) => { N++; const sk = `${Math.max(m.scoreA || 0, m.scoreB || 0)}–${Math.min(m.scoreA || 0, m.scoreB || 0)}`; scs[sk] = (scs[sk] || 0) + 1;
       const hk = [m.eqA, m.eqB].sort().join("|"), hz = hh[hk] = hh[hk] || { n: 0 }; hz.n++;
       [["A", "B"], ["B", "A"]].forEach(([sd, o]) => {
@@ -14562,19 +14563,19 @@ function hmTroBuild(upto) {
           if (mo != null) { if (i < mo) x.h1++; else x.h2++; } if (k === M.length - 1) x.last++;
           const a = Pa[i]; if (a && a !== "CSC" && a !== b) { X(a).a++; sa[a] = (sa[a] || 0) + 1; const lk = [a, b].sort().join("|"), lz = link[lk] = link[lk] || { n: 0 }; lz.n++; lz[b] = (lz[b] || 0) + 1; } });
         Object.entries(cnt).forEach(([b, n]) => { if (n >= 3) hats.push([b, s.date]); });
-        F.forEach(p => { const x = X(p); x.m++; if (r > 0) x.w++; x.ga += c; if (cnt[p]) { x.ms++; if (r > 0) x.sw++; } });
+        F.forEach(p => { const x = X(p); x.m++; if (r > 0) x.w++; if (r < 0) x.l++; x.df += f - c; x.ga += c; if (cnt[p]) { x.ms++; if (r > 0) x.sw++; } });
         const FD = F.filter(p => !DEP(p)).sort(); for (let i = 0; i < FD.length; i++) for (let j = i + 1; j < FD.length; j++) { const z = pair[FD[i] + "|" + FD[j]] = pair[FD[i] + "|" + FD[j]] || [0, 0]; z[0]++; if (r > 0) z[1]++; }
         if (mc != null) [[G[0], mc], [G[1], c - mc]].forEach(([g, cc]) => { if (!g) return; const x = X(g); x.gkH++; x.gkC += cc; if (!cc) x.gkCS++; const z = gks[g] = gks[g] || [0, 0]; z[0] += cc; z[1]++; });
       }); });
     Object.keys(sg).forEach(p => { if (!feu || sg[p] > feu.n) feu = { p, n: sg[p], d: s.date }; else if (feu.n === sg[p] && !feu.more?.includes(p)) (feu.more = feu.more || []).push([p, s.date]); });
-    new Set([...Object.keys(sg), ...Object.keys(sa)]).forEach(p => { const n = (sg[p] || 0) + (sa[p] || 0); if (!rec || n > rec.n) rec = { p, n, g: sg[p] || 0, a: sa[p] || 0, d: s.date }; });
+    new Set([...Object.keys(sg), ...Object.keys(sa)]).forEach(p => { const n = (sg[p] || 0) + (sa[p] || 0); X(p).bg = Math.max(X(p).bg, sg[p] || 0); X(p).bga = Math.max(X(p).bga, n); if (!rec || n > rec.n) rec = { p, n, g: sg[p] || 0, a: sa[p] || 0, d: s.date }; });
     Object.entries(gks).forEach(([g, z]) => { (val = val || []).push([g, z[0], z[1], s.date]); });
     Object.entries(ts).forEach(([t, T]) => { const pts = T.w * 3 + T.d; if (!parf || pts > parf.pts || (pts === parf.pts && T.gf - T.ga > parf.gf - parf.ga)) parf = { t, pts, ...T, dt: s.date, s, sg: { ...sg }, sa: { ...sa }, gks: { ...gks } }; });
   });
   // blessures : soirées manquées et nombre de blessures (comme le tableau de bord)
   Object.keys(P).forEach(p => { let inj = false, ep = 0, miss = 0; S.forEach(s => { const st = ((s.presences || {})[p] || {}).statut, out = (s.outFrom || {})[p];
     if (st === "Blessé") { miss++; if (!inj) { ep++; inj = true; } } else if (st === "Présent") { inj = false; if (out) { ep++; inj = true; } } }); P[p].miss = miss; P[p].ep = ep; });
-  const minM = Math.max(5, Math.round(N * .08)), minW = Math.max(8, Math.round(N * .12)), minH = Math.max(6, Math.round(N * .12)), minP = Math.max(4, Math.round(N * .09));
+  const minM = Math.max(5, Math.round(N * .08)), minW = Math.max(8, Math.round(N * .12)), minH = _gkSeasonThreshold(S.length).halves /* même seuil que Récompenses */, minP = Math.max(4, Math.round(N * .09));
   const L = f => Object.keys(P).filter(p => !DEP(p) && f(P[p]));
   const STEPS = [], A0 = "Ouverture", A1 = "Acte I · Les prix qui piquent", A2 = "Acte II · Les stats insolites", A3 = "Acte III · Les spécialistes", A4 = "Acte IV · Les soirées", A5 = "Acte V · Les grands prix";
   // un prix : rows = [[noms], valeur affichée, détail, clé de tri] déjà triés ; ex æquo = même valeur affichée que le 1er
@@ -14594,8 +14595,8 @@ function hmTroBuild(upto) {
   if (maud) STEPS.push({ act: A1, kind: "data", tag: "data", title: "Duo maudit", big: `${maud[3]}/${maud[2]}`, sub: `<b>${esc(maud[0])} + ${esc(maud[1])}</b> : ${maud[3] ? `seulement ${pl2(maud[3], "victoire")}` : "aucune victoire"} en ${maud[2]} matchs dans la même équipe.`, who: [maud[0], maud[1]] });
   const gkL = L(x => x.gkH >= minH);
   award(A1, "hum", "Calamity James", `Le plus de buts encaissés par mi-temps au but (min. ${minH} mi-temps).`, top(gkL, p => P[p].gkC / P[p].gkH).map(p => [[p], fr2(P[p].gkC / P[p].gkH), `${P[p].gkC} buts en ${P[p].gkH} mi-t.`]));
-  const minPl = Math.max(10, minM);
-  award(A1, "hum", "Ballon de Plomb", `Le moins de buts + passes par match (min. ${minPl} matchs).`, top(L(x => x.m >= minPl), p => (P[p].g + P[p].a) / P[p].m, false).map(p => [[p], fr2((P[p].g + P[p].a) / P[p].m), `${P[p].g ? pl2(P[p].g, "but") + ", " : ""}${pl2(P[p].a, "passe")} en ${P[p].m} m.`]));
+  const minPl = BALLON_PLOMB_MIN_MATCHS; // comme Récompenses
+  award(A1, "hum", "Ballon de Plomb", `Le moins de buts + passes par match, chez les réguliers (min. ${minPl} matchs).`, top(L(x => x.m >= minPl).filter(p => !_isOccOrDep(p)), p => (P[p].g + P[p].a) / P[p].m, false).map(p => [[p], fr2((P[p].g + P[p].a) / P[p].m), `${P[p].g ? pl2(P[p].g, "but") + ", " : ""}${pl2(P[p].a, "passe")} en ${P[p].m} m.`]));
   const scL = Object.keys(P).filter(p => P[p].g);
   award(A2, "fun", "Le Lève-tôt", "Le plus de buts en 1re mi-temps.", top(scL.filter(p => P[p].h1), p => P[p].h1).map((p, k) => [[p], String(P[p].h1), k ? "buts en 1re mi-t." : `${pc(P[p].h1 / P[p].g)} de ses buts avant la pause`]));
   award(A2, "fun", "Le Diesel", "Le plus de buts en 2e mi-temps.", top(scL.filter(p => P[p].h2), p => P[p].h2).map((p, k) => [[p], String(P[p].h2), k ? "buts en 2e mi-t." : `${pc(P[p].h2 / P[p].g)} de ses buts après la pause`]));
@@ -14640,7 +14641,125 @@ function hmTroBuild(upto) {
   award(A5, "prix", "Ballon d'Or", "1 point par but, 2 points par passe décisive.", top(L(x => x.g + x.a), p => P[p].g + 2 * P[p].a).map(p => [[p], String(P[p].g + 2 * P[p].a), `${pl2(P[p].g, "but")} · ${pl2(P[p].a, "passe")}`]), { final: true });
   STEPS.push({ act: "Clôture", kind: "end", tag: "show", title: "Merci pour la saison", sub: "Photo de groupe, et rendez-vous lundi !" });
   const roster = Object.keys(P).filter(p => P[p].so).sort((a, b) => a.localeCompare(b, "fr"));
-  return { upto, dates, nS: S.length, N, goals, players: roster.length, roster, steps: STEPS };
+  let CAT = null; const cat = () => CAT || (CAT = _hmTroCat({ S, P, N, goals, pair, scs, minM, minW, minH, minP, L, DEP, TL, esc, dd, fr2, pc, roster }));
+  return { upto, dates, nS: S.length, N, goals, players: roster.length, roster, steps: STEPS, stats: () => cat().list(), stat: (k, who) => cat().step(k, who) };
+}
+/* Catalogue de la Nuit des Trophées : toutes les stats proposées dans la liste déroulante « Stat » (calculé seulement à la demande).
+   Une stat par joueur donne soit un classement avec nommés, soit le chiffre d'un seul joueur ; textes et chiffres suivent la saison.
+   base = écran de départ équivalent (même classement), réutilisé au lieu d'être doublé. */
+function _hmTroCat(c) {
+  const { S, P, N, pair, L, esc, dd, fr2, pc } = c, U = (n, a, b) => `${n} ${n > 1 ? b : a}`, M = [], D = [];
+  // compteurs des hauts faits, sur les seules soirées de la présentation
+  const A = {}, keep = SESSIONS.slice(); let RX = {}, DC = [];
+  try { SESSIONS.length = 0; S.forEach(x => SESSIONS.push(x)); c.roster.forEach(p => { try { A[p] = computeAchievementStats(p); } catch (e) { A[p] = {}; } });
+    try { RX = _rwCompute().X; } catch (e) { console.warn("trophées, récompenses", e); } try { DC = window.hmDatasCards(); } catch (e) { console.warn("trophées, datas", e); } }
+  finally { SESSIONS.length = 0; keep.forEach(x => SESSIONS.push(x)); }
+  const a = k => p => (A[p] || {})[k] || 0, x = k => p => P[p][k] || 0, reg = L(() => true), nf = {};
+  S.forEach(s => (s.matchs || []).forEach(m => (m.notables || []).forEach(n => { if (n && n.player && n.defiId) { const z = nf[n.defiId] = nf[n.defiId] || {}; z[n.player] = (z[n.player] || 0) + 1; } })));
+  const cnt = (g, k, t, sub, v, one, many, o) => M.push({ g, k, t, s: sub, v, f: String, d: (p, n) => n > 1 ? many : one, ph: (p, n) => U(n, one, many), list: c.roster, tag: "fun", ...(o || {}) });
+  const rate = (g, k, t, sub, v, f, d, what, list, o) => M.push({ g, k, t, s: sub, v, f, d, ph: (p, n) => `${f(n)} ${what} (${d(p, n)})`, list, tag: "prix", ratio: true, what, ...(o || {}) });
+  const mt = L(z => z.m >= c.minM), gk = L(z => z.gkH >= c.minH), G0 = "🏆 Récompenses", GI = "✨ Récompenses · Inédit", G1 = "⚽ Buts et passes", G2 = "🧤 Gardiens et défense", G3 = "🏁 Résultats", G4 = "📅 Présence et intendance", G5 = "🎭 Faits notables", G6 = "👥 Duos", G7 = "📊 Le club";
+  const mm = c.minM, inM = `(min. ${mm} matchs)`, m = p => P[p].m, prix = { tag: "prix", list: reg }, hum = { tag: "hum" };
+  cnt(G0, "buts", "Meilleur buteur", "Le plus de buts.", x("g"), "but", "buts", { ...prix, base: "meilleur-buteur" });
+  cnt(G0, "passes", "Meilleur passeur", "Le plus de passes décisives.", x("a"), "passe décisive", "passes décisives", { ...prix, base: "meilleur-passeur" });
+  cnt(G1, "ga", "Buts + passes", "Le plus de buts et de passes décisives cumulés.", p => P[p].g + P[p].a, "but ou passe", "buts et passes", prix);
+  cnt(G0, "bdor", "Ballon d'Or", "1 point par but, 2 points par passe décisive.", p => P[p].g + 2 * P[p].a, "point", "points", { ...prix, base: "ballon-d-or" });
+  rate(G1, "butm", "Buts par match", `La meilleure moyenne de buts ${inM}.`, p => P[p].g / m(p), fr2, p => `${U(P[p].g, "but", "buts")} en ${m(p)} matchs`, "but par match", mt);
+  rate(G1, "pasm", "Passes par match", `La meilleure moyenne de passes décisives ${inM}.`, p => P[p].a / m(p), fr2, p => `${U(P[p].a, "passe", "passes")} en ${m(p)} matchs`, "passe par match", mt);
+  rate(G0, "plomb", "Ballon de Plomb", `Le moins de buts et de passes par match, chez les réguliers (min. ${BALLON_PLOMB_MIN_MATCHS} matchs).`, p => (P[p].g + P[p].a) / m(p), fr2, p => `${U(P[p].g, "but", "buts")}, ${U(P[p].a, "passe", "passes")} en ${m(p)} matchs`, "but ou passe par match", L(z => z.m >= BALLON_PLOMB_MIN_MATCHS).filter(p => !_isOccOrDep(p)), { asc: true, tag: "hum", base: "ballon-de-plomb" });
+  cnt(G1, "h1", "Le Lève-tôt", "Le plus de buts en 1re mi-temps.", x("h1"), "but en 1re mi-temps", "buts en 1re mi-temps", { base: "le-leve-tot" });
+  cnt(G1, "h2", "Le Diesel", "Le plus de buts en 2e mi-temps.", x("h2"), "but en 2e mi-temps", "buts en 2e mi-temps", { base: "le-diesel" });
+  cnt(G1, "last", "Money time", "Le plus de buts dans le dernier match de la soirée.", x("last"), "but au dernier match", "buts au dernier match", { base: "money-time" });
+  cnt(G1, "bg", "Le carton d'un soir", "Le plus de buts en une seule soirée.", x("bg"), "but en une soirée", "buts en une soirée");
+  cnt(G1, "bga", "La soirée de sa vie", "Le plus de buts et de passes en une seule soirée.", x("bga"), "but ou passe en une soirée", "buts et passes en une soirée");
+  cnt(G1, "serie", "En série", "Le plus de matchs d'affilée avec un but ou une passe.", a("bestStreak"), "match d'affilée", "matchs d'affilée");
+  cnt(G1, "hat", "Coups du chapeau", "Le plus de matchs avec 3 buts ou plus.", a("hattricks"), "triplé", "triplés");
+  cnt(G1, "quad", "Quadruplés", "Le plus de matchs avec 4 buts ou plus.", a("quadrick"), "quadruplé", "quadruplés");
+  cnt(G1, "ozil", "Le caviar", "Le plus de matchs avec 3 passes décisives ou plus.", a("assistHattricks"), "match à 3 passes", "matchs à 3 passes");
+  cnt(G1, "dbl", "Double Double", "Le plus de matchs avec un but et une passe.", a("doubleDouble"), "match avec but et passe", "matchs avec but et passe");
+  cnt(G1, "argent", "But d'argent", "Le plus souvent seul buteur d'un match gagné 1-0.", a("butArgent"), "but d'argent", "buts d'argent");
+  cnt(G1, "machine", "La Machine", "Impliqué sur tous les buts de son équipe dans un match (4 buts au moins).", a("patronCount"), "match parfait", "matchs parfaits");
+  cnt(G1, "traitre", "Le Traître", "Le plus de buts contre son équipe de départ.", a("mercenaireCount"), "but contre son camp de cœur", "buts contre son camp de cœur", hum);
+  cnt(G1, "csc", "Le Poissard", "Le plus de buts contre son camp.", a("csc"), "but contre son camp", "buts contre son camp", hum);
+  cnt(G1, "gkb", "José Luis Chilavert", "Le plus de buts marqués en étant gardien.", a("gardienButs"), "but en étant gardien", "buts en étant gardien");
+  cnt(G1, "gkp", "Manuel Neuer", "Le plus de passes décisives en étant gardien.", a("gardienAssist"), "passe en étant gardien", "passes en étant gardien");
+  rate(G0, "yachine", "Prix Yachine", `Le moins de buts encaissés par mi-temps au but (min. ${c.minH} mi-temps).`, p => P[p].gkC / P[p].gkH, fr2, p => `${U(P[p].gkC, "but", "buts")} en ${P[p].gkH} mi-temps`, "but encaissé par mi-temps", gk, { asc: true, base: "prix-yachine" });
+  rate(G0, "calamity", "Calamity James", `Le plus de buts encaissés par mi-temps au but (min. ${c.minH} mi-temps).`, p => P[p].gkC / P[p].gkH, fr2, p => `${U(P[p].gkC, "but", "buts")} en ${P[p].gkH} mi-temps`, "but encaissé par mi-temps", gk, { tag: "hum", base: "calamity-james" });
+  cnt(G2, "cs", "Mur de cages", "Le plus de mi-temps au but sans encaisser.", x("gkCS"), "clean sheet", "clean sheets");
+  rate(G0, "csp", "Clean sheets", `Part des mi-temps au but sans encaisser (min. ${c.minH} mi-temps).`, p => P[p].gkCS / P[p].gkH, pc, p => `${P[p].gkCS} mi-temps sur ${P[p].gkH}`, "de mi-temps sans encaisser", gk, { base: "clean-sheets" });
+  cnt(G2, "gkh", "Le Pilier", "Le plus de mi-temps passées dans les cages.", x("gkH"), "mi-temps au but", "mi-temps au but", { base: "le-pilier" });
+  cnt(G2, "gkc", "La Passoire", "Le plus de buts encaissés en étant gardien.", x("gkC"), "but encaissé", "buts encaissés", hum);
+  const ew = L(z => z.m >= c.minW), er = p => `${P[p].ga} encaissés en ${m(p)} matchs`;
+  rate(G0, "mur", "Le Mur", `Le moins de buts encaissés par match passé sur le terrain (min. ${c.minW} matchs).`, p => P[p].ga / m(p), fr2, er, "but encaissé par match", ew, { asc: true, base: "le-mur" });
+  rate(G2, "gruyere", "Le Gruyère", `Le plus de buts encaissés par match passé sur le terrain (min. ${c.minW} matchs).`, p => P[p].ga / m(p), fr2, er, "but encaissé par match", ew, { tag: "hum" });
+  cnt(G3, "vic", "Le Vainqueur", "Le plus de matchs gagnés.", x("w"), "victoire", "victoires", prix);
+  const mt2 = Math.max(5, Math.round(N * .17)), l2 = L(z => z.m >= mt2), sg = v => (v > 0 ? "+" : "") + fr2(v), forme = {}, itd = {}, inc = {};
+  S.slice(-3).forEach(s => (s.matchs || []).forEach(q => ["A", "B"].forEach(sd => (q["buteurs" + sd] || []).forEach((u, i) => { if (!u || u === "CSC") return; forme[u] = (forme[u] || 0) + 1; const w = (q["passeurs" + sd] || [])[i]; if (w && w !== "CSC") forme[w] = (forme[w] || 0) + 2; }))));
+  S.forEach(s => ["sac", "maillots"].forEach(k => [].concat(s[k] || []).forEach(n => { if (typeof n === "string") itd[n] = (itd[n] || 0) + 1; })));
+  reg.forEach(p => { let n = 0; for (let i = S.length - 1; i >= 0 && ((S[i].presences || {})[p] || {}).statut === "Présent"; i--) n++; inc[p] = n; });
+  rate(GI, "plus", "Le +/-", `Écart de buts moyen par match quand il est sur le terrain (min. ${mt2} matchs).`, p => P[p].df / m(p), sg, p => `en ${m(p)} matchs`, "but d'écart par match", l2, { neg: true });
+  rate(GI, "vicp", "Porte-bonheur", `Le meilleur pourcentage de matchs gagnés (min. ${mt2} matchs).`, p => P[p].w / m(p), pc, p => `${U(P[p].w, "victoire", "victoires")} en ${m(p)} matchs`, "de victoires", l2);
+  cnt(GI, "forme", "En forme", "Le plus de points Ballon d'Or sur les 3 dernières soirées.", p => forme[p] || 0, "point en 3 soirées", "points en 3 soirées", { list: reg });
+  cnt(GI, "increv", "Increvable", "Le plus de soirées d'affilée sans en manquer une, série en cours.", p => inc[p] || 0, "soirée d'affilée", "soirées d'affilée", { list: reg });
+  cnt(GI, "itd", "Intendance", "Le plus de fois où il a pris le sac ou les maillots.", p => itd[p] || 0, "fois le sac ou les maillots", "fois le sac ou les maillots");
+  if (RX.bete) { const q = RX.bete; D.push({ g: GI, k: "bete", step: { kind: "data", tag: "data", title: "Bête noire", big: `${q[2]}–${q[3]}`, who: [q[0], q[1]], sub: `<b>${esc(q[0])}</b> contre <b>${esc(q[1])}</b>, en ${q[4]} confrontations.` } }); }
+  rate(G3, "vicm", "Le Chat noir", `Le plus petit pourcentage de victoires ${inM}.`, p => P[p].w / m(p), pc, p => `${U(P[p].w, "victoire", "victoires")} en ${m(p)} matchs`, "de victoires", mt, { asc: true, tag: "hum" });
+  cnt(G3, "def", "Le bon perdant", "Le plus de matchs perdus.", x("l"), "défaite", "défaites", hum);
+  cnt(G3, "nul", "Statu quo", "Le plus de matchs nuls.", p => m(p) - P[p].w - P[p].l, "match nul", "matchs nuls");
+  cnt(G3, "matchs", "Le Marathonien", "Le plus de matchs joués.", x("m"), "match joué", "matchs joués");
+  cnt(G3, "mvp", "Homme de la soirée", "Le plus souvent meilleur buteur-passeur de la soirée.", a("mvp"), "soirée en tête", "soirées en tête", prix);
+  cnt(G3, "parf", "Soirées parfaites", "Le plus de soirées avec 100 % de victoires.", a("soireeParfaite"), "soirée parfaite", "soirées parfaites");
+  cnt(G3, "invic", "L'Invincible", "Le plus de soirées sans défaite.", a("invincible"), "soirée sans défaite", "soirées sans défaite");
+  cnt(G3, "zero", "La Disette", "Le plus de soirées sans la moindre victoire.", a("zeroVict"), "soirée sans victoire", "soirées sans victoire", hum);
+  cnt(G3, "cuil", "Cuillère de bois", "Le plus de soirées finies à la dernière place.", a("cuillereBois"), "dernière place", "dernières places", hum);
+  cnt(G3, "remon", "L'homme des remontadas", "Menés d'au moins 2 buts à la mi-temps, vainqueurs à la fin.", a("remontadas"), "remontada", "remontadas");
+  cnt(G3, "psg", "Syndrome PSG", "Le plus de matchs perdus après avoir mené de 2 buts à la mi-temps.", a("syndromePsg"), "effondrement", "effondrements", hum);
+  cnt(G4, "so", "Toujours là", "Le plus de soirées jouées.", x("so"), "soirée jouée", "soirées jouées", { base: "toujours-la" });
+  cnt(G0, "abs", "Bonnet d'âne", "Le plus d'absences de la saison.", x("abs"), "absence", "absences", { ...hum, list: reg, base: "bonnet-d-ane" });
+  cnt(G0, "miss", "Infirmerie", "Le plus de soirées manquées sur blessure.", x("miss"), "soirée manquée sur blessure", "soirées manquées sur blessure", { ...hum, list: reg, base: "infirmerie" });
+  cnt(G4, "nr", "Aux abonnés absents", "Le plus de sondages laissés sans réponse.", x("nr"), "sondage sans réponse", "sondages sans réponse", { ...hum, list: c.roster.filter(p => !_ignoreNR(p)) });
+  cnt(G4, "sac", "Porteur de sac", "Le plus de fois où il a ramené le sac.", a("sac"), "fois le sac", "fois le sac");
+  cnt(G4, "mail", "L'Intendant", "Le plus de fois où il a lavé et ramené les maillots.", a("maillots"), "fois les maillots", "fois les maillots");
+  cnt(G4, "dem", "Le Déménageur", "Venu avec le sac et les maillots le même soir.", a("demenageur"), "déménagement", "déménagements");
+  const vg = (typeof _VG_BEST !== "undefined" && typeof _vgSeasonKey === "function" && _VG_BEST[_vgSeasonKey(_currentSeason())]) || {};
+  M.push({ g: G0, k: "album", t: "Le Collectionneur", s: "L'album de vignettes le plus complet.", v: p => +vg[p] || 0, f: n => n + " %", d: () => "de l'album", ph: (p, n) => `${n} % de l'album de vignettes`, list: c.roster, tag: "fun" });
+  CUSTOM_ACH_DEFS.forEach(z => { if (nf[z.id]) cnt(G5, "nf-" + z.id, z.name, z.desc + ".", p => nf[z.id][p] || 0, "fois", "fois"); });
+  // duos et club : écrans tout faits
+  const prs = Object.entries(pair).filter(([, z]) => z[0] >= c.minP).map(([k, z]) => [k.split("|"), z[0], z[1], z[1] / z[0]]);
+  const duo = (k, t, s, L2, tag) => { L2 = L2.slice(0, 3); if (L2.length) D.push({ g: G6, k, step: { kind: "award", tag, title: t, sub: s, win: L2.filter(q => q[1] === L2[0][1]).length, noms: L2 } }); };
+  duo("duo-ens", "Les Inséparables", "Le plus de matchs joués dans la même équipe.", prs.slice().sort((q, w) => w[1] - q[1]).map(q => [q[0], String(q[1]), "matchs ensemble"]), "fun");
+  duo("duo-gag", "Le Duo gagnant", `Le meilleur pourcentage de victoires ensemble (min. ${c.minP} matchs).`, prs.slice().sort((q, w) => w[3] - q[3] || w[1] - q[1]).map(q => [q[0], pc(q[3]), `${q[2]} sur ${q[1]} matchs`]), "prix");
+  duo("duo-per", "Le Duo de la lose", `Le plus petit pourcentage de victoires ensemble (min. ${c.minP} matchs).`, prs.slice().sort((q, w) => q[3] - w[3] || w[1] - q[1]).map(q => [q[0], pc(q[3]), `${q[2]} sur ${q[1]} matchs`]), "hum");
+  const dat = (k, title, big, sub) => D.push({ g: G7, k, step: { kind: "data", tag: "data", title, big, sub, who: [] } });
+  const all = S.flatMap(s => (s.matchs || []).map(q => ({ a: q.scoreA || 0, b: q.scoreB || 0, ea: c.TL(q.eqA), eb: c.TL(q.eqB), d: s.date, h: q.mt1A != null && q.mt1B != null ? q.mt1A + q.mt1B : null })));
+  const tot = q => q.a + q.b, gap = q => Math.abs(q.a - q.b), best = f => all.slice().sort((q, w) => f(w) - f(q))[0], sc = q => q.a >= q.b ? `Les <b>${esc(q.ea)}</b> ${q.a}–${q.b} contre les ${esc(q.eb)}` : `Les <b>${esc(q.eb)}</b> ${q.b}–${q.a} contre les ${esc(q.ea)}`;
+  if (all.length) {
+    dat("moy", "Buts par match", fr2(c.goals / N), `<b>${c.goals} buts</b> en ${N} matchs.`);
+    const f = best(tot), e = best(gap), zz = all.filter(q => !tot(q)).length, nn = all.filter(q => q.a === q.b).length;
+    dat("fou", "Le match le plus fou", U(tot(f), "but", "buts"), f.a === f.b ? `Les <b>${esc(f.ea)}</b> et les <b>${esc(f.eb)}</b>, ${f.a}–${f.b}, le ${dd(f.d)}.` : `${sc(f)}, le ${dd(f.d)}.`);
+    if (gap(e)) dat("rac", "La raclée", `${Math.max(e.a, e.b)}–${Math.min(e.a, e.b)}`, `${sc(e)}, le ${dd(e.d)}.`);
+    dat("zz", "Les 0–0", String(zz), `${pc(zz / N)} des matchs finissent sans le moindre but.`);
+    dat("nuls", "Matchs nuls", String(nn), `Personne ne gagne dans ${pc(nn / N)} des matchs.`);
+    const ns = S.map(s => [s.date, all.filter(q => q.d === s.date).reduce((t, q) => t + tot(q), 0)]).sort((q, w) => w[1] - q[1]);
+    dat("sfou", "La soirée la plus folle", U(ns[0][1], "but", "buts"), `Le <b>${dd(ns[0][0])}</b>, record de buts en une soirée.`);
+    if (ns.length > 1) { const z = ns[ns.length - 1]; dat("ssec", "La soirée la plus triste", U(z[1], "but", "buts"), `Le <b>${dd(z[0])}</b>, le moins de buts en une soirée.`); }
+  }
+  // cartes de l'onglet Datas, telles quelles (« Effet joueur » 1, 2, 3…)
+  const seen = {}; DC.forEach(q => { const k = q.k.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""), n = seen[k] = (seen[k] || 0) + 1;
+    const by = (q.who || []).join(" + ") || (q.cat === "coul" ? (/<b>(.*?)<\/b>/.exec(q.html) || [])[1] : ""); D.push({ g: "📊 Datas · " + q.g.replace(/^\S+ /, ""), k: `d-${k}-${n}`, t: q.k + (by ? ` · ${by}` : ""), step: { kind: "data", tag: "data", title: q.k, big: String(q.big), who: q.who || [], sub: q.html.replace(/<br>[\s\S]*$/, "") } }); });
+  const ok = (q, p) => { const n = q.v(p); return Number.isFinite(n) && (q.asc || q.neg || n > 0); };
+  const rank = q => { const O = q.list.filter(p => ok(q, p)).sort((u, w) => (q.asc ? q.v(u) - q.v(w) : q.v(w) - q.v(u)) || P[w].m - P[u].m); return O; };
+  const who = q => (q.ratio ? c.roster.filter(p => Number.isFinite(q.v(p))) : c.roster);
+  return {
+    list: () => [...M.map(q => ({ k: q.k, g: q.g, t: q.t, s: q.s, base: q.base || null, who: who(q), any: rank(q).length > 0 })).filter(q => q.any), ...D.map(q => ({ k: q.k, g: q.g, t: q.t || q.step.title, s: q.step.sub.replace(/<[^>]+>/g, ""), base: null, who: null }))],
+    step: (k, p) => { const z = D.find(q => q.k === k); if (z) return p ? null : { ...z.step };
+      const q = M.find(y => y.k === k); if (!q) return null; const O = rank(q);
+      if (p) { if (!P[p] || !Number.isFinite(q.v(p))) return null; const n = q.v(p), at = O.includes(p) ? O.findIndex(y => q.f(q.v(y)) === q.f(n)) + 1 : 0;
+        const w = q.what || q.d(p, 2), nom = at === 1 || /^fois/.test(w) ? q.t : /^de /.test(w) ? "Part " + w : w[0].toUpperCase() + w.slice(1); // « Meilleur buteur » seulement pour le 1er
+        return { kind: "data", tag: "data", title: nom, big: q.f(n), who: [p], sub: `<b>${esc(p)}</b> : ${esc(q.ph(p, n))}${at === 1 ? ", numéro 1 du club" : at ? `, ${at}e du club` : ""}.` }; }
+      if (!O.length) return null; const eq = O.filter(y => q.f(q.v(y)) === q.f(q.v(O[0]))).length, L3 = O.slice(0, Math.max(3, Math.min(6, eq)));
+      return { kind: "award", tag: q.tag, title: q.t, sub: esc(q.s) + (eq > 6 ? ` (${eq} joueurs à égalité)` : ""), win: Math.min(eq, L3.length), noms: L3.map(y => [[y], q.f(q.v(y)), q.d(y, q.v(y))]) }; }
+  };
 }
 window.hmTroBuild = hmTroBuild;
 const hmFmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }; // compte à rebours 2:10
@@ -22888,7 +23007,7 @@ window._troOpen = () => {
 ["Comment ajouter une carte Mythique ?", "Vignettes › Album, tout à la dernière page (juste après les dernières cartes) : « + Importer une carte Mythique » (réservé aux super admins). Choisis Panthéon (une légende du club, légende « Légende du Futsal » automatique) ou Club (lieu, objet, souvenir… avec ta propre légende), donne un nom, choisis l'image et regarde l'aperçu. Disponibilité : « 🎁 Offerte à tous » (dans l'album de chaque joueur d'office) ou « 🎲 En jeu » (à tirer dans les boosters puis à échanger) ; par défaut, Club = offerte à tous, Panthéon = en jeu. « Rendre visible » désactivé : la carte est importée mais masquée aux joueurs. La carte s'affiche tout de suite (avec « Publication du portrait en cours » le temps que l'image soit rangée sur GitHub, 10 minutes au plus), sans rien renommer. Les admins voient toutes les cartes Mythiques en entier : en noir et blanc s'ils ne les ont pas encore. Les cartes du Club sont offertes à tous, celles du Panthéon se gagnent comme les autres légendes.", "carte mythique importer ajouter pantheon club album vignette legende", ["help/s-myth-import.jpg"]],
 ["Comment modifier une carte Mythique ?", "Réservé aux super admins. Ouvre la carte en grand dans l'Album › ✏️ Modifier. Tu peux changer l'image (elle s'affiche tout de suite, la vraie arrive dans les 10 minutes) et, pour une carte du Club, son nom et sa légende. Le nom d'une légende du Panthéon ne change pas. L'écusson, le gymnase et le Kit Vintage d'origine ne se modifient pas ici.", "modifier carte mythique image photo changer pantheon club corriger"],
         ["Où voir la Nuit des Trophées ?", "Menu ☰ › ★ Options › Nuit des Trophées : la présentation de fin de saison s'ouvre en plein écran (version de travail, elle évoluera). « 🔗 Copier le lien public » copie son adresse, à partager à qui tu veux : elle s'ouvre sans compte. « Ouvrir ↗ » l'affiche dans un nouvel onglet, par exemple pour la projeter.", "nuit des trophees ceremonie presentation lien public partager projeter options"],
-        ["Comment modifier la Nuit des Trophées ?", "Réservé aux super admins. Ouvre Menu ☰ › ★ Options › Nuit des Trophées, descends jusqu'au déroulé et touche « ✏️ Modifier ». Glisse ⠿ pour déplacer un écran, touche-le pour changer ses textes et ses chiffres ou le retirer, « ＋ Ajouter un écran » pour en créer un. Tout s'enregistre tout seul. Un écran retiré peut être remis. Le lien public et « Ouvrir ↗ » montrent la même version, mise à jour à chaque modification et chaque fois qu'un super admin ouvre la présentation.", "modifier nuit des trophees ajouter supprimer deplacer ecran slide ordre super admin"],
+        ["Comment modifier la Nuit des Trophées ?", "Réservé aux super admins. Ouvre Menu ☰ › ★ Options › Nuit des Trophées, descends jusqu'au déroulé et touche « ✏️ Modifier ». Glisse ⠿ pour déplacer un écran. Touche-le pour choisir une autre stat : par catégorie (Récompenses, Datas, buts, gardiens…) ou avec la recherche (classement avec nommés, ou un seul joueur) : titre, texte et chiffres se remplissent tout seuls, et tu peux réécrire le texte. « ＋ Ajouter un écran » fonctionne pareil ; « Texte libre » permet d'écrire ce que tu veux. Un texte que tu n'as pas touché suit les chiffres de la saison. Tout s'enregistre tout seul. Un écran retiré peut être remis. Le lien public et « Ouvrir ↗ » montrent la même version, mise à jour à chaque modification et chaque fois qu'un super admin ouvre la présentation.", "modifier nuit des trophees ajouter supprimer deplacer ecran slide ordre super admin"],
         ["Comment offrir une carte à un joueur ?", "Ouvre la carte en grand › 🎁 Offrir, puis choisis le joueur. À sa prochaine ouverture de l'appli, il voit l'animation Mythique en premier (avec « Un cadeau du club »), puis la carte rejoint son album comme s'il l'avait tirée d'un booster. En haut de la fenêtre « Offrir », tu vois à qui la carte a déjà été offerte, quand et par qui : « En attente » tant qu'il n'a pas rouvert l'appli, « Découverte » une fois l'animation vue. Dans la liste des joueurs, ceux qui l'ont déjà reçue sont marqués « déjà offerte ».", "offrir carte cadeau déjà offerte liste joueur animation mythique", ["help/s-myth-gift.jpg"]],
                 ["Offerte à tous ou en jeu : quelle différence ?", "Chaque carte Mythique, du Club comme du Panthéon, a un réglage. « 🎁 Offerte à tous » : tous les joueurs l'ont dans leur album sans la tirer ; elle ne sort jamais d'un booster et ne s'échange pas. « 🎲 En jeu » : elle se tire dans les boosters (aussi rare qu'une légende du Panthéon : 1 % par carte joueur, partagé entre toutes les Mythiques en jeu) et s'échange quand on l'a en double. Pour changer (super admins) : ouvre la carte en grand › « 🎲 Mettre en jeu » ou « 🎁 Offrir à tous » (aussi dans ✏️ Modifier). Attention : remettre en jeu une carte offerte la retire de l'album de ceux qui ne l'ont pas tirée.", "offerte a tous en jeu booster mythique club pantheon disponibilite tirer echanger", ["help/s-myth-modal.jpg"]],
                 ["Comment masquer ou montrer une carte Mythique ?", "Réservé aux super admins. Ouvre la carte en grand dans l'Album : sous la carte, « Masquer » ou « Montrer ». Ça marche sur toutes les cartes Mythiques, anciennes comprises (écusson, gymnase, Panthéon…). Masquée, elle disparaît pour les joueurs (même ceux qui l'avaient) et ne compte dans le total de personne ; toi, tu la vois à sa place, nettement assombrie (seul le badge Mythique reste net), avec un œil barré. Raccourci : touche l'œil barré directement dans l'Album pour la montrer (une confirmation s'affiche). Dès que tu la montres, elle s'ajoute au total de tout le monde. Repère admin : noir et blanc = pas encore dans ton album, couleur = dans ton album, assombrie avec un œil barré = masquée.", "masquer montrer cacher carte mythique album visible", ["help/s-myth-hidden.jpg", "help/s-myth-modal.jpg"]],

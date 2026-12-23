@@ -264,7 +264,10 @@ li.drag { position: relative; z-index: 30; pointer-events: none; } li.drag .step
 .eds input, .eds textarea, .eds select { width: 100%; min-width: 0; font: inherit; font-size: 16px; font-weight: 500; color: var(--text); background: var(--bg); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 11px; }
 .eds small { font-weight: 500; color: var(--text2); } .eds .ft { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 152px; overflow-y: auto; } .chips button { min-height: 38px; border-radius: 999px; border: 1px solid var(--border2); background: var(--bg); color: var(--text2); padding: 4px 13px; font-size: 13.5px; font-weight: 600; } .chips button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
-#ed-r { display: grid; gap: 8px; } .rw { display: grid; grid-template-columns: 1.1fr .7fr 1.3fr; gap: 6px; } .rw.c2 { grid-template-columns: 1fr 1fr; }
+#ed-r { display: grid; gap: 8px; } .eds details { border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; } .eds summary { min-height: 44px; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--text2); cursor: pointer; } .eds summary::before { content: "▸"; margin-right: 8px; } .eds details[open] summary::before { content: "▾"; } .eds details[open] { padding-bottom: 12px; } .eds .in { display: grid; gap: 14px; }
+.eds .pickb { display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--red-border); background: var(--red-bg); } .eds .pickb label { color: var(--text); } .eds .pickb .two { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .eds .pickb select { width: 100%; min-width: 0; text-overflow: ellipsis; } @media (max-width: 480px) { .eds .pickb .two { grid-template-columns: minmax(0, 1fr); } }
+.eds .sr { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 12px; background: var(--bg2); } .eds .sr[hidden] { display: none; } .eds .sr button { display: block; width: 100%; min-height: 48px; padding: 7px 12px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); color: var(--text); font: inherit; cursor: pointer; } .eds .sr button b { display: block; font-size: 14px; } .eds .sr small, .eds .sr p { font-size: 12px; color: var(--text2); margin: 0; } .eds .sr p { padding: 14px 12px; }
+.rw { display: grid; grid-template-columns: 1.1fr .7fr 1.3fr; gap: 6px; } .rw.c2 { grid-template-columns: 1fr 1fr; }
 </style>
 
 <div class="wrap">
@@ -428,8 +431,12 @@ function apply(s, p) { const o = { ...s }; if (!p) return o;
   return o; }
 const starter = () => { const F = (window.parent.hmTro && window.parent.hmTro.facts && window.parent.hmTro.facts()) || [], e = { order: BASE.map(s => [s.id, s.act]), off: [], edit: {}, add: {} };
   F.forEach(([aft, f]) => { let k = e.order.findIndex(x => x[0] === aft); if (k < 0) k = Math.max(0, e.order.length - 2); e.add[f.id] = f; e.order.splice(k + 1, 0, [f.id, e.order[k][1]]); }); return e; };
+// stats du catalogue de l'appli : « c-buts » = classement, « c-buts@Ben » = un seul joueur
+const statStep = id => { const [k, w] = id.slice(2).split("@"); try { const z = LIVE && LIVE.stat(k, w); return z ? { ...z, id } : null; } catch (e) { console.warn("trophées, stat", id, e); return null; } };
+const srcOf = id => BASE.find(x => x.id === id) || (/^c-/.test(id) ? statStep(id) : null);
 const all = d => { const M = new Map(BASE.map(s => [s.id, { ...apply(s, d.edit[s.id]), id: s.id, mod: !!d.edit[s.id] }]));
-  Object.entries(d.add).forEach(([id, p]) => M.set(id, { ...apply({ kind: p.kind, tag: p.tag, title: "", sub: "", big: "", who: [], noms: [], win: 1 }, p), id, mine: true })); return M; };
+  Object.entries(d.add).forEach(([id, p]) => M.set(id, { ...apply({ kind: p.kind, tag: p.tag, title: "", sub: "", big: "", who: [], noms: [], win: 1 }, p), id, mine: true }));
+  d.order.forEach(([id]) => { if (!/^c-/.test(id) || M.has(id)) return; const z = statStep(id); if (z) M.set(id, { ...apply(z, d.edit[id]), id, mod: !!d.edit[id], cat: true }); }); return M; };
 function compose() { const d = E || starter(), M = all(d), O = d.order.filter(x => M.has(x[0])), has = new Set(O.map(x => x[0]));
   // écran calculé apparu depuis (nouveau record…) : à sa place naturelle, après celui qui le précède
   BASE.forEach((s, k) => { if (has.has(s.id)) return; let at = -1; for (let j = k - 1; j >= 0 && at < 0; j--) at = O.findIndex(x => x[0] === BASE[j].id); O.splice(at + 1, 0, [s.id, s.act]); has.add(s.id); });
@@ -602,16 +609,16 @@ function drawEdit(acts, lead) {
   const d = E || starter(), M = all(d), off = d.off.filter(id => M.has(id)); ACTS = [...new Set([...BASE.map(s => s.act), ...acts.map(a => a.n)])];
   $("acts").innerHTML = ACTS.map((n, q) => { const a = acts.filter(x => x.n === n).flatMap(x => x.s);
     return `<div class="actblk"><div class="acthd"><h3>${esc(n)}</h3></div><ol class="steps ed" data-act="${escA(n)}">${a.map(([s, k]) => `<li data-id="${escA(s.id)}"><button type="button" class="mv" aria-label="Déplacer ${escA(s.title)} (flèches haut et bas au clavier)">⠿</button><button type="button" class="step" data-i="${k}"><span class="n">${String(k + 1).padStart(2, "0")}</span><span class="t"><b>${esc(s.title)}${s.mod ? `<span class="mod">MODIFIÉ</span>` : ""}</b><small>${esc(plain(lead(s)))}</small></span><span class="tag ${s.tag}">${TAG[s.tag] || ""}</span></button></li>`).join("")}</ol><button type="button" class="addb" data-add="${q}">＋ Ajouter un écran</button></div>`; }).join("")
-    + (off.length ? `<div class="actblk"><div class="acthd"><h3>Écrans retirés</h3></div><div class="offl">${off.map(id => `<div><b>${esc(M.get(id).title)}</b><button type="button" class="btn sm" data-back="${escA(id)}">Remettre</button>${M.get(id).mine ? `<button type="button" class="btn sm" data-del="${escA(id)}">Supprimer</button>` : ""}</div>`).join("")}</div></div>` : "");
+    + (off.length ? `<div class="actblk"><div class="acthd"><h3>Écrans retirés</h3></div><div class="offl">${off.map(id => `<div><b>${esc(M.get(id).title)}</b><button type="button" class="btn sm" data-back="${escA(id)}">Remettre</button>${M.get(id).mine || M.get(id).cat ? `<button type="button" class="btn sm" data-del="${escA(id)}">Supprimer</button>` : ""}</div>`).join("")}</div></div>` : "");
 }
 function say(t, ko) { const x = $("ed-st"); x.textContent = t; x.classList.toggle("ko", !!ko); }
 let saveN = 0;
 function commit(d) { const cur = STEPS[i] && STEPS[i].id; E = d; compose(); const k = STEPS.findIndex(s => s.id === cur); i = k >= 0 ? k : Math.min(i, STEPS.length - 1); if (k < 0) phase = 0; drawActs(); render();
   const n = ++saveN; say("Enregistrement…"); return Promise.resolve().then(() => API().set(d, snap())).then(() => { if (n === saveN) say("Enregistré ✓ Le lien public est à jour"); }).catch(() => { if (n === saveN) say("Pas enregistré : vérifie ta connexion, puis refais une modification.", true); }); }
 /* version publique : toujours à la dernière soirée, même si une autre date est affichée ici */
-function snap() { const L = window.parent.hmTroBuild(), b = BASE, st = STEPS.slice(); if (!L) return null;
-  try { BASE = L.steps.map(s => ({ ...s, id: slug(s.title) })); compose(); return { upto: L.upto, nS: L.nS, N: L.N, goals: L.goals, players: L.players, roster: L.roster, steps: STEPS.map(({ _ord, mod, mine, ...s }) => s) }; }
-  finally { BASE = b; STEPS.length = 0; STEPS.push(...st); } }
+function snap() { const L = window.parent.hmTroBuild(), b = BASE, st = STEPS.slice(), lv = LIVE; if (!L) return null;
+  try { LIVE = L; BASE = L.steps.map(s => ({ ...s, id: slug(s.title) })); compose(); return { upto: L.upto, nS: L.nS, N: L.N, goals: L.goals, players: L.players, roster: L.roster, steps: STEPS.map(({ _ord, mod, mine, cat, ...s }) => s) }; }
+  finally { LIVE = lv; BASE = b; STEPS.length = 0; STEPS.push(...st); } }
 const draft = () => JSON.parse(JSON.stringify(E || starter()));
 /* nouvel ordre : celui de l'écran ; les écrans retirés ou absents aujourd'hui gardent leur place, après leur voisin */
 function reorder(vis) { const d = draft(), has = new Set(vis.map(x => x[0])), O = vis.slice(); d.order.forEach((x, k) => { if (has.has(x[0])) return; let at = -1; for (let j = k - 1; j >= 0 && at < 0; j--) at = O.findIndex(y => y[0] === d.order[j][0]); O.splice(at + 1, 0, x); has.add(x[0]); }); d.order = O; return d; }
@@ -638,45 +645,79 @@ $("acts").addEventListener("click", e => { if (!edOn) return; const t = e.target
   if (st) { const s = STEPS[+st.dataset.i]; if (!busy) { i = +st.dataset.i; phase = 0; render(); } return form(s); }
   if (ad) return form(null, ACTS[+ad.dataset.add]);
   if (bk) { const d = draft(); d.off = d.off.filter(x => x !== bk.dataset.back); commit(d); }
-  if (dl) { if (dl.dataset.ok) { const d = draft(), id = dl.dataset.del; delete d.add[id]; d.off = d.off.filter(x => x !== id); d.order = d.order.filter(x => x[0] !== id); commit(d); } else { dl.dataset.ok = 1; dl.textContent = "Confirmer ?"; } } });
-function form(s, act, kind) {
-  document.querySelector(".edv")?.remove(); const neu = !s; if (neu) s = kind === "award" ? { kind, tag: "prix", title: "", sub: "", noms: [], win: 1 } : { kind: "data", tag: "fait", title: "", sub: "", big: "", who: [] };
-  act = act || s.act; const R = rowsOf(s), H = HEAD[s.kind], more = s.kind === "award" || s.kind === "soiree"; if (R && more) while (R.length < 3) R.push(H.map(() => ""));
-  const names = [...new Set([...(s.kind === "data" ? s.who : []), ...ROSTER])].sort((a, b) => a.localeCompare(b, "fr")), row = x => `<div class="rw${H.length < 3 ? " c2" : ""}">${H.map((l, k) => `<input data-c="${k}" value="${escA(x[k])}" placeholder="${l}" aria-label="${l}"${/^Joueur/.test(l) ? ' list="ed-pl"' : ""}>`).join("")}</div>`;
-  const v = document.createElement("div"); v.className = "edv";
-  v.innerHTML = `<form class="eds" role="dialog" aria-modal="true" aria-label="${neu ? "Ajouter un écran" : "Modifier l'écran"}"><h3>${neu ? "Nouvel écran" : "Modifier"}</h3>
-    ${neu ? `<div class="chips"><button type="button" data-k="data" aria-pressed="${s.kind === "data"}">Un fait, une stat</button><button type="button" data-k="award" aria-pressed="${s.kind === "award"}">Un prix avec des nommés</button></div>` : ""}
-    <label>Titre<input name="title" maxlength="60" required value="${escA(s.title)}"></label>
-    ${s.kind === "data" ? `<label>En très gros<input name="big" maxlength="24" value="${escA(plain(s.big))}" placeholder="179, 146 384 km…"></label><fieldset><legend>Photos (4 au plus)</legend><div class="chips" id="ed-w">${names.map(n => `<button type="button" data-w="${escA(n)}" aria-pressed="${s.who.includes(n)}">${esc(n)}</button>`).join("")}</div></fieldset>` : ""}
-    <label>Texte<textarea name="sub" rows="3" maxlength="300">${esc(plain(s.sub))}</textarea><small>**mot** pour le mettre en gras</small></label>
+  if (dl) { if (dl.dataset.ok) { const d = draft(), id = dl.dataset.del; delete d.add[id]; delete d.edit[id]; d.off = d.off.filter(x => x !== id); d.order = d.order.filter(x => x[0] !== id); commit(d); } else { dl.dataset.ok = 1; dl.textContent = "Confirmer ?"; } } });
+/* Fiche d'un écran : la stat se choisit dans la liste, textes et chiffres se remplissent ; pick = stat choisie (sinon l'écran tel quel) */
+const FREE = { "free-data": { kind: "data", tag: "fait", title: "", sub: "", big: "", who: [] }, "free-award": { kind: "award", tag: "prix", title: "", sub: "", noms: [], win: 1 } };
+function statList() { try { return LIVE.stats(); } catch (e) { console.warn("trophées, stats:", e); return []; } }
+function form(s0, act, pick) {
+  document.querySelector(".edv")?.remove(); const neu = !s0; act = act || (s0 && s0.act);
+  const L = statList(), cid = pick || (s0 && s0.id) || "", s = pick ? (FREE[pick] ? { ...FREE[pick], id: "" } : srcOf(pick)) : s0; // s : contenu montré
+  const free = !!s && (!!FREE[pick] || !!s.mine), [kk, wk] = /^c-/.test(cid) ? cid.slice(2).split("@") : ["", ""], ent = L.find(z => z.k === kk || (z.base && z.base === cid)) || null;
+  const used = new Map(STEPS.map((z, k) => [z.id, k + 1])), mark = id => used.has(id) && !(s0 && s0.id === id) ? " ✓" : "";
+  // catégorie → stat, ou recherche directe ; une stat déjà calculée par la présentation n'est pas proposée deux fois
+  const inCat = new Set(L.map(z => z.base).filter(Boolean)), G0 = "🏆 Récompenses", FR = "✍️ À écrire toi-même";
+  const IT = [{ v: "free-data", g: FR, t: "Texte libre", s: "Écris ce que tu veux" }, { v: "free-award", g: FR, t: "Prix libre, avec des nommés", s: "Tu choisis les joueurs et les chiffres" },
+    ...L.map(z => ({ v: "s:" + z.k, g: z.g, t: z.t, s: z.s, m: mark(z.base || "c-" + z.k) })),
+    ...BASE.filter(z => !inCat.has(z.id)).map(z => ({ v: "b:" + z.id, g: /^(link-up|depanneur-de-l-annee|equipe-type-de-la-saison)$/.test(z.id) ? G0 : "🎬 Écrans d'origine", t: z.title, s: plain(z.sub || "").replace(/\*\*/g, ""), m: mark(z.id) }))];
+  const gs = [G0, ...new Set(IT.map(z => z.g).filter(g => g !== G0 && g !== FR)), FR];
+  const val = free ? (s.kind === "award" ? "free-award" : "free-data") : ent ? "s:" + ent.k : cid ? "b:" + cid : "", cur = IT.find(z => z.v === val), nz = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const stOpts = g => (cur && cur.g === g ? "" : `<option value="" selected disabled>Choisis une stat…</option>`) + IT.filter(z => z.g === g).map(z => `<option value="${escA(z.v)}"${z.v === val ? " selected" : ""}>${esc(z.t)}${z.m || ""}</option>`).join("");
+  const R = s && rowsOf(s), H = s && HEAD[s.kind], more = s && (s.kind === "award" || s.kind === "soiree"); if (R && more && free) while (R.length < 3) R.push(H.map(() => ""));
+  const names = s ? [...new Set([...(s.kind === "data" ? s.who : []), ...ROSTER])].sort((a, b) => a.localeCompare(b, "fr")) : [], row = x => `<div class="rw${H.length < 3 ? " c2" : ""}">${H.map((l, k) => `<input data-c="${k}" value="${escA(x[k])}" placeholder="${l}" aria-label="${l}"${/^Joueur/.test(l) ? ' list="ed-pl"' : ""}>`).join("")}</div>`;
+  const nums = !s ? "" : `${s.kind === "data" ? `<label>En très gros<input name="big" maxlength="24" value="${escA(plain(s.big))}" placeholder="179, 146 384 km…"></label><fieldset><legend>Photos (4 au plus)</legend><div class="chips" id="ed-w">${names.map(n => `<button type="button" data-w="${escA(n)}" aria-pressed="${s.who.includes(n)}">${esc(n)}</button>`).join("")}</div></fieldset>` : ""}
     ${R ? `<fieldset><legend>${s.kind === "award" ? "Nommés, du 1er au dernier (duo : Ben & Guy)" : "Chiffres"}</legend><div id="ed-r">${R.map(row).join("")}</div>${more ? `<button type="button" class="addb" data-more>＋ Ligne</button>` : ""}</fieldset>` : ""}
     ${s.kind === "award" ? `<label>Nombre de lauréats (ex æquo)<input name="win" type="number" inputmode="numeric" min="1" max="10" value="${s.win || 1}"></label>` : ""}
-    ${s.foot != null ? `<label>Phrase du bas<textarea name="foot" rows="2" maxlength="300">${esc(plain(s.foot))}</textarea></label>` : ""}
-    <label>Acte<select name="act">${ACTS.map(a => `<option${a === act ? " selected" : ""}>${esc(a)}</option>`).join("")}</select></label>
+    ${s.foot != null ? `<label>Phrase du bas<textarea name="foot" rows="2" maxlength="300">${esc(plain(s.foot))}</textarea></label>` : ""}`;
+  const v = document.createElement("div"); v.className = "edv";
+  v.innerHTML = `<form class="eds" role="dialog" aria-modal="true" aria-label="${neu ? "Ajouter un écran" : "Modifier l'écran"}"><h3>${neu ? "Nouvel écran" : "Modifier"}</h3>
+    <div class="pickb"><label>Chercher une stat<input name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="buteur, gardien, duo, sac…"></label><div class="sr" id="ed-q" role="group" aria-label="Résultats" aria-live="polite" hidden></div>
+      <div class="two"><label>Catégorie<select name="cat">${cur ? "" : `<option value="" selected disabled>Choisis une catégorie…</option>`}${gs.map(g => `<option${cur && cur.g === g ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></label>
+      <label>Stat<select name="stat"${cur ? "" : " disabled"}>${stOpts(cur ? cur.g : "")}</select></label></div><small>${cur ? esc(cur.s) : "✓ = déjà dans la présentation"}</small>
+      ${ent && ent.who ? `<label>Pour qui ?<select name="qui"><option value="">Le classement, avec les nommés</option>${ent.who.slice().sort((a, b) => a.localeCompare(b, "fr")).map(n => `<option${n === wk ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : ""}</div>
+    ${!s ? "" : `<label>Titre<input name="title" maxlength="60" required value="${escA(s.title)}"></label>
+    <label>Texte<textarea name="sub" rows="3" maxlength="300">${esc(plain(s.sub))}</textarea><small>**mot** pour le mettre en gras</small></label>
+    ${free ? nums : `<details><summary>Corriger les chiffres à la main</summary><div class="in">${nums}</div></details>`}
+    <label>Acte<select name="act">${ACTS.map(a => `<option${a === act ? " selected" : ""}>${esc(a)}</option>`).join("")}</select></label>`}
     <datalist id="ed-pl">${ROSTER.map(n => `<option value="${escA(n)}">`).join("")}</datalist><span class="ed-st ko" id="ed-er" role="alert"></span>
-    <div class="ft"><button type="submit" class="btn go">${neu ? "Ajouter" : "Enregistrer"}</button><button type="button" class="btn" data-x>Annuler</button>${neu ? "" : `<button type="button" class="btn" data-off>Retirer de la présentation</button>`}${s.mod ? `<button type="button" class="btn" data-raz>Revenir aux chiffres de l'appli</button>` : ""}</div></form>`;
-  const root = document.documentElement, shut = () => { v.remove(); root.style.overflow = ""; }; root.style.overflow = "hidden"; document.body.appendChild(v); const f = v.querySelector("form"); f.querySelector("h3").tabIndex = -1; f.querySelector("h3").focus();
+    <div class="ft">${s ? `<button type="submit" class="btn go">${neu ? "Ajouter" : "Enregistrer"}</button>` : ""}<button type="button" class="btn" data-x>Annuler</button>${neu ? "" : `<button type="button" class="btn" data-off>Retirer de la présentation</button>`}${!pick && s && s.mod ? `<button type="button" class="btn" data-raz>Revenir au texte et aux chiffres de l'appli</button>` : ""}</div></form>`;
+  const root = document.documentElement, shut = () => { v.remove(); root.style.overflow = ""; }; root.style.overflow = "hidden"; document.body.appendChild(v); const f = v.querySelector("form");
+  const er = t => { $("ed-er").textContent = t; };
+  if (pick) f.stat.focus(); else { f.querySelector("h3").tabIndex = -1; f.querySelector("h3").focus(); }
+  const swap = id => { const a = f.act ? f.act.value : act; if (!FREE[id] && !srcOf(id)) return er("Pas encore de chiffres pour cette stat."); shut(); form(s0, a, s0 && s0.id === id ? null : id); };
+  const take = x => { if (FREE[x]) return swap(x); if (x.startsWith("b:")) return swap(x.slice(2)); const z = L.find(y => "s:" + y.k === x); if (z) swap(z.base && srcOf(z.base) ? z.base : "c-" + z.k); };
+  f.stat.addEventListener("change", () => take(f.stat.value));
+  f.cat.addEventListener("change", () => { f.stat.disabled = false; f.stat.innerHTML = stOpts(f.cat.value); });
+  const box = v.querySelector("#ed-q"), find = () => { const w = nz(f.q.value).split(/\s+/).filter(Boolean); if (!w.length) return []; const h = z => nz(z.t), all = z => nz(`${z.t} ${z.g} ${z.s}`);
+    return IT.filter(z => w.every(y => all(z).includes(y))).map((z, k) => [w.every(y => h(z).includes(y)) ? 0 : 1, k, z]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(z => z[2]); };
+  f.q.addEventListener("input", () => { const W = find(); box.hidden = !f.q.value.trim(); box.innerHTML = W.slice(0, 30).map(z => `<button type="button" data-s="${escA(z.v)}"><b>${esc(z.t)}${z.m || ""}</b><small>${esc(z.g)}</small></button>`).join("") || `<p>Aucune stat trouvée. Essaie un autre mot.</p>`; box.scrollTop = 0; });
+  f.q.addEventListener("keydown", e => { if (e.key !== "Enter") return; e.preventDefault(); const W = find(); if (W[0]) take(W[0].v); });
+  if (f.qui) f.qui.addEventListener("change", () => swap(f.qui.value ? `c-${ent.k}@${f.qui.value}` : ent.base && srcOf(ent.base) ? ent.base : "c-" + ent.k));
   v.addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
   v.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.k) { if (b.dataset.k !== s.kind) { shut(); form(null, f.act.value, b.dataset.k); } return; }
+    if (b.dataset.s) return take(b.dataset.s);
     if (b.dataset.w) { const on = b.getAttribute("aria-pressed") === "true"; if (on || v.querySelectorAll('#ed-w [aria-pressed="true"]').length < 4) b.setAttribute("aria-pressed", !on); return; }
     if ("more" in b.dataset) return v.querySelector("#ed-r").insertAdjacentHTML("beforeend", row([]));
     if ("x" in b.dataset) return shut();
-    if ("off" in b.dataset) { shut(); const d = draft(); d.off.push(s.id); commit(d); return; }
-    if ("raz" in b.dataset) { shut(); const d = draft(); delete d.edit[s.id]; commit(d); } });
-  f.addEventListener("submit", e => { e.preventDefault(); const er = t => { $("ed-er").textContent = t; }, p = { title: f.title.value.trim(), sub: f.sub.value.trim() };
+    if ("off" in b.dataset) { shut(); const d = draft(); d.off.push(s0.id); commit(d); return; }
+    if ("raz" in b.dataset) { shut(); const d = draft(); delete d.edit[s0.id]; commit(d); } });
+  f.addEventListener("submit", e => { e.preventDefault(); if (!s) return; const p = { title: f.title.value.trim(), sub: f.sub.value.trim() };
     if (!p.title) return er("Il manque le titre.");
     if (f.big) { p.big = f.big.value.trim(); p.who = [...v.querySelectorAll('#ed-w [aria-pressed="true"]')].map(b => b.dataset.w); }
     if (f.foot) p.foot = f.foot.value.trim();
     if (R) { p.rows = [...v.querySelectorAll(".rw")].map(x => [...x.querySelectorAll("input")].map(c => c.value.trim())); if (more) p.rows = p.rows.filter(x => x[0]); if (!p.rows.length) return er("Il faut au moins un joueur."); if (!more && p.rows.some(x => !x[0])) return er("Il manque une case."); }
     if (f.win) p.win = Math.max(1, Math.min(p.rows.length, +f.win.value || 1));
-    const d = draft(), a2 = f.act.value; let id = s.id;
-    if (neu || s.mine) { id = id || "x-" + Date.now().toString(36); d.add[id] = { id, kind: s.kind, tag: s.tag, ...p }; }
-    else { const b = BASE.find(x => x.id === id), z = { title: b.title, sub: plain(b.sub), big: plain(b.big), foot: plain(b.foot), who: b.who, rows: rowsOf(b), win: b.win || 1 }; Object.keys(p).forEach(k => { if (JSON.stringify(p[k]) === JSON.stringify(z[k])) delete p[k]; }); if (Object.keys(p).length) d.edit[id] = p; else delete d.edit[id]; }
-    if (neu || a2 !== s.act) { E = d; compose(); const L = flat().filter(x => x[0] !== id); let k = L.length; for (let q = ACTS.indexOf(a2); q >= 0; q--) { const n = L.map(x => x[1]).lastIndexOf(ACTS[q]); if (n >= 0) { k = n + 1; break; } if (!q) k = 0; } L.splice(k, 0, [id, a2]); d.order = reorder(L).order; }
+    const d = draft(), a2 = f.act.value, old = s0 ? s0.id : null, id = pick ? (FREE[pick] ? "x-" + Date.now().toString(36) : pick) : old;
+    if (id !== old && used.has(id)) return er(`Cette stat est déjà dans la présentation (écran ${used.get(id)}). Choisis-en une autre, ou un joueur.`);
+    if (free) d.add[id] = { id, kind: s.kind, tag: s.tag, ...p };
+    else { const b = srcOf(id), z = { title: b.title, sub: plain(b.sub), big: plain(b.big), foot: plain(b.foot), who: b.who, rows: rowsOf(b), win: b.win || 1 }; Object.keys(p).forEach(k => { if (JSON.stringify(p[k]) === JSON.stringify(z[k])) delete p[k]; }); if (Object.keys(p).length) d.edit[id] = p; else delete d.edit[id]; }
+    if (id !== old && old) { // la nouvelle stat prend la place de l'ancien écran, qui rejoint les « écrans retirés » (sauf une stat de la liste : elle y reste disponible)
+      d.order = d.order.filter(x => x[0] !== id); d.off = d.off.filter(x => x !== id); let k = d.order.findIndex(x => x[0] === old); if (k < 0) { d.order = reorder(flat()).order.filter(x => x[0] !== id); k = d.order.findIndex(x => x[0] === old); }
+      if (/^c-/.test(old)) { d.order.splice(k, 1, [id, s0.act]); delete d.edit[old]; } else { d.order.splice(k, 0, [id, s0.act]); d.off.push(old); } }
+    else if (neu) { d.off = d.off.filter(x => x !== id); d.order = d.order.filter(x => x[0] !== id); }
+    if (neu || a2 !== s0.act) { if (neu) d.order.push([id, a2]); E = d; compose(); const L2 = flat().filter(x => x[0] !== id); let k = L2.length; for (let q = ACTS.indexOf(a2); q >= 0; q--) { const n = L2.map(x => x[1]).lastIndexOf(ACTS[q]); if (n >= 0) { k = n + 1; break; } if (!q) k = 0; } L2.splice(k, 0, [id, a2]); d.order = reorder(L2).order; }
     shut(); if (neu) phase = 0; const go = commit(d); const k = STEPS.findIndex(x => x.id === id); if (k >= 0 && !busy) { i = k; phase = 0; render(); } return go; });
 }
-$("ed-b").onclick = () => { if (busy) return; edOn = !edOn; $("ed-b").textContent = edOn ? "✓ Terminer" : "✏️ Modifier"; say(edOn ? "⠿ pour déplacer, touche un écran pour le modifier" : ""); drawActs(); };
+$("ed-b").onclick = () => { if (busy) return; edOn = !edOn; $("ed-b").textContent = edOn ? "✓ Terminer" : "✏️ Modifier"; say(edOn ? "⠿ pour déplacer, touche un écran pour changer sa stat ou son texte" : ""); drawActs(); };
 (async () => { const A = API(); if (!A) return; try { E = await A.get(); edOk = true; } catch (e) { console.warn("trophées:", e); }
   if (E) { E = { order: [], off: [], edit: {}, add: {}, ...E }; const cur = STEPS[i] && STEPS[i].id; compose(); i = Math.max(0, STEPS.findIndex(s => s.id === cur)); drawActs(); if (!busy) render(); }
   if (A.can()) { if (edOk && LIVE) Promise.resolve().then(() => A.pub(snap())).catch(e => console.warn("trophées, lien public:", e)); // chiffres du jour
