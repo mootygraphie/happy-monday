@@ -341,7 +341,7 @@ exports.vgXmas = onCall(callOpts, async req => {
   const pool = (await rootDb().child(`vgPool/${S.key}`).get()).val();
   if (!pool || !pool.p) throw new HttpsError("unavailable", "Calendrier momentanément indisponible. Réessaie dans un instant.");
   let ok = false;
-  const t = await ref.transaction(x => { ok = false; const c = (x && x.n) || 0; if (c !== n - 1 && !(dry && n === 1)) return; ok = true; return { n, at: Date.now() }; });
+  const t = await ref.transaction(x => { ok = false; if (x === null && n > 1) return null; /* valeur pas encore connue, Firebase relance avec la vraie : abandonner ici bloquerait la case 2 */ const c = (x && x.n) || 0; if (c !== n - 1 && !(dry && n === 1)) return; ok = true; return { n, at: Date.now() }; });
   if (!t.committed || !ok) throw new HttpsError("failed-precondition", "Ouvre les cases dans l'ordre, de 1 à 9.");
   const undo = async e => { logger.error("vgXmas", me, n, String(e)); await ref.set(n > 1 ? { n: n - 1, at: Date.now() } : null); throw new HttpsError("internal", "Ouverture impossible pour l'instant : la case est restée fermée."); };
   const cardsRef = rootDb().child(`vignettes/${S.key}/${me}/cards`);
