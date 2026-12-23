@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.13">
+<meta name="hm-ver" content="3.14">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -2879,7 +2879,8 @@ html.hm-retro body, html.hm-retro body * { font-family: ui-monospace, "SF Mono",
 #panel-vignettes .card.r-M.rom .ovr { background: linear-gradient(135deg, #0b0b0d, #8a0045); border-color: #ff8fbb; } #panel-vignettes .card.r-M.rom .nm i { background: #ff6fa8; } #panel-vignettes .rom .gsub { font-weight: 700; color: #fff; }
 #panel-vignettes .duo > * { position: absolute; } #panel-vignettes .duo > span { overflow: hidden; top: 0; bottom: 0; left: 0; width: 50%; } #panel-vignettes .duo > .b { left: 50%; border-left: .14em solid #ff8fbb; }
 #panel-vignettes .duo > span > img { position: static; width: 100%; height: 100%; object-fit: cover; transform: none; scale: 1.36; transform-origin: 50% 26%; } #panel-vignettes .duo > .co { width: 2.9em; height: auto; z-index: 3; left: 50%; top: 56%; translate: -50% -50%; filter: drop-shadow(0 .1em .25em rgba(0,0,0,.6)); }
-#panel-vignettes .duo > .solo { background: radial-gradient(circle at 50% 40%, #ff9cc2, #d11f64 55%, #4a0420); display: grid; place-items: center; } #panel-vignettes .duo > .solo > img { scale: 1; width: 86%; height: auto; rotate: -18deg; filter: drop-shadow(0 .3em .4em rgba(60,0,20,.6)); } #panel-vignettes .solo i { position: absolute; top: .1em; right: .3em; font-size: 3em; font-weight: 700; font-style: italic; color: #fff; }
+#panel-vignettes .duo.seul > .a { width: 100%; }
+#panel-vignettes .duo.seul > .a > img { scale: 1; }
 #panel-vignettes .card.ty-b { --rc: #e8c468; --frame: linear-gradient(120deg, #1a1408, #6b5320 14%, #f3dc95 28%, #2a2010 42%, #e8c468 55%, #fff1c4 63%, #5a4518 76%, #0b0b0d); --glow: 0 0 1.3em rgba(232,196,104,.5), 0 0 .25em rgba(255,240,200,.7); }
 #panel-vignettes .face-in.bd { display: block; background: radial-gradient(90% 60% at 50% 30%, #1d1a14, #08080a 70%); color: #fff; }
 #panel-vignettes .bd-fr { position: absolute; inset: .5em; border: 1px solid rgba(232,196,104,.7); border-radius: .6em; z-index: 2; pointer-events: none; }
@@ -6289,7 +6290,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.13</span> · 23/12/2026 - 16:38</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.14</span> · 23/12/2026 - 16:39</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -18421,10 +18422,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const pDate = d => { const [y, m, j] = String(d || "").split("-"); return y ? `${j} · ${m} · ${y}` : ""; };
   // 💝 « Romantique » : le joueur et son âme sœur, le nombre de buts à deux suit les feuilles de match ; sans âme sœur, « Célibattant »
   const romW = () => (((_EGGS || {})[ME] || {}).ames || {}).w || null;
-  const FLU = c => `<img class="${c === "1f45f" ? "shoe" : "co"}" src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/${c}.webp" alt="" decoding="async" data-noemo>`;
+  const CO = `<img class="co" src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/2764-fe0f.webp" alt="" decoding="async" data-noemo>`;
   function romFront(p, w, c) {
     const seul = p && !w, half = (n, k) => `<span class="${k}">${n ? portraitImg(n) : `<img src="${_PORTRAIT_LOCKED}" alt="" decoding="async">`}</span>`;
-    return `<div class="face-in"><div class="art duo">${half(p, "a")}${seul ? `<span class="b solo">${FLU("1f45f")}<i>?</i></span>` : half(w, "b")}${FLU("2764-fe0f")}</div><div class="ovr"><b>💝</b><span>${seul ? "Solo" : "Duo"}</span></div>
+    return `<div class="face-in"><div class="art duo${seul ? " seul" : ""}">${half(p, "a")}${seul ? "" : half(w, "b") + CO}</div><div class="ovr"><b>💝</b><span>${seul ? "Solo" : "Duo"}</span></div>
       <div class="strip"><div class="nm"><i></i>${!p ? "? & ?" : seul ? p : `${p} & ${w}`}</div><div class="gsub">${!p ? "? buts ensemble" : _duoSub(p, w)}</div></div>
       <div class="holo"></div>${twinkles("M")}</div><div class="gem">♥ Romantique</div>`;
   }
@@ -18964,7 +18965,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   setInterval(huntTick, 1500);
   // Fêtes : fetes.js et avril.js ne sont chargés que le jour même (et 3 jours de plus : fin de partie, récompense pas encore enregistrée),
   // ou par l'œil de ★ Options. Le reste de l'année, rien n'est téléchargé.
-  const ftGet = (src, ok) => cb => { if (ok()) return cb && cb(); const x = document.createElement("script"); x.src = src + "?v=313"; x.onload = () => cb && cb(); x.onerror = () => { x.remove(); if (cb) _showToast("Impossible de charger le test : vérifie ta connexion."); }; document.head.appendChild(x); };
+  const ftGet = (src, ok) => cb => { if (ok()) return cb && cb(); const x = document.createElement("script"); x.src = src + "?v=314"; x.onload = () => cb && cb(); x.onerror = () => { x.remove(); if (cb) _showToast("Impossible de charger le test : vérifie ta connexion."); }; document.head.appendChild(x); };
   window._avLoad = ftGet("avril.js", () => window._avStart); window._ftLoad = ftGet("fetes.js", () => window._ftStart);
   const FT_WIN = [[Date.UTC(2027, 1, 1, 23), Date.UTC(2027, 1, 5, 23)], [Date.UTC(2027, 1, 13, 23), Date.UTC(2027, 1, 17, 23)], [Date.UTC(2027, 2, 27, 23), Date.UTC(2027, 2, 31, 22)]];
   let avGet = 0, ftGo = 0;

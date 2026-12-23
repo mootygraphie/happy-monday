@@ -155,7 +155,7 @@ async function pay() {
 
 /* ── départ ── */
 const free = () => !document.querySelector(".sz-ov, .ch-cf, .bgo-pop, .bgo-sheet, #push-compose, #pwa-guide, .wo") && document.visibilityState !== "hidden" && !document.documentElement.classList.contains("hm-boot") && !$("#panel-saisie.active, #panel-live.active");
-let cssP = null; const css = () => cssP || (cssP = new Promise((ok, ko) => { const l = mk("link"); l.rel = "stylesheet"; l.href = "fetes.css?v=313"; l.onload = ok; l.onerror = () => { l.remove(); cssP = null; ko(new Error("style")); }; document.head.append(l); }));
+let cssP = null; const css = () => cssP || (cssP = new Promise((ok, ko) => { const l = mk("link"); l.rel = "stylesheet"; l.href = "fetes.css?v=314"; l.onload = ok; l.onerror = () => { l.remove(); cssP = null; ko(new Error("style")); }; document.head.append(l); }));
 async function begin(id, test) { await css(); const me = who(); if (!me || S || (!test && !free())) return; S = { me, id, test, step: "on" }; if (!test) seen = me + id; guard(GO[id]); }
 let off = {}, egg = null, sub = "";
 async function check() {
