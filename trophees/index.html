@@ -106,6 +106,7 @@ b { font-weight: 700; color: var(--text); }
 @keyframes blink { 50% { opacity: .35; } }
 
 .big { font-style: italic; font-weight: 800; font-size: clamp(60px, 12vw, 120px); line-height: .9; color: var(--red); font-variant-numeric: tabular-nums; }
+.big.lg { font-size: clamp(40px, 9.5vw, 96px); line-height: 1; overflow-wrap: anywhere; }
 .who { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .who .ph { width: 70px; height: 70px; border: 2px solid var(--red); }
 .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(600px, 100%); }
@@ -151,6 +152,7 @@ section > h2 { font-size: clamp(30px, 5vw, 46px); }
 .tag.data { color: var(--bleu); background: rgba(0,187,255,.13); }
 .tag.hum { color: var(--rose); background: rgba(255,45,149,.14); }
 .tag.fun { color: var(--jaune); background: rgba(237,255,0,.1); }
+.tag.fait { color: #ff9f0a; background: rgba(255,159,10,.14); }
 .tag.show { color: var(--text2); background: var(--bg3); }
 .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .card { padding: 16px; border-radius: 16px; background: var(--bg2); border: 1px solid var(--border); display: grid; gap: 8px; align-content: start; }
@@ -245,6 +247,24 @@ section > h2 { font-size: clamp(30px, 5vw, 46px); }
   .pl { width: 74px; } .pl .ph { width: 40px; height: 40px; } .pl small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ribbon, .drum { animation: none; } .nom, .pl { animation: none; } .tile, .nom { transition: none; } }
+/* ── Modifier la présentation (super admin, page ouverte depuis l'appli) ── */
+.ed-bar { display: none; flex-wrap: wrap; align-items: center; gap: 10px; } .ed-bar.can { display: flex; }
+.ed-st { font-size: 12.5px; color: var(--text2); } .ed-st.ko { color: var(--red); font-weight: 700; }
+.steps.ed { min-height: 14px; } .steps.ed li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; }
+.mv { width: 44px; height: 48px; border: 0; background: none; color: var(--text2); font-size: 20px; line-height: 1; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+li.drag { position: relative; z-index: 30; pointer-events: none; } li.drag .step { border-color: var(--red); box-shadow: 0 14px 34px rgba(0,0,0,.6); }
+.drop { position: fixed; height: 4px; border-radius: 4px; background: var(--sa); box-shadow: 0 0 0 2px var(--bg); z-index: 31; pointer-events: none; }
+.addb { justify-self: start; min-height: 44px; border: 1px dashed var(--border2); border-radius: 12px; background: none; color: var(--text2); font-weight: 700; font-size: 13.5px; padding: 8px 14px; }
+.mod { font-size: 10.5px; font-weight: 800; color: #ff9f0a; margin-left: 6px; }
+.offl { display: grid; gap: 6px; } .offl div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; } .offl b { flex: 1; min-width: 120px; color: var(--text2); }
+.btn.sm { min-height: 40px; padding: 6px 12px; font-size: 13px; }
+.edv { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.65); display: grid; align-items: end; justify-items: center; }
+.eds { width: min(620px, 100%); max-height: 92%; overflow-y: auto; overscroll-behavior: contain; background: var(--bg2); border: 1px solid var(--border2); border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
+.eds h3 { font-size: 24px; } .eds label, .eds fieldset { display: grid; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--text2); border: 0; padding: 0; margin: 0; min-width: 0; } .eds legend { padding: 0 0 5px; }
+.eds input, .eds textarea, .eds select { width: 100%; min-width: 0; font: inherit; font-size: 16px; font-weight: 500; color: var(--text); background: var(--bg); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 11px; }
+.eds small { font-weight: 500; color: var(--text2); } .eds .ft { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 152px; overflow-y: auto; } .chips button { min-height: 38px; border-radius: 999px; border: 1px solid var(--border2); background: var(--bg); color: var(--text2); padding: 4px 13px; font-size: 13.5px; font-weight: 600; } .chips button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+#ed-r { display: grid; gap: 8px; } .rw { display: grid; grid-template-columns: 1.1fr .7fr 1.3fr; gap: 6px; } .rw.c2 { grid-template-columns: 1fr 1fr; }
 </style>
 
 <div class="wrap">
@@ -268,6 +288,7 @@ section > h2 { font-size: clamp(30px, 5vw, 46px); }
     <div class="kick" style="color:var(--red)">Le déroulé</div>
     <h2 id="deroule-t">5 actes</h2>
     <p class="intro">On ouvre avec la saison en chiffres, on rit avec les prix qui piquent et les stats insolites, on salue les spécialistes, puis les grands prix jusqu'au Ballon d'Or. Les écrans Datas relancent la salle entre deux prix. Clique sur une ligne pour la jouer sur la scène.</p>
+    <div class="ed-bar" id="ed-bar"><button type="button" class="btn go" id="ed-b">✏️ Modifier</button><span class="ed-st" id="ed-st" role="status"></span></div>
     <div class="acts" id="acts"></div>
   </section>
 
@@ -381,12 +402,41 @@ const STEPS = [
 
 
 /* Chiffres en direct : ouverte depuis l'appli (★ Options), la page recalcule tous les prix jusqu'à la soirée choisie
-   (par défaut la dernière jouée). Ouverte seule, elle garde la version figée ci-dessus. */
-let LIVE = null;
+   (par défaut la dernière jouée). Ouverte seule (lien public), elle affiche la dernière version
+   publiée par l'appli (tropheesPublic : écrans modifiés, ordre et chiffres), et la version d'origine ci-dessus tant que rien n'est publié. */
+let LIVE = null, PUB = null;
+const SOLO = window.parent === window, DBPUB = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app/tropheesPublic.json";
+const dl = x => x.slice(8, 10) + "/" + x.slice(5, 7) + "/" + x.slice(0, 4);
+function pills(L, d) { document.getElementById("facts").innerHTML = `<span class="pill">Chiffres au ${d}</span><span class="pill"><b>${L.nS}</b> soirée${L.nS > 1 ? "s" : ""}</span><span class="pill"><b>${L.N}</b> matchs</span><span class="pill"><b>${L.goals}</b> buts</span><span class="pill"><b>${L.players}</b> joueurs</span>`; }
+/* Modifications d'un super admin, gardées dans la base (trophees/{saison}) et posées par-dessus les chiffres calculés :
+   order [[id, acte]] · off [id retirés] · edit {id: champs changés} · add {id: écran ajouté}. Textes bruts, **gras** permis.
+   Seuls les champs modifiés sont figés : le reste suit les chiffres de l'appli. */
+let BASE = [], E = null, edOk = false, edOn = false;
+const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const plain = h => String(h == null ? "" : h).replace(/<b>(.*?)<\/b>/g, "**$1**").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+const rowsOf = s => s.kind === "award" ? s.noms.map(n => [n[0].join(" & "), plain(n[1]), n[2] || ""]) : s.kind === "kpi" ? s.kpis.map(k => k.map(plain)) : s.kind === "bars" ? s.bars.map(b => [b[0], String(b[1])]) : s.kind === "team" ? s.team.map(p => [p[0], p[1]]) : s.kind === "soiree" ? s.who.map(w => [w[0], w[1]]) : null;
+function apply(s, p) { const o = { ...s }; if (!p) return o;
+  if (p.title != null) o.title = p.title; if (p.sub != null) o.sub = rich(p.sub); if (p.big != null) o.big = esc(p.big); if (p.foot != null) o.foot = rich(p.foot); if (p.who) o.who = p.who;
+  if (p.win) o.win = p.win;
+  const R = p.rows; if (R) {
+    if (s.kind === "award") o.noms = R.map(x => [x[0].split(/\s*&\s*/).filter(Boolean), esc(x[1]), x[2]]);
+    else if (s.kind === "kpi") o.kpis = R.map(x => [esc(x[0]), esc(x[1])]);
+    else if (s.kind === "bars") o.bars = R.map((x, k) => [esc(x[0]), Math.max(0, Math.min(100, parseFloat(String(x[1]).replace(",", ".")) || 0)), (s.bars[k] || [])[2] || "var(--text2)"]);
+    else if (s.kind === "team") o.team = R.map((x, k) => [x[0], x[1], s.team[k][2], s.team[k][3]]);
+    else if (s.kind === "soiree") o.who = R.map(x => [x[0], x[1]]); }
+  return o; }
+const starter = () => { const F = (window.parent.hmTro && window.parent.hmTro.facts && window.parent.hmTro.facts()) || [], e = { order: BASE.map(s => [s.id, s.act]), off: [], edit: {}, add: {} };
+  F.forEach(([aft, f]) => { let k = e.order.findIndex(x => x[0] === aft); if (k < 0) k = Math.max(0, e.order.length - 2); e.add[f.id] = f; e.order.splice(k + 1, 0, [f.id, e.order[k][1]]); }); return e; };
+const all = d => { const M = new Map(BASE.map(s => [s.id, { ...apply(s, d.edit[s.id]), id: s.id, mod: !!d.edit[s.id] }]));
+  Object.entries(d.add).forEach(([id, p]) => M.set(id, { ...apply({ kind: p.kind, tag: p.tag, title: "", sub: "", big: "", who: [], noms: [], win: 1 }, p), id, mine: true })); return M; };
+function compose() { const d = E || starter(), M = all(d), O = d.order.filter(x => M.has(x[0])), has = new Set(O.map(x => x[0]));
+  // écran calculé apparu depuis (nouveau record…) : à sa place naturelle, après celui qui le précède
+  BASE.forEach((s, k) => { if (has.has(s.id)) return; let at = -1; for (let j = k - 1; j >= 0 && at < 0; j--) at = O.findIndex(x => x[0] === BASE[j].id); O.splice(at + 1, 0, [s.id, s.act]); has.add(s.id); });
+  const off = new Set(d.off); STEPS.length = 0; STEPS.push(...O.filter(x => !off.has(x[0])).map(([id, act]) => ({ ...M.get(id), act }))); }
 function live(d) { try { LIVE = window.parent !== window && window.parent.hmTroBuild ? window.parent.hmTroBuild(d) : null; } catch (e) { LIVE = null; }
-  if (!LIVE || !LIVE.steps.length) return false; STEPS.length = 0; STEPS.push(...LIVE.steps); if (LIVE.roster && LIVE.roster.length) ROSTER = LIVE.roster;
-  const dl = x => x.slice(8, 10) + "/" + x.slice(5, 7) + "/" + x.slice(0, 4);
-  document.getElementById("facts").innerHTML = `<span class="pill">Chiffres au <select id="tro-d" aria-label="Résultats à la soirée du">${LIVE.dates.slice().reverse().map(x => `<option value="${x}"${x === LIVE.upto ? " selected" : ""}>${dl(x)}</option>`).join("")}</select></span><span class="pill"><b>${LIVE.nS}</b> soirée${LIVE.nS > 1 ? "s" : ""}</span><span class="pill"><b>${LIVE.N}</b> matchs</span><span class="pill"><b>${LIVE.goals}</b> buts</span><span class="pill"><b>${LIVE.players}</b> joueurs</span>`;
+  if (!LIVE || !LIVE.steps.length) return false; BASE = LIVE.steps.map(s => ({ ...s, id: slug(s.title) })); compose(); if (LIVE.roster && LIVE.roster.length) ROSTER = LIVE.roster;
+  pills(LIVE, `<select id="tro-d" aria-label="Résultats à la soirée du">${LIVE.dates.slice().reverse().map(x => `<option value="${x}"${x === LIVE.upto ? " selected" : ""}>${dl(x)}</option>`).join("")}</select>`);
   return true; }
 live();
 
@@ -428,7 +478,7 @@ function render() {
     else if (phase === 1) { const ord = s._ord || (s._ord = shuffle(s.noms.map((_, k) => k))); h += `<h2>${esc(s.title)}</h2><p class="sub">Les nommés sont…</p><div class="noms">${ord.map(k => nomCard(s.noms[k], k, s, "nom")).join("")}</div><span class="drum">Et le trophée revient à…</span>`; }
     else { const ord = s._ord || s.noms.map((_, k) => k); h += `<h2 class="win">${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="noms">${ord.map(k => nomCard(s.noms[k], k, s, "final")).join("")}</div><span class="ribbon">${(s.win || 1) > 1 ? "Ex æquo" : s.final ? "Ballon d'Or 2026-2027" : "Lauréat"}</span>`; }
   } else if (s.kind === "data") {
-    h += `<h2>${esc(s.title)}</h2>${s.who.length ? `<div class="who">${s.who.map(n => `<span class="ph">${ph(n)}</span>`).join("")}</div>` : ""}<div class="big">${s.big}</div><p class="sub">${s.sub}</p>`;
+    h += `<h2>${esc(s.title)}</h2>${s.who.length ? `<div class="who">${s.who.map(n => `<span class="ph">${ph(n)}</span>`).join("")}</div>` : ""}<div class="big${plain(s.big).length > 7 ? " lg" : ""}">${s.big}</div><p class="sub">${s.sub}</p>`;
   } else if (s.kind === "kpi") {
     h += `<h2>${esc(s.title)}</h2><p class="sub">${s.sub}</p><div class="kpis">${s.kpis.map(k => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div><p class="sub">${s.foot}</p>`;
   } else if (s.kind === "bars") {
@@ -521,29 +571,126 @@ function confetti() {
   scr.appendChild(c); timers.push(setTimeout(() => c.remove(), 6500));
 }
 function next() {
-  if (busy) return; const s = STEPS[i], n = stages(s);
+  if (busy || wait) return; const s = STEPS[i], n = stages(s);
   if (phase === 0 && n > 1) { eliminate(() => { phase = 1; if (s.kind === "team") phase = 1; render(); }); return; }
   if (phase < n - 1) { phase++; render(); return; }
   if (i < STEPS.length - 1) { i++; phase = 0; delete STEPS[i]._ord; render(); }
 }
-function prev() { if (busy) return; if (phase > 0) phase = 0; else if (i > 0) { i--; phase = 0; } render(); }
+function prev() { if (busy || wait) return; if (phase > 0) phase = 0; else if (i > 0) { i--; phase = 0; } render(); }
 nextB.onclick = next; prevB.onclick = prev;
-document.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); } if (e.key === "ArrowLeft") prev(); });
+document.addEventListener("keydown", e => { if (document.querySelector(".edv") || e.target.closest("input, textarea, select, .mv")) return; if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); } if (e.key === "ArrowLeft") prev(); });
 
-const TAG = { prix: "Prix", data: "Datas", hum: "Prix qui pique", fun: "Stat insolite", show: "Écran" };
+const TAG = { fait: "Fait divers", prix: "Prix", data: "Datas", hum: "Prix qui pique", fun: "Stat insolite", show: "Écran" };
 function drawActs() {
 const acts = []; STEPS.forEach((s, k) => { let a = acts.find(x => x.n === s.act); if (!a) acts.push(a = { n: s.act, s: [] }); a.s.push([s, k]); });
 const DUR = { "Ouverture": "4 min", "Acte I · Les prix qui piquent": "10 min", "Acte II · Les stats insolites": "9 min", "Acte III · Les spécialistes": "9 min", "Acte IV · Les soirées": "5 min", "Acte V · Les grands prix": "12 min", "Clôture": "2 min" };
 const lead = s => s.kind === "award" ? `${s.noms.slice(0, s.win || 1).map(n => n[0].join(" & ")).join(", ")}${(s.win || 1) > 1 ? " (ex æquo)" : ""} · ${s.noms[0][1]}` : s.kind === "team" ? s.team.map(p => p[0]).join(", ") : s.kind === "data" ? `${s.big} · ${s.sub.replace(/<[^>]+>/g, "")}` : s.sub.replace(/<[^>]+>/g, "");
 document.getElementById("deroule-t").textContent = `5 actes, ${STEPS.length} écrans, environ 50 minutes`;
+if (edOn) return drawEdit(acts, lead);
 document.getElementById("acts").innerHTML = acts.map(a => `<div class="actblk"><div class="acthd"><h3>${esc(a.n)}</h3><span>${DUR[a.n] || ""}</span></div><ol class="steps">${a.s.map(([s, k]) => `<li><button type="button" class="step" data-i="${k}"><span class="n">${String(k + 1).padStart(2, "0")}</span><span class="t"><b>${esc(s.title)}</b><small>${esc(lead(s))}</small></span><span class="tag ${s.tag}">${TAG[s.tag]}</span></button></li>`).join("")}</ol></div>`).join("");
 }
 drawActs();
 document.getElementById("facts").addEventListener("change", e => { if (e.target.id !== "tro-d" || busy) return; if (live(e.target.value)) { i = 0; phase = 0; drawActs(); render(); } });
-document.getElementById("acts").addEventListener("click", e => { const b = e.target.closest(".step"); if (!b || busy) return; i = +b.dataset.i; phase = 0; delete STEPS[i]._ord; render(); scr.scrollIntoView({ behavior: "smooth", block: "start" }); });
+document.getElementById("acts").addEventListener("click", e => { const b = e.target.closest(".step"); if (!b || busy || edOn) return; i = +b.dataset.i; phase = 0; delete STEPS[i]._ord; render(); scr.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
-i = LIVE ? 0 : Math.max(0, STEPS.findIndex(s => s.title === "La Valise")); render();
-fetch("portraits.json", { cache: "no-cache" }).then(r => r.json()).then(d => { PH = d.ph || {}; CROP = d.crop || {}; ROSTER = LIVE && LIVE.roster && LIVE.roster.length ? LIVE.roster : d.names || []; if (d.locked) LOCK = d.locked; render(); }).catch(() => {});
+/* ── Édition : ⠿ pour déplacer, toucher un écran pour le modifier, ＋ pour en ajouter ── */
+const $ = q => document.getElementById(q), API = () => { try { return window.parent !== window && LIVE && window.parent.hmTro || null; } catch (e) { return null; } };
+const escA = t => esc(t == null ? "" : t).replace(/"/g, "&quot;");
+const HEAD = { award: ["Joueur(s)", "Chiffre", "Détail"], kpi: ["Chiffre", "Texte"], bars: ["Équipe", "%"], team: ["Joueur", "Texte"], soiree: ["Joueur", "Texte"] };
+let ACTS = [];
+function drawEdit(acts, lead) {
+  const d = E || starter(), M = all(d), off = d.off.filter(id => M.has(id)); ACTS = [...new Set([...BASE.map(s => s.act), ...acts.map(a => a.n)])];
+  $("acts").innerHTML = ACTS.map((n, q) => { const a = acts.filter(x => x.n === n).flatMap(x => x.s);
+    return `<div class="actblk"><div class="acthd"><h3>${esc(n)}</h3></div><ol class="steps ed" data-act="${escA(n)}">${a.map(([s, k]) => `<li data-id="${escA(s.id)}"><button type="button" class="mv" aria-label="Déplacer ${escA(s.title)} (flèches haut et bas au clavier)">⠿</button><button type="button" class="step" data-i="${k}"><span class="n">${String(k + 1).padStart(2, "0")}</span><span class="t"><b>${esc(s.title)}${s.mod ? `<span class="mod">MODIFIÉ</span>` : ""}</b><small>${esc(plain(lead(s)))}</small></span><span class="tag ${s.tag}">${TAG[s.tag] || ""}</span></button></li>`).join("")}</ol><button type="button" class="addb" data-add="${q}">＋ Ajouter un écran</button></div>`; }).join("")
+    + (off.length ? `<div class="actblk"><div class="acthd"><h3>Écrans retirés</h3></div><div class="offl">${off.map(id => `<div><b>${esc(M.get(id).title)}</b><button type="button" class="btn sm" data-back="${escA(id)}">Remettre</button>${M.get(id).mine ? `<button type="button" class="btn sm" data-del="${escA(id)}">Supprimer</button>` : ""}</div>`).join("")}</div></div>` : "");
+}
+function say(t, ko) { const x = $("ed-st"); x.textContent = t; x.classList.toggle("ko", !!ko); }
+let saveN = 0;
+function commit(d) { const cur = STEPS[i] && STEPS[i].id; E = d; compose(); const k = STEPS.findIndex(s => s.id === cur); i = k >= 0 ? k : Math.min(i, STEPS.length - 1); if (k < 0) phase = 0; drawActs(); render();
+  const n = ++saveN; say("Enregistrement…"); return Promise.resolve().then(() => API().set(d, snap())).then(() => { if (n === saveN) say("Enregistré ✓ Le lien public est à jour"); }).catch(() => { if (n === saveN) say("Pas enregistré : vérifie ta connexion, puis refais une modification.", true); }); }
+/* version publique : toujours à la dernière soirée, même si une autre date est affichée ici */
+function snap() { const L = window.parent.hmTroBuild(), b = BASE, st = STEPS.slice(); if (!L) return null;
+  try { BASE = L.steps.map(s => ({ ...s, id: slug(s.title) })); compose(); return { upto: L.upto, nS: L.nS, N: L.N, goals: L.goals, players: L.players, roster: L.roster, steps: STEPS.map(({ _ord, mod, mine, ...s }) => s) }; }
+  finally { BASE = b; STEPS.length = 0; STEPS.push(...st); } }
+const draft = () => JSON.parse(JSON.stringify(E || starter()));
+/* nouvel ordre : celui de l'écran ; les écrans retirés ou absents aujourd'hui gardent leur place, après leur voisin */
+function reorder(vis) { const d = draft(), has = new Set(vis.map(x => x[0])), O = vis.slice(); d.order.forEach((x, k) => { if (has.has(x[0])) return; let at = -1; for (let j = k - 1; j >= 0 && at < 0; j--) at = O.findIndex(y => y[0] === d.order[j][0]); O.splice(at + 1, 0, x); has.add(x[0]); }); d.order = O; return d; }
+const flat = () => STEPS.map(s => [s.id, s.act]);
+function put(id, act, before) { const L = flat().filter(x => x[0] !== id); let k = before ? L.findIndex(x => x[0] === before) : -1;
+  if (k < 0) { k = L.length; for (let q = ACTS.indexOf(act); q >= 0; q--) { const z = L.map(x => x[1]).lastIndexOf(ACTS[q]); if (z >= 0) { k = z + 1; break; } if (!q) k = 0; } }
+  L.splice(k, 0, [id, act]); if (JSON.stringify(L) !== JSON.stringify(flat())) commit(reorder(L)); }
+function nudge(id, dir) { const L = flat(), k = L.findIndex(x => x[0] === id), act = L[k][1], n = L[k + dir];
+  if (n && n[1] === act) return put(id, act, dir < 0 ? n[0] : (L[k + 2] && L[k + 2][1] === act ? L[k + 2][0] : null));
+  const a2 = ACTS[ACTS.indexOf(act) + dir]; if (a2) put(id, a2, dir < 0 ? null : (L.find(x => x[1] === a2) || [])[0]); }
+$("acts").addEventListener("pointerdown", e => { const h = e.target.closest(".mv"); if (!h || e.button) return; e.preventDefault();
+  const li = h.closest("li"), id = li.dataset.id, y0 = e.clientY, s0 = scrollY, bar = document.createElement("div"); let y = y0, to = null, raf = 0, moved = false; bar.className = "drop"; bar.hidden = true; document.body.appendChild(bar);
+  try { h.setPointerCapture(e.pointerId); } catch (x) {} li.classList.add("drag");
+  const aim = () => { li.style.transform = `translateY(${y - y0 + scrollY - s0}px)`; let best = null;
+    document.querySelectorAll(".steps.ed").forEach(ol => { const its = [...ol.children].filter(x => x !== li), R = ol.getBoundingClientRect(), pts = its.map(x => [x.getBoundingClientRect().top - 3, x.dataset.id]); pts.push([its.length ? its[its.length - 1].getBoundingClientRect().bottom + 3 : R.top + 7, null]);
+      pts.forEach(([t, bf]) => { const g = Math.abs(t - y); if (!best || g < best.g) best = { g, t, bf, act: ol.dataset.act, l: R.left + 44, w: R.width - 44 }; }); });
+    to = best; if (best) { bar.hidden = false; bar.style.cssText = `left:${best.l}px;width:${best.w}px;top:${best.t - 2}px`; } };
+  const tick = () => { const v = y < 90 ? -(90 - y) / 6 : y > innerHeight - 90 ? (y - innerHeight + 90) / 6 : 0; if (v && moved) { scrollBy(0, v); aim(); } raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick);
+  const mv = ev => { if (ev.pointerId !== e.pointerId) return; y = ev.clientY; if (Math.abs(y - y0) > 5) moved = true; if (moved) aim(); };
+  const end = ev => { if (ev.pointerId !== e.pointerId) return; cancelAnimationFrame(raf); bar.remove(); li.classList.remove("drag"); li.style.transform = ""; ["pointermove", "pointerup", "pointercancel"].forEach((n, k) => h.removeEventListener(n, k ? end : mv)); if (ev.type === "pointerup" && moved && to) put(id, to.act, to.bf); };
+  h.addEventListener("pointermove", mv); h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end); });
+$("acts").addEventListener("keydown", e => { const h = e.target.closest(".mv"), dir = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!h || !dir) return; e.preventDefault(); const id = h.closest("li").dataset.id; nudge(id, dir); const b = document.querySelector(`li[data-id="${CSS.escape(id)}"] .mv`); if (b) b.focus(); });
+$("acts").addEventListener("click", e => { if (!edOn) return; const t = e.target, st = t.closest(".step"), ad = t.closest("[data-add]"), bk = t.closest("[data-back]"), dl = t.closest("[data-del]");
+  if (st) { const s = STEPS[+st.dataset.i]; if (!busy) { i = +st.dataset.i; phase = 0; render(); } return form(s); }
+  if (ad) return form(null, ACTS[+ad.dataset.add]);
+  if (bk) { const d = draft(); d.off = d.off.filter(x => x !== bk.dataset.back); commit(d); }
+  if (dl) { if (dl.dataset.ok) { const d = draft(), id = dl.dataset.del; delete d.add[id]; d.off = d.off.filter(x => x !== id); d.order = d.order.filter(x => x[0] !== id); commit(d); } else { dl.dataset.ok = 1; dl.textContent = "Confirmer ?"; } } });
+function form(s, act, kind) {
+  document.querySelector(".edv")?.remove(); const neu = !s; if (neu) s = kind === "award" ? { kind, tag: "prix", title: "", sub: "", noms: [], win: 1 } : { kind: "data", tag: "fait", title: "", sub: "", big: "", who: [] };
+  act = act || s.act; const R = rowsOf(s), H = HEAD[s.kind], more = s.kind === "award" || s.kind === "soiree"; if (R && more) while (R.length < 3) R.push(H.map(() => ""));
+  const names = [...new Set([...(s.kind === "data" ? s.who : []), ...ROSTER])].sort((a, b) => a.localeCompare(b, "fr")), row = x => `<div class="rw${H.length < 3 ? " c2" : ""}">${H.map((l, k) => `<input data-c="${k}" value="${escA(x[k])}" placeholder="${l}" aria-label="${l}"${/^Joueur/.test(l) ? ' list="ed-pl"' : ""}>`).join("")}</div>`;
+  const v = document.createElement("div"); v.className = "edv";
+  v.innerHTML = `<form class="eds" role="dialog" aria-modal="true" aria-label="${neu ? "Ajouter un écran" : "Modifier l'écran"}"><h3>${neu ? "Nouvel écran" : "Modifier"}</h3>
+    ${neu ? `<div class="chips"><button type="button" data-k="data" aria-pressed="${s.kind === "data"}">Un fait, une stat</button><button type="button" data-k="award" aria-pressed="${s.kind === "award"}">Un prix avec des nommés</button></div>` : ""}
+    <label>Titre<input name="title" maxlength="60" required value="${escA(s.title)}"></label>
+    ${s.kind === "data" ? `<label>En très gros<input name="big" maxlength="24" value="${escA(plain(s.big))}" placeholder="179, 146 384 km…"></label><fieldset><legend>Photos (4 au plus)</legend><div class="chips" id="ed-w">${names.map(n => `<button type="button" data-w="${escA(n)}" aria-pressed="${s.who.includes(n)}">${esc(n)}</button>`).join("")}</div></fieldset>` : ""}
+    <label>Texte<textarea name="sub" rows="3" maxlength="300">${esc(plain(s.sub))}</textarea><small>**mot** pour le mettre en gras</small></label>
+    ${R ? `<fieldset><legend>${s.kind === "award" ? "Nommés, du 1er au dernier (duo : Ben & Guy)" : "Chiffres"}</legend><div id="ed-r">${R.map(row).join("")}</div>${more ? `<button type="button" class="addb" data-more>＋ Ligne</button>` : ""}</fieldset>` : ""}
+    ${s.kind === "award" ? `<label>Nombre de lauréats (ex æquo)<input name="win" type="number" inputmode="numeric" min="1" max="10" value="${s.win || 1}"></label>` : ""}
+    ${s.foot != null ? `<label>Phrase du bas<textarea name="foot" rows="2" maxlength="300">${esc(plain(s.foot))}</textarea></label>` : ""}
+    <label>Acte<select name="act">${ACTS.map(a => `<option${a === act ? " selected" : ""}>${esc(a)}</option>`).join("")}</select></label>
+    <datalist id="ed-pl">${ROSTER.map(n => `<option value="${escA(n)}">`).join("")}</datalist><span class="ed-st ko" id="ed-er" role="alert"></span>
+    <div class="ft"><button type="submit" class="btn go">${neu ? "Ajouter" : "Enregistrer"}</button><button type="button" class="btn" data-x>Annuler</button>${neu ? "" : `<button type="button" class="btn" data-off>Retirer de la présentation</button>`}${s.mod ? `<button type="button" class="btn" data-raz>Revenir aux chiffres de l'appli</button>` : ""}</div></form>`;
+  const root = document.documentElement, shut = () => { v.remove(); root.style.overflow = ""; }; root.style.overflow = "hidden"; document.body.appendChild(v); const f = v.querySelector("form"); f.querySelector("h3").tabIndex = -1; f.querySelector("h3").focus();
+  v.addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
+  v.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.k) { if (b.dataset.k !== s.kind) { shut(); form(null, f.act.value, b.dataset.k); } return; }
+    if (b.dataset.w) { const on = b.getAttribute("aria-pressed") === "true"; if (on || v.querySelectorAll('#ed-w [aria-pressed="true"]').length < 4) b.setAttribute("aria-pressed", !on); return; }
+    if ("more" in b.dataset) return v.querySelector("#ed-r").insertAdjacentHTML("beforeend", row([]));
+    if ("x" in b.dataset) return shut();
+    if ("off" in b.dataset) { shut(); const d = draft(); d.off.push(s.id); commit(d); return; }
+    if ("raz" in b.dataset) { shut(); const d = draft(); delete d.edit[s.id]; commit(d); } });
+  f.addEventListener("submit", e => { e.preventDefault(); const er = t => { $("ed-er").textContent = t; }, p = { title: f.title.value.trim(), sub: f.sub.value.trim() };
+    if (!p.title) return er("Il manque le titre.");
+    if (f.big) { p.big = f.big.value.trim(); p.who = [...v.querySelectorAll('#ed-w [aria-pressed="true"]')].map(b => b.dataset.w); }
+    if (f.foot) p.foot = f.foot.value.trim();
+    if (R) { p.rows = [...v.querySelectorAll(".rw")].map(x => [...x.querySelectorAll("input")].map(c => c.value.trim())); if (more) p.rows = p.rows.filter(x => x[0]); if (!p.rows.length) return er("Il faut au moins un joueur."); if (!more && p.rows.some(x => !x[0])) return er("Il manque une case."); }
+    if (f.win) p.win = Math.max(1, Math.min(p.rows.length, +f.win.value || 1));
+    const d = draft(), a2 = f.act.value; let id = s.id;
+    if (neu || s.mine) { id = id || "x-" + Date.now().toString(36); d.add[id] = { id, kind: s.kind, tag: s.tag, ...p }; }
+    else { const b = BASE.find(x => x.id === id), z = { title: b.title, sub: plain(b.sub), big: plain(b.big), foot: plain(b.foot), who: b.who, rows: rowsOf(b), win: b.win || 1 }; Object.keys(p).forEach(k => { if (JSON.stringify(p[k]) === JSON.stringify(z[k])) delete p[k]; }); if (Object.keys(p).length) d.edit[id] = p; else delete d.edit[id]; }
+    if (neu || a2 !== s.act) { E = d; compose(); const L = flat().filter(x => x[0] !== id); let k = L.length; for (let q = ACTS.indexOf(a2); q >= 0; q--) { const n = L.map(x => x[1]).lastIndexOf(ACTS[q]); if (n >= 0) { k = n + 1; break; } if (!q) k = 0; } L.splice(k, 0, [id, a2]); d.order = reorder(L).order; }
+    shut(); if (neu) phase = 0; const go = commit(d); const k = STEPS.findIndex(x => x.id === id); if (k >= 0 && !busy) { i = k; phase = 0; render(); } return go; });
+}
+$("ed-b").onclick = () => { if (busy) return; edOn = !edOn; $("ed-b").textContent = edOn ? "✓ Terminer" : "✏️ Modifier"; say(edOn ? "⠿ pour déplacer, touche un écran pour le modifier" : ""); drawActs(); };
+(async () => { const A = API(); if (!A) return; try { E = await A.get(); edOk = true; } catch (e) { console.warn("trophées:", e); }
+  if (E) { E = { order: [], off: [], edit: {}, add: {}, ...E }; const cur = STEPS[i] && STEPS[i].id; compose(); i = Math.max(0, STEPS.findIndex(s => s.id === cur)); drawActs(); if (!busy) render(); }
+  if (A.can()) { if (edOk && LIVE) Promise.resolve().then(() => A.pub(snap())).catch(e => console.warn("trophées, lien public:", e)); // chiffres du jour
+    $("ed-bar").classList.add("can"); if (!edOk) { $("ed-b").disabled = true; say("Modifications indisponibles : ferme et rouvre la page.", true); } } })();
+
+let wait = SOLO; // lien public : on attend la version publiée au lieu de montrer l'ancienne
+if (SOLO) { scr.innerHTML = `<p class="sub">Chargement…</p>`; $("acts").innerHTML = ""; $("facts").innerHTML = ""; prevB.disabled = nextB.disabled = true;
+  const ac = new AbortController(); setTimeout(() => ac.abort(), 12000);
+  fetch(DBPUB, { cache: "no-store", signal: ac.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(v => {
+    if (v && v.data) { PUB = JSON.parse(v.data); STEPS.length = 0; STEPS.push(...PUB.steps); ROSTER = PUB.roster || ROSTER; pills(PUB, `<b>${dl(PUB.upto)}</b>`); }
+    wait = false; drawActs(); render();
+  }).catch(() => { scr.innerHTML = `<p class="sub">La présentation ne s'est pas chargée. Vérifie ta connexion, puis recharge la page.</p>`; });
+} else render();
+fetch("portraits.json", { cache: "no-cache" }).then(r => r.json()).then(d => { PH = d.ph || {}; CROP = d.crop || {}; const L = LIVE || PUB; ROSTER = L && L.roster && L.roster.length ? L.roster : d.names || []; if (d.locked) LOCK = d.locked; if (!wait && !busy) render(); }).catch(() => {});
 </script>
 
 </body></html>

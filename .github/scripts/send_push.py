@@ -9,9 +9,9 @@ Notifications :
   - booster disponible (10h-10h59) → abonnés qui ont au moins 1 booster et n'en ont ouvert aucun aujourd'hui, une fois par jour
   - 2ᵉ booster (midi, depuis le 28/11/2026) : rappel à 18h-18h59 si aucun booster n'a été ouvert depuis midi
                                        (passage de 10h raté : rien ce jour-là, jamais de booster le soir)
-  - message d'un super admin        → pushQueue/{id} = {by, title, body, to: joueur | [joueurs] | "__all"}
+  - message d'un admin        → pushQueue/{id} = {by, title, body, to: joueur | [joueurs] | "__all"}
   - Le Vestiaire (chat)              → membres du salon abonnés, sauf salon coupé (chat/mute) ; une @mention passe toujours
-                                       (bêta : super admins seulement tant que config/chatOpen n'est pas à true)
+                                       (bêta : admins seulement tant que config/chatOpen n'est pas à true)
   + message « sondage fermé » posté dans le Vestiaire général à la clôture
   - récap de la soirée prêt          → tous les abonnés, une fois, dès que la soirée est enregistrée (sessions/{date})
 Préférences : pushPrefs/{joueur} = {boosters: false, recap: false…} pour les couper (le sondage ne peut pas être coupé).
@@ -139,7 +139,7 @@ def mark(path):
 
 
 def main(fast=False):
-    """fast=True : seulement les messages des super admins, le Vestiaire et la Messagerie (passage éclair)."""
+    """fast=True : seulement les messages des admins, le Vestiaire et la Messagerie (passage éclair)."""
     subs = req("pushSubs") or {}
     test = "" if fast else os.environ.get("TEST_PLAYER", "").strip()
     key = os.environ.get("VAPID_PRIVATE_KEY", "")
@@ -193,7 +193,7 @@ def main(fast=False):
                 print("échec", player, type(e).__name__, str(e)[:200])
         return ok or (items and expired == len(items))
 
-    # Firebase Cloud Functions actives (config/pushFunctions = true) : Vestiaire, Messagerie, messages des super admins
+    # Firebase Cloud Functions actives (config/pushFunctions = true) : Vestiaire, Messagerie, messages des admins
     # et tests partent tout de suite depuis Firebase ; cette Action ne s'occupe plus que des notifications programmées.
     fx = functions_on()
     # ── tests demandés depuis l'appli (Mon compte › Tester) : pushTest/{joueur} = {at}
@@ -226,7 +226,7 @@ def main(fast=False):
     prefs = req("pushPrefs") or {}
     allowed = lambda p, k: (prefs.get(p) or {}).get(k) is not False
 
-    # ── messages des super admins (file d'attente)
+    # ── messages des admins (file d'attente)
     supers = {}
     try:
         supers = req("config/superAdmins") or {}
@@ -235,7 +235,7 @@ def main(fast=False):
             if not isinstance(q, dict) or q.get("sentAt"):
                 continue
             if supers.get(q.get("by")) is not True:
-                print("Demande ignorée (pas super admin) :", qid, q.get("by"))
+                print("Demande ignorée (pas admin) :", qid, q.get("by"))
                 if not DRY:
                     req(f"pushQueue/{qid}", "PATCH", {"sentAt": int(time.time() * 1000), "count": 0, "refused": True})
                 continue
@@ -325,7 +325,7 @@ def main(fast=False):
         if not ((wd == 5 and now.hour >= 9) or (wd == 6 and now < sun_close)):
             return
         if req(f"sessionVotes/{mon_iso}"):
-            return  # déjà ouvert, ou annulé par un super admin
+            return  # déjà ouvert, ou annulé par un admin
         print("Ouverture automatique du sondage :", mon_iso)
         if DRY:
             return
@@ -446,7 +446,7 @@ def main(fast=False):
         mark(f"pushSent/hunt/{day_iso}")
     block("Ballon caché", do_hunt)
 
-    # ── fin de saison : rappel aux super admins de verrouiller l'album (★ Super admin › « Terminer l'album de la saison »).
+    # ── fin de saison : rappel aux super admins de verrouiller l'album (★ Admin › « Terminer l'album de la saison »).
     # Le lendemain de la fin officielle à 11h, puis tous les 3 jours, tant que vgArchive/{saison} n'existe pas.
     def do_album_lock():
         if now.hour != 11:
@@ -463,9 +463,10 @@ def main(fast=False):
                 continue
             mark(f"pushSent/albumLock/{key}/{day_iso}")  # noté AVANT d'envoyer : jamais deux fois
             lbl = f"{key[2:4]}/{key[5:7]}"
-            for p in [s for s, ok in supers.items() if ok is True and s in subs]:
+            chefs = req("config/chefs") or supers
+            for p in [s for s, ok in chefs.items() if ok is True and s in subs]:
                 print("Album à verrouiller :", key, "→", p)
-                auto_send(p, f"🔒 Album {lbl} à terminer", f"La saison est finie : ouvre l'album, page ★ Super admin, et touche « Terminer l'album de la saison » pour figer prix, cartes et photos.", "./?n=vg#vignettes", f"albumlock-{key}")
+                auto_send(p, f"🔒 Album {lbl} à terminer", f"La saison est finie : ouvre l'album, page ★ Admin, et touche « Terminer l'album de la saison » pour figer prix, cartes et photos.", "./?n=vg#vignettes", f"albumlock-{key}")
     block("Album à verrouiller", do_album_lock)
 
     # ── événements du club : rappel à 18h, X jours avant (réglé à la création), à ceux qui viennent (ou peut-être), une fois
@@ -724,7 +725,7 @@ def mark_val(path, value):
 
 def activity():
     """Empreinte légère de ce qui peut déclencher un envoi rapide (quelques Ko) :
-    demandes des super admins, dernier message de chaque salon, index de la Messagerie."""
+    demandes des admins, dernier message de chaque salon, index de la Messagerie."""
     q = tuple(sorted((fetch(f"{DB}/pushQueue.json?shallow=true") or {}).keys())) + tuple(sorted((k, json.dumps(v, sort_keys=True)) for k, v in (fetch(f"{DB}/pushTest.json") or {}).items()))
     rooms = sorted(set((fetch(f"{DB}/chat/rooms.json?shallow=true") or {}).keys()) | {"g"})
     last = tuple((r, tuple((fetch(f"{DB}/chat/msgs/{urllib.parse.quote(r)}.json?orderBy=%22$key%22&limitToLast=1") or {}).keys())) for r in rooms)

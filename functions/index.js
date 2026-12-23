@@ -3,9 +3,9 @@
    Chaque écriture dans la base déclenche l'envoi tout de suite, sans attendre la GitHub Action :
      - chat/msgs/{salon}/{id}      nouveau message du Vestiaire  → membres du salon
      - chat/dm/{conv}/msgs/{id}    nouveau message privé         → le destinataire
-     - pushQueue/{id}              message d'un super admin      → les joueurs choisis
+     - pushQueue/{id}              message d'un admin      → les joueurs choisis
      - pushTest/{joueur}           « Tester » dans Mon compte    → le joueur
-     - sessionVotes/{date}         sondage complet à 15 / place libérée → tous, ou super admins + non-répondants
+     - sessionVotes/{date}         sondage complet à 15 / place libérée → tous, ou admins + non-répondants
                                    (actif même sans config/pushFunctions ; coupé si config/pollAutoFull = false)
    Fonctions appelables (onCall) « vg* » : vignettes côté serveur (boosters, Noël, bingo, chasse, cadeaux, échanges),
    et wallet* : carte de membre Apple/Google Wallet (voir wallet.js).
@@ -135,8 +135,8 @@ exports.messagerie = onValueCreated(opts("chat/dm/{k}/msgs/{mid}"), async ev => 
 });
 
 // ── Sondage complet à 15 (présents + dépanneurs, comme la feuille de match)
-// 15ᵉ présent → full: true + « Complet pour lundi ! » à tout le monde (la 1re fois), « Complet à nouveau » aux super admins ensuite.
-// Désistement après un complet → full retiré + « Une place s'est libérée » aux super admins et à ceux qui n'ont pas répondu
+// 15ᵉ présent → full: true + « Complet pour lundi ! » à tout le monde (la 1re fois), « Complet à nouveau » aux admins ensuite.
+// Désistement après un complet → full retiré + « Une place s'est libérée » aux admins et à ceux qui n'ont pas répondu
 // (même étiquette : plusieurs désistements remplacent la notif par « N places se sont libérées »).
 // L'appli bloque elle-même les nouveaux présents à 15 (transaction) ; ici on ne fait que l'état et les notifs.
 const MAXP = 15;
@@ -146,7 +146,7 @@ const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", 
 const dayLbl = iso => { const [, m, d] = iso.split("-").map(Number); return `lundi ${d} ${MOIS[m - 1]}`; };
 /* ══════════ Sondage « Complet à 15 » ══════════
    Passage à 15 présents (votes P + dépanneurs « plus ») : full = true, notif « Complet » à tous la 1re fois
-   (aux super admins ensuite). Retour sous 15 après une notif : freedAt, notif « place libérée » aux super admins
+   (aux admins ensuite). Retour sous 15 après une notif : freedAt, notif « place libérée » aux admins
    et à ceux qui n'ont pas répondu (hors dépanneurs, inactifs et celui qui s'est désisté). */
 exports.complet = onValueWritten(opts("sessionVotes/{date}"), async ev => {
   const b = ev.data.before.val(), a = ev.data.after.val(), date = ev.params.date, ref = ev.data.after.ref;
@@ -183,7 +183,7 @@ exports.complet = onValueWritten(opts("sessionVotes/{date}"), async ev => {
   }
 });
 
-// ── Messages des super admins (★ Options › Envoyer une notification)
+// ── Messages des admins (★ Options › Envoyer une notification)
 exports.annonces = onValueCreated(opts("pushQueue/{qid}"), async ev => {
   const db = ev.data.ref.root, get = getter(db);
   if ((await get("config/pushFunctions")) !== true) return;
@@ -219,7 +219,7 @@ exports.test = onValueWritten(opts("pushTest/{p}"), async ev => {
    (tirage fait ici), bonus du ballon caché, cadeaux du club, propositions et réponses aux échanges.
    Les règles de la base interdisent ensuite aux téléphones d'écrire eux-mêmes les cartes et les boosters.
    Liste des cartes tirables : vgPool/{saison} = { p|h|n: { L|E|R|C: [clés] }, pan: [clés] }, publiée par
-   l'appli d'un super admin (mêmes calculs que l'album). Mêmes chances que l'appli : 3 joueurs, 1 haut fait,
+   l'appli d'un admin (mêmes calculs que l'album). Mêmes chances que l'appli : 3 joueurs, 1 haut fait,
    1 fait notable ; légendaire 5 %, épique 12 %, rare 30 %, commune 53 % ; au moins une rare ; 1 % de légende. */
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { ServerValue } = require("firebase-admin/database");
@@ -330,7 +330,7 @@ exports.vgOpen = onCall(callOpts, async req => {
 const XMAS = { from: "2026-12-25", to: "2026-12-25" }; // le 25 décembre seulement
 exports.vgXmas = onCall(callOpts, async req => {
   const me = await playerOf(req), S = await season(), day = S.P.iso.slice(0, 10), open = day >= XMAS.from && day <= XMAS.to;
-  // essai à blanc (super admin, hors des dates) : même parcours, rien n'est donné, avancement dans xmas/test/{joueur}
+  // essai à blanc (admin, hors des dates) : même parcours, rien n'est donné, avancement dans xmas/test/{joueur}
   const dry = !open && (await rootDb().child(`config/superAdmins/${me}`).get()).val() === true;
   if (!open && !dry) throw new HttpsError("failed-precondition", "Le calendrier de Noël n'est pas ouvert.");
   const ref = rootDb().child(`xmas/${dry ? "test" : "2026"}/${me}`);
@@ -371,7 +371,7 @@ exports.vgXmas = onCall(callOpts, async req => {
   } catch (e) { await undo(e); }
 });
 
-// ── 🎄 Bingo de Noël : la case cadeau du centre, débloquée par un super admin pendant la soirée (config/bingo/ctr).
+// ── 🎄 Bingo de Noël : la case cadeau du centre, débloquée par un admin pendant la soirée (config/bingo/ctr).
 // Chaque présent de la soirée (config/bingo/pres) reçoit une fois une carte Mythique qu'il n'a pas (sinon un booster en plus).
 // Une seule fois par joueur et par soirée : bingoGift/{date}/{joueur}.
 exports.vgBingo = onCall(callOpts, async req => {
@@ -418,12 +418,12 @@ exports.vgHunt = onCall(callOpts, async req => {
   return { boosters: (await rootDb().child(`vignettes/${S.key}/${me}/boosters`).get()).val() };
 });
 
-// ── comptes : seuls les super admins créent les comptes (plus d'inscription libre dans l'appli).
+// ── comptes : seuls les admins créent les comptes (plus d'inscription libre dans l'appli).
 // Crée l'identifiant (pseudo@happymonday.local + mot de passe provisoire) et le relie directement à la fiche.
 const ACC_DOMAIN = "happymonday.local";
 exports.accCreate = onCall(callOpts, async req => {
   const me = await playerOf(req);
-  if ((await rootDb().child(`config/superAdmins/${me}`).get()).val() !== true) throw new HttpsError("permission-denied", "Réservé aux super admins.");
+  if ((await rootDb().child(`config/superAdmins/${me}`).get()).val() !== true) throw new HttpsError("permission-denied", "Réservé aux admins.");
   const d = req.data || {}, player = String(d.player || "").trim(), pseudo = String(d.pseudo || "").trim().toLowerCase(), pwd = String(d.pwd || "");
   if (!player || player.length > 60 || /[.#$\[\]\/]/.test(player)) throw new HttpsError("invalid-argument", "Fiche joueur invalide.");
   if (!/^[a-z0-9._-]{3,20}$/.test(pseudo)) throw new HttpsError("invalid-argument", "Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, point, tiret).");
@@ -440,15 +440,18 @@ exports.accCreate = onCall(callOpts, async req => {
   return { uid: u.uid, player, pseudo };
 });
 
-// ── super admin : modifier le pseudo de connexion d'un joueur (le mot de passe et toutes ses données restent)
+// ── admin : modifier le pseudo de connexion d'un joueur (le mot de passe et toutes ses données restent)
 exports.accRename = onCall(callOpts, async req => {
   const me = await playerOf(req);
-  if ((await rootDb().child(`config/superAdmins/${me}`).get()).val() !== true) throw new HttpsError("permission-denied", "Réservé aux super admins.");
+  if ((await rootDb().child(`config/superAdmins/${me}`).get()).val() !== true) throw new HttpsError("permission-denied", "Réservé aux admins.");
   const d = req.data || {}, player = String(d.player || "").trim(), pseudo = String(d.pseudo || "").trim().toLowerCase();
   if (!player || player.length > 60 || /[.#$\[\]\/]/.test(player)) throw new HttpsError("invalid-argument", "Fiche joueur invalide.");
   if (!/^[a-z0-9._-]{3,20}$/.test(pseudo)) throw new HttpsError("invalid-argument", "Pseudo : 3 à 20 caractères (lettres sans accent, chiffres, point, tiret).");
   const db = rootDb(), uid = (await db.child(`playerAccounts/${player}`).get()).val();
   if (!uid || typeof uid !== "string") throw new HttpsError("not-found", `${player} n'a pas de compte.`);
+  // compte d'un super admin (config/chefs) : seul un super admin y touche
+  const chefs = (await db.child("config/chefs").get()).val() || {};
+  if (chefs[player] === true && chefs[me] !== true) throw new HttpsError("permission-denied", "Réservé aux super admins.");
   const email = `${pseudo}@${ACC_DOMAIN}`;
   let u;
   try { u = await admin.auth().getUser(uid); } catch (e) { throw new HttpsError("not-found", "Compte introuvable."); }
@@ -460,7 +463,7 @@ exports.accRename = onCall(callOpts, async req => {
   return { uid, player, pseudo };
 });
 
-// ── cadeau du club (vgGifts/{joueur}/{id}, préparé par un super admin) : la carte entre dans l'album
+// ── cadeau du club (vgGifts/{joueur}/{id}, préparé par un admin) : la carte entre dans l'album
 exports.vgGift = onCall(callOpts, async req => {
   const me = await playerOf(req), id = String((req.data || {}).id || "");
   if (!/^[\w-]{1,40}$/.test(id)) throw new HttpsError("invalid-argument", "Cadeau inconnu.");

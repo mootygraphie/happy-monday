@@ -4,7 +4,9 @@
     ".write": false,
     "sessions": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('users/' + auth.uid + '/player').exists()"
+      "$d": {
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('users/' + auth.uid + '/player').exists() && (newData.exists() || root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true)"
+      }
     },
     "liveMatchs": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() || (auth != null && auth.token.email === 'chrono@happymonday.local')",
@@ -77,7 +79,10 @@
         ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('users/' + auth.uid + '/player').exists()"
       },
       "superAdmins": {
-        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+        "$p": {
+          ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true && (newData.val() === true || (root.child('users/' + auth.uid + '/player').val() !== $p && newData.parent().parent().child('chefs/' + $p).val() !== true))",
+          ".validate": "newData.val() === true"
+        }
       },
       "chatOpen": {
         ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
@@ -89,32 +94,46 @@
         ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
       },
       "seasons": {
-        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
+        "$sy": {
+          "reglApplied": {
+            ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+          }
+        }
       },
       "arrivees": {
         ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
       },
       "bingo": {
-        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      },
+      "chefs": {
+        "$p": {
+          ".write": "(auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true && root.child('users/' + auth.uid + '/player').val() !== $p) || (auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true && root.child('users/' + auth.uid + '/player').val() === 'Boris' && $p === 'Boris' && !root.child('config/chefs').exists() && newData.val() === true)",
+          ".validate": "newData.val() === true && root.child('playerAccounts/' + $p).exists() && newData.parent().parent().child('superAdmins/' + $p).val() === true"
+        }
+      },
+      "avrilOff": {
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
       }
     },
     "users": {
       ".read": "auth != null && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && (auth.uid === $uid || (root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true))",
+        ".write": "auth != null && (auth.uid === $uid || root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true || (root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true && !data.exists()))",
         "pseudo": {
           ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
         },
         "player": {
-          ".validate": "newData.isString() && (newData.val() === data.val() || root.child('playerAccounts/' + newData.val()).val() === $uid || root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true)"
+          ".validate": "newData.isString() && (newData.val() === data.val() || root.child('playerAccounts/' + newData.val()).val() === $uid || (root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true && (root.child('config/chefs/' + newData.val()).val() !== true || root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true)))"
         }
       }
     },
     "playerAccounts": {
       ".read": "auth != null",
       "$p": {
-        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && (data.val() === auth.uid || (root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true))"
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && (data.val() === auth.uid || root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true || (root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true && !data.exists() && root.child('config/chefs/' + $p).val() !== true))"
       }
     },
     "pushSubs": {
@@ -139,14 +158,18 @@
     },
     "pwReset": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      "$id": {
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true && (!newData.exists() || (newData.child('uid').isString() && (!root.child('users/' + newData.child('uid').val() + '/player').isString() || root.child('config/chefs/' + root.child('users/' + newData.child('uid').val() + '/player').val()).val() !== true || root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true)))"
+      }
     },
     "authOrphans": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
     },
     "authDelete": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      "$uid": {
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true && (!root.child('users/' + $uid + '/player').exists() || root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true)"
+      }
     },
     "lastSeen": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
@@ -345,15 +368,15 @@
     },
     "vgMyth": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
     },
     "vgHidden": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
     },
     "vgMode": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
     },
     "vgGifts": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
@@ -400,7 +423,19 @@
     },
     "vgArchive": {
       ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString()",
-      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true"
+    },
+    "trophees": {
+      "$y": {
+        ".read": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/superAdmins/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
+        ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
+        ".validate": "newData.hasChildren(['data','by','at']) && newData.child('data').isString() && newData.child('data').val().length < 300000"
+      }
+    },
+    "tropheesPublic": {
+      ".read": true,
+      ".write": "auth != null && root.child('users/' + auth.uid + '/player').isString() && root.child('config/chefs/' + root.child('users/' + auth.uid + '/player').val()).val() === true",
+      ".validate": "newData.hasChildren(['data','at']) && newData.child('data').isString() && newData.child('data').val().length < 500000"
     }
   }
 }
