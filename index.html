@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.14">
+<meta name="hm-ver" content="3.15">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6290,7 +6290,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.14</span> · 23/12/2026 - 16:39</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 23/12/2026 - 17:16</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -23848,6 +23848,9 @@ window._troOpen = () => {
   #xm-cal .xm-b.done { background: radial-gradient(circle at 50% 40%, #2a1610, #120806); box-shadow: inset 0 0 0 2px rgba(245,200,66,.35); cursor: default; animation: none; }
   #xm-cal .xm-b.done .tag { background: none; box-shadow: none; color: rgba(245,200,66,.75); font-size: 22px; }
   #xm-cal .xm-n { font-size: 14px; font-weight: 800; color: #f5c842; }
+  #xm-cal .xm-end { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 20px; background: rgba(2,14,9,.72); }
+  #xm-cal .xm-msg { display: grid; justify-items: center; gap: 16px; width: 100%; max-width: 360px; max-height: calc(100dvh - 40px); overflow: auto; padding: 26px 22px 22px; border-radius: 20px; background: linear-gradient(170deg, #14573a, #0a3423); border: 2px solid #f5c842; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  #xm-cal .xm-msg span { font-size: 58px; line-height: 1; } #xm-cal .xm-msg p { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; text-wrap: balance; } #xm-cal .xm-msg .xm-close { width: 100%; min-height: 52px; font-size: 17px; }
   #xm-cal .xm-close { border: 0; border-radius: 14px; padding: 12px 26px; font: inherit; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(160deg, #ff2b1c, #e30b0b 60%); box-shadow: 0 8px 20px rgba(227,11,11,.45); cursor: pointer; }
   /* le papier de la case, plein écran, à déchirer d'un geste */
   #xm-cal .xm-p { position: fixed; inset: 0; z-index: 10; touch-action: none; cursor: grab; }
@@ -23898,7 +23901,7 @@ window._troOpen = () => {
   // ordre des cases : mélangé une fois pour toutes par joueur (même grille à chaque ouverture), le 9 au centre
   const order = p => { let h = 2166136261; for (const ch of p) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
     const a = [1, 2, 3, 4, 5, 6, 7, 8]; for (let i = 7; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) + 12345 >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } a.splice(4, 0, 9); return a; };
-  const close = () => { const o = document.getElementById("xm-cal"); if (!o) return; o.classList.remove("on"); setTimeout(() => o.remove(), 350); document.removeEventListener("keydown", esc); };
+  const close = () => { const o = document.getElementById("xm-cal"); if (!o) return; o.dataset.end = 1; o.classList.remove("on"); setTimeout(() => o.remove(), 350); document.removeEventListener("keydown", esc); };
   // fin de l'essai : tout redevient normal (avancement réel relu, tricot retiré)
   const quit = () => { close(); if (!forced) return; forced = false; N = null; try { window._vgXmEnd && window._vgXmEnd(); } catch (e) {} document.getElementById("panel-vignettes")?.classList.toggle("xb", parisDay() === KNIT && !window._jOff.noel); if (real()) fetchN(); else bar(); };
   const esc = e => { if (e.key === "Escape" && !opening) quit(); };
@@ -23906,14 +23909,16 @@ window._troOpen = () => {
     if (!inWin() || !me()) return;
     if (N === null || who !== me()) await fetchN(); if (N === null) return;
     let o = document.getElementById("xm-cal");
+    if (o && o.dataset.end) { o.remove(); o = null; } // celui-ci est en train de se fermer : on repart d'un neuf
     if (!o) { o = document.createElement("div"); o.id = "xm-cal"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Le calendrier du Père Happy"); document.body.appendChild(o); requestAnimationFrame(() => o.classList.add("on")); document.addEventListener("keydown", esc); }
     const p = me(), all = N >= 9, wr = {};
     o.innerHTML = `<button type="button" class="xm-x" aria-label="Fermer le calendrier">✕</button><span class="xm-h">🎅 Ho Ho Ho !</span><p class="xm-t">Le Père Happy t'a fait<br>un <span>cadeau&nbsp;!</span></p>
       <p class="xm-s">${all ? `Tu as tout ouvert. Joyeux Noël ${p} !` : N ? `Prochaine case : la <b>${N + 1}</b>.` : "Ouvre les cases dans l'ordre, de 1 à 9. La 9 cache une surprise."}</p>
       <div class="xm-grid">${order(p).map((n, i) => { wr[n] = n === 9 ? "gold" : "w" + (i % 4); return `<button type="button" class="xm-b ${wr[n]}${n <= N ? " done" : ""}${n === N + 1 ? " next" : ""}" data-n="${n}" aria-label="Case ${n}${n <= N ? ", ouverte" : ""}"><span class="tag">${n <= N ? "✓" : n}</span></button>`; }).join("")}</div>
-      <span class="xm-n">${N} / 9 ouvertes · 8 boosters et 1 Mythique</span>${all ? `<button type="button" class="xm-close">Fermer</button>` : ""}`;
+      <span class="xm-n">${N} / 9 ouvertes · 8 boosters et 1 Mythique</span>${all ? `<div class="xm-end"><div class="xm-msg"><span aria-hidden="true">🎄</span><p>Merci à toi, passe de belles fêtes avec tes proches et à bientôt&nbsp;!</p><button type="button" class="xm-close">Fermer</button></div></div>` : ""}`; // tout est ouvert : fermer le message ferme aussi le calendrier
+    if (all) o.querySelector(".xm-close").focus({ preventScroll: true });
     o.onclick = e => {
-      if (e.target.closest(".xm-x, .xm-close")) { if (!opening) quit(); return; }
+      if (e.target.closest(".xm-x, .xm-close") || e.target.classList.contains("xm-end")) { if (!opening) quit(); return; }
       const b = e.target.closest(".xm-b"); if (!b || opening) return; const n = +b.dataset.n; if (n <= N) return;
       if (n !== N + 1) { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
       paper(o, n, b, wr[n]);
