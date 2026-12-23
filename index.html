@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.11">
+<meta name="hm-ver" content="3.12">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -3888,6 +3888,11 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   /* bloc réservé aux admins : doré, étoile en tête de ligne */
   #bmenu .bm-lbl.sa { color: var(--sa); font-style: normal; letter-spacing: .1em; }
   #bmenu .bm-rows.sa { border-color: var(--sa-border); background: var(--sa-bg); }
+  #bmenu .bm-day { cursor: default; padding-block: 8px; padding-right: 6px; gap: 2px; }
+  #bmenu .bm-day button { background: none; border: 0; padding: 0; min-width: 44px; height: 44px; display: grid; place-items: center; color: var(--text); cursor: pointer; border-radius: 10px; }
+  #bmenu .bm-day .bm-swb { min-width: 52px; } #bmenu .bm-day .bm-eye svg { width: 23px; height: 23px; }
+  #bmenu .bm-swb[aria-checked="true"] .sw { background: color-mix(in srgb, var(--gold) 35%, var(--bg3)); border-color: var(--gold); }
+  #bmenu .bm-swb[aria-checked="true"] .sw::after { transform: translateX(16px); background: #fff; }
   #bmenu .bm-rows.sa .bm-row { background: color-mix(in srgb, var(--sa) 7%, var(--bg3)); border-top-color: var(--sa-border); }
   #bmenu .bm-back { display: flex; align-items: center; gap: 2px; align-self: flex-start; border: none; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--text2); cursor: pointer; padding: 4px 8px 0 0; }
   #bmenu .bm-back .chev { transform: rotate(180deg); color: var(--text2); }
@@ -6276,7 +6281,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.11</span> · 23/12/2026 - 11:26</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.12</span> · 23/12/2026 - 16:25</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -17278,6 +17283,13 @@ function _renderPronosSeason() {
 ══════════════════════════════════════════════════════════ */
 const ACC_DOMAIN = "happymonday.local";
 var _auth = null, _accUser = null, _accProfile = null, _accIsSuper = false, _accIsChef = false, _accOpenAfterLogin = false;
+/* Jours spéciaux coupés depuis ★ Options (super admin) : config/noelOff, config/nyOff (true = coupé). Lus aussi par le serveur
+   et par les notifications : sans calendrier de Noël, les boosters de minuit et midi reviennent ce jour-là. */
+window._jOff = { noel: false, ny: false };
+(() => { let P = null;
+  window._jLoad = () => P || (typeof _db === "undefined" || !_db ? Promise.reject(new Error("hors ligne")) : (P = Promise.all(["noel", "ny"].map(k => new Promise((ok, ko) => _db.ref(`config/${k}Off`).on("value", s => {
+    const v = s.val() === true, ch = window._jOff[k] !== v; window._jOff[k] = v; ok(); if (ch) window.dispatchEvent(new Event("hm-jours")); }, e => { P = null; ko(e); }))))));
+})();
 let _accReadyResolve;
 const _accReady = new Promise(r => { _accReadyResolve = r; });
 var _accAuthKnown = false; // vrai une fois l'état de connexion réellement connu (pas seulement le délai de 4 s)
@@ -18498,10 +18510,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   function parisHalf() { return +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" }).format(new Date(_liveNow())) >= 12 ? 1 : 0; }
   // 🎄 25 décembre 2026 : ni le booster de minuit ni celui de midi (le calendrier de Noël les remplace) ; même calcul que le serveur
   const XMAS_DAY = Math.round(Date.parse("2026-12-25T00:00:00Z") / 86400000);
-  const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0) - (d > XMAS_DAY ? 2 : d === XMAS_DAY ? 1 + (h ? 1 : 0) : 0);
+  // Noël coupé (★ Options, Jours spéciaux) : boosters habituels ce jour-là
+  const xmOn = () => !window._jOff.noel;
+  const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0) - (!xmOn() ? 0 : d > XMAS_DAY ? 2 : d === XMAS_DAY ? 1 + (h ? 1 : 0) : 0);
   // 🎆 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un, sans plafond (même calcul que le serveur)
-  const NY_CRED = credN(Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), 0), NY_GIFT = 5;
-  function boostStock(b) { const d = parisDay(); if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || d, 0), now = credN(d, parisHalf()), ny = base < NY_CRED && now >= NY_CRED ? 1 : 0;
+  const NY_DAY = Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), NY_GIFT = 5;
+  function boostStock(b) { const d = parisDay(); if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || d, 0), now = credN(d, parisHalf()), nc = credN(NY_DAY, 0), ny = !window._jOff.ny && base < nc && now >= nc ? 1 : 0;
     return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, now - base - ny)) + ny * NY_GIFT; } // stock > 5 possible : ballon caché (6 max), 1er janvier
   function msToParisMidnight() {
     const now = _liveNow(), parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(now)).split(":").map(Number);
@@ -18700,6 +18714,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     document.getElementById("vg-asof").textContent = `${ALL.length} cartes · joueurs, hauts faits et faits notables · mises à jour chaque lundi`;
     const me = (typeof _accPlayer === "function") ? _accPlayer() : null;
     watchTrades();
+    if (me && me !== ME) window._jLoad().catch(() => {}); // jours spéciaux coupés : compte dans le calcul des boosters
     if (me !== ME) { ME = me; loadedFor = null; COL = {}; PASTED = new Set(); BOOST = null; BREADY = false; if (boostRef) { boostRef.off(); boostRef = null; } }
     if (!ME) { body.innerHTML = teaserHTML(); return; }
     if (loadedFor !== ME) {
@@ -18747,11 +18762,12 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const roll = () => { let x = Math.random(); for (const [r, p] of ODDS) { if ((x -= p) < 0) return r; } return "C"; };
   // stock affiché = même calcul que la pastille du menu et que le serveur (crédits de minuit et midi compris) :
   // le booster est ouvrable dès que la pastille l'annonce, sans attendre ni actualiser
+  window.addEventListener("hm-jours", () => { try { if (ME && !opening && !XM_BACK && document.getElementById("vg-pack")) renderPack(); window._bnRefresh && window._bnRefresh(); } catch (e) {} });
   const stockNow = () => !BOOST ? 0 : VG_OPEN() ? boostStock(BOOST) : (BOOST.stock || 0);
   function stockLine() {
     const st = stockNow();
-    let ms = msToParisMidnight(); if (parisDay() >= NOON_FROM && !parisHalf() && parisDay() !== XMAS_DAY) ms -= 12 * 3600000; // prochain crédit : midi ou minuit
-    if (parisDay() === XMAS_DAY - 1 && parisHalf()) ms += 24 * 3600000; // pas de crédit le 25 décembre : le prochain est le 26 à minuit
+    let ms = msToParisMidnight(); if (parisDay() >= NOON_FROM && !parisHalf() && !(xmOn() && parisDay() === XMAS_DAY)) ms -= 12 * 3600000; // prochain crédit : midi ou minuit
+    if (xmOn() && parisDay() === XMAS_DAY - 1 && parisHalf()) ms += 24 * 3600000; // pas de crédit le 25 décembre : le prochain est le 26 à minuit
     const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
     const next = st >= 5 ? "Réserve pleine (5 maximum)" : `+1 booster dans ${h ? h + " h " : ""}${m} min`;
     return `<div class="vg-stock"><span class="vg-stock-n">${"🎁".repeat(st) || "—"}</span><span><b>${st} booster${st > 1 ? "s" : ""}</b> disponible${st > 1 ? "s" : ""} · ${next}</span></div>`;
@@ -19003,6 +19019,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   /* ═════════ 🎄 calendrier de Noël : les cases 1 à 8 s'ouvrent ici comme un booster normal ═════════ */
   let XM_BACK = false, XM_DRY = null; // XM_DRY : copie de l'album pendant un essai, remise ensuite
   const xmBack = () => { XM_BACK = false; if (XM_DRY) { COL = XM_DRY; XM_DRY = null; refreshProg(); } renderPack(); if (window._xmOpen) window._xmOpen(); };
+  window._vgXmEnd = () => { XM_BACK = false; if (XM_DRY) { COL = XM_DRY; XM_DRY = null; refreshProg(); renderPack(); } }; // essai quitté : le vrai album revient
   window._vgBingoGift = async res => { // 🎄 case cadeau du bingo : la Mythique tirée par le serveur (fonction vgBingo)
     if (res && res.k) { COL[res.k] = (COL[res.k] || 0) + 1; PASTED.delete(res.k); buildSig = ""; try { build(); refreshProg(); } catch (e) {}
       const c = BYK[res.k]; if (c) { await revealAnywhere(c, c.pan ? pantheonReveal : legendary); _showToast(`🎁 ${c.n || c.nm} rejoint ton album !`); } else _showToast("🎁 Case cadeau : une carte Mythique rejoint ton album !"); }
@@ -20446,6 +20463,7 @@ function _svApply() {
       key: '<circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l2 2M14 8l2 2"/>',
       user: '<circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/>',
       chev: '<path d="M9 6l6 6-6 6"/>',
+      eye: '<path d="M2 12s3.6-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
       dl: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
       bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
       clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 3h5"/>',
@@ -20694,6 +20712,12 @@ function _svApply() {
       else if (a === "go") { popRead([x.id]); popL = null; renderPop(); goTab(x.go || "vote"); window.scrollTo(0, 0); }
     });
 
+    const JOURS = [
+      { k: "noel", t: "Noël", d: "25 décembre", end: Date.UTC(2026, 11, 25, 23), on: "Le calendrier du Père Happy, à la place des boosters du jour", off: "Coupé : les boosters habituels, à minuit et midi", view: () => window._xmTest() },
+      { k: "ny", t: "Nouvel an", d: "1er janvier", end: Date.UTC(2027, 0, 1, 23), on: "Le feu d'artifice et 5 boosters à minuit", off: "Coupé : un seul booster à minuit, comme d'habitude", view: () => window._nyTest() },
+      { k: "avril", t: "Poisson d'avril", d: "1er avril", end: Date.UTC(2027, 3, 1, 22), on: "Chut ! La blague se lance toute seule ce jour-là", off: "Coupé : une journée normale", view: () => window._avLoad(() => window._avStart()) }];
+    const jOff = k => k === "avril" ? !!window._avOff : !!window._jOff[k];
+    window.addEventListener("hm-jours", () => { if (saOpen) renderMenu(); });
     // ── menu ☰ : seulement ce qui n'est pas déjà dans la barre
     function renderMenu() {
       const m = $("bmenu"), was = m.querySelector(".bm-in"), keep = was ? was.scrollTop : 0;
@@ -20720,6 +20744,9 @@ function _svApply() {
       if (saOpen) { // sous-menu « ★ Options » : glisse depuis la droite, « ‹ Menu » pour revenir
         const pr = typeof _pronosEnabled !== "undefined" && !!_pronosEnabled;
         const srow = (k, l, d) => `<button type="button" class="bm-row" data-bm="${k}"><span class="grow">${l}<span class="bm-desc">${d}</span></span>${ic("chev", "chev")}</button>`;
+        // Jours spéciaux : l'œil montre l'animation (rien n'est donné ni enregistré), l'interrupteur la coupe ou la remet. Une ligne disparaît une fois son jour passé
+        const days = () => { const L = JOURS.filter(x => _liveNow() < x.end); return !L.length ? "" : `<span class="bm-lbl" style="color:#ff3b30">★ Jours spéciaux</span><div class="bm-rows sa">${L.map(x => { const on = !jOff(x.k);
+          return `<div class="bm-row bm-day"><span class="grow">${x.t} <small>· ${x.d}</small><span class="bm-desc">${on ? x.on : x.off}</span></span><button type="button" class="bm-eye" data-bm="__jview" data-k="${x.k}" aria-label="Voir l'animation : ${x.t}">${ic("eye")}</button><button type="button" class="bm-swb" role="switch" aria-checked="${on}" data-bm="__jon" data-k="${x.k}" aria-label="${x.t}"><span class="sw"></span></button></div>`; }).join("")}</div>`; };
         m.innerHTML = `<div class="bm-in bm-sapage${was && !was.classList.contains("bm-sapage") ? " slide" : " still"}"><div class="bm-grab"></div>
           <button type="button" class="bm-back" data-bm="__saback">${ic("chev", "chev")}Menu</button>
           <b class="bm-satitle"><span>★</span> Options</b>
@@ -20733,8 +20760,8 @@ function _svApply() {
           ${_accIsChef ? `<span class="bm-lbl" style="color:#ff3b30">★ Super admin</span><div class="bm-rows sa">
             ${srow("__seasons", "Paramètres saison", "Dates de la saison, ouverture de l'album")}
             <button type="button" class="bm-row" data-bm="__bingo" aria-pressed="${!!(window._bgo && window._bgo.on)}"><span class="grow">Bingo de Noël <small>· ${window._bgo && window._bgo.on ? "activé ce soir" : "désactivé"}</small><span class="bm-desc">Une grille pour chaque présent dans En direct</span></span><span class="sw"></span></button>
-            ${_liveNow() < Date.UTC(2027, 3, 1, 22) ? srow("__avril", "Poisson d'avril · Tester", "Chut ! Seuls les super admins le voient. Rien n'est enregistré") + `<button type="button" class="bm-row" data-bm="__avrilon" aria-pressed="${!window._avOff}"><span class="grow">Poisson d'avril <small>· ${window._avOff ? "désactivé" : "prévu le 1er avril"}</small><span class="bm-desc">La blague se lance toute seule ce jour-là</span></span><span class="sw"></span></button>` : ""}
-          </div>` : ""}</div>`;
+          </div>${days()}` : ""}</div>`;
+        if (was && was.classList.contains("bm-sapage")) m.querySelector(".bm-in").scrollTop = keep; // un interrupteur touché ne remonte pas la liste
         return;
       }
       m.innerHTML = `<div class="bm-in${was && was.classList.contains("bm-sapage") ? " back" : ""}"><div class="bm-grab"></div>${prof}
@@ -20819,10 +20846,10 @@ function _svApply() {
           if (k === "__help") { close(); render(); window._hmHelp?.(); return; }
           if (k === "__push") { const pw = window._pwa; if (pw) pw.toggle().finally(() => { renderMenu(); renderBell(); }); return; }
           if (k === "__opts") { optsOpen = !optsOpen; renderMenu(); return; }
-          if (k === "__sa") { saOpen = true; renderMenu(); _db.ref("config/avrilOff").once("value").then(s => { const v = s.val() === true; if (v !== !!window._avOff) { window._avOff = v; if (saOpen) renderMenu(); } }).catch(() => {}); return; }
+          if (k === "__sa") { saOpen = true; renderMenu(); window._jLoad().catch(() => {}); _db.ref("config/avrilOff").once("value").then(s => { const v = s.val() === true; if (v !== !!window._avOff) { window._avOff = v; if (saOpen) renderMenu(); } }).catch(() => {}); return; }
           if (k === "__saback") { saOpen = false; renderMenu(); return; }
-          if (k === "__avril") { if (!_accIsChef) return; close(); render(); window._avLoad(() => window._avStart()); return; }
-          if (k === "__avrilon") { if (!_accIsChef) return; const v = !window._avOff; _db.ref("config/avrilOff").set(v ? true : null).then(() => { window._avOff = v; renderMenu(); }).catch(() => _showToast("Non enregistré : vérifie ta connexion.")); return; }
+          if (k === "__jview") { const x = JOURS.find(y => y.k === m.dataset.k); if (!_accIsChef || !x) return; close(); render(); x.view(); return; }
+          if (k === "__jon") { if (!_accIsChef) return; const c = m.dataset.k, v = !jOff(c); _db.ref(`config/${c}Off`).set(v ? true : null).then(() => { if (c === "avril") window._avOff = v; else window._jOff[c] = v; window.dispatchEvent(new Event("hm-jours")); }).catch(() => _showToast("Non enregistré : vérifie ta connexion.")); return; }
           if (k === "__bingo") { window._bgo && window._bgo.toggle(); setTimeout(renderMenu, 700); return; }
           if (k === "__autofull") { window._toggleAutoFull && window._toggleAutoFull(); setTimeout(renderMenu, 900); return; }
           if (k === "__pronos" && saOpen) { $("footer-pronos-btn")?.click(); setTimeout(renderMenu, 900); return; } // on reste dans le sous-menu
@@ -23779,10 +23806,11 @@ window._troOpen = () => {
 /* ══════════ 🎄 CALENDRIER DE NOËL (25 décembre) : window._xmLeft, window._xmOpen ══════════ */
 (function () {
   const FROM = "2026-12-25", TO = "2026-12-25", KNIT = "2026-12-25"; // le 25 décembre seulement
+  let forced = false; // « œil » de ★ Options : essai à blanc
   const parisDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const real = () => { const d = parisDay(); return d >= FROM && d <= TO; };
+  const real = () => { const d = parisDay(); return !forced && !window._jOff.noel && d >= FROM && d <= TO; };
   // essai (admin, ?xmas dans l'adresse) : tout le parcours, rien n'est donné ni enregistré (xmas/test/{joueur})
-  const test = () => !real() && /[?&#]xmas\b/.test(location.search + location.hash) && typeof _accIsSuper !== "undefined" && !!_accIsSuper;
+  const test = () => forced || !real() && /[?&#]xmas\b/.test(location.search + location.hash) && typeof _accIsSuper !== "undefined" && !!_accIsSuper;
   const inWin = () => real() || test();
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const me = () => (typeof _accPlayer === "function" && _accPlayer()) || null;
@@ -23798,7 +23826,9 @@ window._troOpen = () => {
   const order = p => { let h = 2166136261; for (const ch of p) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
     const a = [1, 2, 3, 4, 5, 6, 7, 8]; for (let i = 7; i > 0; i--) { h = Math.imul(h ^ (h >>> 13), 1103515245) + 12345 >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } a.splice(4, 0, 9); return a; };
   const close = () => { const o = document.getElementById("xm-cal"); if (!o) return; o.classList.remove("on"); setTimeout(() => o.remove(), 350); document.removeEventListener("keydown", esc); };
-  const esc = e => { if (e.key === "Escape" && !opening) close(); };
+  // fin de l'essai : tout redevient normal (avancement réel relu, tricot retiré)
+  const quit = () => { close(); if (!forced) return; forced = false; N = null; try { window._vgXmEnd && window._vgXmEnd(); } catch (e) {} document.getElementById("panel-vignettes")?.classList.toggle("xb", parisDay() === KNIT && !window._jOff.noel); if (real()) fetchN(); else bar(); };
+  const esc = e => { if (e.key === "Escape" && !opening) quit(); };
   window._xmOpen = async () => {
     if (!inWin() || !me()) return;
     if (N === null || who !== me()) await fetchN(); if (N === null) return;
@@ -23810,7 +23840,7 @@ window._troOpen = () => {
       <div class="xm-grid">${order(p).map((n, i) => { wr[n] = n === 9 ? "gold" : "w" + (i % 4); return `<button type="button" class="xm-b ${wr[n]}${n <= N ? " done" : ""}${n === N + 1 ? " next" : ""}" data-n="${n}" aria-label="Case ${n}${n <= N ? ", ouverte" : ""}"><span class="tag">${n <= N ? "✓" : n}</span></button>`; }).join("")}</div>
       <span class="xm-n">${N} / 9 ouvertes · 8 boosters et 1 Mythique</span>${all ? `<button type="button" class="xm-close">Fermer</button>` : ""}`;
     o.onclick = e => {
-      if (e.target.closest(".xm-x, .xm-close")) { if (!opening) close(); return; }
+      if (e.target.closest(".xm-x, .xm-close")) { if (!opening) quit(); return; }
       const b = e.target.closest(".xm-b"); if (!b || opening) return; const n = +b.dataset.n; if (n <= N) return;
       if (n !== N + 1) { b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); return; }
       paper(o, n, b, wr[n]);
@@ -23824,7 +23854,7 @@ window._troOpen = () => {
     p.style.cssText = `--t:${br.top}px;--l:${br.left}px;--r:${innerWidth - br.right}px;--b:${innerHeight - br.bottom}px`;
     p.innerHTML = `<div class="xm-pc"></div><span class="xm-ptag">${n}</span><span class="xm-hand" aria-hidden="true">👆</span><span class="xm-phint">Glisse le doigt pour déchirer le papier</span><svg class="xm-trail" aria-hidden="true"><path/></svg>`;
     o.appendChild(p);
-    const call = () => firebase.app().functions("europe-west1").httpsCallable("vgXmas")({ n }).then(r => r.data);
+    const call = () => firebase.app().functions("europe-west1").httpsCallable("vgXmas")(test() ? { n, test: true } : { n }).then(r => r.data);
     let pts = null, torn = false;
     const tr = p.querySelector(".xm-trail path"), at = e => [e.clientX, e.clientY];
     const go = P => { torn = true; const res = call(); tear(o, p, P, w === "gold", res, n); };
@@ -23871,16 +23901,20 @@ window._troOpen = () => {
     if (n === 9) window._xmOpen();
   }
   // le 25 : tricot ; à la connexion : le calendrier s'ouvre tant qu'il reste des cases (une fois par chargement de l'appli)
-  const knit = () => { if (parisDay() === KNIT || test()) document.getElementById("panel-vignettes")?.classList.add("xb"); };
-  knit();
+  const knit = () => { if ((parisDay() === KNIT && !window._jOff.noel) || test()) document.getElementById("panel-vignettes")?.classList.add("xb"); };
+  window._xmTest = () => { if (!me() || typeof _accIsSuper === "undefined" || !_accIsSuper || opening) return; forced = true; N = 0; who = me(); knit(); bar(); window._xmOpen(); };
+  // coupé ou remis pendant la journée
+  window.addEventListener("hm-jours", () => { if (forced) return; if (window._jOff.noel) { if (!opening) close(); document.getElementById("panel-vignettes")?.classList.remove("xb"); } else if (real()) { knit(); fetchN(); } bar(); });
   if (!document.getElementById("loading-screen")) return;
   let tries = 0;
   const boot = async () => {
-    if (!inWin()) return;
+    if (forced || !(inWin() || parisDay() === FROM)) return;
     const ld = document.getElementById("loading-screen"), ready = !ld || ld.style.display === "none";
     if (!ready || !me() || typeof _db === "undefined" || !_db) { if (++tries < 80) setTimeout(boot, 500); return; }
-    knit(); await fetchN(); if (N === null || N >= 9) return;
-    const wait = () => document.getElementById("ny-ov") ? setTimeout(wait, 800) : window._xmOpen();
+    try { await window._jLoad(); } catch (e) {}
+    if (forced || !inWin()) return;
+    knit(); await fetchN(); if (forced || N === null || N >= 9) return;
+    const wait = () => document.getElementById("ny-ov") ? setTimeout(wait, 800) : inWin() && window._xmOpen();
     setTimeout(wait, 600);
   };
   setTimeout(boot, 800);
@@ -24041,6 +24075,11 @@ window._troOpen = () => {
     T.push(setTimeout(close, 16000));
     return close;
   };
+  // photos des joueurs pour la mosaïque
+  const show = o => { let pics = [];
+    try { pics = ALL_PLAYERS.filter(n => !(typeof _PORTRAIT_MISSING !== "undefined" && _PORTRAIT_MISSING.has(n))).map(n => portraitUrl(n, (typeof _PORTRAIT_FOUND !== "undefined" && _PORTRAIT_FOUND[n]) || 0)).sort(() => Math.random() - .5); } catch (e) {}
+    return window._nyShow(document.body, { ...o, pics }); };
+  window._nyTest = () => show({ name: typeof _accPlayer === "function" ? _accPlayer() : null, year: 2027, gift: true }); // « œil » de ★ Options : rien n'est donné
   // Dans l'appli : le 1er janvier (heure de Paris), une seule fois par appareil, quand l'écran de chargement a disparu.
   if (!document.getElementById("loading-screen")) return;
   const qm = (location.search + location.hash).match(/[?&#]ny(?:=(\w+))?/), p = paris(), key = "hm_ny_" + p.year;
@@ -24051,11 +24090,9 @@ window._troOpen = () => {
     const ld = document.getElementById("loading-screen"), ready = !ld || ld.style.display === "none" || n > 40;
     const who = typeof _accPlayer === "function" ? _accPlayer() : null;
     if (!ready || (!who && n < 12)) { n++; return setTimeout(wait, 250); }
-    if (!qm) try { localStorage.setItem(key, "1"); } catch (e) {}
-    // photos des joueurs pour la mosaïque
-    let pics = [];
-    try { pics = ALL_PLAYERS.filter(n => !(typeof _PORTRAIT_MISSING !== "undefined" && _PORTRAIT_MISSING.has(n))).map(n => portraitUrl(n, (typeof _PORTRAIT_FOUND !== "undefined" && _PORTRAIT_FOUND[n]) || 0)).sort(() => Math.random() - .5); } catch (e) {}
-    setTimeout(() => window._nyShow(document.body, { name: who, v: (qm && qm[1]) || undefined, gift: !!who && p.year === "2027", pics }), 400);
+    const go = () => { if (!qm) try { localStorage.setItem(key, "1"); } catch (e) {} setTimeout(() => show({ name: who, v: (qm && qm[1]) || undefined, gift: !!who && p.year === "2027" }), 400); };
+    if (qm) return go();
+    window._jLoad().then(() => { if (!window._jOff.ny) go(); }).catch(() => {}); // interrupteur illisible (déconnecté, hors ligne) : retenté à la prochaine ouverture
   };
   setTimeout(wait, 600);
 })();

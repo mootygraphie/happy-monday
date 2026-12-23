@@ -237,16 +237,18 @@ function parisParts(t = Date.now()) {
 }
 // 🎄 25 décembre 2026 : ni le booster de minuit ni celui de midi (le calendrier de Noël les remplace) ; même calcul dans l'appli
 const XMAS_DAY = Math.round(Date.parse("2026-12-25T00:00:00Z") / 86400000);
-const credN = (d, h) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0) - (d > XMAS_DAY ? 2 : d === XMAS_DAY ? 1 + (h ? 1 : 0) : 0);
+// off : Noël coupé dans ★ Options (config/noelOff), boosters habituels ce jour-là
+const credN = (d, h, off) => d + (d >= NOON_FROM ? d - NOON_FROM + (h ? 1 : 0) : 0) - (off ? 0 : d > XMAS_DAY ? 2 : d === XMAS_DAY ? 1 + (h ? 1 : 0) : 0);
 // 🎆 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un, sans plafond (même calcul dans l'appli)
-const NY_CRED = credN(Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), 0), NY_GIFT = 5;
-function boostStock(b, P) { if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || P.day, 0), now = credN(P.day, P.half), ny = base < NY_CRED && now >= NY_CRED ? 1 : 0;
+const NY_DAY = Math.round(Date.parse("2027-01-01T00:00:00Z") / 86400000), NY_GIFT = 5; // coupé : config/nyOff
+function boostStock(b, P) { if (!b) return 5; const base = b.lastDay === b.day && b.last != null ? b.last : credN(b.day || P.day, 0, P.noelOff), now = credN(P.day, P.half, P.noelOff), nc = credN(NY_DAY, 0, P.noelOff), ny = !P.nyOff && base < nc && now >= nc ? 1 : 0;
   return Math.min(Math.max(5, b.stock || 0), (b.stock || 0) + Math.max(0, now - base - ny)) + ny * NY_GIFT; }
-const boostMark = P => ({ day: P.day, lastDay: P.day, last: credN(P.day, P.half) });
+const boostMark = P => ({ day: P.day, lastDay: P.day, last: credN(P.day, P.half, P.noelOff) });
 
 /** Saison d'album en cours (mêmes règles que l'appli) : clé « 2026-27 » et ouverte ou non. */
 async function season() {
-  const cfg = (await rootDb().child("config/seasons").get()).val() || {}, P = parisParts();
+  const [cf, xo, no] = await Promise.all(["seasons", "noelOff", "nyOff"].map(k => rootDb().child("config/" + k).get()));
+  const cfg = cf.val() || {}, P = { ...parisParts(), noelOff: xo.val() === true, nyOff: no.val() === true };
   const all = {}; [...new Set([...Object.keys(SEASON_DEFAULTS), ...Object.keys(cfg)])].forEach(k => { all[k] = { ...(SEASON_DEFAULTS[k] || {}), ...(cfg[k] || {}) }; });
   const defs = Object.entries(all).map(([sy, v]) => ({ sy: +sy, ...v })).filter(x => x.start && x.end).sort((a, b) => a.sy - b.sy);
   const started = defs.filter(x => (x.albumStart || x.start) <= P.iso), cur = started.length ? started[started.length - 1] : defs[0];
@@ -329,8 +331,8 @@ exports.vgOpen = onCall(callOpts, async req => {
 // Avancement : xmas/2026/{joueur} = { n: dernière case ouverte }.
 const XMAS = { from: "2026-12-25", to: "2026-12-25" }; // le 25 décembre seulement
 exports.vgXmas = onCall(callOpts, async req => {
-  const me = await playerOf(req), S = await season(), day = S.P.iso.slice(0, 10), open = day >= XMAS.from && day <= XMAS.to;
-  // essai à blanc (admin, hors des dates) : même parcours, rien n'est donné, avancement dans xmas/test/{joueur}
+  const me = await playerOf(req), S = await season(), day = S.P.iso.slice(0, 10), ask = !!(req.data && req.data.test === true), open = !ask && !S.P.noelOff && day >= XMAS.from && day <= XMAS.to;
+  // essai à blanc (admin, hors des dates ou demandé par l'œil de ★ Options) : même parcours, rien n'est donné, avancement dans xmas/test/{joueur}
   const dry = !open && (await rootDb().child(`config/superAdmins/${me}`).get()).val() === true;
   if (!open && !dry) throw new HttpsError("failed-precondition", "Le calendrier de Noël n'est pas ouvert.");
   const ref = rootDb().child(`xmas/${dry ? "test" : "2026"}/${me}`);
@@ -339,7 +341,7 @@ exports.vgXmas = onCall(callOpts, async req => {
   const pool = (await rootDb().child(`vgPool/${S.key}`).get()).val();
   if (!pool || !pool.p) throw new HttpsError("unavailable", "Calendrier momentanément indisponible. Réessaie dans un instant.");
   let ok = false;
-  const t = await ref.transaction(x => { ok = false; const c = (x && x.n) || 0; if (c !== n - 1) return; ok = true; return { n, at: Date.now() }; });
+  const t = await ref.transaction(x => { ok = false; const c = (x && x.n) || 0; if (c !== n - 1 && !(dry && n === 1)) return; ok = true; return { n, at: Date.now() }; });
   if (!t.committed || !ok) throw new HttpsError("failed-precondition", "Ouvre les cases dans l'ordre, de 1 à 9.");
   const undo = async e => { logger.error("vgXmas", me, n, String(e)); await ref.set(n > 1 ? { n: n - 1, at: Date.now() } : null); throw new HttpsError("internal", "Ouverture impossible pour l'instant : la case est restée fermée."); };
   const cardsRef = rootDb().child(`vignettes/${S.key}/${me}/cards`);

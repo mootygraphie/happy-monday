@@ -530,10 +530,11 @@ def main(fast=False):
     # ── boosters de vignettes : 10h00-10h59 (booster de minuit) et 18h00-18h59 (booster de midi, depuis le 28/11/2026)
     # passage raté = rien pour ce créneau
     NOON_FROM = (datetime.date(2026, 11, 28) - datetime.date(1970, 1, 1)).days
+    noel_off, ny_off = req("config/noelOff") is True, req("config/nyOff") is True  # ★ Options, Jours spéciaux
     def cred_n(d, h):  # n° du dernier crédit (minuit, puis midi à partir de NOON_FROM) : même calcul que l'appli
         # 25 décembre 2026 : ni minuit ni midi (le calendrier de Noël les remplace)
         x = (datetime.date(2026, 12, 25) - datetime.date(1970, 1, 1)).days
-        return d + ((d - NOON_FROM + h) if d >= NOON_FROM else 0) - (2 if d > x else (1 + h) if d == x else 0)
+        return d + ((d - NOON_FROM + h) if d >= NOON_FROM else 0) - (0 if noel_off else 2 if d > x else (1 + h) if d == x else 0)
     # 1er janvier 2027 : le crédit de minuit vaut 5 boosters au lieu d'un (même calcul que l'appli et le serveur)
     NY_CRED = cred_n((datetime.date(2027, 1, 1) - datetime.date(1970, 1, 1)).days, 0)
     def do_boost():
@@ -567,7 +568,7 @@ def main(fast=False):
                 continue
             base = b.get("last") if b.get("lastDay") == b.get("day") and b.get("last") is not None else cred_n(b.get("day") or day, 0)
             cur = cred_n(day, 1 if pm else 0)
-            ny = 1 if base < NY_CRED <= cur else 0
+            ny = 1 if not ny_off and base < NY_CRED <= cur else 0
             stock = min(max(5, b.get("stock") or 0), (b.get("stock") or 0) + max(0, cur - base - ny)) + ny * 5
             if stock > 0:
                 print("Boosters :", p, stock, "(18h)" if pm else "(10h)")
