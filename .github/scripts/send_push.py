@@ -427,6 +427,21 @@ def main(fast=False):
             mark(f"pushSent/bday/{now.year}/{p}")
     block("Anniversaires", do_bday)
 
+    # ── 1er avril 2027 à 7h : une notification illisible (coupée avec config/avrilOff, ★ Options)
+    def do_avril():
+        if day_iso != "2027-04-01" or not 7 <= now.hour < 10:
+            return
+        if req("config/avrilOff") is True:
+            return
+        done = sent.get("avril") or {}
+        for p in list(subs):
+            if done.get(p):
+                continue
+            print("1er avril :", p)
+            mark(f"pushSent/avril/{p}")
+            auto_send(p, "=,=m$)è!èç`mù", "%£µ¤ ù^$*§ !:;=)àç_è-('\"é& ~#{[|`\\^@]} 0x7F ¨%µ£ ???", "./", "avril")
+    block("1er avril", do_avril)
+
     # ── chasse au ballon : le mercredi à 10h, le ballon de la semaine apparaît dans l'appli ; annonce dans le Vestiaire, une fois
     def do_hunt():
         if now.weekday() != 2 or now.hour < 10:

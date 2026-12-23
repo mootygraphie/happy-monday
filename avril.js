@@ -1,13 +1,12 @@
-/* 🐟 Poisson d'avril (1er avril 2027, heure de Paris) : fausse panne, puis chasse aux 10 poissons cachés.
-   Ce fichier n'est chargé que ce jour-là (et les 3 suivants pour le message de fin), ou par « Tester » dans ★ Options.
-   RIEN n'est effacé : pendant le dessin d'un écran (AV.mask), les feuilles de match sont remplacées par une copie sans le
-   joueur connecté, puis les vraies sont remises aussitôt, dans la même exécution. Aucune copie n'est jamais enregistrée.
-   Écritures en base, une fois les 10 poissons trouvés : eggs/{joueur}/pecheur (haut fait) et hunt/avril27-… (booster,
-   crédité une seule fois par la fonction vgHunt, comme le ballon caché). Coupure : config/avrilOff = true. */
+/* 1er avril 2027 (heure de Paris). Ce fichier n'est chargé que ce jour-là (et les 3 suivants), ou par l'œil de ★ Options.
+   RIEN n'est modifié dans les données : ce ne sont que des fenêtres par-dessus l'appli. Recharger ramène au début, à l'énigme si on y
+   était, ou à l'écran bloqué après une mauvaise réponse (aussi noté dans eggs/{joueur}/ko27, valable sur tous ses appareils).
+   Écritures : eggs/{joueur}/pecheur (haut fait), hunt/avril27-… (booster, crédité une fois par vgHunt), eggs/{joueur}/ko27.
+   Coupure immédiate pour tout le monde : config/avrilOff = true. */
 (() => {
   "use strict";
   if (window._avStart) return;
-  const DAY = "2027-04-01", N = 10, LS = "hm_avril27", IMG = "https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/";
+  const DAY = "2027-04-01", LS = "hm_avril27", IMG = "https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/";
   const $ = (q, r) => (r || document).querySelector(q), mk = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const who = () => (typeof _accPlayer === "function" && _accPlayer()) || null;
   const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -18,37 +17,19 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(key())) || null; } catch (e) { return null; } };
   const save = v => { try { localStorage.setItem(key(), JSON.stringify(v)); } catch (e) {} };
   const hash = s => [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
-  let S = null;      // partie en cours { me, test, step, found:Set, pick, pos }
-  let tick = 0, gen = 0;
-
-  /* ── scores à zéro, à l'affichage seulement ── */
-  let wiped = new WeakMap();
-  const wipe = (o, me) => typeof o === "string" ? (o === me ? "" : o) : Array.isArray(o) ? o.map(x => wipe(x, me))
-    : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).filter(([k]) => k !== me).map(([k, v]) => [k, wipe(v, me)])) : o;
-  const AV = { on: false, in: false, mask(fn) {
-    if (AV.in) return fn();
-    if (!AV.on || !S || who() !== S.me) { AV.in = true; try { return fn(); } finally { AV.in = false; } }
-    const real = SESSIONS.slice(), eg = _EGGS, cu = CUSTOM_ACH_AWARDS, fe = Object.assign({}, eg), fc = cu.filter(a => a.player !== S.me); delete fe[S.me];
-    const fake = real.map(s => { let w = wiped.get(s); if (!w) wiped.set(s, w = wipe(s, S.me)); return w; });
-    AV.in = true;
-    try { SESSIONS.splice(0, SESSIONS.length, ...fake); _EGGS = fe; CUSTOM_ACH_AWARDS = fc; return fn(); }
-    finally { SESSIONS.splice(0, SESSIONS.length, ...real); if (_EGGS === fe) _EGGS = eg; if (CUSTOM_ACH_AWARDS === fc) CUSTOM_ACH_AWARDS = cu; AV.in = false; if (S.step === "hunt") requestAnimationFrame(() => guard(fish)); /* remis avant l'affichage : pas de clignotement */ }
-  } };
-  const WR = ["renderStats", "renderJoueurs", "renderSessionResults", "openPlayerPanel"], orig = {};
-  const hook = () => WR.forEach(n => { if (orig[n] || typeof window[n] !== "function") return; const f = orig[n] = window[n]; window[n] = function (...a) { return AV.mask(() => f.apply(this, a)); }; });
-  const unhook = () => WR.forEach(n => { if (orig[n]) { window[n] = orig[n]; delete orig[n]; } });
-  const mask = on => { AV.on = on; wiped = new WeakMap(); if (on) { window._AV = AV; hook(); } else { unhook(); window._AV = null; } };
-  const redraw = () => { try { $(".main-tab.active")?.click(); } catch (e) { console.warn("avril:", e); } };
-  const home = () => { try { $("#pp-close")?.click(); } catch (e) {} const t = $('.main-tab[data-tab="vote"]'); (t && t.style.display !== "none" ? t : $('.main-tab[data-tab="session"]'))?.click(); window.scrollTo(0, 0); };
+  let S = null;      // partie en cours { me, test, step, rep }
+  let gen = 0;
 
   /* ── fenêtres : .sz-ov, donc la page derrière ne défile pas ── */
   let ov = null;
   const close = () => { gen++; if (ov) ov.remove(); ov = null; };
-  const win = (cls, html, label) => { close(); ov = mk("div", "sz-ov av " + cls, html); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", label); document.body.appendChild(ov);
+  const win = (cls, html, label) => { close(); ov = mk("div", "sz-ov av " + cls, html); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", label); if (S && S.test) { const q = mk("button", "av-q", "✕ Test"); q.type = "button"; q.dataset.av = "quit"; q.setAttribute("aria-label", "Quitter le test"); ov.append(q); } document.body.appendChild(ov);
     ov.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("[data-av]"); if (b) guard(() => ACT[b.dataset.av]()); }); return ov; };
   // la moindre erreur arrête la blague et rend l'appli normale
   const guard = fn => { try { return fn(); } catch (e) { console.warn("avril:", e); stop(); } };
   const later = (fn, ms) => { const g = gen; setTimeout(() => { if (g === gen) guard(fn); }, ms); };
+
+  const home = () => { try { $("#pp-close")?.click(); } catch (e) {} const t = $('.main-tab[data-tab="vote"]'); (t && t.style.display !== "none" ? t : $('.main-tab[data-tab="session"]'))?.click(); window.scrollTo(0, 0); };
 
   /* ── la fausse panne ── */
   const R = n => Math.floor(Math.random() * n), pk = a => a[R(a.length)], hx = (n = 6) => R(16 ** n).toString(16).padStart(n, "0");
@@ -102,7 +83,7 @@ segfault at 0x${hx(8)} ip 0x${hx(8)} sp 0x${hx(8)}
     setTimeout(burst, 900);
   }
   function crash() {
-    S.step = "crash"; const H = innerHeight, W = innerWidth, NB = 13, h = H / NB, slow = calm();
+    S.step = "crash"; keep("bug"); const H = innerHeight, W = innerWidth, NB = 13, h = H / NB, slow = calm();
     // photo de l'écran : en-tête, page, barre du bas, sans ce qui est hors de l'écran
     const parts = [$("body > header") || $("header"), $(".tab-panel.active"), $("#bnav")].filter(e => e && e.offsetHeight).map(e => {
       const r = e.getBoundingClientRect(), c = e.cloneNode(true), a = [...e.querySelectorAll("*")], b = [...c.querySelectorAll("*")];
@@ -129,79 +110,73 @@ segfault at 0x${hx(8)} ip 0x${hx(8)} sp 0x${hx(8)}
     if (slow) { B.forEach((e, i) => { e.style.transform = `translateX(${[14, -22, 6, 0, -30, 18][i % 6]}px)`; e.classList.toggle("of", i % 4 === 2); }); low.forEach(e => e.classList.add("of")); } else setTimeout(tear, 500);
     code($(".av-cd", o), () => { hot = !slow; }, rest);
   }
+  /* ── la mise à jour qui échoue : une vingtaine de secondes ── */
   function upd() {
-    const u = $(".av-tm", ov); u.innerHTML = `<p role="status"></p>`; const p = u.firstChild; let q = 0;
-    const w = t => { p.textContent = `> update --force\n[${"#".repeat(Math.floor(q / 5)).padEnd(20, ".")}] ${q} %${t}`; }; w("");
-    const st = () => { q = Math.min(99, q + 3 + R(9)); w(""); if (q < 99) return later(st, 120); later(() => w("\nÉCHEC : données illisibles"), 900); later(error, 2000); }; later(st, 120);
+    S.step = "load"; const slow = calm();
+    const o = win("av-bug", `<div class="ld"><div class="lo" aria-hidden="true"></div><b>0 %</b><u><i></i></u><div class="nf" role="status">&gt; ne fermez pas l'application<span class="av-cu"></span></div></div>`, "Mise à jour");
+    const box = $(".ld", o), b = $("b", o), i = $("u i", o), p = $(".lo", o); let last = -1;
+    const LOG = { 0: "> update --force", 8: "> connexion au serveur ..... ok", 22: "> téléchargement .......... ok", 38: "> installation ............ ok", 50: `> lecture du compte ${S.me}`, 61: "> comptage des buts ....... ?", 78: "> comptage des passes ..... ?", 90: "> comptage des vignettes .. ?", 99: "> finalisation..." };
+    const dit = (t, c) => { const d = mk("div", c); d.textContent = t; p.append(d); while (p.children.length > 11) p.firstChild.remove(); };
+    const set = n => { b.textContent = n + " %"; i.style.width = n + "%"; for (const k in LOG) if (+k > last && +k <= n) dit(LOG[k]); last = n; };
+    const choc = n => { box.dataset.e = n; if (!slow) box.animate([{ transform: "none" }, { transform: `translate(${-4 - 3 * n}px,3px)` }, { transform: `translate(${5 + 3 * n}px,-4px) skewX(${n}deg)` }, { transform: `translate(${-3 - 2 * n}px,2px)` }, { transform: "none" }], { duration: 260 + 40 * n, easing: "steps(5)" }); };
+    for (let n = 0; n <= 50; n++) later(() => set(n), n * 55);
+    [[61, 4400], [75, 4900], [78, 5300], [88, 5800], [90, 6200], [92, 6600], [96, 7100], [97, 7500], [98, 8000], [99, 8700]].forEach(([n, t]) => later(() => set(n), t));
+    let t = 11000;
+    [["", 1900], ["buts ............ PERDUS", 2000], ["passes .......... PERDUES", 1900], ["soirées ......... PERDUES", 1700], ["vignettes ....... PERDUES", 1500]].forEach(([x, d], k) => {
+      if (x) later(() => dit("> " + x, "pe"), t); later(() => { dit("> Échec. Nouvelle tentative...", "ec"); choc(k + 1); }, t + (x ? 450 : 0)); t += d; });
+    later(() => { dit("> Échec.", "ec"); choc(6); $(".nf", o).textContent = "> aucune sauvegarde trouvée"; }, t);
+    later(() => { box.innerHTML = ""; }, t + 1700); later(error, t + 2500);
   }
+  const BK = `<i class="k" style="left:-12px;right:38%;top:21%"></i><i class="k" style="left:46%;right:-12px;top:36%"></i><i class="k" style="left:-12px;right:55%;top:78%"></i>`;
+  const bug = (h, l) => { const o = win("av-bug av-er", `<div class="av-cd" aria-hidden="true"></div><div class="av-sc"></div><div class="av-bx">${BK}${h}</div>`, l); code($(".av-cd", o)); return o; };
   function error() {
-    S.step = "err"; mask(true); redraw(); keep();
-    const o = win("av-bug av-er", `<div class="av-cd" aria-hidden="true"></div><div class="av-sc"></div><div class="av-bx"><i class="k" style="left:-12px;right:38%;top:21%"></i><i class="k" style="left:46%;right:-12px;top:36%"></i><i class="k" style="left:-12px;right:55%;top:78%"></i>
-      <div class="x" aria-hidden="true">x_x</div><h3>Erreur</h3><p>Vos données sont corrompues, il semble que tout soit effacé.</p><div class="t">Joueur    : ${esc(S.me)}\nButs      : 0\nPasses    : 0\nSoirées   : 0\nVignettes : 0</div><button type="button" class="tb" data-av="mission">&gt; clique ici pour les retrouver<span class="av-cu"></span></button></div>`, "Erreur");
-    code($(".av-cd", o));
+    S.step = "err";
+    bug(`<div class="x" aria-hidden="true">x_x</div><h3>Erreur</h3><p>Vos données sont corrompues, il semble que tout soit effacé.</p><div class="t">Joueur    : ${esc(S.me)}\nButs      : 0\nPasses    : 0\nSoirées   : 0\nVignettes : 0</div><button type="button" class="tb" data-av="enig">&gt; clique ici pour les retrouver<span class="av-cu"></span></button>`, "Erreur");
   }
-  const box = (h, l) => win("av-ok", `<div class="av-bx">${h}</div>`, l);
-  function mission() { S.step = "mission"; keep(); box(`${img("1f41f", "big")}<h3>Retrouve les 10 poissons</h3><p>Ils sont cachés un peu partout dans l'appli. Quand tu les auras tous, tes données reviendront.</p><button type="button" class="go" data-av="hunt">C'est parti !</button>`, "Retrouve les 10 poissons"); }
 
-  /* ── la chasse : un poisson par écran, plus deux au hasard ; écrans et places propres à chaque joueur ── */
-  const HOSTS = { home: () => $("#panel-vote"), sess: () => $("#panel-session"), rec: () => $("#panel-stats"), stat: () => $("#panel-dashboard"), eff: () => $("#panel-joueurs"),
-    vig: () => $('.main-tab[data-tab="vignettes"]')?.style.display === "none" ? $("#panel-vote") : $("#panel-vignettes"), fic: () => $("#pp-body"),
-    menu: () => document.body.classList.contains("bn-on") ? $("#bmenu .bm-in") : $("#panel-vote") };
-  const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const draw = me => { const r = rng(hash(me + DAY)), L = Object.keys(HOSTS), X = ["home", "sess", "rec", "stat", "vig"].sort((a, b) => hash(a + me) - hash(b + me)); return L.concat(X.slice(0, N - L.length)).map((h, i) => ({ id: i, h, seed: Math.floor(r() * 4e9) })); };
-  // choisit, parmi 24 places tirées pour ce joueur, celle qui gêne le moins (ni petit bouton ni texte dessous)
-  function place(f, host) {
-    const o = host.getBoundingClientRect(), W = o.width, H = Math.min(host.scrollHeight, 1700); if (W < 200 || H < 260) return null;
-    const r = rng(f.seed), RC = []; for (const e of [...host.querySelectorAll("button,a,input,select,b,span,small,p,h3,em,td")].slice(0, 700)) { const q = e.getBoundingClientRect(); if (!q.width || !q.height) continue; const small = /^(BUTTON|A|INPUT|SELECT)$/.test(e.tagName); if (small && q.width * q.height > 16000) continue; if (!small && e.children.length) continue; RC.push([q.left - o.left, q.top - o.top + host.scrollTop, q.right - o.left, q.bottom - o.top + host.scrollTop, small ? 6 : 1]); }
-    const near = Object.values(S.pos).filter(p => p.h === f.h); let best = null;
-    for (let i = 0; i < 24; i++) { const x = 34 + r() * (W - 68), y = 84 + r() * Math.max(1, H - 84 - 64); let s = 0;
-      for (const q of RC) if (x + 19 > q[0] && x - 19 < q[2] && y + 19 > q[1] && y - 19 < q[3]) s += q[4];
-      if (near.some(p => Math.abs(p.y - y) < 70 && Math.abs(p.x * W - x) < 70)) s += 50;
-      if (!best || s < best.s) best = { s, x, y }; if (!s) break; }
-    return { h: f.h, x: best.x / W, y: best.y };
+  /* ── l'énigme : un seul essai ── */
+  const dec = t => new TextDecoder().decode(Uint8Array.from(atob(t), c => c.charCodeAt(0)));
+  const Q = "T24gcGV1dCBtZSB0cm91dmVyIGVuIGbDqXZyaWVyIG91IGVuIG1hcnMsIGVuIGJvw650ZSwgZW4gYm91bGUsIGVuIGJhbmMgb3UgYXUgYm91dCBkZSBsYSBsaWduZS4gUXVpIHN1aXMtamUgPw==", OK = new Set([4003981772, 4065139769, 3241641417, 410270441, 3091929169, 1901393837, 1872129794, 2330433151, 819749423, 1458002875, 3728348191, 519890375]);
+  const net = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  function enig() {
+    S.step = "enig"; keep("enig"); const T = dec(Q), slow = calm();
+    const o = bug(`<p class="lg">&gt; sauvegarde de ${esc(S.me)} trouvée\n&gt; verrouillée par une énigme</p><p class="eq" aria-label="${esc(T)}"></p><form class="rp"><label>&gt;<input name="reponse" aria-label="Ta réponse" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="ta réponse"></label><button class="tb">&gt; valider<span class="av-cu"></span></button></form><p class="lg" role="status">1 seul essai. Réfléchis bien.</p>`, "L'énigme");
+    const e = $(".eq", o), f = $("form", o), a = $("input", o), l = $("[role=status]", o); let i = slow ? T.length : 0;
+    const ty = () => { e.textContent = T.slice(0, i); if (i++ < T.length) later(ty, /[,.]/.test(T[i - 2] || "") ? 260 : 32); }; ty();
+    f.addEventListener("submit", ev => { ev.preventDefault(); const v = a.value.trim(), n = net(v); if (a.disabled) return; if (!n) { l.textContent = "Écris une réponse d'abord."; return; }
+      const good = OK.has(hash(n)); S.rep = v; a.blur(); a.disabled = true; $("button", f).disabled = true; l.textContent = "> vérification...";
+      if (!good) { keep("lock"); if (!S.test) _db.ref(`eggs/${S.me}/ko27`).set(firebase.database.ServerValue.TIMESTAMP).catch(() => {}); } // noté tout de suite : recharger pendant la vérification n'offre pas de second essai
+      later(good ? won : lock, 1500); });
   }
-  function fish() {
-    if (!S || S.step !== "hunt" || ov) return;
-    if (who() !== S.me) return stop();
-    S.pick.forEach(f => { if (S.found.has(f.id)) return; const host = HOSTS[f.h](); if (!host || !host.offsetHeight) return;
-      let b = document.getElementById("av-f" + f.id); if (b && host.contains(b) && b.offsetTop < host.scrollHeight) return; if (b) b.remove();
-      let p = S.pos[f.id]; if (!p || p.y > host.scrollHeight - 40) { delete S.pos[f.id]; p = place(f, host); if (!p) return; S.pos[f.id] = p; }
-      if (getComputedStyle(host).position === "static") host.style.position = "relative";
-      b = mk("button", "av-f", img("1f41f")); b.type = "button"; b.id = "av-f" + f.id; b.setAttribute("aria-label", "Poisson caché"); b.style.cssText = `left:${p.x * 100}%;top:${p.y}px;--a:${f.seed % 50 - 25}deg`;
-      b.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); guard(() => grab(f, b)); }); host.appendChild(b); });
+  function lock() {
+    S.step = "lock"; keep("lock");
+    const o = bug(`<div class="x" aria-hidden="true">x_x</div><h3>Mauvaise réponse</h3><p>espérons que tu sois plus chanceux demain...</p><p class="lg">${S.rep ? `&gt; ta réponse : ${esc(S.rep)}\n` : ""}&gt; application verrouillée\n&gt; prochain essai de réparation dans</p><div class="cdn" role="timer"></div>`, "Mauvaise réponse"), c = $(".cdn", o);
+    const t = () => { const p = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date(_liveNow())).filter(x => x.type !== "literal").map(x => +x.value), n = 86400 - p[0] * 3600 - p[1] * 60 - p[2];
+      c.textContent = [n / 3600, n % 3600 / 60, n % 60].map(x => String(Math.floor(x)).padStart(2, "0")).join(":"); later(t, 1000); }; t();
   }
-  function grab(f, b) {
-    if (!S || S.found.has(f.id)) return; S.found.add(f.id); keep(); pill(); b.classList.add("got"); setTimeout(() => b.remove(), 600);
-    const n = S.found.size; _showToast(n < N ? `🐟 Et de ${n} ! Plus que ${N - n}` : "🐟 Le dernier !"); if (n >= N) later(won, 1000);
-  }
-  const keep = () => { if (S && !S.test) save({ s: S.step, f: [...S.found] }); };
-  function pill() {
-    let p = $("#av-pill"); if (!S || S.step !== "hunt") return p && p.remove();
-    if (!p) { p = mk("div"); p.id = "av-pill"; const h = $("body > header") || $("header"), y = h ? h.getBoundingClientRect().bottom : 0; if (y > 30 && y < 160) p.style.top = y - 16 + "px"; /* à cheval sous l'en-tête, sans cacher le titre */ document.body.appendChild(p); p.addEventListener("click", e => { const b = e.target.closest("[data-av]"); if (b) guard(() => ACT[b.dataset.av]()); }); }
-    p.innerHTML = `<span role="status">${img("1f41f")}${String(S.found.size).padStart(2, "0")}/${N}</span>${S.test ? `<button type="button" data-av="won">Voir la fin</button><button type="button" data-av="quit" aria-label="Quitter le test">✕</button>` : ""}`;
-  }
-  function hunt() { close(); S.step = "hunt"; keep(); mask(true); redraw(); pill(); clearInterval(tick); tick = setInterval(() => guard(fish), 600); later(fish, 250); }
-  const clear = () => { clearInterval(tick); document.querySelectorAll(".av-f").forEach(e => e.remove()); $("#av-pill")?.remove(); };
+  const keep = s => { if (S && !S.test) save({ s, r: S.rep || "" }); };
+  const box = (h, l) => win("av-ok", `<div class="av-bx">${h}</div>`, l);
 
   /* ── la fin ── */
   const scores = () => { let b = 0, p = 0; const c = (a, i) => (a || []).filter(x => x === i).length; SESSIONS.forEach(s => (s.matchs || []).forEach(m => { b += c(m.buteursA, S.me) + c(m.buteursB, S.me); p += c(m.passeursA, S.me) + c(m.passeursB, S.me); })); return `<b>${b} but${b > 1 ? "s" : ""} et ${p} passe${p > 1 ? "s" : ""}</b>`; };
-  const end = (h, l) => { mask(false); clear(); home(); box([8, 24, 41, 60, 77, 90].map((x, i) => `<img class="fl" src="${IMG}1f41f.webp" alt="" data-noemo style="left:${x}%;animation-delay:${i * -.55}s">`).join("") + h, l); };
+  const end = (h, l) => { home(); box([8, 24, 41, 60, 77, 90].map((x, i) => `<img class="fl" src="${IMG}1f41f.webp" alt="" data-noemo style="left:${x}%;animation-delay:${i * -.55}s">`).join("") + h, l); };
   function won() {
-    S.step = "won"; if (!S.test) { save({ s: "won", f: [...S.found] }); pay(); }
-    end(`${img("1f41f", "big")}<h3>Poisson d'avril !</h3><p>Tes données n'ont jamais bougé.<br>${scores()} : tout est là.</p><button type="button" class="go" data-av="gift">Voir ma récompense</button>`, "Poisson d'avril !");
+    S.step = "won"; keep("won"); if (!S.test) pay();
+    end(`${img("1f41f", "big")}<h3>Poisson d'avril !</h3><p>Bien vu, c'était bien lui. Tes données n'ont jamais bougé :<br>${scores()}, tout est là.</p><p><b>Ne dis rien aux autres.</b></p><button type="button" class="go" data-av="gift">Voir ma récompense</button>`, "Poisson d'avril !");
   }
-  function gift() { box(`<h3>10 sur 10 !</h3><div class="hf">${img("1f3a3")}<b>Pêcheur !</b><span>A retrouvé les 10 poissons d'avril</span><em>${img("1f48e")}Haut fait Diamant</em></div><div class="bo"><div class="pq">${img("1f41f")}</div><div><b>+1 booster</b><span>Il t'attend dans tes Vignettes.</span></div></div>${S.test ? "<p><small>Mode test : rien n'a été enregistré.</small></p>" : ""}<button type="button" class="go" data-av="quit">Génial !</button>`, "Ta récompense"); }
-  function midnight() { const n = S.found.size; if (!S.test) save({ s: "mid", f: [...S.found] }); S.step = "mid";
-    end(`${img("1f41f", "big")}<h3>Poisson d'avril !</h3><p>Minuit a sonné, tu en étais à ${n}/${N}.<br>Tes données n'ont jamais bougé.<br>${scores()} : tout est là.</p><button type="button" class="go" data-av="quit">Ouf !</button>`, "Poisson d'avril !"); }
-  function stop() { const live = S && AV.on; S = null; try { mask(false); } catch (e) {} close(); clear(); if (live) redraw(); }
-  const ACT = { upd, mission, hunt, won: () => { S.pick.forEach(f => S.found.add(f.id)); won(); }, gift, quit: stop };
+  function gift() { box(`<h3>Belle prise !</h3><div class="hf">${img("1f3a3")}<b>Pêcheur !</b><span>A trouvé le poisson d'avril</span><em>${img("1f48e")}Haut fait Diamant</em></div><div class="bo"><div class="pq">${img("1f41f")}</div><div><b>+1 booster</b><span>Il t'attend dans tes Vignettes.</span></div></div>${S.test ? "<p><small>Mode test : rien n'a été enregistré.</small></p>" : ""}<button type="button" class="go" data-av="fin">Génial !</button>`, "Ta récompense"); }
+  function midnight(r) { S.step = "mid"; keep("mid");
+    end(`${img("1f41f", "big")}<h3>Poisson d'avril !</h3><p>${r ? "La réponse était : <b>un poisson</b>.<br>" : ""}Tes données n'ont jamais bougé.<br>${scores()} : tout est là.</p><button type="button" class="go" data-av="quit">Ouf !</button>`, "Poisson d'avril !"); }
+  function stop() { S = null; close(); }
+  function fin() { const t = S && S.test; stop(); if (!t) try { window._ftReveal("pecheur"); } catch (e) {} } // la carte de l'album
+  const ACT = { upd, enig, gift, quit: stop, fin };
 
   /* haut fait et booster : redemandés tant que ce n'est pas confirmé (connexion coupée), jamais donnés deux fois */
   let busy = false;
   async function pay() {
     const me = who(), v = load(); if (busy || !me || !v || v.s !== "won" || v.ok || !_db) return; busy = true;
     try {
-      if (!(await _db.ref(`eggs/${me}/pecheur`).once("value")).exists()) await _db.ref(`eggs/${me}/pecheur`).set(firebase.database.ServerValue.TIMESTAMP);
+      if (!(await window._ftSave("pecheur"))) throw new Error("haut fait non enregistré");
       const wk = "avril27-" + hash(me).toString(36), ref = _db.ref("hunt/" + wk);
       const r = await ref.transaction(c => c ? undefined : { by: me, at: firebase.database.ServerValue.TIMESTAMP }), h = r.snapshot.val() || {};
       if (h.by === me && !h.credited) await firebase.app().functions("europe-west1").httpsCallable("vgHunt")({ wk });
@@ -212,23 +187,36 @@ segfault at 0x${hx(8)} ip 0x${hx(8)} sp 0x${hx(8)}
   /* ── départ ── */
   const free = () => !document.querySelector(".sz-ov, .ch-cf, .bgo-pop, .bgo-sheet, #push-compose, #pwa-guide") && document.visibilityState !== "hidden" && !document.documentElement.classList.contains("hm-boot") && !$("#panel-saisie.active, #panel-live.active");
   function begin(test, from) {
-    const me = who(); if (!me || S) return; css();
-    S = { me, test, step: "crash", found: new Set(from ? from.f : []), pick: draw(me), pos: {} };
-    if (from && from.s === "hunt") return hunt();
+    const me = who(); if (!me || S) return; css(); veil(false);
+    S = { me, test, step: "crash", rep: (from && from.r) || "" };
+    if (from && from.s === "lock") return lock();
+    if (from && from.s === "enig") return enig();
     try { document.querySelector("#bmenu.open, #bmenu.on") && $("#bnav .bn-c")?.click(); } catch (e) {}
-    home(); setTimeout(() => S && S.step === "crash" && !ov && guard(crash), 1200);
+    home(); setTimeout(() => S && S.step === "crash" && !ov && guard(crash), from ? 350 : 1200);
   }
-  let off = null, egg = null;
+  // déjà commencé sur ce téléphone : écran noir pendant la connexion, l'appli normale n'est pas accessible entre-temps
+  let vl = null; const veil = on => { if (vl) { vl.remove(); vl = null; } if (on) { css(); vl = mk("div", "sz-ov av av-bug"); document.body.appendChild(vl); setTimeout(() => veil(false), 12000); } };
+  try { if (today() === DAY && Object.keys(localStorage).some(k => k.startsWith(LS + ":") && ["bug", "enig", "lock"].includes((JSON.parse(localStorage.getItem(k)) || {}).s))) veil(true); } catch (e) {}
+  let off = null, egg = null, sub = false;
   async function check() {
     const me = who(), d = today(), v = me && load();
-    if (S) { if (!S.test && d !== DAY && !["won", "mid"].includes(S.step)) guard(midnight); return; }
-    if (!me || !_db || !SESSIONS.length) return;
-    if (v && v.s === "won") { if (!v.ok) pay(); return; }
-    if (d !== DAY) { if (d > DAY && v && v.s !== "mid" && free()) { css(); S = { me, step: "mid", found: new Set(v.f), pick: [], pos: {} }; guard(midnight); } return; }
-    if (off === null || !egg || egg.me !== me) { try { const [a, b] = await Promise.all([_db.ref("config/avrilOff").once("value"), _db.ref(`eggs/${me}/pecheur`).once("value")]); off = a.val() === true; egg = { me, y: b.exists() }; } catch (e) { return; } }
-    if (!off && !egg.y && !S && who() === me && free()) guard(() => begin(false, v));
+    if (!me && vl && typeof _accUser !== "undefined" && _accUser === null && document.querySelector("#loading-screen")?.style.display === "none") veil(false);
+    if (!sub && me && _db) { sub = true; _db.ref("config/avrilOff").on("value", s => { off = s.val() === true; if (off && S && !S.test) stop(); if (off) veil(false); }, () => { sub = false; }); } // coupure en direct
+    if (S) { if (!S.test && who() !== S.me) return stop(); if (!S.test && d !== DAY && !["won", "mid"].includes(S.step)) guard(() => midnight(S.step === "lock")); return; }
+    if (!me || !_db) return;
+    if (v && v.s === "won") { veil(false); if (!v.ok) pay(); return; }
+    if (d !== DAY) { veil(false); if (d > DAY && v && v.s !== "mid" && SESSIONS.length && free()) { css(); S = { me, step: "mid" }; guard(() => midnight(v.s === "lock")); } return; }
+    if (off) return veil(false);
+    if (v && v.s === "lock") return guard(() => begin(false, v));
+    if (!egg || egg.me !== me) { try { const e = (await _db.ref(`eggs/${me}`).once("value")).val() || {}; egg = { me, y: !!e.pecheur, ko: !!e.ko27 }; } catch (e) { return; } }
+    if (egg.y) return veil(false);
+    if (off !== false || S || who() !== me) return;
+    if (egg.ko) return guard(() => begin(false, { s: "lock" }));
+    if (v && v.s === "enig") return guard(() => begin(false, v));
+    if (SESSIONS.length && free()) guard(() => begin(false, v)); else if (SESSIONS.length) veil(false);
   }
-  setInterval(() => check().catch(() => {}), 5000); document.addEventListener("visibilitychange", () => check().catch(() => {})); check().catch(() => {});
+  let run = false; const go = async () => { if (run) return; run = true; try { await check(); } catch (e) { console.warn("avril:", e); } run = false; };
+  setInterval(go, 1500); document.addEventListener("visibilitychange", go); go();
   window._avStart = () => { if (S) stop(); begin(true); };
   window._avStop = stop;
 
@@ -248,12 +236,13 @@ segfault at 0x${hx(8)} ip 0x${hx(8)} sp 0x${hx(8)}
 .av-er{display:grid!important;place-items:center;padding:16px!important}.av-er .av-cd{inset:0;opacity:.55}
 .av-bx{width:100%;max-width:400px;max-height:calc(100dvh - 32px);overflow:hidden auto;border-radius:20px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);padding:24px 20px 20px;text-align:center;display:grid;gap:12px;position:relative;font-family:"Google Sans",system-ui,sans-serif}.av-bx h3{margin:0;font-size:27px;line-height:1.08;font-style:italic;text-transform:uppercase;font-weight:700}.av-bx p{margin:0;font-size:16px;line-height:1.4}.av-bx .go{border:0;border-radius:14px;background:#e30b0b;color:#fff;min-height:52px;font:700 17px "Google Sans",system-ui,sans-serif;margin-top:4px;cursor:pointer}.av-bx .big{width:104px;margin:auto}.av-bx>:not(.fl):not(.k){position:relative;z-index:1}
 .av-er .av-bx{overflow:visible;box-shadow:-5px 0 0 rgba(227,11,11,.75),5px 0 0 rgba(0,229,255,.55),0 0 50px 20px #000}.av .x{font-size:70px;line-height:1.15;margin-top:-20px;font-weight:700;color:#ff4a3d;text-shadow:-4px 0 #00e5ff,4px 0 #fff}.av .t{background:#000;border:1px solid #fff;color:#fff;font:13px/1.6 ${M};white-space:pre;text-align:left;padding:11px 13px}.av-bx i.k{opacity:0;position:absolute;z-index:2;background:#000;height:7px}
+.ld{position:absolute;inset:0;background:#000;color:#fff;font-family:${M};display:flex;flex-direction:column;justify-content:center;gap:16px;padding:22px 18px;overflow:hidden}.av .ld b{font-size:92px;line-height:1;font-variant-numeric:tabular-nums;margin-left:-4px}.ld .lo{font-size:14px;line-height:1.6;white-space:pre-wrap;height:17.6em;display:flex;flex-direction:column;justify-content:flex-end}.ld .ec{background:#e30b0b;color:#fff;font-weight:700;width:max-content;padding:0 6px 0 0}.ld .pe{color:#ff6a5e}.ld[data-e="3"] b,.ld[data-e="4"] b{text-shadow:-3px 0 #00e5ff,3px 0 #ff2b3a}.ld[data-e="5"] b,.ld[data-e="6"] b{color:#ff4a3d;text-shadow:-6px 0 #00e5ff,6px 0 #fff}.ld[data-e="5"] u,.ld[data-e="6"] u{border-color:#ff4a3d}.ld u{display:block;height:26px;border:2px solid #fff;padding:3px;text-decoration:none}.ld u i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#fff 0 9px,transparent 9px 12px)}
+.av .eq{margin:0;font:700 18px/1.45 ${M};text-align:left;min-height:7.3em;white-space:pre-wrap}.av .lg{white-space:pre-line;font:14px/1.5 ${M}!important;text-align:left}.av .rp{display:grid;gap:10px;margin:0}.av .rp label{display:flex;align-items:center;gap:9px;border:1px solid #fff;padding:0 11px;font:700 17px ${M}}.av .rp input{flex:1;width:100%;min-width:0;border:0;outline:0;border-radius:0;background:none;color:#fff;font:inherit;min-height:52px;padding:0}.av .rp label:focus-within{outline:2px solid #fff;outline-offset:2px}.av .cdn{font:700 34px/1 ${M};font-variant-numeric:tabular-nums}
+.av-er .av-bx{background:#0f0f13;color:#fff}.av-q{position:fixed;z-index:9;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);border:1px solid #fff;border-radius:18px;background:#fff;color:#16161c;font:700 13px "Google Sans",system-ui,sans-serif;min-height:36px;padding:0 12px;cursor:pointer}
 .av .hf{position:relative;overflow:hidden;border-radius:16px;padding:15px 12px;display:grid;justify-items:center;gap:5px;background:linear-gradient(135deg,rgba(167,243,255,.16),rgba(196,181,255,.16),rgba(252,165,165,.13)),#1a1a24;border:1.5px solid rgba(167,243,255,.55);color:#a5f3fc}.av .hf>img{width:74px}.av .hf b{font-size:27px;font-style:italic;text-transform:uppercase;line-height:1.1;background:linear-gradient(100deg,#a7f3ff,#c4b5ff 50%,#fca5a5);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .12em}.av .hf span{font-size:14px;color:#d4d4de}.av .hf em{font-style:normal;font-size:14px;font-weight:700;display:flex;align-items:center;gap:5px}.av .hf em img{width:18px}.av .hf::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-100%)}
 .av .bo{display:flex;align-items:center;gap:15px;text-align:left;border-radius:16px;padding:12px 14px;background:#0f0f13;border:1px solid rgba(255,210,63,.45)}.av .bo b{display:block;font-size:19px;color:#ffd23f}.av .bo span{font-size:14px;color:#d4d4de}.av .pq{flex:none;position:relative;width:56px;height:80px;border-radius:7px;overflow:hidden;background:linear-gradient(160deg,#15151d,#2b2b3a 40%,#4a4a60 50%,#2b2b3a 60%,#15151d);border:1px solid #55556a;display:grid;place-items:center;transform:rotate(-6deg)}.av .pq::before{content:"";position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(90deg,#8a6512,#ffe68a,#8a6512)}.av .pq img{width:32px;margin-top:8px}
 .av .fl{position:absolute;top:-40px;width:26px;pointer-events:none;display:none;opacity:.45}
-.av-f{position:absolute;z-index:40;width:50px;height:50px;margin:-25px 0 0 -25px!important;padding:0!important;border:0!important;background:none!important;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}.av-f img{width:34px;height:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));transform:rotate(var(--a))}.av-f.got{pointer-events:none}
-#av-pill{position:fixed;z-index:2500;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;align-items:center;gap:6px;padding:4px;border-radius:24px;background:#fff;color:#16161c;box-shadow:0 4px 16px rgba(0,0,0,.45);font:700 16px "Google Sans",system-ui,sans-serif;white-space:nowrap}#av-pill span{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 7px;font-variant-numeric:tabular-nums}#av-pill img{width:22px;height:22px}#av-pill button{border:0;border-radius:18px;background:#e9e9ef;color:#16161c;font:700 13px "Google Sans",system-ui,sans-serif;min-width:36px;height:36px;padding:0 11px;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){.av-cu{animation:avb 1.06s steps(1) infinite}@keyframes avb{50%{opacity:0}}.av-er .av-bx{animation:avh 2.9s steps(1) infinite}@keyframes avh{0%,58%,100%{transform:none}61%{transform:translateX(-9px) skewX(3deg)}65%{transform:translateX(8px)}69%{transform:none}84%{transform:translateX(5px) skewX(-4deg)}88%{transform:none}}.av-bx i.k{animation:avk 2.9s steps(1) infinite}@keyframes avk{0%,55%,100%{opacity:0}58%,72%{opacity:1}76%{opacity:0}84%{opacity:1}88%{opacity:0}}.av .hf::after{animation:avs 2.2s ease-in-out infinite}@keyframes avs{60%,100%{transform:translateX(100%)}}.av .fl{display:block;animation:avf 3.2s linear infinite}@keyframes avf{to{transform:translateY(700px) rotate(320deg)}}.av-f.got img{animation:avg .5s forwards}@keyframes avg{40%{transform:scale(2) rotate(160deg)}to{transform:scale(.2) rotate(360deg) translateY(-120px);opacity:0}}}`;
+@media(prefers-reduced-motion:no-preference){.av-cu{animation:avb 1.06s steps(1) infinite}@keyframes avb{50%{opacity:0}}.av-er .av-bx{animation:avh 2.9s steps(1) infinite}@keyframes avh{0%,58%,100%{transform:none}61%{transform:translateX(-9px) skewX(3deg)}65%{transform:translateX(8px)}69%{transform:none}84%{transform:translateX(5px) skewX(-4deg)}88%{transform:none}}.av-bx i.k{animation:avk 2.9s steps(1) infinite}@keyframes avk{0%,55%,100%{opacity:0}58%,72%{opacity:1}76%{opacity:0}84%{opacity:1}88%{opacity:0}}.av .hf::after{animation:avs 2.2s ease-in-out infinite}@keyframes avs{60%,100%{transform:translateX(100%)}}.av .fl{display:block;animation:avf 3.2s linear infinite}@keyframes avf{to{transform:translateY(700px) rotate(320deg)}}}`;
     document.head.append(s);
   }
 })();
