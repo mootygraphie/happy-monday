@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.21">
+<meta name="hm-ver" content="3.22">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6318,7 +6318,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 13:40</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 14:10</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -18341,7 +18341,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     if (!Array.isArray(L) || !L.length) return; PANTH = L.filter(x => x && x.n && x.f); try { refreshGift(); } catch (e) {} buildSig = "";
     try { if (panel.classList.contains("active")) render(); } catch (e) {}
   }).catch(() => {});
-  function build() {
+  // compte démo : album entièrement rempli (une carte de chaque), en mémoire seulement
+  function demoFill() { if (ME !== "Démo" || !ALL.length) return; ALL.forEach(c => { if (!COL[c.k]) COL[c.k] = 1; }); }
+  function build() { demoFill();
     const sessions = SESSIONS.filter(s => _seasonStart(s.date) === SY);
     const ABSs = (typeof _accStatusAbs !== "undefined" && _accStatusAbs) || ABSENTS, INAs = (typeof _accStatusInact !== "undefined" && _accStatusInact) || INACTIFS;
     watchMyth();
@@ -18722,7 +18724,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       // garde le stock de boosters synchronisé (autre téléphone, nouveau jour) et en cache local
       if (boostRef) boostRef.off();
       boostRef = _db.ref(root + "/boosters");
-      boostRef.on("value", snap => { if (snap.val() && ME === me) { setBoost(snap.val()); if (!opening && (document.getElementById("vg-pack") || document.getElementById("vg-bload"))) { try { renderPack(); } catch (e) {} } } });
+      boostRef.on("value", snap => { if (!snap.val() && me === "Démo" && ME === me) setBoost({ stock: 5 }); if (snap.val() && ME === me) { setBoost(snap.val()); if (!opening && (document.getElementById("vg-pack") || document.getElementById("vg-bload"))) { try { renderPack(); } catch (e) {} } } });
       // l'album s'affiche tout de suite avec le stock connu ; le crédit du serveur (vgSync) arrive ensuite sans bloquer
       if (v.boosters) setBoost(v.boosters); // lu dans la base à l'instant
       syncBoosters(root).then(() => { if (ME === me && loadedFor === me && !opening) { try { if (document.getElementById("vg-pack") || document.getElementById("vg-bload")) renderPack(); } catch (e) {} } }).catch(() => {});
@@ -18738,7 +18740,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   function avCol(f) { const real = COL, none = {}; avIn = true; COL = none; try { return f(); } finally { avIn = false; if (COL === none) COL = real; } }
   function saveBest() {
     if (window._AV) return;
-    if (!ME || !ALL.length || XM_DRY) return; // essai du calendrier : rien n'est enregistré
+    if (!ME || !ALL.length || XM_DRY || ME === "Démo") return; // essai du calendrier ou compte démo : rien n'est enregistré
     const pct = Math.floor(ALL.filter(c => COL[c.k]).length / ALL.length * 100);
     if (!pct) return;
     _db.ref(`vignettesBest/${SEASON}/${ME}`).transaction(cur => (cur || 0) >= pct ? undefined : pct).catch(() => {});
@@ -18965,7 +18967,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const key = SEASON + "|" + ME; if (!ME || openedFor === key) return; openedFor = key;
     _db.ref(`vignettesLog/${SEASON}/${ME}`).once("value").then(s => { OPENED = Object.values(s.val() || {}).filter(x => x && x.cards).length; const e = document.getElementById("vg-opened"); if (e) e.textContent = openedTxt(); }).catch(() => { openedFor = ""; });
   }
-  function renderPack() {
+  function renderPack() { demoFill();
     const st = document.getElementById("vg-stage"); if (!st) return; try { loadOpened(); } catch (e) {}
     if (!VG_OPEN()) { const nx = _vgNextAlbum(SY); st.innerHTML = `<div class="vg-pause"><span>⏸️</span><b>Boosters en pause</b><p>La saison des vignettes ${SEASON} est terminée.${nx ? ` Le nouvel album ouvre le <b>${fdt(nx)}</b>.` : ""}</p></div>`; return; }
     if (!BREADY) { st.innerHTML = `<div class="vg-stock" id="vg-bload"><span class="vg-stock-n">⏳</span><span>Chargement de tes boosters…</span></div>`; return; }
