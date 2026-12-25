@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.19">
+<meta name="hm-ver" content="3.20">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -2387,7 +2387,8 @@
   .sqs-t { display: flex; height: 7px; border-radius: 6px; overflow: hidden; margin-top: 2px; background: #22222b; }
   .sqs-t i { display: block; height: 100%; }
   .sqs-ic { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; font-size: 16px; }
-  .sqs-ic span:last-child { text-align: right; } .sqs-ic small { font-size: 10.5px; color: #9a9aa6; text-transform: uppercase; text-align: center; }
+  .sqs-ic span:last-child { text-align: right; } .sqf-ach { display: block; margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: #ffb02022; border: 1px solid #ffb02066; color: #ffd27a; font-weight: 700; }
+  .sqs-ic small { font-size: 10.5px; color: #9a9aa6; text-transform: uppercase; text-align: center; }
   .sqs-fx small { display: block; font-size: 10.5px; color: #9a9aa6; text-transform: uppercase; letter-spacing: .04em; text-align: center; margin-bottom: 4px; }
   .sqs-fc { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; font-size: 16px; } .sqs-fc span:last-child { text-align: right; } .sqs-fc sup { font-size: 11px; font-weight: 700; vertical-align: top; }
   .sq-shb { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -6317,7 +6318,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 12:54</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 13:03</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -10079,6 +10080,7 @@ function joueurs(wide) {
     // place du joueur dans le classement de la période choisie (gros chiffre gris discret en haut à droite)
     const rankOf = (val, ok, asc) => { const L = Object.entries(A.P).filter(([q, y]) => !DEPS.has(q) && y.m && ok(y)); if (!ok(x) || DEPS.has(p)) return 0; const v0 = val(x); return 1 + L.filter(([, y]) => asc ? val(y) < v0 : val(y) > v0).length; };
     const minM = Math.max(2, Math.round(A.nM * .15)), mh = gkMin(A);
+    const TR = tirsOf(p), tirsTiles = (TR.bu && TR.tr ? tile("Tirs par but", f2(TR.tr / TR.bu), `${TR.tr} tirs · ${TR.bu} buts (matchs à tirs saisis)`, "", 0, "") : "") + (TR.enc ? tile("Arrêts / but encaissé", f2(TR.ar / TR.enc), `${TR.ar} arrêts · ${TR.enc} encaissés (matchs à tirs saisis)`, "", 0, "") : "");
     const RK = {
       but: x.g ? rankOf(y => y.g, y => y.g > 0) : 0,
       pas: x.a ? rankOf(y => y.a, y => y.a > 0) : 0,
@@ -10098,6 +10100,7 @@ function joueurs(wide) {
       ${tile("Défaites", Math.round(lo / x.m * 100) + "%", `${lo} sur ${x.m} matchs`, delta(lo / x.m * 100, b && b.m ? (b.m - b.w - b.d) / b.m * 100 : null, { pct: true, inv: true }), 0, avP(AV.l))}
       ${tile("Buts", x.g, `${f2(x.g / x.m)} par match`, delta(x.g, b ? b.g : null), RK.but, avN(AV.g))}
       ${tile("Passes", x.a, `${f2(x.a / x.m)} par match`, delta(x.a, b ? b.a : null), RK.pas, avN(AV.a))}
+      ${tirsTiles}
       ${tile("Décisif", Math.round(x.md / x.m * 100) + "%", "des matchs (but ou passe)", delta(x.md / x.m * 100, b && b.m ? b.md / b.m * 100 : null, { pct: true }), RK.dec)}
       ${tile("Défense", f1(x.gc / x.m), "but encaissé / match", delta(x.gc / x.m, b && b.m ? b.gc / b.m : null, { dec: 1, inv: true }), RK.def)}
       ${tile("Gardien", x.gkH ? f2(x.gkC / x.gkH) : "—", x.gkH ? `but / mi-temps · ${x.gkCS} clean sheets` : "pas gardé", "", RK.gk)}
@@ -14864,6 +14867,14 @@ const hmEl = (s, ext) => { s = Math.max(0, Math.min(ext ? 5999 : HM_HALF, Math.f
 function sqHM(t) { return t ? new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""; }
 function sqNum(n) { return "#" + String(n).padStart(2, "0"); }
 // Stats du match : buts, tirs, tirs manqués, arrêts (gardien) et faits notables, par équipe
+// Tirs et arrêts d'un joueur, sur les matchs où les tirs ont été saisis : tirs (tireur), buts (sur ces matchs), arrêts (gardien), buts encaissés (gardien)
+function tirsOf(p) { const R = { tr: 0, bu: 0, ar: 0, enc: 0 };
+  (SESSIONS || []).forEach(se => (se.matchs || []).forEach(mm => { const sh = mm.shots || []; if (!sh.length) return;
+    sh.forEach(x => { if (x.by === p) R.tr++; if (x.r === "arret" && sqGk(mm, x.s === "A" ? "B" : "A", x.h) === p) R.ar++; });
+    ["A", "B"].forEach(s => { const o = s === "A" ? "B" : "A";
+      (mm["buteurs" + s] || []).forEach(b => { if (b === p && b !== "CSC") R.bu++; });
+      (mm["buteurs" + o] || []).forEach((b, j) => { if (b && b !== "CSC" && sqGk(mm, s, j < (mm["mt1" + o] || 0) ? 1 : 2) === p) R.enc++; }); }); }));
+  return R; }
 function sqStatsOf(m) { const sh = m.shots || [], aw = (CUSTOM_ACH_AWARDS || []).filter(a => a && m._id && a.matchId === m._id), S = {};
   ["A", "B"].forEach(s => { const goals = sqSc(m, s), mine = sh.filter(x => x.s === s), R = new Set([...(m["gardiens" + s] || []), ...(m["buteurs" + s] || []), ...(m["passeurs" + s] || [])].filter(Boolean)); try { [...(sqRoster(m, s) || []), ...(sqOn(m, s) || [])].forEach(x => R.add(x)); } catch (e) {}
     const fa = aw.filter(a => R.has(a.player)), ic = fa.map(a => (CUSTOM_ACH_DEFS.find(d => d.id === a.defiId) || {}).icon || "⭐");
@@ -14875,12 +14886,21 @@ function sqStatsHTML(m) { const S = sqStatsOf(m), hs = (m.shots || []).length > 
   const fx = `<div class="sqs-fx"><small>Faits notables</small><div class="sqs-fc"><span>${ic(S.A.ic)}</span><span>${ic(S.B.ic)}</span></div></div>`;
   return `<div class="sqs"><div class="sqs-h"><span style="color:${cA}">${sqTL(m.eqA)}</span><span style="color:${cB}">${sqTL(m.eqB)}</span></div>`
     + fx + (hs ? bar("Buts", S.A.goals, S.B.goals) + bar("Tirs", S.A.tirs, S.B.tirs) + bar("Cadrés", S.A.cadres, S.B.cadres) + bar("Arrêts", S.A.arrets, S.B.arrets) : bar("Buts", S.A.goals, S.B.goals)) + `</div>`; }
+// Hauts faits de match mis en avant dans le fil (Neuer, Chilavert, Hat Trick, Archie Thompson, Mesut Özil, CSC)
+function sqAchHL(m, LOG, i) { const e = LOG[i]; if (!e || e.k !== "goal") return "";
+  if (e.s === "CSC") return "🙃 <b>CSC</b> : haut fait du soir !";
+  const out = [], G = LOG.slice(0, i + 1).filter(x => x && x.k === "goal" && x.s !== "CSC"), gk = sqGk(m, e.t, e.h);
+  if (e.s && e.s === gk) out.push("🇵🇾 <b>Chilavert</b> : un but en tant que gardien !");
+  if (e.p && e.p === sqGk(m, e.t, e.h)) out.push("🧤 <b>Neuer</b> : une passe décisive du gardien !");
+  const n = G.filter(x => x.s === e.s).length; if (n === 3) out.push("🎩 <b>Hat Trick</b> de <b>" + e.s + "</b> !"); if (n === 4) out.push("🔥 <b>Archie Thompson</b> : 4 buts de <b>" + e.s + "</b> !");
+  if (e.p) { const np = G.filter(x => x.p === e.p).length; if (np === 3) out.push("🪄 <b>Mesut Özil</b> : 3 passes décisives de <b>" + e.p + "</b> !"); }
+  return out.join("<br>"); }
 function sqFilHTML(m, chrono, fresh) {
   let h = 1; const L = [], LOG = sqLogOf(m), MS = sqMilestones(m, LOG);
   // minute de jeu : depuis le coup d'envoi (MT1) ou la reprise (MT2, l'événement « mi-temps » est noté au coup d'envoi de la 2e)
   const t1 = (LOG.find(e => e && e.k === "start") || {}).at || 0, t2 = (LOG.find(e => e && e.k === "half") || {}).at || 0;
   const min = (e, mt) => { if (!e.at) return ""; const c = hmClock(m, e.at); return c && c.h === mt ? ` · ${hmEl(c.el, c.ext)}` : ""; };
-  LOG.forEach((e, i) => { let tx = sqComment(m, e, i); if (!tx) return; if (MS[i]) tx += `<span class="sqf-ms">${MS[i]}</span>`; if (e.k === "half") h = 2; const mt = e.k === "start" ? 1 : e.h || h;
+  LOG.forEach((e, i) => { let tx = sqComment(m, e, i); if (!tx) return; if (MS[i]) tx += `<span class="sqf-ms">${MS[i]}</span>`; { const hl = sqAchHL(m, LOG, i); if (hl) tx += `<span class="sqf-ach">${hl}</span>`; } if (e.k === "half") h = 2; const mt = e.k === "start" ? 1 : e.h || h;
     if (e.k === "start" || e.k === "half") { L.push(`<div class="sqf-i mid${i === fresh ? " fresh" : ""}"><div class="sqf-sep"><span>${e.k === "start" ? "COUP D'ENVOI" : "MI-TEMPS · " + sqE(e.sc)}</span></div><div class="sqf-x">${tx}</div></div>`); return; }
     const s = e.t || "A", col = sqC(sqEq(m, s));
     L.push(`<div class="sqf-i ${s === "B" ? "away" : "home"}${e.k === "goal" ? " gol" : ""}${i === fresh ? " fresh" : ""}"><div class="sqf-h" style="color:${col}">${sqHead(e)}<small>MT${mt}${min(e, mt)}</small></div><div class="sqf-x">${tx}</div></div>`); });
@@ -15030,7 +15050,7 @@ function sqSheetHTML(m) { const sh = SQ.sh; if (!sh) return ""; let h = "";
   if (sh.k === "fpick") h = T("📌 Fait notable", "quel joueur ?") + ["A", "B"].map(s => `<div class="sq-k" style="color:${sqC(sqEq(m, s))}">${sqTL(sqEq(m, s))}</div>` + grid(sqOn(m, s), "fpset", sqEq(m, s), "").replace(/data-v="/g, `data-s="${s}" data-v="`)).join("");
   if (sh.k === "injlist") h = T("🩹 Blessure", "touche un joueur") + ["A", "B"].map(s => `<div class="sq-k" style="color:${sqC(sqEq(m, s))}">${sqTL(sqEq(m, s))}</div><div class="sq-pg">${sqRoster(m, s).map(p => `<button class="${sqOutNow(p, m) ? "on" : ""}" data-sq="${sqOutNow(p, m) ? "back" : "inj"}" data-v="${sqE(p)}|${s}" style="--c:${sqC(sqEq(m, s))}">${sqAv(p, sqEq(m, s))}<span>${sqE(p)}</span><small>${sqOutNow(p, m) ? "↩️ revient" : "sort"}</small></button>`).join("")}</div>`).join("");
   if (sh.k === "goals") { const G = []; ["A", "B"].forEach(s => (m["buteurs" + s] || []).forEach((b, j) => { if (j < sqSc(m, s)) G.push({ s, j, b, p: (m["passeurs" + s] || [])[j] || "", h: j < (m["mt1" + s] || 0) ? 1 : 2 }); }));
-    h = T("⚽ Buts du match") + (G.length ? `<div class="sq-alist">${G.map(g => `<div class="gl"><span class="ai">${dot(sqEq(m, g.s))}</span><span class="at"><b>${g.b === "CSC" ? "CSC " + sqE(g.p) : sqE(g.b)}</b><small>MT${g.h} · ${g.b === "CSC" ? "contre son camp" : g.p ? "passe " + sqE(g.p) : "sans passe"}</small></span><button class="sq-mini" data-sq="gdel" data-v="${g.s}|${g.j}">Retirer</button></div>`).join("")}</div>` : `<p class="sq-hint">Aucun but pour l'instant.</p>`); }
+    h = T("⚽ Buts du match") + (G.length ? `<div class="sq-alist">${G.map(g => `<div class="gl"><span class="ai">${dot(sqEq(m, g.s))}</span><span class="at"><b>${g.b === "CSC" ? "CSC " + sqE(g.p) : sqE(g.b)}</b><small>MT${g.h} · ${g.b === "CSC" ? "contre son camp" : g.p ? "passe " + sqE(g.p) : "sans passe"}</small></span><button class="sq-mini" data-sq="gdel" data-v="${g.s}|${g.j}">Retirer</button></div>`).join("")}</div>` : `<p class="sq-hint">Aucun but pour l'instant.</p>`) + ((m.shots || []).length ? `<div class="sq-k" style="margin-top:12px">🎯 Tirs du match</div><div class="sq-alist">${m.shots.map((x, n) => `<div class="gl"><span class="ai">${dot(sqEq(m, x.s))}</span><span class="at"><b>${x.r === "arret" ? "🧤 Arrêt" : "🎯 Tir manqué"} · ${sqE(x.by)}</b><small>MT${x.h}${x.f ? " · " + sqE(((CUSTOM_ACH_DEFS.find(d => d.id === x.f) || {}).name) || x.f) : ""}</small></span><button class="sq-mini" data-sq="sdel" data-v="x|${n}">Retirer</button></div>`).join("")}</div>` : ""); }
   if (sh.k === "recap") { const vids = new Set((_liveValidatedMatchs || []).map(x => x._id));
     const rows = sqAll().map((x, n) => { const mm = x.m, sh2 = x.kind === "shared", a = mm.scoreA != null && sh2 ? mm.scoreA : sqSc(mm, "A"), b = mm.scoreB != null && sh2 ? mm.scoreB : sqSc(mm, "B"), cur = mm === m, live = x.kind === "local" && !vids.has(x.id);
       return `<div class="sq-rcm${cur ? " cur" : ""}"><span class="n">${sqNum(n + 1)}</span><span class="t">${dot(mm.eqA)}${sqTL(mm.eqA)}<b>${a}–${b}</b>${sqTL(mm.eqB)}${dot(mm.eqB)}</span>${live ? `<span class="sq-live"><i></i>${cur ? "CE MATCH" : "EN COURS"}</span>` : ""}</div>`; }).join("");
@@ -15092,6 +15112,8 @@ function sqAddGoal(m, s, scorer, passer, faitId) {
   { const at = sqNow(), c = hmClock(m, at); m.log = sqLog(m);
     const sec = c ? Math.floor(c.el) : null, lastG = [...m.log].reverse().find(e => e.k === "goal"); // Réponse du Berger : but dans les 30 s après un but encaissé (chrono actif, même mi-temps)
     if (m._id && scorer !== "CSC" && sec != null && lastG && lastG.t !== s && lastG.sec != null && lastG.h === h && sec - lastG.sec >= 0 && sec - lastG.sec <= 30) { CUSTOM_ACH_AWARDS.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, player: scorer, defiId: "berger", date: _draft.date, matchId: m._id, sec, addedAt: Date.now() }); _saveCustomAchAwards(); }
+    // Contre éclair automatique : but marqué dans les 30 s qui suivent un tir adverse (chrono actif, même mi-temps)
+    if (m._id && scorer !== "CSC" && sec != null && (!d || d.id !== "contreeclair") && m.log.some(e => e.k === "shot" && e.t !== s && e.h === h && e.sec != null && sec - e.sec >= 0 && sec - e.sec <= 30)) { CUSTOM_ACH_AWARDS.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, player: scorer, defiId: "contreeclair", date: _draft.date, matchId: m._id, sec, auto: true, addedAt: Date.now() }); _saveCustomAchAwards(); }
     m.log.push({ k: "goal", t: s, s: scorer, p: passer || "", h, f: d ? d.id : "", at, sec }); }
 }
 // Tir (manqué ou arrêt) : entre dans le fil ; le fait notable va au tireur (manqué) ou au gardien adverse (arrêt)
@@ -15099,15 +15121,20 @@ function sqAddShot(m, s, by, r, f) {
   const h = sqPh(m), at = sqNow(), c = hmClock(m, at), sec = c ? Math.floor(c.el) : null, gk = r === "arret" ? sqGk(m, sqOpp(s)) : by;
   m.shots = [...(m.shots || []), { by, s, r, f: f || "", h, sec, at }];
   m.log = sqLog(m); m.log.push({ k: "shot", t: s, s: by, r, f: f || "", h, at, sec });
-  if (f && m._id && gk) { CUSTOM_ACH_AWARDS.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, player: gk, defiId: f, date: _draft.date, matchId: m._id, addedAt: Date.now() }); _saveCustomAchAwards(); }
+  if (f && m._id && gk) { CUSTOM_ACH_AWARDS.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, player: gk, defiId: f, date: _draft.date, matchId: m._id, addedAt: Date.now(), shotAt: at }); _saveCustomAchAwards(); }
 }
+// Retire un tir (manqué ou arrêt) : la ligne du journal et le fait notable qui allait avec
+function sqDelShot(m, idx) { const x = (m.shots || [])[idx]; if (!x) return;
+  m.shots = m.shots.filter((_, n) => n !== idx);
+  const L = sqLog(m), k = L.findIndex(e => e.k === "shot" && e.at === x.at && e.s === x.by); if (k >= 0) L.splice(k, 1); m.log = L;
+  if (x.f && m._id) { const gk = x.r === "arret" ? sqGk(m, sqOpp(x.s)) : x.by, j = CUSTOM_ACH_AWARDS.findIndex(a => a.matchId === m._id && a.defiId === x.f && a.player === gk && a.shotAt === x.at); if (j >= 0) { CUSTOM_ACH_AWARDS.splice(j, 1); _saveCustomAchAwards(); } } }
 function sqDelGoal(m, s, j) {
   const b = (m["buteurs" + s] || [])[j], p = (m["passeurs" + s] || [])[j] || "";
   ["buteurs", "passeurs"].forEach(f => { if (m[f + s]) m[f + s].splice(j, 1); });
   if (m._id && p && p === sqGk(m, s) && b !== "CSC") { const k = CUSTOM_ACH_AWARDS.findIndex(a => a.matchId === m._id && a.defiId === "relance" && a.player === p); if (k >= 0) { CUSTOM_ACH_AWARDS.splice(k, 1); _saveCustomAchAwards(); } }
   if (j < (m["mt1" + s] || 0)) m["mt1" + s]--; else m["_mt2" + s] = Math.max(0, (m["_mt2" + s] || 0) - 1);
   m.scoreA = sqSc(m, "A"); m.scoreB = sqSc(m, "B");
-  const L = sqLog(m); for (let i = L.length - 1; i >= 0; i--) if (L[i].k === "goal" && L[i].t === s && L[i].s === b && (L[i].p || "") === p) { const g = L[i]; if (m._id && L[i].sec != null) { const k = CUSTOM_ACH_AWARDS.findIndex(a => a.matchId === m._id && a.defiId === "berger" && a.player === b && a.sec === g.sec); if (k >= 0) { CUSTOM_ACH_AWARDS.splice(k, 1); _saveCustomAchAwards(); } } L.splice(i, 1); break; }
+  const L = sqLog(m); for (let i = L.length - 1; i >= 0; i--) if (L[i].k === "goal" && L[i].t === s && L[i].s === b && (L[i].p || "") === p) { const g = L[i]; if (m._id && L[i].sec != null) { const k = CUSTOM_ACH_AWARDS.findIndex(a => a.matchId === m._id && a.player === b && a.sec === g.sec && (a.defiId === "berger" || (a.defiId === "contreeclair" && a.auto))); if (k >= 0) { CUSTOM_ACH_AWARDS.splice(k, 1); _saveCustomAchAwards(); } } L.splice(i, 1); break; }
   m.log = L;
 }
 function sqKick() {
@@ -15283,6 +15310,7 @@ document.addEventListener("click", e => {
     case "injlist": SQ.sh = { k: "injlist" }; break;
     case "goals": SQ.sh = { k: "goals" }; break;
     case "gdel": sqDelGoal(m, pn, Number(ps)); _saveDraft(); sqToast("But retiré"); break;
+    case "sdel": sqDelShot(m, Number(ps)); _saveDraft(); sqToast("Tir retiré"); break;
     case "swap": { if (sqSc(m, "A") + sqSc(m, "B")) { sqToast("Retire d'abord les buts du match"); return; } const d = sqNewDr([m.eqA, m.eqB], true); d.gk[m.eqA] = sqGk(m, "A", 1); d.gk[m.eqB] = sqGk(m, "B", 1); d.bn[m.eqA] = sqBench(m, "A", 1) || SQ_NOBN; d.bn[m.eqB] = sqBench(m, "B", 1) || SQ_NOBN; d.jk[m.eqA] = [...sqJk(m, "A")]; d.jk[m.eqB] = [...sqJk(m, "B")]; SQ.dr = d; SQ.sh = null; SQ.view = "launch"; break; }
     case "del": SQ.sh = { k: "del" }; break;
     case "delok": sqDelete(m); break;
