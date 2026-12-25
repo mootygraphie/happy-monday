@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.15">
+<meta name="hm-ver" content="3.16">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6290,7 +6290,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 23/12/2026 - 17:16</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 10:20</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -6957,7 +6957,7 @@ const CUSTOM_ACH_DEFS = [
   { id: 'sangfroid',     icon: '🧊',        name: 'Sang-froid',          desc: 'Pénalty décisif' },
   { id: 'sniper',        icon: '🎯',        name: 'Le Sniper',           desc: 'But à 20m ou plus' },
   { id: 'poteau',        icon: '🥅',        name: 'Le Poteau Maudit',    desc: 'Un poteau rageant, la poisse' },
-  { id: 'vengeur',       icon: '🦹🏻‍♂️',      name: 'Le Vengeur',          desc: "But contre son ancienne équipe de la soirée" },
+  { id: 'vengeur',       icon: '🦹🏻‍♂️',      name: 'Le Vengeur',          desc: "But contre son ancienne équipe de la soirée", retire: true },
   { id: 'arretfolie',    icon: '🕷️',        name: 'OUUUUHH!',            desc: 'Un arrêt exceptionnel qui change le match' },
   { id: 'reprisecanon',  icon: '🚀',        name: 'Reprise Canon',       desc: 'But sur une reprise de volée' },
   { id: 'ciseau',        icon: '🤸',        name: 'Ciseau Acrobatique',  desc: 'But sur un retourné acrobatique' },
@@ -6968,11 +6968,28 @@ const CUSTOM_ACH_DEFS = [
   { id: 'rideau',        icon: '🎀',        name: 'Rideau',              desc: 'Un dégagement qui finit dans le rideau' },
   { id: 'poutre',        icon: '🪵',        name: 'Poutre',              desc: 'Un dégagement du gardien qui tape le plafond : ballon rendu à l\'adversaire' },
   { id: 'panier',        icon: '🏀',        name: 'Panier !',            desc: 'Le ballon finit dans un panier de basket' },
+  { id: 'roulette',      icon: '🌀',        name: 'Le Tournis',          desc: 'Un dribble qui laisse le défenseur tourner sur lui-même', tier: 'C' },
+  { id: 'petitpont',     icon: '🌉',        name: 'Petit Pont',          desc: 'Un petit pont réussi, le ballon passe entre les jambes', tier: 'C' },
+  { id: 'sombrero',      icon: '👒',        name: 'Sombrero',            desc: 'Un ballon passé par-dessus la tête du défenseur', tier: 'R' },
+  { id: 'talonnade',     icon: '👠',        name: 'Talonnade',           desc: 'Un but du talon', tier: 'L' },
+  { id: 'savon',         icon: '🧼',        name: 'Mains Savonneuses',   desc: 'Le gardien laisse glisser le ballon dans son but', tier: 'R' },
+  { id: 'papillon',      icon: '🦋',        name: 'Sortie Papillon',     desc: 'Le gardien sort, rate le ballon et le but est marqué', tier: 'R' },
+  { id: 'tirami',        icon: '💥',        name: 'Le Boulet',           desc: 'Un tir qui finit dans son propre camp', tier: 'R' },
+  { id: 'airshot',       icon: '💨',        name: 'Air Shot',            desc: 'Une frappe qui passe complètement à côté du ballon', tier: 'C' },
+  { id: 'touche',        icon: '🚩',        name: 'Direct en touche',    desc: 'Un tir qui sort directement en touche', tier: 'C' },
+  { id: 'retour',        icon: '🛡️',        name: 'Retour Défensif',     desc: 'Un retour défensif au bon moment, le but est évité de justesse', tier: 'C' },
+  { id: 'surlaligne',    icon: '🧱',        name: 'Sur la Ligne',        desc: 'Un dégagement sur la ligne de but', tier: 'C' },
+  { id: 'cadeau',        icon: '🎁',        name: 'Le Cadeau',           desc: 'Une passe ratée qui offre le ballon à l\'adversaire', tier: 'R' },
+  { id: 'devin',         icon: '🔮',        name: 'Le Devin',            desc: 'Un arrêt en lisant le tir avant qu\'il parte', tier: 'L' },
+  { id: 'pieuvre',       icon: '🐙',        name: 'La Pieuvre',          desc: 'Un arrêt avec les bras et les jambes à la fois', tier: 'E' },
+  { id: 'contreeclair',   icon: '⚡',        name: 'Contre éclair',       desc: 'But marqué dans la foulée d\'une occasion de but adverse', tier: 'R' },
+  { id: 'berger',       icon: '🐑',        name: 'Réponse du Berger !', desc: 'But marqué dans les 30 secondes qui suivent un but encaissé', tier: 'R', auto: true },
+  { id: 'relance',       icon: '🏹',        name: 'Relance Laser',       desc: 'Une passe décisive du gardien qui finit en but', tier: 'E', auto: true },
 ];
 // Ordre alphabetique pour les selecteurs (Saisie + fiche joueur), l ordre de definition
 // ci-dessus restant celui de creation.
 function _customAchDefsAlpha() {
-  return [...CUSTOM_ACH_DEFS].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+  return CUSTOM_ACH_DEFS.filter(d => !d.retire && !d.auto).sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
 }
 let CUSTOM_ACH_AWARDS = JSON.parse(localStorage.getItem('hmft_custom_ach') || '[]');
 function _saveCustomAchAwards() {
@@ -12688,14 +12705,14 @@ function _hfShowcaseHtml(isAdmin) {
       <div class="hf-showcase-desc">${d.desc}</div>
     </div>`;
   if (isAdmin) {
-    const unlockedDefs = CUSTOM_ACH_DEFS.filter(d => customUnlocked.has(d.id));
+    const unlockedDefs = CUSTOM_ACH_DEFS.filter(d => !d.retire && customUnlocked.has(d.id));
     if (unlockedDefs.length) {
       h += `<div class="hf-showcase-cat"><span class="hf-showcase-cat-dot" style="background:var(--sa)"></span><span class="hf-showcase-cat-name">Personnalisés</span><span class="hf-showcase-cat-count">${unlockedDefs.length} haut${unlockedDefs.length>1?'s':''} fait${unlockedDefs.length>1?'s':''}</span></div>`;
       h += `<div class="hf-showcase-grid">${unlockedDefs.map(customCardHtml).join('')}</div>`;
     }
   } else {
-    h += `<div class="hf-showcase-cat"><span class="hf-showcase-cat-dot" style="background:var(--sa)"></span><span class="hf-showcase-cat-name">Personnalisés</span><span class="hf-showcase-cat-count">${CUSTOM_ACH_DEFS.length} haut${CUSTOM_ACH_DEFS.length>1?'s':''} fait${CUSTOM_ACH_DEFS.length>1?'s':''}</span></div>`;
-    h += `<div class="hf-showcase-grid">${CUSTOM_ACH_DEFS.map(d => customUnlocked.has(d.id) ? customCardHtml(d) : _hfMysteryCardHtml()).join('')}</div>`;
+    h += `<div class="hf-showcase-cat"><span class="hf-showcase-cat-dot" style="background:var(--sa)"></span><span class="hf-showcase-cat-name">Personnalisés</span><span class="hf-showcase-cat-count">${CUSTOM_ACH_DEFS.filter(d => !d.retire).length} haut${CUSTOM_ACH_DEFS.filter(d => !d.retire).length>1?'s':''} fait${CUSTOM_ACH_DEFS.length>1?'s':''}</span></div>`;
+    h += `<div class="hf-showcase-grid">${CUSTOM_ACH_DEFS.filter(d => !d.retire).map(d => customUnlocked.has(d.id) ? customCardHtml(d) : _hfMysteryCardHtml()).join('')}</div>`;
   }
   return `<div class="section-label" style="margin-top:2rem">Hauts faits à débloquer</div>${h}`;
 }
@@ -12826,6 +12843,7 @@ function computeAchievementStats(playerName) {
   let buts=0,passes=0,presences=0,absences=0,injuries=0,sessionsBlesses=0,sac=0,maillots=0;
   let hattricks=0,quadrick=0,assistHattricks=0,patronCount=0,doubleDouble=0,cleanSheets=0,mvp=0,soireeParfaite=0,invincible=0,csc=0,zeroVict=0,toutNul=0;
   let gardiensCleanSheets=0,gardiensButsEncaisses=0,gardiensMatchs=0,gardiensMitemps=0,remontadas=0,gardienAssist=0,gardienButs=0,mercenaireCount=0;
+  const mercMatches=new Set();
   let syndromePsg=0,cuillereBois=0,butArgent=0,revenantCount=0,demenageur=0,horsJeuRun=0;
   const chelemColors=new Set(), duoMap={};
   let inEp=false, bestStreak=0, curStreak=0, fantomeStreak=0, sessionsAvecGA=0;
@@ -12863,7 +12881,7 @@ function computeAchievementStats(playerName) {
               g++;
               // Traître : but marqué sous un autre maillot CONTRE son équipe de départ
               const sideEq = side==="A" ? m.eqA : m.eqB, oppEq = side==="A" ? m.eqB : m.eqA;
-              if(startEq && sideEq && sideEq!==startEq && oppEq===startEq) mercenaireCount++;
+              if(startEq && sideEq && sideEq!==startEq && oppEq===startEq){ mercenaireCount++; if(m._id) mercMatches.add(m._id); }
             }
             if(p&&p!=="CSC"&&p===playerName)a++;
             if(p&&p!=="CSC"){
@@ -13003,6 +13021,8 @@ function computeAchievementStats(playerName) {
 
   // Note gardien : taux de clean sheets, à partir de 3 matchs gardés (sinon pas assez de données)
   const gardienRate = gardiensMatchs>=3 ? Math.round(gardiensCleanSheets/gardiensMitemps*100) : 0; // % des mi-temps gardées sans encaisser
+  // Anciens « Le Vengeur » (retiré) : ils deviennent des Traîtres, sauf si ce but est déjà compté
+  (CUSTOM_ACH_AWARDS || []).forEach(a => { if (a && a.player === playerName && a.defiId === 'vengeur' && !(a.matchId && mercMatches.has(a.matchId))) mercenaireCount++; });
   const equipeTypeCount = _computeEquipeTypeAppearances()[playerName] || 0;
   const equipeTypeSaisonCount = _computeSeasonEquipeTypeAppearances()[playerName] || 0;
   const ballonDorCount = _computeBallonDorWins()[playerName] || 0;
@@ -14409,7 +14429,7 @@ function renderSaisie() {
    Jokers d'un match : m.jkA / m.jkB (joueurs de l'équipe au repos, sans équipe ou de l'équipe adverse ;
    un joker adverse quitte son équipe pour ce match : sqAway). */
 const SQ = { view: "home", dr: null, ex: null, md: null, sh: null, pop: null };
-const SQ_GF = ["sniper", "reprisecanon", "ciseau", "sangfroid", "vengeur", "varvalidee"];
+const SQ_GF = ["sniper", "reprisecanon", "ciseau", "sangfroid", "varvalidee", "roulette", "petitpont", "sombrero", "talonnade", "savon", "papillon", "contreeclair"];
 const SQ_EYE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
 const SQ_PEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg>`;
 const SQ_NOP = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#15151b" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg>`;
@@ -15019,14 +15039,19 @@ function sqAddGoal(m, s, scorer, passer, faitId) {
   m.scoreA = sqSc(m, "A"); m.scoreB = sqSc(m, "B");
   const d = faitId ? CUSTOM_ACH_DEFS.find(x => x.id === faitId) : null;
   if (d && m._id) { CUSTOM_ACH_AWARDS.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, player: scorer === "CSC" ? passer : scorer, defiId: d.id, date: _draft.date, matchId: m._id, addedAt: Date.now() }); _saveCustomAchAwards(); }
-  { const at = sqNow(), c = hmClock(m, at); m.log = sqLog(m); m.log.push({ k: "goal", t: s, s: scorer, p: passer || "", h, f: d ? d.id : "", at, sec: c ? Math.floor(c.el) : null }); }
+  if (m._id && scorer !== "CSC" && passer && passer === sqGk(m, s)) { CUSTOM_ACH_AWARDS.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, player: passer, defiId: "relance", date: _draft.date, matchId: m._id, addedAt: Date.now() }); _saveCustomAchAwards(); }
+  { const at = sqNow(), c = hmClock(m, at); m.log = sqLog(m);
+    const sec = c ? Math.floor(c.el) : null, lastG = [...m.log].reverse().find(e => e.k === "goal"); // Réponse du Berger : but dans les 30 s après un but encaissé (chrono actif, même mi-temps)
+    if (m._id && scorer !== "CSC" && sec != null && lastG && lastG.t !== s && lastG.sec != null && lastG.h === h && sec - lastG.sec >= 0 && sec - lastG.sec <= 30) { CUSTOM_ACH_AWARDS.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, player: scorer, defiId: "berger", date: _draft.date, matchId: m._id, sec, addedAt: Date.now() }); _saveCustomAchAwards(); }
+    m.log.push({ k: "goal", t: s, s: scorer, p: passer || "", h, f: d ? d.id : "", at, sec }); }
 }
 function sqDelGoal(m, s, j) {
   const b = (m["buteurs" + s] || [])[j], p = (m["passeurs" + s] || [])[j] || "";
   ["buteurs", "passeurs"].forEach(f => { if (m[f + s]) m[f + s].splice(j, 1); });
+  if (m._id && p && p === sqGk(m, s) && b !== "CSC") { const k = CUSTOM_ACH_AWARDS.findIndex(a => a.matchId === m._id && a.defiId === "relance" && a.player === p); if (k >= 0) { CUSTOM_ACH_AWARDS.splice(k, 1); _saveCustomAchAwards(); } }
   if (j < (m["mt1" + s] || 0)) m["mt1" + s]--; else m["_mt2" + s] = Math.max(0, (m["_mt2" + s] || 0) - 1);
   m.scoreA = sqSc(m, "A"); m.scoreB = sqSc(m, "B");
-  const L = sqLog(m); for (let i = L.length - 1; i >= 0; i--) if (L[i].k === "goal" && L[i].t === s && L[i].s === b && (L[i].p || "") === p) { L.splice(i, 1); break; }
+  const L = sqLog(m); for (let i = L.length - 1; i >= 0; i--) if (L[i].k === "goal" && L[i].t === s && L[i].s === b && (L[i].p || "") === p) { const g = L[i]; if (m._id && L[i].sec != null) { const k = CUSTOM_ACH_AWARDS.findIndex(a => a.matchId === m._id && a.defiId === "berger" && a.player === b && a.sec === g.sec); if (k >= 0) { CUSTOM_ACH_AWARDS.splice(k, 1); _saveCustomAchAwards(); } } L.splice(i, 1); break; }
   m.log = L;
 }
 function sqKick() {
@@ -18381,7 +18406,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       const key = a.player + "|" + a.defiId + "|" + a.date; if (seen.has(key)) return; seen.add(key);
       (occ[a.defiId] = occ[a.defiId] || []).push([a.player, a.date]);
     });
-    const NT = CUSTOM_ACH_DEFS.map(d => { const o = (occ[d.id] || []).sort((a, b) => b[1].localeCompare(a[1])); return { k: "n:" + d.id, ty: "n", id: d.id, nm: d.name, ic: d.icon, ds: d.desc, o, r: !o.length ? "L" : o.length === 1 ? "E" : o.length <= 3 ? "R" : "C" }; });
+    const NT = CUSTOM_ACH_DEFS.filter(d => !d.retire).map(d => { const o = (occ[d.id] || []).sort((a, b) => b[1].localeCompare(a[1])); return { k: "n:" + d.id, ty: "n", id: d.id, nm: d.name, ic: d.icon, ds: d.desc, o, r: d.tier || (!o.length ? "L" : o.length === 1 ? "E" : o.length <= 3 ? "R" : "C") }; });
     // ── le club : cartes offertes d'office à tout le monde (jamais dans les boosters ni les échanges)
     const CLUB = [
       { k: "g:logo", ty: "g", nm: "Logo Vintage", ic: "🐉", img: "portraits/Logo.jpeg", sub: "L'écusson du club", r: "M", nSess: sessions.length },
