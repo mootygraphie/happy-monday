@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.20">
+<meta name="hm-ver" content="3.21">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6318,7 +6318,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 13:03</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 13:40</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -17505,6 +17505,9 @@ function _hmIsVisitor() { return !(typeof _accUser !== "undefined" && _accUser &
 const HM_CHRONO = "chrono"; // compte de l'écran du stade : n'affiche que l'écran, sans fiche joueur
 const _HM_CHRONO_H = "1eb8c804e5e17f19e4b7bb2df598404cc8724e384028373e3e4b042b7752d631";
 function _accIsChrono(u) { return !!(u && u.email === HM_CHRONO + "@" + ACC_DOMAIN); }
+// compte démo : lecture de tout comme un joueur, sans fiche ; les règles refusent toute écriture
+const HM_DEMO = "demo", _HM_DEMO_H = "f74f4cf43da198a22fe2c0a97a834593cafd5376460c47cddd77c1c852c4f0b3";
+function _accIsDemo(u) { return !!(u && u.email === HM_DEMO + "@" + ACC_DOMAIN); }
 function _hmKiosk() { document.documentElement.classList.add("hm-kiosk"); document.getElementById("acc-modal").hidden = true; try { _fbWatchDraftMatches(); } catch (e) {} if (window._hmEcran) window._hmEcran({ kiosk: true }); }
 function _accEmail(pseudo) { return pseudo.trim().toLowerCase() + "@" + ACC_DOMAIN; }
 
@@ -17549,6 +17552,7 @@ function _accInit() {
           catch (er) { if (i === 5) throw er; await new Promise(r => setTimeout(r, 400 * (i + 1))); }
         }
         _accProfile = p.val();
+        if (_accIsDemo(u)) _accProfile = { player: "Démo", demo: true }; // fiche fictive en mémoire seulement
         // Fiche déjà rattachée à ce compte mais profil absent : on le recrée au lieu de redemander « qui es-tu »
         if (!_accProfile) {
           try {
@@ -17946,9 +17950,10 @@ async function _accDoLogin() {
     _accOpenAfterLogin = true;
     try { await _accAuth().signInWithEmailAndPassword(_accEmail(pseudo), pwd); }
     catch (e) { // compte Chrono : créé à la première connexion avec le bon mot de passe
-      if (pseudo.toLowerCase() !== HM_CHRONO || !/user-not-found|invalid-credential|invalid-login/.test((e && e.code) || "")) throw e;
+      const demo = pseudo.toLowerCase() === HM_DEMO;
+      if (!(pseudo.toLowerCase() === HM_CHRONO || demo) || !/user-not-found|invalid-credential|invalid-login/.test((e && e.code) || "")) throw e;
       const hx = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pwd)))].map(b => b.toString(16).padStart(2, "0")).join("");
-      if (hx !== _HM_CHRONO_H) throw e;
+      if (hx !== (demo ? _HM_DEMO_H : _HM_CHRONO_H)) throw e;
       try { await _accAuth().createUserWithEmailAndPassword(_accEmail(pseudo), pwd); } catch (e2) { throw e; }
     }
     _acc.pwd = "";
@@ -19173,12 +19178,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   if (hgOn()) { hgPill(); setTimeout(() => { try { renderJoueurs(); } catch (e) {} }, 0); }
 
   let opening = false;
+  // booster fictif du compte démo : au moins une carte légendaire ou mythique, rien n'est enregistré
+  function demoPack() { const pick = a => a[Math.floor(Math.random() * a.length)], hi = ALL.filter(c => c.r === "L" || c.r === "M");
+    const cards = [pick(hi.length ? hi : ALL).k, ...Array.from({ length: 4 }, () => pick(ALL).k)];
+    return { cards, boosters: BOOST || { stock: 1 }, opened: (OPENED || 0) + 1 }; }
   async function openPack(pre) { // pre : résultat déjà tiré par le serveur (calendrier de Noël)
     const pack = document.getElementById("vg-pack");
     if (!pack || opening) return;
     opening = true; pack.disabled = true; document.getElementById("vg-open").disabled = true;
     let res = null;
-    try { res = pre && Array.isArray(pre.cards) ? pre : await vgCall("vgOpen"); }
+    try { res = pre && Array.isArray(pre.cards) ? pre : ME === "Démo" ? demoPack() : await vgCall("vgOpen"); }
     catch (e) { console.warn("vgOpen", e); opening = false; _showToast(vgErr(e)); renderPack();
       // le serveur dit qu'il n'y a plus de booster : on recale le stock affiché sur le sien
       if (/failed-precondition/.test((e && e.code) || "")) vgCall("vgSync").catch(() => {}).then(() => _db.ref(`vignettes/${SEASON}/${ME}/boosters`).once("value")).then(sn => { setBoost(sn && sn.val()); if (!opening) renderPack(); }).catch(() => {});
