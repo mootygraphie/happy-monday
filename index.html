@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.17">
+<meta name="hm-ver" content="3.18">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -2367,9 +2367,19 @@
   .sq-mb { flex: none; width: 28px; height: 34px; border-radius: 9px; display: grid !important; place-items: center; padding: 0 !important; font-size: 20px; font-weight: 800; line-height: 1 !important; color: var(--text2) !important; background: none !important; } /* ⋯ : Devient gardien / Sort blessé */
   .sq-mb.on { color: #fff !important; background: rgba(255,255,255,.1) !important; }
   .sq-fb, .sq-gb { padding: 0 !important; line-height: 1 !important; text-align: center; text-indent: 0; letter-spacing: 0; }
+  .saisie-opt { margin: 10px 0; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.1); display: grid; gap: 8px; }
+  .saisie-opt-h { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #9a9aa6; }
+  .ec-stats { margin-top: 18px; width: min(560px, 92vw); }
   .sq-tb { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid !important; place-items: center; font-size: 15px; padding: 0 !important; background: rgba(0,0,0,.22) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
   .sq-shot { margin: 2px 8px 8px 46px; padding: 9px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.12); display: grid; gap: 8px; }
   .sq-shk { font-size: 12.5px; font-weight: 800; }
+  .sqs { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: #17171f; border: 1px solid #2a2a35; display: grid; gap: 5px; font-size: 13px; }
+  .sqs-h, .sqs-r { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .sqs-h span { font-weight: 800; font-size: 12px; text-transform: uppercase; }
+  .sqs-r b { font-size: 16px; font-weight: 800; }
+  .sqs-r b:last-child { text-align: right; }
+  .sqs-r span { font-size: 11.5px; color: #9a9aa6; text-align: center; }
+  .sqs-ic { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; }
   .sq-shb { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .sq-shb button { min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: #1f1f29; color: #fff; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
   .sq-shb button.cl { min-width: 38px; border: 0; background: none; color: #9a9aa6; }
@@ -6297,7 +6307,7 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
 </div>
 
 <template id="hm-news" data-for="sa" data-date="23/12/2026"><li data-sa><b>Rôles</b> : les « super admins » s'appellent maintenant admins (★ dorée). Tu gardes la gestion de tous les jours. Passent au super admin (★ rouge) : nommer les admins, l'export CSV, supprimer une soirée, les paramètres de saison, détacher un compte, les cartes Mythiques et le Bingo de Noël.</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 11:00</footer>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.15</span> · 25/12/2026 - 11:30</footer>
 
 <script>
 /* ══════════ EMOJIS STYLE TEAMS (Fluent, licence MIT) SUR TOUT LE SITE ══════════
@@ -13962,7 +13972,10 @@ function _buildRepartitionScreenHTML() {
       </div>
       ${_saisieBilanHTML(presents)}
     </div>
+    <div class="saisie-opt"><div class="saisie-opt-h">⚙️ Options</div>
     ${(off => `<button type="button" class="saisie-ecr${off ? " off" : ""}" data-act="saisie-ecran" aria-pressed="${!off}"><span class="i">📺</span><span class="t"><b>Utiliser l'écran externe ?</b></span><em>${off ? "Off" : "On"}</em><span class="sw"><i></i></span></button>`)(!!_draft.ecranOff)}
+    ${_saisieTirs ? `<button type="button" class="saisie-ecr${_draft.saisieTirs ? "" : " off"}" data-act="saisie-tirs" aria-pressed="${!!_draft.saisieTirs}"><span class="i">🎯</span><span class="t"><b>Saisie des tirs</b></span><em>${_draft.saisieTirs ? "Complète" : "Simple"}</em><span class="sw"><i></i></span></button>` : ""}
+    </div>
     <div class="validate-row">
       ${!nPending && teamsComplete
         ? (_draft.liveStartedAt ? `<button class="saisie-repart-validate" data-act="saisie-repart-validate">Retour aux matchs ›</button>` // direct déjà lancé : pas besoin de re-glisser
@@ -14840,6 +14853,16 @@ const hmFmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + 
 const hmEl = (s, ext) => { s = Math.max(0, Math.min(ext ? 5999 : HM_HALF, Math.floor(s))); return Math.floor(s / 60) + "'" + String(s % 60).padStart(2, "0"); }; // temps écoulé 1'25
 function sqHM(t) { return t ? new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : ""; }
 function sqNum(n) { return "#" + String(n).padStart(2, "0"); }
+// Stats du match : buts, tirs, tirs manqués, arrêts (gardien) et faits notables, par équipe
+function sqStatsOf(m) { const sh = m.shots || [], aw = (CUSTOM_ACH_AWARDS || []).filter(a => a && m._id && a.matchId === m._id), S = {};
+  ["A", "B"].forEach(s => { const goals = sqSc(m, s), mine = sh.filter(x => x.s === s), R = new Set([...(m["gardiens" + s] || []), ...(m["buteurs" + s] || []), ...(m["passeurs" + s] || [])].filter(Boolean)); try { [...(sqRoster(m, s) || []), ...(sqOn(m, s) || [])].forEach(x => R.add(x)); } catch (e) {}
+    const fa = aw.filter(a => R.has(a.player)), ic = fa.map(a => (CUSTOM_ACH_DEFS.find(d => d.id === a.defiId) || {}).icon || "⭐");
+    S[s] = { goals, tirs: goals + mine.length, manq: mine.filter(x => x.r === "manque").length, arrets: sh.filter(x => x.s !== s && x.r === "arret").length, faits: fa.length, ic }; });
+  return S; }
+function sqStatsHTML(m) { const S = sqStatsOf(m), hs = (m.shots || []).length > 0, row = (l, a, b) => `<div class="sqs-r"><b>${a}</b><span>${l}</span><b>${b}</b></div>`;
+  return `<div class="sqs"><div class="sqs-h"><span style="color:${sqC(m.eqA)}">${sqTL(m.eqA)}</span><span style="color:${sqC(m.eqB)}">${sqTL(m.eqB)}</span></div>`
+    + row("Buts", S.A.goals, S.B.goals) + (hs ? row("Tirs", S.A.tirs, S.B.tirs) + row("Tirs manqués", S.A.manq, S.B.manq) + row("Arrêts du gardien", S.A.arrets, S.B.arrets) : "")
+    + row("Faits notables", S.A.faits, S.B.faits) + (S.A.ic.length || S.B.ic.length ? `<div class="sqs-ic"><span>${S.A.ic.join(" ")}</span><span>${S.B.ic.join(" ")}</span></div>` : "") + `</div>`; }
 function sqFilHTML(m, chrono, fresh) {
   let h = 1; const L = [], LOG = sqLogOf(m), MS = sqMilestones(m, LOG);
   // minute de jeu : depuis le coup d'envoi (MT1) ou la reprise (MT2, l'événement « mi-temps » est noté au coup d'envoi de la 2e)
@@ -14850,7 +14873,7 @@ function sqFilHTML(m, chrono, fresh) {
     const s = e.t || "A", col = sqC(sqEq(m, s));
     L.push(`<div class="sqf-i ${s === "B" ? "away" : "home"}${e.k === "goal" ? " gol" : ""}${i === fresh ? " fresh" : ""}"><div class="sqf-h" style="color:${col}">${sqHead(e)}<small>MT${mt}${min(e, mt)}</small></div><div class="sqf-x">${tx}</div></div>`); });
   if (!chrono) L.reverse();
-  return `<div class="sqf">${L.join("")}</div>`; }
+  return `<div class="sqf">${sqStatsHTML(m)}${L.join("")}</div>`; }
 function sqFilPopHTML(m, num, closeAttr) {
   return `<div class="sq-pdim" ${closeAttr}></div><div class="sq-pop" role="dialog" aria-label="Fil du match"><div class="sq-poph"><div><span class="sq-k">${sqNum(num)} · fil du match${sqStartAt(m) ? ` · ${sqHM(sqStartAt(m))}` : ""}</span><div class="sq-psc">${dot(m.eqA)}<b>${sqTL(m.eqA)}</b><em>${m.scoreA != null ? m.scoreA : sqSc(m, "A")}–${m.scoreB != null ? m.scoreB : sqSc(m, "B")}</em><b>${sqTL(m.eqB)}</b>${dot(m.eqB)}</div></div><button class="sq-x" ${closeAttr} aria-label="Fermer">✕</button></div><div class="sq-popb">${sqFilHTML(m, false)}</div></div>`; }
 // ── matchs de la soirée (validés partagés + brouillons locaux), dans l'ordre
@@ -14944,7 +14967,7 @@ function sqMatchHTML(m) {
   const sec = s => { const t = sqEq(m, s), on = sqOn(m, s), gk = sqGk(m, s), list = [gk, ...on.filter(p => p !== gk)].filter(p => on.includes(p)), bn = sqBench(m, s), inj = sqRoster(m, s).filter(p => sqOutNow(p, m));
     const nb = p => { let g = 0, a = 0; ["A", "B"].forEach(x => { const b = m["buteurs" + x] || [], pa = m["passeurs" + x] || []; b.forEach((y, j) => { if (y === p && x === s) g++; if (pa[j] === p && y !== "CSC" && x === s) a++; }); }); return [g, a]; };
     const rows = list.map(p => { const [g, a] = nb(p), ex = SQ.ex && SQ.ex.p === p;
-      return `<div class="sq-pr${ex ? " ex" : ""}"><button class="sq-prm" data-sq="" tabindex="-1">${sqAv(p, t)}<span class="pn">${sqE(p)}</span>${p === gk ? `<span class="gki">🧤</span>` : ""}<span class="pb">${g ? `<i>⚽${g > 1 ? g : ""}</i>` : ""}${a ? `<i class="pa">👟${a > 1 ? a : ""}</i>` : ""}</span></button><button class="sq-mb${ex ? " on" : ""}" data-sq="ex" data-v="${sqE(p)}|${s}" aria-label="Autres actions pour ${sqE(p)}" aria-expanded="${!!ex}">⋯</button><button class="sq-fb" data-sq="fait" data-v="${sqE(p)}|${s}" aria-label="Fait notable pour ${sqE(p)}"><span style="display:block;line-height:1">⭐</span></button>${_saisieTirs ? `<button class="sq-tb" data-sq="shot" data-v="${sqE(p)}|${s}" aria-label="Tir de ${sqE(p)}">🎯</button>` : ""}<button class="sq-gb" data-sq="goal" data-v="${sqE(p)}|${s}" aria-label="But de ${sqE(p)}">⚽</button></div>${_saisieTirs && SQ.shotP && SQ.shotP.p === p && SQ.shotP.s === s ? sqShotHTML(p, s, m) : ""}
+      return `<div class="sq-pr${ex ? " ex" : ""}"><button class="sq-prm" data-sq="" tabindex="-1">${sqAv(p, t)}<span class="pn">${sqE(p)}</span>${p === gk ? `<span class="gki">🧤</span>` : ""}<span class="pb">${g ? `<i>⚽${g > 1 ? g : ""}</i>` : ""}${a ? `<i class="pa">👟${a > 1 ? a : ""}</i>` : ""}</span></button><button class="sq-mb${ex ? " on" : ""}" data-sq="ex" data-v="${sqE(p)}|${s}" aria-label="Autres actions pour ${sqE(p)}" aria-expanded="${!!ex}">⋯</button><button class="sq-fb" data-sq="fait" data-v="${sqE(p)}|${s}" aria-label="Fait notable pour ${sqE(p)}"><span style="display:block;line-height:1">⭐</span></button>${_saisieTirs && _draft.saisieTirs ? `<button class="sq-tb" data-sq="shot" data-v="${sqE(p)}|${s}" aria-label="Tir de ${sqE(p)}">🎯</button>` : ""}<button class="sq-gb" data-sq="goal" data-v="${sqE(p)}|${s}" aria-label="But de ${sqE(p)}">⚽</button></div>${_saisieTirs && SQ.shotP && SQ.shotP.p === p && SQ.shotP.s === s ? sqShotHTML(p, s, m) : ""}
       ${ex ? `<div class="sq-pact">${[["🧤", "Devient gardien", "gants"], ["🩹", "Sort blessé", "inj"], ["🔁", "Changer d'équipe", "trq"]].map(([i, l, a]) => `<button data-sq="${a}" data-v="${sqE(p)}|${s}"><i>${i}</i>${l}</button>`).join("")}<button class="cl" data-sq="exx" aria-label="Fermer">✕</button></div>` : ""}`; }).join("");
     const off = (bn && !sqOutNow(bn, m) ? `<span>🪑 ${sqE(bn)} <small>MT${ph}</small></span>` : "") + inj.map(p => `<span class="inj">🩹 ${sqE(p)} <button data-sq="back" data-v="${sqE(p)}">↩️ Revient</button></span>`).join("");
     return `<div class="sq-tsec" style="--c:${sqC(t)}"><div class="sq-tsh"><i></i>${sqTL(t)}</div>${rows}${off ? `<div class="sq-off">${off}</div>` : ""}</div>`; };
@@ -15001,7 +15024,7 @@ function sqSheetHTML(m) { const sh = SQ.sh; if (!sh) return ""; let h = "";
       return `<div class="sq-rcm${cur ? " cur" : ""}"><span class="n">${sqNum(n + 1)}</span><span class="t">${dot(mm.eqA)}${sqTL(mm.eqA)}<b>${a}–${b}</b>${sqTL(mm.eqB)}${dot(mm.eqB)}</span>${live ? `<span class="sq-live"><i></i>${cur ? "CE MATCH" : "EN COURS"}</span>` : ""}</div>`; }).join("");
     h = T("🏆 Classement et scores", "la soirée en un coup d'œil") + `<div class="sq-rcl">${sqStandHTML() || `<p class="sq-hint">Pas encore de classement : aucun match validé.</p>`}<div class="sq-k">Matchs de la soirée</div>${rows || `<p class="sq-hint">Aucun match pour l'instant.</p>`}</div><button class="sq-btn g" data-sq="shx" style="width:100%;margin-top:12px">Revenir au match</button>`; }
   if (sh.k === "chro") { const c = m && hmClock(m), v = _draft.ecranVoix !== false, so = _draft.ecranSons !== false;
-    h = T("⏱ Chrono", "pause et options de l'écran du match") + `<div class="sq-opt">${c && !c.ext ? `<button class="pzb${c.paused ? " go" : ""}" data-sq="pz">${c.paused ? "▶ Reprendre le chrono" : "⏸ Mettre le chrono en pause"}</button>` : ""}
+    h = T("⏱ Chrono", "pause et options de l'écran du match") + (m ? sqStatsHTML(m) : "") + `<div class="sq-opt">${c && !c.ext ? `<button class="pzb${c.paused ? " go" : ""}" data-sq="pz">${c.paused ? "▶ Reprendre le chrono" : "⏸ Mettre le chrono en pause"}</button>` : ""}
       <button class="${v ? "" : "off"}" data-sq="ecv"><span class="i">🗣️</span><b>Voix<small>annonces du temps restant</small></b><em>${v ? "On" : "Off"}</em></button>
       <button class="${so ? "" : "off"}" data-sq="ecs"><span class="i">🔊</span><b>Sons<small>sifflets, bips et bruit de foule</small></b><em>${so ? "On" : "Off"}</em></button></div>
       <div class="sq-k">🎨 Thème de l'écran</div><div class="sq-th">${[["led", "LED rétro"], ["cur", "Actuel"], ["paper", "Journal"]].map(([k, n]) => `<button class="${(_draft.ecranTheme || "led") === k ? "on" : ""}" data-sq="ect" data-v="${k}">${n}</button>`).join("")}</div>`; }
@@ -15505,6 +15528,7 @@ document.getElementById("saisie-content").addEventListener("click", e => {
   if (!_draft) return;
 
   if (e.target.closest('[data-act="saisie-ecran"]')) { _draft.ecranOff = !_draft.ecranOff; _saveDraft(); renderSaisie();  return; }
+  if (e.target.closest('[data-act="saisie-tirs"]')) { _draft.saisieTirs = !_draft.saisieTirs; _saveDraft(); renderSaisie(); return; }
   if (e.target.closest('[data-act="saisie-stand-open"]')) { _saisieStandOpen = true; renderSaisie(); return; }
   if (e.target.closest('[data-act="saisie-stand-close"]')) { _saisieStandOpen = false; renderSaisie(); return; }
 
@@ -23521,11 +23545,12 @@ window._troOpen = () => {
       if (run || c.left <= 0) { AN.forEach(a => { if (tr.left > a.s && c.left <= a.s && c.left > a.s - 3) { beep(a.u ? 2 : 1); setTimeout(() => play(a.f), a.u ? 420 : 260); ov(`<div class="an${a.u ? " u" : ""}"><b>${TX(a.t, a.u ? "#ff1a0a" : LA)}</b><small>${a.w}</small></div>`, 2400); } });
         if (tr.left > 0 && c.left <= 0) { whistle(c.h === 1 ? 2 : 3); phase(c.h === 1 ? "half" : "end", c.h === 1 ? "Mi-temps" : "Fin du match", scoreSub(m), 4000); } }
       tr.left = c.left;
+      const endStats = c.left <= 0 && c.h === 2 && typeof sqStatsHTML === "function" ? (() => { try { return `<div class="ec-stats">${sqStatsHTML(m)}</div>`; } catch (e) { return ""; } })() : "";
       const L = logOf(m); if (L.length > tr.n) { L.slice(tr.n).forEach(e => { if (e.k === "goal") goalAnim(m, e); else if (e.k === "note") noteAnim(m, e); }); } tr.n = L.length;
       cls = c.paused ? "pz" : c.left <= 0 ? "end" : c.left <= 30 ? "lo" : "";
       const lab = c.paused ? "Chrono en pause" : c.left <= 0 ? (c.h === 1 ? "Mi-temps" : "Fin du temps") : c.h === 1 ? "1re mi-temps" : "2e mi-temps";
       h = `<div class="ec-in"><div class="hd"><span>Mi-temps ${c.h} / 2${tag}</span>${dr}</div><div class="ck"><div class="t">${theme === "led" ? led(hmFmt(c.left), c.left <= 30 ? "#ff2a12" : "#ff5a2e", "#260704") : E(hmFmt(c.left))}</div><div class="l">${lab}</div></div>
-        <div class="pg"><i style="width:${(c.el / HM_HALF * 100).toFixed(2)}%"></i></div><div class="bt">${team(m.eqA, m.scoreA || 0, scorers(m, "A"))}${team(m.eqB, m.scoreB || 0, scorers(m, "B"))}</div></div>`;
+        <div class="pg"><i style="width:${(c.el / HM_HALF * 100).toFixed(2)}%"></i></div><div class="bt">${team(m.eqA, m.scoreA || 0, scorers(m, "A"))}${team(m.eqB, m.scoreB || 0, scorers(m, "B"))}</div>${endStats}</div>`;
       el.querySelector(".lc span").textContent = hmFmt(c.left); el.querySelector(".lc small").textContent = "MT" + c.h;
     } else {
       const on = typeof _liveIsOn === "function" && _liveIsOn(), V = on ? ((typeof _liveValidatedMatchs !== "undefined" && _liveValidatedMatchs) || []) : [], TL = teamsOf(typeof _liveDraft !== "undefined" ? _liveDraft : null);
