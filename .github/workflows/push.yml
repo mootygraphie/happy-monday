@@ -21,12 +21,12 @@ on:
         required: false
         default: ""
 
-concurrency:
-  group: push
-  cancel-in-progress: false
-
+# File d'attente par tâche (et non pour toute l'Action) : la surveillance des portraits ne retarde pas les notifications.
 jobs:
   send:
+    concurrency:
+      group: push
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 13
     steps:
@@ -45,8 +45,12 @@ jobs:
         run: python .github/scripts/send_push.py
 
   # Portraits envoyés depuis l'appli (★ Options › Uploader un portrait) : rangés dans portraits/,
-  # liste du Panthéon à jour, site republié. Une seule lecture de la base s'il n'y a rien à faire.
+  # liste du Panthéon à jour, site republié. Reste éveillée jusque vers le lancement suivant (toutes les 2 min
+  # environ) pour ranger une photo dès son envoi. Jamais deux rangements à la fois.
   portraits:
+    concurrency:
+      group: push-portraits
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -72,3 +76,9 @@ jobs:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           GH_TOKEN: ${{ github.token }}
         run: python .github/scripts/archive_portraits.py
+      - name: Surveiller les nouveaux envois
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          GH_TOKEN: ${{ github.token }}
+          WATCH: "100"
+        run: python .github/scripts/import_portraits.py

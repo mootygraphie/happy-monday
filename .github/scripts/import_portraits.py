@@ -5,6 +5,8 @@ L'appli depose chaque photo (deja reduite, en JPEG) dans la base : portraitQueue
 .github/workflows/push.yml, ecrit portraits/{name}.jpeg (en remplacant les autres formats du meme
 nom), met a jour la liste du Pantheon, enregistre sur GitHub, republie le site, puis note le
 resultat dans la base (status: done / error). Seuls les envois des super admins sont acceptes.
+
+Avec WATCH=secondes : reste eveille et regarde la file toutes les 5 s, pour ranger une photo des son envoi.
 """
 import base64
 import json
@@ -98,5 +100,33 @@ def main():
         requests.put(f"{DB}/portraitCrops/{requests.utils.quote(name, safe='')}.json", headers=h, data=json.dumps(c), timeout=20)
 
 
+def watch(seconds):
+    """Surveille la file (cles seulement, tres leger) et range les nouvelles photos aussitot."""
+    if not os.environ.get("FIREBASE_SA"):
+        return
+    h, end, seen = headers(), time.time() + seconds, None
+    while time.time() < end:
+        try:
+            r = requests.get(f"{DB}/portraitQueue.json?shallow=true", headers=h, timeout=20)
+            r.raise_for_status()
+            keys = set(r.json() or {})
+        except Exception as e:  # coupure passagere : on retente au tour suivant
+            print("Surveillance : erreur", type(e).__name__)
+            time.sleep(5)
+            continue
+        if seen is None or keys - seen:  # 1er tour compris : un envoi a pu arriver depuis le passage precedent
+            # repartir du dernier etat du site : une autre Action a pu enregistrer entre-temps.
+            # En cas d'echec, l'Action s'arrete et le lancement suivant reprend avec une copie neuve.
+            subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"], cwd=ROOT, check=True)
+            main()
+        seen = keys
+        time.sleep(5)
+    print("Surveillance terminee.")
+
+
 if __name__ == "__main__":
-    main()
+    w = os.environ.get("WATCH", "").strip()
+    if w.isdigit() and int(w) > 0:
+        watch(int(w))
+    else:
+        main()

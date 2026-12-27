@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.24">
+<meta name="hm-ver" content="3.25">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6317,8 +6317,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-date="25/12/2026"><li>❓ <b>Aide</b> : toutes les réponses et les captures d'écran sont remises à jour (Menu ☰ › Aide)</li><li data-sa>★ <b>Guide admin</b> : saisie des tirs, session annulée et événements expliqués pas à pas</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.24</span> · 25/12/2026 - 18:35</footer>
+<template id="hm-news" data-for="sa" data-date="27/12/2026"><li>❓ <b>Aide</b> : toutes les réponses et les captures d'écran sont remises à jour (Menu ☰ › Aide)</li><li data-sa>★ <b>Guide admin</b> : saisie des tirs, session annulée et événements expliqués pas à pas</li><li data-sa><b>Photos</b> : une nouvelle photo est en ligne en 1 à 2 minutes, et l'aperçu se remplace tout seul</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.25</span> · 27/12/2026 - 22:19</footer>
 <script>/* Numéro du pied de page : toujours celui de la balise meta hm-ver */try{document.getElementById("hm-ver-lbl").textContent="v"+document.querySelector('meta[name="hm-ver"]').content}catch(e){}</script>
 
 <script>
@@ -18300,7 +18300,22 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   const PLAY_CLUB = ["g:logo27"]; // cartes du Club en jeu par défaut (à attraper dans les boosters, échangeables)
   const modeOf = k => MODE[skey(k)] || (k.startsWith("g:") && !PLAY_CLUB.includes(k) ? "all" : "play");
   // image pas encore rangée sur GitHub : on montre l'aperçu enregistré avec la carte
-  window._vgPrev = img => { const p = img.dataset.prev; if (!p || img.dataset.pv) return; img.dataset.pv = 1; img.src = p; const c = img.closest(".card"); if (c) c.classList.add("vg-pending"); };
+  // et on guette la vraie : dès qu'elle est en ligne, elle remplace l'aperçu sans rouvrir l'appli
+  const PV_LIVE = {}, PV_WAIT = new Set(); // adresse → adresse toute fraîche (sans l'ancien « introuvable » en mémoire)
+  window._vgPrev = img => { const p = img.dataset.prev; if (!p || img.dataset.pv) return;
+    const u = img.dataset.u || (img.dataset.u = img.getAttribute("src"));
+    if (PV_LIVE[u] && !img.dataset.lv) { img.dataset.lv = 1; img.src = PV_LIVE[u]; return; }
+    img.dataset.pv = 1; img.src = p; const c = img.closest(".card"); if (c) c.classList.add("vg-pending"); pvWait(u); };
+  function pvWait(u) {
+    if (PV_WAIT.has(u) || PV_LIVE[u]) return; PV_WAIT.add(u); let n = 0;
+    const next = () => { if (++n > 60) PV_WAIT.delete(u); else setTimeout(look, n < 30 ? 6000 : 30000); }; // 3 min serrées, puis un quart d'heure
+    const look = () => { if (document.hidden) { setTimeout(look, 6000); return; }
+      const v = u + "?v=" + Date.now(), t = new Image(); t.onerror = next;
+      t.onload = () => { PV_LIVE[u] = v; PV_WAIT.delete(u);
+        document.querySelectorAll("img[data-pv]").forEach(i => { if (i.dataset.u !== u) return; i.dataset.lv = 1; delete i.dataset.pv; i.src = v; const c = i.closest(".card"); if (c) c.classList.remove("vg-pending"); }); };
+      t.src = v; };
+    setTimeout(look, 6000);
+  }
   const vgChef = () => typeof _accIsChef !== "undefined" && !!_accIsChef; // importer, modifier, masquer une carte Mythique
   const vgSA = () => typeof _accIsSuper !== "undefined" && !!_accIsSuper;
   function watchMyth() {
@@ -19641,7 +19656,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         ${modeFld()}
         ${ed ? "" : `<label class="ev-sw"><span>Rendre visible<small>${f.vis ? "Les joueurs la voient dès sa mise en ligne" : "Importée mais masquée aux joueurs"}</small></span><input type="checkbox" id="vgi-vis"${f.vis ? " checked" : ""}></label>`}
         <div class="ev-adm"><button type="button" data-i="close">Annuler</button><button type="button" class="pri" data-i="go"${ok ? "" : " disabled"}>${f.busy ? "Envoi…" : ed ? "Enregistrer" : "Importer"}</button></div>
-        <p class="ev-note">L'image est rangée sur GitHub dans les 10 minutes, puis la carte apparaît dans l'Album après la mise à jour de l'appli.</p></div>`; };
+        <p class="ev-note">${ed ? "La nouvelle image est en ligne dans les 10 minutes." : "La carte apparaît tout de suite avec un aperçu. La vraie image le remplace en 1 à 2 minutes."}</p></div>`; };
     // aperçu léger (420 px) enregistré avec la carte : affiché tout de suite, le temps que GitHub range la vraie image
     const small = data => new Promise(res => { const im = new Image(); im.onload = () => { const w = Math.min(420, im.naturalWidth), h = Math.round(im.naturalHeight * w / im.naturalWidth), c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h); res(c.toDataURL("image/jpeg", .74)); }; im.onerror = () => res(""); im.src = data; });
     const shrink = file => new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { const w = Math.min(900, im.naturalWidth), h = Math.round(im.naturalHeight * w / im.naturalWidth), c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", .86)); }; im.onerror = () => { URL.revokeObjectURL(u); rej(); }; im.src = u; });
@@ -22899,7 +22914,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       <input type="file" id="pe-f" accept="image/*" hidden>
       ${st.busy ? `<p class="ev-note">Préparation…</p>` : ""}
       <div class="pe-acts">${src ? `<label class="pe-btn" for="pe-f">📷 ${st.data ? "Une autre photo" : "Changer de photo"}</label>` : ""}${!pan && src ? `<button type="button" class="pe-btn" data-pe="reset">Recentrer</button>` : ""}</div>
-      ${st.data ? `<p class="ev-note">${st.has ? "La photo actuelle sera remplacée" : "La photo sera ajoutée (la carte « locked » reste pour les autres)"} dans les 10 minutes, puis visible après la mise à jour de l'appli${pan ? "" : ", avec ce cadrage"}.</p>` : !pan && st.has ? `<p class="ev-note">Le cadrage s'applique tout de suite à toutes les vignettes carrées.</p>` : ""}
+      ${st.data ? `<p class="ev-note">${st.has ? "La photo actuelle sera remplacée" : "La photo sera ajoutée (la carte « locked » reste pour les autres)"} ${st.has ? "dans les 10 minutes" : "en 1 à 2 minutes"}, puis visible après la mise à jour de l'appli${pan ? "" : ", avec ce cadrage"}.</p>` : !pan && st.has ? `<p class="ev-note">Le cadrage s'applique tout de suite à toutes les vignettes carrées.</p>` : ""}
       <div class="ev-adm"><button type="button" data-pe="${st.direct ? "close" : "back"}">${st.direct ? "Annuler" : "Retour"}</button><button type="button" class="pri" data-pe="save"${changed && !st.busy ? "" : " disabled"}>Enregistrer</button></div>`;
   }
   function draw() { if (!box) return; const sc = box.querySelector(".sz-box"), top = sc ? sc.scrollTop : 0, f = document.activeElement, fid = f && box.contains(f) && f.id, pos = f && f.selectionStart;
@@ -22929,7 +22944,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     st.busy = true; draw();
     try {
       if (st.data) { const item = { name, data: st.data, by: me(), at: firebase.database.ServerValue.TIMESTAMP }; if (st.kind === "player") item.crop = crop;
-        await _db.ref("portraitQueue").push(item); toast(st.has ? "Photo envoyée : elle remplace l'ancienne dans les 10 minutes" : "Photo envoyée : en ligne dans les 10 minutes"); }
+        await _db.ref("portraitQueue").push(item); toast(st.has ? "Photo envoyée : elle remplace l'ancienne dans les 10 minutes" : "Photo envoyée : en ligne dans 1 à 2 minutes"); }
       else { await _db.ref(`portraitCrops/${name}`).set(crop); toast("Cadrage enregistré"); }
       close();
     } catch (er) { st.busy = false; draw(); toast("Enregistrement impossible : vérifie ta connexion."); }
