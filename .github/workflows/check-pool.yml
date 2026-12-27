@@ -1,0 +1,27 @@
+# Contrôle en lecture seule de la liste de tirage des boosters. N'affiche que des nombres.
+# Part tout seul quand le contrôle est modifié sur sa branche de travail ; à la main une fois sur main.
+name: Contrôle du tirage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ik29hc]
+    paths: [".github/workflows/check-pool.yml", ".github/scripts/check_pool.py"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "google-auth>=2.29,<3" requests
+      - name: Contrôler (lecture seule)
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: python .github/scripts/check_pool.py
