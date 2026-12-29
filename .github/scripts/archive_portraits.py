@@ -17,16 +17,8 @@ import time
 import unicodedata
 from pathlib import Path
 
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-
-# coupure passagere (connexion coupee, erreur 5xx) : on retente au lieu d'arreter l'Action, qui enverrait un mail d'echec
-http = requests.Session()
-http.mount("https://", HTTPAdapter(max_retries=Retry(total=4, backoff_factor=1, status_forcelist=(500, 502, 503, 504), allowed_methods=None)))
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from import_portraits import DB, ROOT, FOLDER, headers  # noqa: E402
+from import_portraits import DB, ROOT, FOLDER, headers, http  # noqa: E402
 
 EXTS = (".jpeg", ".jpg", ".png", ".webp")
 SEASON_OK = re.compile(r"^\d{4}-\d{2}$")
