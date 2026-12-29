@@ -6,9 +6,9 @@ Notifications :
   - sondage ouvert                  → tous les abonnés, une fois par lundi
   - « plus que 3 h » (dès 18h30)    → abonnés qui n'ont pas répondu, une fois (hors dépanneurs et inactifs ;
                                        annulé si le sondage est complet à 15 et que config/pollAutoFull n'est pas à false)
-  - booster disponible (10h-10h59) → abonnés qui ont au moins 1 booster et n'en ont ouvert aucun aujourd'hui, une fois par jour
+  - booster disponible (7h-7h59) → abonnés qui ont au moins 1 booster et n'en ont ouvert aucun aujourd'hui, une fois par jour
   - 2ᵉ booster (midi, depuis le 28/11/2026) : rappel à 18h-18h59 si aucun booster n'a été ouvert depuis midi
-                                       (passage de 10h raté : rien ce jour-là, jamais de booster le soir)
+                                       (passage de 7h raté : rien ce jour-là, jamais de booster le soir)
   - message d'un admin        → pushQueue/{id} = {by, title, body, to: joueur | [joueurs] | "__all"}
   - Le Vestiaire (chat)              → membres du salon abonnés, sauf salon coupé (chat/mute) ; une @mention passe toujours
                                        (bêta : admins seulement tant que config/chatOpen n'est pas à true)
@@ -166,9 +166,18 @@ def main(fast=False):
                 ok = True
                 continue
             try:
-                webpush(subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]},
-                        data=json.dumps({"title": title, "body": body, "url": url, "tag": tag, "quiet": quiet}),
-                        vapid_private_key=keyfile, vapid_claims={"sub": VAPID_SUB}, ttl=6 * 3600)
+                for essai in range(3):  # panne passagère du service d'envoi (réseau, 429, 5xx) : deux nouvelles tentatives
+                    try:
+                        webpush(subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]},
+                                data=json.dumps({"title": title, "body": body, "url": url, "tag": tag, "quiet": quiet}),
+                                vapid_private_key=keyfile, vapid_claims={"sub": VAPID_SUB}, ttl=6 * 3600,
+                                headers={"Urgency": "high"}, timeout=10)  # sans « high », Android attend la fin de la veille du téléphone
+                        break
+                    except Exception as e:
+                        code = getattr(getattr(e, "response", None), "status_code", None)
+                        if essai == 2 or (code and code != 429 and code < 500):
+                            raise
+                        time.sleep(1 + 2 * essai)
                 stats["envoyées"] += 1
                 ok = True
                 note(f"pushSubs/{player}/{sid}/ok", int(time.time() * 1000))  # dernier envoi réussi (fiche membre)
@@ -542,7 +551,7 @@ def main(fast=False):
                 mark(f"pushSent/trade/{tid}")
     block("Échanges", do_trades)
 
-    # ── boosters de vignettes : 10h00-10h59 (booster de minuit) et 18h00-18h59 (booster de midi, depuis le 28/11/2026)
+    # ── boosters de vignettes : 7h00-7h59 (booster de minuit) et 18h00-18h59 (booster de midi, depuis le 28/11/2026)
     # passage raté = rien pour ce créneau
     NOON_FROM = (datetime.date(2026, 11, 28) - datetime.date(1970, 1, 1)).days
     noel_off, ny_off = req("config/noelOff") is True, req("config/nyOff") is True  # ★ Options, Jours spéciaux
@@ -554,7 +563,8 @@ def main(fast=False):
     NY_CRED = cred_n((datetime.date(2027, 1, 1) - datetime.date(1970, 1, 1)).days, 0)
     def do_boost():
         pm = now.hour == 18
-        if now.hour != 10 and not pm:
+        am_h = 10 if day_iso == "2026-12-29" else 7  # rappel du matin à 7h depuis le 30/12/2026 (10h avant)
+        if now.hour != am_h and not pm:
             return
         if pm and (today - datetime.date(1970, 1, 1)).days < NOON_FROM:
             return
@@ -571,7 +581,7 @@ def main(fast=False):
         day = (today - datetime.date(1970, 1, 1)).days
         slot = day_iso + ("-pm" if pm else "")
         done = (sent.get("boost") or {}).get(slot) or {}
-        # ouvert depuis le dernier crédit (minuit pour 10h, midi pour 18h) : pas de rappel
+        # ouvert depuis le dernier crédit (minuit pour 7h, midi pour 18h) : pas de rappel
         since = datetime.datetime.combine(today, datetime.time(12 if pm else 0, 0), PARIS).timestamp() * 1000
         logs = req(f"vignettesLog/{season}") or {}
         for p in subs:
@@ -586,7 +596,7 @@ def main(fast=False):
             ny = 1 if not ny_off and base < NY_CRED <= cur else 0
             stock = min(max(5, b.get("stock") or 0), (b.get("stock") or 0) + max(0, cur - base - ny)) + ny * 5
             if stock > 0:
-                print("Boosters :", p, stock, "(18h)" if pm else "(10h)")
+                print("Boosters :", p, stock, "(18h)" if pm else "(matin)")
                 mark(f"pushSent/boost/{slot}/{p}")
                 title = "🎆 Bonne année ! Le club t'offre 5 boosters" if ny else "🎁 Ton nouveau booster est disponible !"
                 auto_send(p, title, "Ouvre-le dans Vignettes." if stock == 1 else f"{stock} boosters t'attendent dans Vignettes.", "./?n=vg#vignettes", f"boost-{slot}")

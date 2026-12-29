@@ -50,7 +50,7 @@ def database():
     today = datetime.datetime.now(PARIS).date()
     for i in range(6):
         day = (today - datetime.timedelta(days=i)).isoformat()
-        print("  ", day, "· automatiques :", req(f"pushSent/cap/{day}/{P}") or 0, "· booster 10h :", bool(req(f"pushSent/boost/{day}/{P}")), "· 18h :", bool(req(f"pushSent/boost/{day}-pm/{P}")))
+        print("  ", day, "· automatiques :", req(f"pushSent/cap/{day}/{P}") or 0, "· booster matin :", bool(req(f"pushSent/boost/{day}/{P}")), "· 18h :", bool(req(f"pushSent/boost/{day}-pm/{P}")))
 
     # ce qui aurait dû sonner : messages des autres au Vestiaire général, sondage, boosters déjà ouverts
     msgs = [m for m in requests.get(f"{DB}/chat/msgs/g.json", params={"orderBy": '"$key"', "limitToLast": 40}, headers=auth_headers(), timeout=20).json().values() if isinstance(m, dict)]
