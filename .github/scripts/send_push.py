@@ -667,7 +667,7 @@ def chat_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True, prefs
             else:
                 title = f"💬 {name}" + (f" · {len(unread)} nouveaux messages" if len(unread) > 1 else "")
             # sans mention, pas de nouvelle sonnerie si la notification précédente du salon date de moins de 10 min et n'est pas lue
-            quiet = not ment and not tous and last_push > read and now_ms - last_push < 10 * 60 * 1000
+            quiet = not ment and not tous and last_push > read and now_ms - last_push < 5 * 60 * 1000
             print("Vestiaire :", p, rid, len(new), "/", len(unread), "non lus", "mention" if ment else "", "discret" if quiet else "")
             if send(p, title[:60], line[:240], f"./?n=chat&r={rid}", f"chat-{rid}", quiet):
                 mark_val(f"pushSent/chat/{p}/{rid}", top)
@@ -702,7 +702,7 @@ def dm_push(subs, supers, sent, now_ms, send, allowed=lambda p, k: True):
             unread = [m for _, m in sorted(msgs.items()) if isinstance(m, dict) and (m.get("at") or 0) > read and m.get("by") != p]
             last_push = (done.get(p) or {}).get(k) or 0
             title = f"💬 {who}" + (f" · {len(unread)} messages" if len(unread) > 1 else "")
-            quiet = last_push > read and now_ms - last_push < 10 * 60 * 1000
+            quiet = last_push > read and now_ms - last_push < 5 * 60 * 1000
             print("Messagerie :", p, "←", who, len(new), "/", len(unread), "discret" if quiet else "")
             if send(p, title[:60], "\n".join((m.get("text") or "")[:80] for m in unread[-3:])[:240], f"./?n=chat&r={quote('dm:' + k)}", f"dm-{k}", quiet):
                 mark_val(f"pushSent/dm/{p}/{k}", top)
