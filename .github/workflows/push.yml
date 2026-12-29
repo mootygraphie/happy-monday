@@ -20,10 +20,29 @@ on:
         description: "Simulation : afficher sans rien envoyer (1 = oui)"
         required: false
         default: ""
+      diag:
+        description: "Diagnostic en lecture seule des notifications de ce joueur (nom de fiche) : aucun envoi"
+        required: false
+        default: ""
 
 # File d'attente par tâche (et non pour toute l'Action) : la surveillance des portraits ne retarde pas les notifications.
 jobs:
+  diagnostic:
+    if: github.event.inputs.diag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q "google-auth>=2.29,<3" requests
+      - env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          DIAG_PLAYER: ${{ github.event.inputs.diag }}
+        run: python .github/scripts/diag_push.py
+
   send:
+    if: github.event.inputs.diag == ''
     concurrency:
       group: push
       cancel-in-progress: false
@@ -48,6 +67,7 @@ jobs:
   # liste du Panthéon à jour, site republié. Reste éveillée jusque vers le lancement suivant (toutes les 2 min
   # environ) pour ranger une photo dès son envoi. Jamais deux rangements à la fois.
   portraits:
+    if: github.event.inputs.diag == ''
     concurrency:
       group: push-portraits
       cancel-in-progress: false
