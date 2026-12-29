@@ -55,6 +55,13 @@ def database():
     # ce qui aurait dû sonner : messages des autres au Vestiaire général, sondage, boosters déjà ouverts
     msgs = [m for m in requests.get(f"{DB}/chat/msgs/g.json", params={"orderBy": '"$key"', "limitToLast": 40}, headers=auth_headers(), timeout=20).json().values() if isinstance(m, dict)]
     print("Vestiaire général, messages des autres :", ", ".join(when(m.get("at")) + (f" ({m['sys']})" if m.get("sys") else "") for m in msgs if m.get("by") != P)[-400:])
+    # chaque salon dont le joueur est membre (numéro, pas de nom : journal public) : messages des autres sur 3 jours, lecture, dernier envoi
+    since, reads, sent = (datetime.datetime.now().timestamp() - 3 * 86400) * 1000, req(f"chat/read/{P}") or {}, req(f"pushSent/chat/{P}") or {}
+    rooms = ["g"] + [r for r, v in (req("chat/rooms") or {}).items() if r != "g" and isinstance(v, dict) and P in (v.get("members") or {})]
+    for i, r in enumerate(rooms):
+        L = (req(f"chat/msgs/{r}") or {}).values()
+        L = [m for m in L if isinstance(m, dict) and (m.get("at") or 0) > since]
+        print("  salon", i, "· messages des autres :", ", ".join(when(m["at"]) for m in L if m.get("by") != P) or "aucun", "· de lui :", ", ".join(when(m["at"]) for m in L if m.get("by") == P) or "aucun", "· lu", when(reads.get(r)), "· dernier envoi", when(sent.get(r)))
     print("Lu jusqu'à :", when((req(f"chat/read/{P}") or {}).get("g")))
     for k in range(-1, 2):
         mon = (today + datetime.timedelta(days=(7 - today.weekday()) % 7 + 7 * k)).isoformat()
