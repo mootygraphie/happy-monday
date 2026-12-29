@@ -21400,7 +21400,14 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         await ref.set({ at: firebase.database.ServerValue.TIMESTAMP });
         toast("Test demandé : la notification arrive dans ~15 secondes");
         const off = ref.on("value", s => { const v = s.val(); if (!v || !v.done) return; ref.off("value", off);
-          toast(v.sent ? `✅ Notification de test envoyée sur ${v.sent} appareil${v.sent > 1 ? "s" : ""}` : "❌ Aucun appareil n'a pu la recevoir : désactive puis réactive les notifications"); });
+          if (!v.sent) { toast("❌ Aucun appareil n'a pu la recevoir : désactive puis réactive les notifications"); return; }
+          // envoyée ne veut pas dire arrivée : on regarde si CE téléphone l'a vraiment reçue
+          setTimeout(async () => {
+            let here = false;
+            try { here = !!reg && (await reg.getNotifications()).some(n => n.tag === `test-${v.at}`); } catch (e) {}
+            toast(here ? "✅ Notification de test arrivée sur ce téléphone. Tu ne la vois pas ? Autorise Happy Monday et Chrome dans les réglages du téléphone › Notifications."
+              : `⚠️ Test envoyé sur ${v.sent} appareil${v.sent > 1 ? "s" : ""}, mais pas visible sur ce téléphone. Si tu n'as rien reçu, désactive puis réactive les notifications.`);
+          }, 6000); });
         setTimeout(() => ref.off("value", off), 120000);
       },
       // iPhone, appli de l'écran d'accueil : un « bloqué » vient presque toujours d'une icône installée
@@ -21410,7 +21417,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         if (!pushOK()) return isIOS && !standalone() ? "install" : "unsupported";
         if (Notification.permission === "denied") return "denied";
         if (!checked) return "checking"; // pas encore lu : on n'affiche pas « désactivées » à tort
-        return sub ? "on" : "off";
+        // abonnement encore là mais autorisation retirée : rien ne s'affiche, donc « désactivées » (et « Réactiver » redemande l'autorisation)
+        return sub && Notification.permission === "granted" ? "on" : "off";
       },
       async install() {
         if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; refresh(); }
