@@ -26,7 +26,7 @@ const VAPID_PUBLIC = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2
 const INSTANCE = process.env.HM_DB_INSTANCE || "happy-monday-a2404-default-rtdb"; // réglable pour les tests (émulateur)
 const WINDOW = 2 * 3600 * 1000; // rien de plus vieux que 2 h
 const DAY = 24 * 3600;
-const QUIET = 5 * 60 * 1000;   // regroupement : pas de nouvelle sonnerie pendant 5 min si rien n'a été lu
+const QUIET = 2 * 60 * 1000;   // regroupement : pas de nouvelle sonnerie pendant 2 min si rien n'a été lu
 
 // garde-fous de coût : peu d'instances, peu de mémoire, temps limité
 setGlobalOptions({ region: process.env.HM_REGION || "europe-west1", // même région que la base (europe-west1) ; réglable pour l'émulateur
@@ -119,7 +119,7 @@ exports.vestiaire = onValueCreated(opts("chat/msgs/{rid}/{mid}"), async ev => {
     const quiet = !ment && !tous && lastPush > read && now - lastPush < QUIET;
     if (await send(db, p, subs[p], { title: title.slice(0, 60), body: body.slice(0, 240), url: `./?n=chat&r=${rid}`, tag: `chat-${rid}`, quiet, ttl: DAY })) {
       await db.child(`pushSent/chat/${p}/${rid}`).set(m.at || now);
-      if (!quiet) await db.child(`pushSent/ring/chat/${p}/${rid}`).set(now); // dernière VRAIE sonnerie : une longue discussion sonne toutes les 5 min
+      if (!quiet) await db.child(`pushSent/ring/chat/${p}/${rid}`).set(now); // dernière VRAIE sonnerie : une longue discussion sonne toutes les 2 min
     }
   }));
 });
