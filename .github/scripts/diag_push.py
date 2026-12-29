@@ -10,7 +10,7 @@ import requests
 from google.auth.transport.requests import Request
 from google.oauth2 import service_account
 
-from send_push import PARIS, req
+from send_push import DB, PARIS, auth_headers, fetch, req
 
 P = os.environ["DIAG_PLAYER"].strip()
 
@@ -37,11 +37,13 @@ def database():
         print("  -", device(s.get("ua")), "· vu", when(s.get("at")), "· dernier envoi accepté", when(s.get("ok")), "· erreur", f"{err.get('code')} le {when(err.get('at'))}" if err else "aucune")
     print("Abonnements morts :", [when(v) for v in (req(f"pushDead/{P}") or {}).values()])
     d = req(f"pushDebug/{P}") or {}
-    print("Dernière activation :", when(d.get("at")), "· ok", d.get("ok"), "·", d.get("step"), "·", d.get("err") or "", "·", device(d.get("ua")))
+    print("Dernière activation :", when(d.get("at")), "· ok", d.get("ok"), "·", d.get("step"), "·", d.get("err") or "", "·", (d.get("ua") or "")[:80])
+    ins, seen = req(f"appInstalls/{P}") or {}, req(f"lastSeen/{P}") or {}
+    print("Appli installée ouverte :", when(ins.get("lastSeen")), "·", ins.get("platform"), "| dernière visite :", when(seen.get("at")), "·", seen.get("via"))
     t = req(f"pushTest/{P}") or {}
     print("Dernier test depuis l'appli :", when(t.get("at")), "· envoyé à", t.get("sent"), "·", t.get("err") or "")
     prefs = req(f"pushPrefs/{P}") or {}
-    print("Préférences :", {k: v for k, v in prefs.items() if isinstance(v, bool)})
+    print("Préférences :", ", ".join(f"{k}={v}" for k, v in prefs.items() if isinstance(v, bool)) or "par défaut")
     print("Salons coupés :", len(req(f"chat/mute/{P}") or {}))
     print("Dernier envoi Vestiaire :", when(max((v for v in (req(f"pushSent/chat/{P}") or {}).values() if isinstance(v, (int, float))), default=0)),
           "· Messagerie :", when(max((v for v in (req(f"pushSent/dm/{P}") or {}).values() if isinstance(v, (int, float))), default=0)))
@@ -49,6 +51,18 @@ def database():
     for i in range(6):
         day = (today - datetime.timedelta(days=i)).isoformat()
         print("  ", day, "· automatiques :", req(f"pushSent/cap/{day}/{P}") or 0, "· booster 10h :", bool(req(f"pushSent/boost/{day}/{P}")), "· 18h :", bool(req(f"pushSent/boost/{day}-pm/{P}")))
+
+    # ce qui aurait dû sonner : messages des autres au Vestiaire général, sondage, boosters déjà ouverts
+    msgs = [m for m in requests.get(f"{DB}/chat/msgs/g.json", params={"orderBy": '"$key"', "limitToLast": 40}, headers=auth_headers(), timeout=20).json().values() if isinstance(m, dict)]
+    print("Vestiaire général, messages des autres :", ", ".join(when(m.get("at")) + (f" ({m['sys']})" if m.get("sys") else "") for m in msgs if m.get("by") != P)[-400:])
+    print("Lu jusqu'à :", when((req(f"chat/read/{P}") or {}).get("g")))
+    for k in range(-1, 2):
+        mon = (today + datetime.timedelta(days=(7 - today.weekday()) % 7 + 7 * k)).isoformat()
+        v = req(f"sessionVotes/{mon}") or {}
+        print("Sondage", mon, ":", v.get("status"), "· le", when(v.get("at")), "· notifié", bool(req(f"pushSent/open/{mon}")), "· annulation notifiée", bool(req(f"pushSent/cancel/{mon}")))
+    season = sorted(k for k in fetch(f"{DB}/vignettes.json?shallow=true") if "-" in k)[-1]
+    log = req(f"vignettesLog/{season}/{P}") or {}
+    print("Boosters ouverts :", ", ".join(when(e.get("at")) for e in list(log.values())[-12:] if isinstance(e, dict) and e.get("cards")))
 
 
 def journal():
@@ -65,7 +79,7 @@ def journal():
             continue
         es = r.json().get("entries") or []
         codes = Counter(e["httpRequest"].get("status") for e in es if e.get("httpRequest"))
-        print(fn, ": exécutions", dict(codes), "· alertes", dict(Counter(e.get("severity") for e in es if e.get("severity") in ("WARNING", "ERROR", "CRITICAL"))), "· dernière", es[0]["timestamp"][:16] if es else "aucune")
+        print(fn, ": exécutions", ", ".join(f"{k}×{n}" for k, n in codes.items()), "· alertes", sum(e.get("severity") in ("WARNING", "ERROR", "CRITICAL") for e in es), "· dernière", es[0]["timestamp"][:16] if es else "aucune")
 
 
 failed = False
