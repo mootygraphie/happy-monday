@@ -8,7 +8,8 @@ self.addEventListener("push", e => {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
   // Pastille sur l'icône de l'appli (écran d'accueil) : le nombre exact est recalé à l'ouverture du site
   const badge = self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(() => {}) : Promise.resolve();
-  e.waitUntil(badge.then(() => self.registration.showNotification(d.title || "Happy Monday", {
+  // la notification d'abord : la pastille ne doit jamais la retarder
+  e.waitUntil(Promise.all([badge, self.registration.showNotification(d.title || "Happy Monday", {
     body: d.body || "",
     icon: "icons/icon-192.png",
     badge: "icons/badge-ecusson.png", // silhouette blanche sur fond transparent (barre d'état Android)
@@ -16,7 +17,7 @@ self.addEventListener("push", e => {
     // même étiquette (un salon du Vestiaire) : la notification est remplacée ; elle sonne de nouveau sauf si « quiet »
     renotify: !!d.tag && !d.quiet,
     data: { url: d.url || "./" },
-  })));
+  })]));
 });
 
 // Le navigateur a remplacé ou supprimé l'abonnement (expiration, réinitialisation) : on se réabonne

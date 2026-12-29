@@ -25,6 +25,7 @@ const VAPID_PRIVATE_KEY = defineSecret("VAPID_PRIVATE_KEY");
 const VAPID_PUBLIC = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uqWRJcHpdj6495CgZGqiRWVVK5Rv0";
 const INSTANCE = process.env.HM_DB_INSTANCE || "happy-monday-a2404-default-rtdb"; // réglable pour les tests (émulateur)
 const WINDOW = 2 * 3600 * 1000; // rien de plus vieux que 2 h
+const DAY = 24 * 3600;
 const QUIET = 10 * 60 * 1000;   // regroupement : pas de nouvelle sonnerie pendant 10 min si rien n'a été lu
 
 // garde-fous de coût : peu d'instances, peu de mémoire, temps limité
@@ -50,10 +51,20 @@ function vapidKey() {
 async function send(db, player, subsOfPlayer, payload) {
   webpush.setVapidDetails("https://mootygraphie.github.io", VAPID_PUBLIC, vapidKey());
   let ok = false;
+  const { ttl, ...data } = payload; // ttl : durée de garde (s) par Google / Apple si le téléphone est éteint
+  // urgence « high » : sans elle, Android garde la notification tant que le téléphone est en veille
+  const once = s => webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify(data), { TTL: ttl || 6 * 3600, urgency: "high", timeout: 10000 });
   await Promise.all(Object.entries(subsOfPlayer || {}).map(async ([sid, s]) => {
     if (!s || !s.endpoint || !s.keys) return;
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify(payload), { TTL: 6 * 3600 });
+      for (let i = 0; ; i++) {
+        try { await once(s); break; }
+        catch (e) { // panne passagère du service d'envoi (réseau, 429, 5xx) : deux nouvelles tentatives
+          const c = e && e.statusCode;
+          if (i >= 2 || (c && c !== 429 && c < 500)) throw e;
+          await new Promise(r => setTimeout(r, i ? 4000 : 1000));
+        }
+      }
       ok = true;
       await db.child(`pushSubs/${player}/${sid}/ok`).set(Date.now());
     } catch (e) {
@@ -80,7 +91,7 @@ exports.vestiaire = onValueCreated(opts("chat/msgs/{rid}/{mid}"), async ev => {
   if (!m || m.sys === "open" || m.sys === "club") return;
   const [subs, supers, openAll, room, reads, mutes, prefs, done] = await Promise.all([
     get("pushSubs"), get("config/superAdmins"), get("config/chatOpen"), get(`chat/rooms/${rid}`),
-    get("chat/read"), get("chat/mute"), get("pushPrefs"), get("pushSent/chat")]);
+    get("chat/read"), get("chat/mute"), get("pushPrefs"), get("pushSent/ring/chat")]);
   if (!subs) return;
   const gen = rid === "g";
   if (!gen && !(room && room.name)) return;
@@ -106,8 +117,9 @@ exports.vestiaire = onValueCreated(opts("chat/msgs/{rid}/{mid}"), async ev => {
     else title = `💬 ${name}` + (unread.length > 1 ? ` · ${unread.length} nouveaux messages` : "");
     const body = ment || tous ? line(m) : unread.slice(-3).map(x => line(x).slice(0, 80)).join("\n");
     const quiet = !ment && !tous && lastPush > read && now - lastPush < QUIET;
-    if (await send(db, p, subs[p], { title: title.slice(0, 60), body: body.slice(0, 240), url: `./?n=chat&r=${rid}`, tag: `chat-${rid}`, quiet })) {
+    if (await send(db, p, subs[p], { title: title.slice(0, 60), body: body.slice(0, 240), url: `./?n=chat&r=${rid}`, tag: `chat-${rid}`, quiet, ttl: DAY })) {
       await db.child(`pushSent/chat/${p}/${rid}`).set(m.at || now);
+      if (!quiet) await db.child(`pushSent/ring/chat/${p}/${rid}`).set(now); // dernière VRAIE sonnerie : une longue discussion sonne toutes les 10 min
     }
   }));
 });
@@ -121,7 +133,7 @@ exports.messagerie = onValueCreated(opts("chat/dm/{k}/msgs/{mid}"), async ev => 
   const p = k.split("~").find(x => x !== m.by);
   if (!p) return;
   const [subsP, supers, openAll, reads, prefs, lastPush] = await Promise.all([
-    get(`pushSubs/${p}`), get("config/superAdmins"), get("config/chatOpen"), get(`chat/read/${p}`), get(`pushPrefs/${p}`), get(`pushSent/dm/${p}/${k}`)]);
+    get(`pushSubs/${p}`), get("config/superAdmins"), get("config/chatOpen"), get(`chat/read/${p}`), get(`pushPrefs/${p}`), get(`pushSent/ring/dm/${p}/${k}`)]);
   if (!subsP || !(openAll === true || (supers || {})[p] === true) || (prefs || {}).dm === false) return;
   const now = Date.now(), read = Math.max(now - WINDOW, (reads || {})["dm:" + k] || 0);
   const recent = Object.values((await db.child(`chat/dm/${k}/msgs`).orderByKey().limitToLast(20).get()).val() || {})
@@ -129,8 +141,9 @@ exports.messagerie = onValueCreated(opts("chat/dm/{k}/msgs/{mid}"), async ev => 
   if (!recent.length) return;
   const title = `💬 ${m.by}` + (recent.length > 1 ? ` · ${recent.length} messages` : "");
   const quiet = (lastPush || 0) > read && now - (lastPush || 0) < QUIET;
-  if (await send(db, p, subsP, { title: title.slice(0, 60), body: recent.slice(-3).map(x => (x.text || "").slice(0, 80)).join("\n").slice(0, 240), url: `./?n=chat&r=${encodeURIComponent("dm:" + k)}`, tag: `dm-${k}`, quiet })) {
+  if (await send(db, p, subsP, { title: title.slice(0, 60), body: recent.slice(-3).map(x => (x.text || "").slice(0, 80)).join("\n").slice(0, 240), url: `./?n=chat&r=${encodeURIComponent("dm:" + k)}`, tag: `dm-${k}`, quiet, ttl: DAY })) {
     await db.child(`pushSent/dm/${p}/${k}`).set(m.at || now);
+    if (!quiet) await db.child(`pushSent/ring/dm/${p}/${k}`).set(now);
   }
 });
 
@@ -194,7 +207,7 @@ exports.annonces = onValueCreated(opts("pushQueue/{qid}"), async ev => {
   const all = Object.keys(subs || {});
   const targets = q.to === "__all" ? all : (Array.isArray(q.to) ? q.to : q.to && typeof q.to === "object" ? Object.values(q.to) : [q.to]).filter(p => all.includes(p));
   let count = 0;
-  for (const p of targets) if (await send(db, p, subs[p], { title: (q.title || "Happy Monday").slice(0, 60), body: (q.body || "").slice(0, 200), url: `./?nq=${qid}`, tag: `msg-${qid}` })) count++;
+  for (const p of targets) if (await send(db, p, subs[p], { title: (q.title || "Happy Monday").slice(0, 60), body: (q.body || "").slice(0, 200), url: `./?nq=${qid}`, tag: `msg-${qid}`, ttl: DAY })) count++;
   await ev.data.ref.update({ sentAt: Date.now(), count, players: targets });
 });
 

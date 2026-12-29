@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.26">
+<meta name="hm-ver" content="3.27">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6317,8 +6317,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-for="sa" data-date="29/12/2026"><li>❓ <b>Aide</b> : toutes les réponses et les captures d'écran sont remises à jour (Menu ☰ › Aide)</li><li data-sa>★ <b>Guide admin</b> : saisie des tirs, session annulée et événements expliqués pas à pas</li><li data-sa><b>Photos</b> : une nouvelle photo est en ligne en 1 à 2 minutes, et l'aperçu se remplace tout seul</li><li>🔔 <b>Notifications</b> : le test vérifie maintenant qu'elles arrivent bien sur ton téléphone (Mon compte)</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.25</span> · 29/12/2026 - 08:21</footer>
+<template id="hm-news" data-for="sa" data-date="29/12/2026"><li>❓ <b>Aide</b> : toutes les réponses et les captures d'écran sont remises à jour (Menu ☰ › Aide)</li><li data-sa>★ <b>Guide admin</b> : saisie des tirs, session annulée et événements expliqués pas à pas</li><li data-sa><b>Photos</b> : une nouvelle photo est en ligne en 1 à 2 minutes, et l'aperçu se remplace tout seul</li><li>🔔 <b>Notifications</b> : le test vérifie maintenant qu'elles arrivent bien sur ton téléphone (Mon compte), et l'appli te prévient si elles se coupent</li><li>🎁 <b>Boosters</b> : le rappel du booster de minuit arrive maintenant à 7h</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.25</span> · 29/12/2026 - 08:39</footer>
 <script>/* Numéro du pied de page : toujours celui de la balise meta hm-ver */try{document.getElementById("hm-ver-lbl").textContent="v"+document.querySelector('meta[name="hm-ver"]').content}catch(e){}</script>
 
 <script>
@@ -21020,7 +21020,7 @@ function _svApply() {
           // au choix (ordre alphabétique), puis les obligatoires
           const ck = (k, label) => `<button type="button" class="bm-sub" data-bm="__pref" data-k="${k}" aria-pressed="${pr[k]}"><span class="bm-ck${pr[k] ? " on" : ""}">${pr[k] ? "✓" : ""}</span><span class="grow">${label}</span></button>`;
           const lock = label => `<div class="bm-sub"><span class="bm-ck on locked">✓</span><span class="grow">${label}</span><small>toujours</small></div>`;
-          h += ck("boosters", "Boosters à ouvrir <small>· à 10h et 18h</small>")
+          h += ck("boosters", "Boosters à ouvrir <small>· à 7h et 18h</small>")
             + ck("trades", "Échanges reçus")
             + ck("recap", "Récap de la soirée")
             + ck("chat", "Vestiaire <small>· salons dont la cloche est active</small>")
@@ -21185,6 +21185,17 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         try { _db.ref(`pushDebug/${p}`).set({ ok: false, step: "autorisation retirée par le navigateur", err: "", ua: navigator.userAgent.slice(0, 80), at: firebase.database.ServerValue.TIMESTAMP }); } catch (e) {}
         return;
       }
+      // bloquées dans les réglages alors qu'on les voulait ici : on le dit au lieu de rester muet (rappel au plus une fois par jour)
+      if (Notification.permission === "denied" && lsGet(WANT) === "1") { healedFor = p; if (!snoozed(1)) askAgain("🔕 Les notifications sont bloquées sur ce téléphone : tu ne reçois rien.", "Que faire ?"); return; }
+      // appli réinstallée ou données effacées : plus aucune trace ici, mais ce joueur les avait activées
+      if (checked && Notification.permission !== "denied" && !sub && lsGet(WANT) == null && standalone() && !snoozed(7)) {
+        healedFor = p;
+        try {
+          const [a, b] = await Promise.all(["pushSubs", "pushDebug"].map(x => _db.ref(`${x}/${p}`).once("value")));
+          if ((a.val() || b.val()) && !sub && lsGet(WANT) == null && me() === p) askAgain("🔔 Les notifications ne sont pas activées sur ce téléphone.", "Activer");
+        } catch (e) {}
+        return;
+      }
       if (Notification.permission !== "granted") return;
       healing = true;
       try {
@@ -21211,10 +21222,11 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       o.innerHTML = `<div class="ch-cf-in" role="alertdialog" aria-modal="true"><b>Désactiver les notifications ?</b><p>Tu ne recevras plus rien sur ce téléphone : sondage, rappels, Vestiaire, événements.</p><div class="ch-cf-act"><button type="button" data-k="0">Garder</button><button type="button" class="dang" data-k="1">Désactiver</button></div></div>`;
       o.addEventListener("click", ev => { const b = ev.target.closest("[data-k]"); if (b || ev.target === o) { o.remove(); res(!!(b && b.dataset.k === "1")); } });
       document.body.appendChild(o); o.querySelector('[data-k="0"]').focus(); });
-    function askAgain(msg) {
+    const SNOOZE = "hmft_push_snooze", snoozed = days => Date.now() - (+lsGet(SNOOZE) || 0) < days * 86400000; // bandeau fermé avec ✕
+    function askAgain(msg, btn) {
       if (document.getElementById("push-again")) return;
-      document.body.insertAdjacentHTML("beforeend", `<div id="push-again" role="alert"><span>${msg || "🔔 Tes notifications se sont coupées sur ce téléphone."}</span><button type="button" data-pa="on">Réactiver</button><button type="button" data-pa="x" aria-label="Plus tard">✕</button></div>`);
-      document.getElementById("push-again").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b) return; document.getElementById("push-again")?.remove(); if (b.dataset.pa === "on" && window._pwa) window._pwa.toggle(); });
+      document.body.insertAdjacentHTML("beforeend", `<div id="push-again" role="alert"><span>${msg || "🔔 Tes notifications se sont coupées sur ce téléphone."}</span><button type="button" data-pa="on">${btn || "Réactiver"}</button><button type="button" data-pa="x" aria-label="Plus tard">✕</button></div>`);
+      document.getElementById("push-again").addEventListener("click", e => { const b = e.target.closest("[data-pa]"); if (!b) return; document.getElementById("push-again")?.remove(); if (b.dataset.pa === "x") lsSet(SNOOZE, String(Date.now())); if (b.dataset.pa === "on" && window._pwa) window._pwa.toggle(); });
     }
     async function drop(player) { if (!sub || !player) return; const id = await subId(sub.endpoint); await _db.ref(`pushSubs/${player}/${id}`).remove(); }
     // l'abonnement de ce téléphone suit le compte connecté (changement de compte, déconnexion).
@@ -21442,15 +21454,16 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
             if (!await confirmOff()) return;
             try { await drop(lsGet(OWNER) || p); } catch (e) {}
             try { await sub.unsubscribe(); } catch (e) {}
-            sub = null; lsSet(OWNER, null); lsSet(WANT, null); toast("Notifications désactivées sur ce téléphone"); return;
+            sub = null; lsSet(OWNER, null); lsSet(WANT, "0"); toast("Notifications désactivées sur ce téléphone"); return;
           }
           if (!p) { toast("Connecte-toi pour recevoir les notifications."); return; }
           // Étapes affichées et notées une par une : on voit où ça bloque (cas d'un Samsung qui restait sans réponse)
+          let late = false; setTimeout(() => { late = true; }, 20000); // réponse donnée après coup : l'abonnement se fait quand même
           const step = (n, msg) => { toast(msg); dbg(false, n); };
           step("1/3 autorisation", "Notifications 1/3 · autorisation…");
           const ask = () => new Promise(res => { try { const r = Notification.requestPermission(res); if (r && r.then) r.then(res); } catch (e) { res(Notification.permission); } }); // ancienne et nouvelle forme
-          const perm = Notification.permission === "granted" ? "granted" : await within(ask(), 20000, "pas de réponse à la demande d'autorisation (étape 1)"); // appelé directement au toucher (exigé par iOS)
-          if (perm !== "granted") { dbg(false, perm === "denied" ? "autorisation refusée" : "autorisation non donnée"); toast(perm === "denied" ? "Notifications refusées. Pour changer d'avis : réglages du téléphone › Applications › " + (nav === "autre" ? "ton navigateur" : nav) + " › Notifications." : "Notifications non autorisées."); return; }
+          const perm = Notification.permission === "granted" ? "granted" : await within(ask().then(r => { if (late && r === "granted") { lsSet(WANT, "1"); healedFor = null; heal().then(() => { if (sub) { dbg(true, "actives"); toast("Notifications activées sur ce téléphone"); } }); } return r; }), 20000, "pas de réponse à la demande d'autorisation (étape 1)"); // appelé directement au toucher (exigé par iOS)
+          if (perm !== "granted") { dbg(false, perm === "denied" ? "autorisation refusée" : "autorisation non donnée"); if (perm === "denied") lsSet(WANT, "0"); toast(perm === "denied" ? "Notifications refusées. Pour changer d'avis : réglages du téléphone › Applications › " + (nav === "autre" ? "ton navigateur" : nav) + " › Notifications." : "Notifications non autorisées."); return; }
           step("2/3 service", "Notifications 2/3 · préparation…");
           if (!reg) { try { reg = await within(navigator.serviceWorker.register("sw.js"), 8000, "x"); } catch (e) {} }
           reg = reg || await within(navigator.serviceWorker.ready, 8000, "service de notifications pas prêt (étape 2)");
@@ -23166,7 +23179,7 @@ window._troOpen = () => {
         ["Qu'est-ce que le Panthéon ?", "Les légendes qui ont marqué l'histoire du club, en cartes Mythiques, dans la section « Le Panthéon » de l'Album. Selon la carte, elle est offerte à tous ou en jeu : dans ce cas elle sort très rarement d'un booster, avec sa propre animation de révélation.", "pantheon legendes mythiques", ["help/j-pantheon.jpg"]],
         ["C'est quoi l'encadré doré dans le fil du match ?", "Un palier de la saison vient de tomber : 10e, 20e, 25e, 50e but ou passe décisive… (« 🎯 40e but de la saison pour Jérémie ! »). Il s'affiche sous le but concerné, dans le fil du match en direct et dans la Saisie. Le compte se fait sur toute la saison, soirée en cours comprise.", "palier record fil match encadre dore 40e but passe saison"],
         ["C'est quoi le ballon caché ?", "Chaque mercredi à 10h, un petit ⚽ se cache sur un des onglets de l'appli (Sessions, Statistiques, Effectif, Récompenses ou Vignettes), et l'annonce tombe dans le Vestiaire général. Le premier qui le touche gagne un booster bonus (jusqu'à 6 en réserve) et la carte « Ballon trouvé » l'annonce à tout le monde dans le Vestiaire. Un seul gagnant par semaine : une fois trouvé, le ballon disparaît pour tous. Il ne se cache que pendant la saison des vignettes.", "ballon cache chasse mercredi booster bonus trouver vestiaire"],
-        ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. En haut de Vignettes, chaque onglet a son chiffre : boosters à ouvrir sur Booster, vignettes à coller sur Album, échanges en cours sur Échanges (0 en gris = rien à faire). Si tu as activé les notifications boosters, un rappel arrive à 10h et à 18h, seulement si le booster n'a pas encore été ouvert. Sous le bouton « Ouvrir un booster », un compteur indique combien tu en as ouvert depuis le début de la saison.", "boosters combien par jour pastille chiffre onglet ouvrir compteur ouverts coller echanges", ["help/j-booster.jpg"]],
+        ["Combien de boosters je reçois ?", "Deux boosters par jour depuis le 28 novembre : un à minuit, un à midi (heure de Paris), jusqu'à 5 en réserve (6 avec le booster bonus du ballon caché). La pastille rouge sur Vignettes indique combien t'attendent. En haut de Vignettes, chaque onglet a son chiffre : boosters à ouvrir sur Booster, vignettes à coller sur Album, échanges en cours sur Échanges (0 en gris = rien à faire). Si tu as activé les notifications boosters, un rappel arrive à 7h et à 18h, seulement si le booster n'a pas encore été ouvert. Sous le bouton « Ouvrir un booster », un compteur indique combien tu en as ouvert depuis le début de la saison.", "boosters combien par jour pastille chiffre onglet ouvrir compteur ouverts coller echanges", ["help/j-booster.jpg"]],
         ["Quelles sont les raretés ?", "Légendaire (1er de chaque section), Épique (2e), Rare (3e et 4e), Commune (les suivants) et Mythique (cartes du Club).", "rarete legendaire epique rare commune mythique", ["help/j-rarete.jpg"]],
         ["Comment sont rangés les joueurs ?", "Chaque joueur est rangé dans sa meilleure spécialité de la saison : Buteurs, Passeurs, Défenseurs, Gardiens (6 joueurs chacune), Guerriers (tous les autres) et Dépanneurs. Après chaque soirée, un joueur peut changer de section ou de rareté, mais une carte collée le reste.", "sections rangement specialite change", ["help/j-album.jpg"]],
         ["Comment demander une carte qui me manque ?", "Vignettes › 🔄 Échanges › « 🙏 Demander ». Chaque carte qui te manque s'affiche avec les joueurs qui l'ont en double. Touche un joueur puis « 🙏 Demander cette carte en don » : tu ne donnes rien en échange. Il a 3 jours pour te la donner ou refuser. Tu peux aussi le faire depuis la fiche d'un joueur, en ne choisissant que dans « Mes manques ».", "demander demande don carte manque manquante gratuit echange", ["help/j-demander.jpg"]],
@@ -23205,7 +23218,7 @@ window._troOpen = () => {
         ["iPhone : « Notifications bloquées » alors qu'elles sont activées", "L'icône a sans doute été installée avant le passage à happy-monday.club : l'autorisation est restée sur l'ancienne adresse. Supprime l'icône Happy Monday de l'écran d'accueil, ouvre happy-monday.club dans Safari, Partager › Sur l'écran d'accueil, ouvre l'appli et connecte-toi, puis Menu ☰ › Notifications. Si ça bloque encore : Réglages de l'iPhone › Notifications › Happy Monday › Autoriser.", "iphone bloquees bloque safari reinstaller icone ecran accueil adresse domaine"],
         ["Je ne reçois plus de notifications", "Rouvre l'appli une fois : ton abonnement se réenregistre tout seul. Tu peux aussi utiliser le bouton « Tester » dans Mon compte.", "plus de notifications recois pas marche pas probleme"],
         ["Que montre la cloche ?", "Les 10 dernières notifications, datées : sondage, Infos Club, boosters et échanges de vignettes.", "cloche historique echanges dates", ["help/j-bell.jpg"]],
-        ["Quelles notifications je reçois ?", "Toujours : ouverture du sondage, rappel « plus que 3 h », « Complet » et « Une place s'est libérée », session annulée, Infos Club, @tous et anniversaires. Au choix (cochées au départ, à décocher dans Menu ☰ › Choisir les notifications, sous Notifications) : boosters à ouvrir (10h et 18h), échanges reçus, récap de la soirée et Vestiaire. Les messages privés se règlent dans le Vestiaire, avec la roue dentée. Maximum 4 notifications automatiques par jour.", "quelles notifications choisir liste"],
+        ["Quelles notifications je reçois ?", "Toujours : ouverture du sondage, rappel « plus que 3 h », « Complet » et « Une place s'est libérée », session annulée, Infos Club, @tous et anniversaires. Au choix (cochées au départ, à décocher dans Menu ☰ › Choisir les notifications, sous Notifications) : boosters à ouvrir (7h et 18h), échanges reçus, récap de la soirée et Vestiaire. Les messages privés se règlent dans le Vestiaire, avec la roue dentée. Maximum 4 notifications automatiques par jour.", "quelles notifications choisir liste"],
         ["Comment savoir si ma cotisation est payée ?", "Menu ☰ › ta carte profil : « À payer » en rouge ou « Payée » en vert. Le paiement se fait hors appli et un admin le valide.", "cotisation payer paiement payee", ["help/j-compte.jpg"]],
         ["Comment modifier mes coordonnées ?", "Menu ☰ › ta carte profil, puis touche le crayon. Elles ne sont visibles que par toi et les admins.", "coordonnees telephone email adresse modifier"],
         ["À quoi sert le Règlement ?", "Chaque saison, pendant la période de vote, indique ton statut pour la saison suivante : actif, +1 occasionnel, dépanneur ou je quitte. Sans réponse, tu passes inactif. À la clôture, l'Effectif se met à jour une seule fois ; ensuite, ce sont les admins qui ajustent les statuts.", "reglement statut saison prochaine vote actif occasionnel depanneur quitter"],
