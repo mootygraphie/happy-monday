@@ -19,6 +19,12 @@ import unicodedata
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+# coupure passagere (connexion coupee, erreur 5xx) : on retente au lieu d'arreter l'Action, qui enverrait un mail d'echec
+http = requests.Session()
+http.mount("https://", HTTPAdapter(max_retries=Retry(total=4, backoff_factor=1, status_forcelist=(500, 502, 503, 504), allowed_methods=None)))
 
 DB = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app"
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,12 +47,12 @@ def main():
         print("FIREBASE_SA manquant : rien a faire.")
         return
     h = headers()
-    queue = requests.get(f"{DB}/portraitQueue.json", headers=h, timeout=20).json() or {}
+    queue = http.get(f"{DB}/portraitQueue.json", headers=h, timeout=20).json() or {}
     todo = {k: v for k, v in queue.items() if isinstance(v, dict) and v.get("data") and not v.get("status")}
     if not todo:
         print("Aucun portrait en attente.")
         return
-    supers = requests.get(f"{DB}/config/superAdmins.json", headers=h, timeout=20).json() or {}
+    supers = http.get(f"{DB}/config/superAdmins.json", headers=h, timeout=20).json() or {}
     done, results, crops = [], {}, {}
     for qid, q in todo.items():
         name = unicodedata.normalize("NFC", str(q.get("name") or "").strip())
@@ -95,9 +101,9 @@ def main():
             # (silhouettes détourées des nouveaux portraits)
             subprocess.run(["gh", "workflow", "run", "portraits.yml", "--ref", "main"], cwd=ROOT)
     for qid, r in results.items():
-        requests.patch(f"{DB}/portraitQueue/{qid}.json", headers=h, data=json.dumps(r), timeout=20)
+        http.patch(f"{DB}/portraitQueue/{qid}.json", headers=h, data=json.dumps(r), timeout=20)
     for name, c in crops.items():
-        requests.put(f"{DB}/portraitCrops/{requests.utils.quote(name, safe='')}.json", headers=h, data=json.dumps(c), timeout=20)
+        http.put(f"{DB}/portraitCrops/{requests.utils.quote(name, safe='')}.json", headers=h, data=json.dumps(c), timeout=20)
 
 
 def watch(seconds):
@@ -107,7 +113,7 @@ def watch(seconds):
     h, end, seen = headers(), time.time() + seconds, None
     while time.time() < end:
         try:
-            r = requests.get(f"{DB}/portraitQueue.json?shallow=true", headers=h, timeout=20)
+            r = http.get(f"{DB}/portraitQueue.json?shallow=true", headers=h, timeout=20)
             r.raise_for_status()
             keys = set(r.json() or {})
         except Exception as e:  # coupure passagere : on retente au tour suivant

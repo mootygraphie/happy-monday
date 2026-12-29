@@ -57,7 +57,7 @@
 ═══════════════════════════════════════════════════════════════════════════════════════════════════
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="hm-ver" content="3.25">
+<meta name="hm-ver" content="3.26">
 <script>/* Accès réservé aux membres : sans compte connu sur cet appareil, seul l'écran de connexion s'affiche */try{var hh=localStorage.getItem("hm_home");if(!hh)document.documentElement.classList.add("hm-gate");else if(hh==="k")document.documentElement.classList.add("hm-kiosk")}catch(e){document.documentElement.classList.add("hm-gate")}</script>
 <title>Happy Monday Football Team</title>
 <link rel="icon" type="image/png" href="icons/favicon-64.png?v=3">
@@ -6317,8 +6317,8 @@ setTimeout(function(){document.documentElement.classList.remove('hm-boot');},600
   <div class="mhf-dr-body" id="mhf-dr-body"></div>
 </div>
 
-<template id="hm-news" data-for="sa" data-date="27/12/2026"><li>❓ <b>Aide</b> : toutes les réponses et les captures d'écran sont remises à jour (Menu ☰ › Aide)</li><li data-sa>★ <b>Guide admin</b> : saisie des tirs, session annulée et événements expliqués pas à pas</li><li data-sa><b>Photos</b> : une nouvelle photo est en ligne en 1 à 2 minutes, et l'aperçu se remplace tout seul</li></template>
-<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.25</span> · 27/12/2026 - 22:19</footer>
+<template id="hm-news" data-for="sa" data-date="29/12/2026"><li>❓ <b>Aide</b> : toutes les réponses et les captures d'écran sont remises à jour (Menu ☰ › Aide)</li><li data-sa>★ <b>Guide admin</b> : saisie des tirs, session annulée et événements expliqués pas à pas</li><li data-sa><b>Photos</b> : une nouvelle photo est en ligne en 1 à 2 minutes, et l'aperçu se remplace tout seul</li><li>🔔 <b>Notifications</b> : le test vérifie maintenant qu'elles arrivent bien sur ton téléphone (Mon compte)</li></template>
+<footer>Divodurum &mdash; <button class="footer-link-btn" id="footer-reglement-btn" style="display:none">Règlement 26/27</button> &mdash; <button class="footer-link-btn" id="footer-coef-btn" style="display:none">Coefficient joueurs</button><span id="footer-pronos-wrap" style="display:none"> &mdash; <button class="footer-link-btn" id="footer-pronos-btn">Pronos : désactivés</button></span> &mdash; <span id="hm-ver-lbl">v3.25</span> · 29/12/2026 - 08:21</footer>
 <script>/* Numéro du pied de page : toujours celui de la balise meta hm-ver */try{document.getElementById("hm-ver-lbl").textContent="v"+document.querySelector('meta[name="hm-ver"]').content}catch(e){}</script>
 
 <script>
@@ -21400,7 +21400,14 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         await ref.set({ at: firebase.database.ServerValue.TIMESTAMP });
         toast("Test demandé : la notification arrive dans ~15 secondes");
         const off = ref.on("value", s => { const v = s.val(); if (!v || !v.done) return; ref.off("value", off);
-          toast(v.sent ? `✅ Notification de test envoyée sur ${v.sent} appareil${v.sent > 1 ? "s" : ""}` : "❌ Aucun appareil n'a pu la recevoir : désactive puis réactive les notifications"); });
+          if (!v.sent) { toast("❌ Aucun appareil n'a pu la recevoir : désactive puis réactive les notifications"); return; }
+          // envoyée ne veut pas dire arrivée : on regarde si CE téléphone l'a vraiment reçue
+          setTimeout(async () => {
+            let here = false;
+            try { here = !!reg && (await reg.getNotifications()).some(n => n.tag === `test-${v.at}`); } catch (e) {}
+            toast(here ? "✅ Notification de test arrivée sur ce téléphone. Tu ne la vois pas ? Autorise Happy Monday et Chrome dans les réglages du téléphone › Notifications."
+              : `⚠️ Test envoyé sur ${v.sent} appareil${v.sent > 1 ? "s" : ""}, mais pas visible sur ce téléphone. Si tu n'as rien reçu, désactive puis réactive les notifications.`);
+          }, 6000); });
         setTimeout(() => ref.off("value", off), 120000);
       },
       // iPhone, appli de l'écran d'accueil : un « bloqué » vient presque toujours d'une icône installée
@@ -21410,7 +21417,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
         if (!pushOK()) return isIOS && !standalone() ? "install" : "unsupported";
         if (Notification.permission === "denied") return "denied";
         if (!checked) return "checking"; // pas encore lu : on n'affiche pas « désactivées » à tort
-        return sub ? "on" : "off";
+        // abonnement encore là mais autorisation retirée : rien ne s'affiche, donc « désactivées » (et « Réactiver » redemande l'autorisation)
+        return sub && Notification.permission === "granted" ? "on" : "off";
       },
       async install() {
         if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; refresh(); }
