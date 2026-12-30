@@ -3027,6 +3027,9 @@ header .hdr-dragon.hd-wig { animation: hd-wig .3s ease; } @keyframes hd-wig { 30
 @keyframes vg-paste { 0% { transform: translateY(-46px) scale(1.4) rotate(-8deg); opacity: 0; } 60% { transform: scale(.96) rotate(1deg); opacity: 1; } 100% { transform: none; } }
 #panel-vignettes .stk .count { position: absolute; top: -8px; right: -6px; z-index: 9; background: var(--bg3); border: 1px solid var(--border2); color: var(--text); font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
 #panel-vignettes .stk-empty { width: 100%; aspect-ratio: 5 / 7; border-radius: 10px; border: 2px dashed color-mix(in srgb, var(--rc) 55%, transparent); background: color-mix(in srgb, var(--rc) 6%, rgba(0,0,0,.28)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 8px; position: relative; overflow: hidden; }
+#panel-vignettes button.stk-empty { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#panel-vignettes button.stk-empty:active { transform: scale(.97); } #panel-vignettes button.stk-empty:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#panel-vignettes .stk-empty .gf { position: absolute; right: 6px; top: 6px; font-size: 14px; line-height: 1; opacity: .75; }
 #panel-vignettes .stk-empty .wm { position: absolute; font-size: 74px; opacity: .06; pointer-events: none; }
 #panel-vignettes .stk-empty .no { font-size: 26px; font-weight: 700; font-style: italic; color: color-mix(in srgb, var(--rc) 70%, var(--text2)); line-height: 1; font-variant-numeric: tabular-nums; }
 #panel-vignettes .stk-empty .nm2 { font-size: 13px; font-weight: 700; color: var(--text2); line-height: 1.2; }
@@ -4188,6 +4191,26 @@ html.light .hm .hm-sched { color: #1f7a4a; }
   .vgg-row b { font-size: 14px; } .vgg-row small { grid-row: 2; font-size: 12px; color: #a9a9b8; }
   .vgg-st { grid-column: 2; grid-row: 1 / span 2; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,193,7,.15); color: #ffc94d; }
   .vgg-st.ok { background: rgba(52,199,123,.15); color: #4fd690; }
+  /* offrir une carte : liste des joueurs avec recherche */
+  .vgg-dd { border: 1.5px solid var(--border2); border-radius: 14px; background: var(--bg3); overflow: hidden; }
+  .vgg-dd.open { border-color: var(--gold); }
+  .vgg-btn { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; -webkit-tap-highlight-color: transparent; }
+  .vgg-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; border-radius: 14px; }
+  .vgg-cur { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; } .vgg-cur .ph { color: var(--text2); }
+  .vgg-btn .car { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #fff; font-size: 13px; font-weight: 900; transition: transform .2s; }
+  .vgg-dd.open .car { transform: rotate(180deg); }
+  .vgg-pop { border-top: 1px solid var(--border2); background: var(--bg); } .vgg-pop[hidden] { display: none; }
+  .vgg-s { display: flex; align-items: center; gap: 8px; margin: 8px; padding: 0 12px; border-radius: 10px; background: var(--bg3); border: 1px solid var(--border2); font-size: 14px; }
+  .vgg-s:focus-within { border-color: var(--gold); }
+  .vgg-s input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 16px; padding: 10px 0; }
+  .vgg-opts { max-height: min(280px, 38vh); overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 6px; } .vgg-opts .ev-note { padding: 8px; }
+  .vgg-opts button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 10px; color: var(--text); font-size: 15px; -webkit-tap-highlight-color: transparent; }
+  .vgg-opts button b { flex: 1; min-width: 0; font-weight: 600; } .vgg-opts button small { font-size: 12px; color: var(--text2); } .vgg-opts .ok { color: var(--gold); font-weight: 900; }
+  .vgg-opts button:not(:disabled):hover, .vgg-opts button:focus-visible, .vgg-opts button[aria-selected="true"] { background: var(--bg3); }
+  .vgg-opts button:disabled { cursor: default; } .vgg-opts button:disabled b { color: var(--text3); } .vgg-opts button:disabled .vt-av { filter: grayscale(1); opacity: .45; }
+  .vgg-sep { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); padding: 12px 8px 5px; margin-top: 5px; border-top: 1px solid var(--border); }
+  .vgg-dd .vt-av { position: relative; overflow: hidden; width: 38px; height: 38px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: var(--text2); background: var(--bg3); border: 2px solid var(--tc, var(--border2)); box-sizing: border-box; }
+  .vgg-dd .vt-av > .pf-img { object-position: 50% 50%; transform: scale(2.2); transform-origin: 50% 34%; }
   .vg-hidb svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #panel-vignettes .vg-imp { grid-column: span 1; aspect-ratio: 3 / 4.2; border-radius: 14px; border: 2px dashed rgba(245,197,66,.6); background: rgba(245,197,66,.1); color: #f5c542; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; padding: 10px; font: inherit; cursor: pointer; }
   #panel-vignettes .vg-imp .pl { font-size: 34px; line-height: 1; } #panel-vignettes .vg-imp b { font-size: 12.5px; text-transform: uppercase; font-style: italic; } #panel-vignettes .vg-imp small { font-size: 10.5px; color: var(--text2); }
@@ -18374,7 +18397,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const sessions = SESSIONS.filter(s => _seasonStart(s.date) === SY);
     const ABSs = (typeof _accStatusAbs !== "undefined" && _accStatusAbs) || ABSENTS, INAs = (typeof _accStatusInact !== "undefined" && _accStatusInact) || INACTIFS;
     watchMyth();
-    const sig = (vgSA() ? vgChef() ? "chef|" : "sa|" : "") + sessions.length + "|" + sessions.map(s => s.date + ":" + (s.matchs || []).length).join(",") + "|" + (CUSTOM_ACH_AWARDS || []).length + "|" + [...ABSs].join(",") + "|" + [...INAs].join(",") + "|" + ALL_PLAYERS.length + "|" + ME;
+    const sig = (vgSA() ? vgChef() ? "chef|" : "sa|" : "") + sessions.length + "|" + sessions.map(s => s.date + ":" + (s.matchs || []).length).join(",") + "|" + (CUSTOM_ACH_AWARDS || []).length + "|" + [...ABSs].join(",") + "|" + [...INAs].join(",") + "|" + ALL_PLAYERS.length + "|" + ME + "|" + [VINT_KEY, ...Object.keys(EGG_CARDS)].filter(k => COL[k]).join(",");
     if (sig === buildSig && ALL.length) return;
     buildSig = sig;
     // ── joueurs
@@ -18545,7 +18568,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       { k: "g:logo27", ty: "g", nm: "Logo 2027", ic: "🐉", img: "portraits/Logo_2027.jpeg", sub: "L'écusson du club", r: "M", nSess: sessions.length },
       { k: "g:gymnase", ty: "g", nm: "Gymnase Alain Fournier", ic: "🏟️", img: "portraits/gymnase_fournier.jpeg", sub: "Là où tout se joue, chaque lundi soir", r: "M", nSess: sessions.length }];
     const VINT = { k: VINT_KEY, ty: "g", nm: "Kit Vintage", ic: "🎽", img: "portraits/Maillots.jpeg", sub: "Les maillots des débuts", r: "M", nSess: sessions.length };
-    const vOwn = VINT_OWN.has(ME);
+    const vOwn = VINT_OWN.has(ME) || !!COL[VINT_KEY]; // ou reçue en cadeau
     // Panthéon : cartes Mythiques, stats à 100, sans influence sur les autres cartes
     const PAN = PANTH.map(x => ({ k: "m:" + (_PANTH_KEY[x.n] || x.n), ty: "p", pan: true, n: x.n, img: x.f, o: 100, s: Object.fromEntries(STATS.map(k => [k, 100])), t: "Légende", r: "M", team: "",
       st: { pres: 0, mj: 0, v: 0, nu: 0, d: 0, b: 0, p: 0, gk: 0, enc: 0 }, nt: [], nSess: sessions.length }));
@@ -18558,7 +18581,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
         st: { pres: 0, mj: 0, v: 0, nu: 0, d: 0, b: 0, p: 0, gk: 0, enc: 0 }, nt: [], nSess: sessions.length }); });
     const am = ((_EGGS || {})[ME] || {}).ames; // Célibattant qui a joué depuis : il a trouvé son âme sœur
     if (am && !am.w && ME === _accPlayer()) { const b = _duoBest(ME); if (b) { _EGGS = Object.assign({}, _EGGS, { [ME]: Object.assign({}, _EGGS[ME], { ames: { ...am, w: b.w, k: b.k } }) }); _db.ref(`eggs/${ME}/ames`).update({ w: b.w, k: b.k }).catch(() => {}); } }
-    const EGGC = HF.filter(c => EGG_CARDS[c.k]); EGGC.forEach(c => { c.r = "L"; c.egg = true; c.own = _eggHas(ME, EGG_CARDS[c.k]); });
+    const EGGC = HF.filter(c => EGG_CARDS[c.k]); EGGC.forEach(c => { c.r = "L"; c.egg = true; c.own = _eggHas(ME, EGG_CARDS[c.k]) || !!COL[c.k]; });
     // 🎂 carte Mythique d'anniversaire : une par an, seulement pour le joueur concerné (ni booster ni échange)
     const BD = Object.entries(((_EGGS || {})[ME] || {}).bday || {}).map(([y, v]) => ({ k: "b:" + y, ty: "b", r: "M", egg: true, own: true, n: ME, nm: "Joyeux anniversaire", age: (v && v.a) || "", d: (v && v.d) || "", y }));
     ALL = [...CLUB, ...(vOwn ? [VINT] : []), ...PLAYERS, ...HF.filter(c => !c.egg || c.own), ...NT, ...PAN, ...BD];
@@ -18874,10 +18897,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   function legendary(c) {
     return new Promise(resolve => {
       const w = document.createElement("div");
-      w.className = "wo"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Carte légendaire");
+      w.className = "wo"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", `Carte ${RL[c.r].toLowerCase()}`);
       w.innerHTML = `<div class="wo-rays"></div><div class="wo-flash"></div><div class="wo-ring"></div>
-        <div class="wo-kicker">${c.pan ? "🏛️ Panthéon" : TYPE[c.ty]}</div><div class="wo-card">${cardHTML(c)}</div>
-        <div class="wo-title">${c.sp ? "✦ Spatiale ✦" : c.rom ? "♥ Romantique ♥" : `★ ${c.r === "M" ? "Mythique" : "Légendaire"} ★`}</div><div class="wo-sub">Touche pour continuer</div>`;
+        <div class="wo-kicker">${c.gift ? `🎁 ${c.gift}` : c.pan ? "🏛️ Panthéon" : TYPE[c.ty]}</div><div class="wo-card">${cardHTML(c)}</div>
+        <div class="wo-title">${c.sp ? "✦ Spatiale ✦" : c.rom ? "♥ Romantique ♥" : `★ ${RL[c.r]} ★`}</div><div class="wo-sub">Touche pour continuer</div>`;
       fxRoot().appendChild(w);
       let rain;
       setTimeout(() => {
@@ -19407,7 +19430,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
   // une case de l'album (livre ou grille) : carte collée, nouvelle à coller, grisée, aperçu admin ou emplacement vide
   const slotHTML = c => c.locked ? `<button class="stk" data-k="${c.k}" aria-label="${lockedSecret(c) ? "Haut fait secret" : c.nm} (grisée)">${cardHTML(c, true)}</button>` : !COL[c.k] && c.r === "M" && vgSA() ? `<button class="stk vg-saprev" data-k="${c.k}" aria-label="Aperçu admin : ${c.n || c.nm}">${cardHTML(c, true)}</button>` : COL[c.k] && (PASTED.has(c.k) || !hideNew)
       ? `<button class="stk${PASTED.has(c.k) ? "" : " new"}" data-k="${c.k}" aria-label="Vignette ${c.no} : ${c.n || c.nm}">${cardHTML(c, true)}${COL[c.k] > 1 ? `<span class="count">×${COL[c.k]}</span>` : ""}</button>`
-      : `<div class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${c.ty === "p" ? "👤" : lockedSecret(c) ? "🤫" : c.ic}</span><span class="no">N° ${String(c.no).padStart(2, "0")}</span><span class="nm2">${lockedSecret(c) ? "🤫 Secret" : (c.n || c.nm)}</span><span class="rt">${RL[c.r]}</span></div>`;
+      : `<${vgChef() ? `button type="button" data-vgslot="${c.k}" aria-label="Offrir la carte ${trLabel(c.k)}"` : "div"} class="stk-empty" style="--rc:var(--r${c.r})"><span class="wm">${c.ty === "p" ? "👤" : lockedSecret(c) ? "🤫" : c.ic}</span><span class="no">N° ${String(c.no).padStart(2, "0")}</span><span class="nm2">${lockedSecret(c) ? "🤫 Secret" : (c.n || c.nm)}</span><span class="rt">${RL[c.r]}</span>${vgChef() ? `<span class="gf" aria-hidden="true">🎁</span></button>` : "</div>"}`;
   function pageHTML(p, i, side) {
     const cls = `page ${side}`, foot = label => `<div class="pg-num"><span>${label}</span><b>${i + 1}</b></div>`;
     if (!p) return `<div class="${cls} blank-pg"></div>`;
@@ -19559,6 +19582,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
       document.getElementById("vg-modal-fp").addEventListener("click", () => { closeModal(); openPlayerPanel(fpN); }); }
     if (vgSA() && c.r === "M" && c.ty !== "b") { document.getElementById("vg-modal-card").insertAdjacentHTML("afterend", `<div class="vg-vis" id="vg-modal-vis"><span>${c.hid ? "Masquée aux joueurs" : "Visible par les joueurs"}${c.k === VINT_KEY ? "" : ` · ${modeOf(c.k) === "all" ? "🎁 offerte à tous" : "🎲 en jeu"}`}</span>${!vgChef() ? "" : `<button type="button" class="${c.hid ? "show" : ""}" data-vgvis="${c.k}">${c.hid ? "Montrer" : "Masquer"}</button>${c.k === VINT_KEY ? "" : `<button type="button" data-vgmode="${c.k}">${modeOf(c.k) === "all" ? "🎲 Mettre en jeu" : "🎁 Offrir à tous"}</button>`}${mythOf(c.k) ? `<button type="button" data-vgedit="${c.k}">✏️ Modifier</button>` : ""}`}<button type="button" data-vggift="${c.k}">🎁 Offrir</button></div>`);
       document.getElementById("vg-modal-vis").addEventListener("click", async e => { const mb = e.target.closest("[data-vgmode]"); if (mb) { setMode(mb.dataset.vgmode); return; } const gb = e.target.closest("[data-vggift]"); if (gb) { giftForm(gb.dataset.vggift); return; } const eb = e.target.closest("[data-vgedit]"); if (eb) { const k = eb.dataset.vgedit; closeModal(); openImport(k); return; } const b = e.target.closest("[data-vgvis]"); if (!b) return; setVis(b.dataset.vgvis, !HIDDEN[b.dataset.vgvis], true); }); }
+    else if (vgChef() && c.ty !== "b") { document.getElementById("vg-modal-card").insertAdjacentHTML("afterend", `<div class="vg-vis" id="vg-modal-vis"><button type="button">🎁 Offrir</button></div>`); // super admins : toutes les autres cartes s'offrent aussi
+      document.querySelector("#vg-modal-vis button").addEventListener("click", () => giftForm(c.k)); }
     document.getElementById("vg-modal").hidden = false; document.getElementById("vg-modal-close").focus();
   }
   // Offerte à tous ↔ en jeu (admins), depuis la carte en grand
@@ -19581,7 +19606,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     setVis(k, false, inModal); };
   ["click", "keydown"].forEach(t => document.addEventListener(t, eyeClick, true));
   // ── 🎁 Cartes offertes : vgGifts/{joueur}/{id} = { k, by, at, done }. À la prochaine ouverture de l'appli,
-  // le joueur voit l'animation Mythique par-dessus l'Accueil, puis la carte entre dans son album (comme un booster).
+  // le joueur voit l'animation par-dessus l'Accueil, puis la carte entre dans son album (comme un booster).
   let giftOn = null, giftBusy = false;
   async function playGifts(who, G) {
     if (giftBusy) return; const todo = Object.entries(G || {}).filter(([, g]) => g && g.k && !g.done).sort((a, b) => (a[1].at || 0) - (b[1].at || 0)); if (!todo.length) return;
@@ -19589,14 +19614,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     try {
       for (const [id, g] of todo) {
         buildSig = ""; build(); const c0 = BYK[g.k]; if (!c0) continue;
+        while (document.getElementById("npop")) await new Promise(r => setTimeout(r, 400)); // jamais sous la fenêtre des infos
         // la carte entre dans l'album (non « collée » : elle se colle à la prochaine ouverture, comme après un booster)
         if (who !== ME) continue;
         await vgCall("vgGift", { id });
         if (who === ME) COL[g.k] = (COL[g.k] || 0) + 1;
-        const c = Object.assign({}, c0, { gift: g.msg || "Un cadeau du club" });
-        panel.classList.add("vg-fxonly");
-        try { if (c.pan) await pantheonReveal(c); else { panel.classList.remove("vg-fxonly"); openModal(c.k); _showToast("🎁 Un cadeau du club : la carte est dans ton album"); } }
-        finally { panel.classList.remove("vg-fxonly"); }
+        buildSig = ""; build(); // carte secrète ou Kit Vintage : elle n'est plus grisée une fois reçue
+        const c = Object.assign({}, BYK[g.k] || c0, { gift: g.msg || "Un cadeau du club" });
+        await revealAnywhere(c, c.pan ? pantheonReveal : legendary); // par-dessus n'importe quel écran
       }
     } catch (e) { console.warn("cadeau :", e); }
     giftBusy = false;
@@ -19608,31 +19633,55 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     giftOn = who; _db.ref(`vgGifts/${who}`).on("value", s => { const G = s.val(); if (G) setTimeout(() => playGifts(who, G), 600); }, () => { giftOn = null; });
   }
   setInterval(watchGifts, 1500);
-  // ★ offrir la carte ouverte en grand à un joueur
+  // ★ offrir une carte à un joueur : liste avec recherche ; ceux qui ont déjà la carte sont grisés à la fin
   function giftForm(k) {
+    const c = BYK[k]; if (!c) return; const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"), nm = trLabel(k);
     const names = [...new Set((typeof ALL_PLAYERS !== "undefined" ? ALL_PLAYERS : []).filter(n => !(typeof INACTIFS !== "undefined" && INACTIFS.has(n))))].sort((a, b) => a.localeCompare(b, "fr"));
-    const c = BYK[k]; if (!c) return; const nm = c.n || c.nm;
     const o = document.createElement("div"); o.className = "sz-ov"; o.style.zIndex = 3100; document.body.appendChild(o);
     o.innerHTML = `<div class="sz-box" role="dialog" aria-modal="true" aria-labelledby="vgg-t"><div class="sz-h"><span class="sz-k"><span>★</span> Admin · Album</span><button type="button" class="sz-x" data-g="x" aria-label="Fermer">✕</button></div>
-      <b class="pu-ttl" id="vgg-t">Offrir « ${String(nm).replace(/</g, "&lt;")} »</b>
-      <div class="ev-fld vgg-done"><span class="ev-lbl">Déjà offerte à</span><div class="vgg-list" id="vgg-list">${_hmLd()}</div></div>
-      <div class="ev-fld"><label class="ev-lbl" for="vgg-p">À qui ?</label><select class="ev-in" id="vgg-p"><option value="">Choisis un joueur</option>${names.map(n => `<option>${n.replace(/</g, "&lt;")}</option>`).join("")}</select></div>
-      <p class="ev-note">À sa prochaine ouverture de l'appli, il verra l'animation Mythique en premier, puis la carte rejoindra son album comme s'il l'avait tirée d'un booster.</p>
-      <div class="ev-adm"><button type="button" data-g="x">Annuler</button><button type="button" class="pri" data-g="go" disabled>Offrir</button></div></div>`;
-    const sel = o.querySelector("#vgg-p"), go = o.querySelector('[data-g="go"]');
-    // liste des joueurs à qui cette carte a déjà été offerte (vgGifts/{joueur}/{id} = { k, by, at, done })
-    _db.ref("vgGifts").once("value").then(s => { const box = o.querySelector("#vgg-list"); if (!box) return;
+      <b class="pu-ttl" id="vgg-t">Offrir « ${esc(nm)} »</b>
+      <div class="ev-fld"><span class="ev-lbl" id="vgg-l">À qui ?</span><div class="vgg-dd" id="vgg-dd">
+        <button type="button" class="vgg-btn" data-g="dd" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="vgg-l vgg-cur"><span class="vgg-cur" id="vgg-cur"></span><span class="car" aria-hidden="true">▾</span></button>
+        <div class="vgg-pop" hidden><label class="vgg-s"><span aria-hidden="true">🔍</span><input type="search" id="vgg-q" placeholder="Chercher un joueur" autocomplete="off" aria-label="Chercher un joueur"></label><div class="vgg-opts" id="vgg-opts" role="listbox" aria-labelledby="vgg-l"></div></div></div></div>
+      <p class="ev-note">À sa prochaine ouverture de l'appli, il verra l'animation du cadeau en premier, puis la carte rejoindra son album comme s'il l'avait tirée d'un booster.</p>
+      <div class="ev-adm"><button type="button" data-g="x">Annuler</button><button type="button" class="pri" data-g="go" disabled>Offrir</button></div>
+      <div class="ev-fld vgg-done"><span class="ev-lbl">Déjà offerte à</span><div class="vgg-list" id="vgg-list">${_hmLd()}</div></div></div>`;
+    const $ = q => o.querySelector(q), go = $('[data-g="go"]'), pop = $(".vgg-pop"), inp = $("#vgg-q");
+    let sel = "", own = null, wait = new Set(), err = false; // own : { joueur: nombre d'exemplaires }, null tant que la base n'a pas répondu
+    const cur = () => { $("#vgg-cur").innerHTML = sel ? `${trAv(sel)}<b>${esc(sel)}</b>` : `<span class="ph">Choisis un joueur</span>`; go.disabled = !sel; };
+    const opt = n => { const x = own[n] || 0, w = !x && wait.has(n), off = x || w;
+      return `<button type="button" role="option" data-n="${esc(n)}" aria-selected="${n === sel}"${off ? " disabled" : ""}>${trAv(n)}<b>${esc(n)}</b>${off ? `<small>${w ? "Cadeau en attente" : x > 1 ? `L'a déjà ×${x}` : "L'a déjà"}</small>` : n === sel ? `<span class="ok" aria-hidden="true">✓</span>` : ""}</button>`; };
+    const list = () => { const box = $("#vgg-opts");
+      if (err) { box.innerHTML = `<p class="ev-note">Liste indisponible : vérifie ta connexion, puis rouvre cette fenêtre.</p>`; return; }
+      if (!own) { box.innerHTML = _hmLd(); return; }
+      const q = trNorm(inp.value.trim()), L = names.filter(n => trNorm(n).includes(q)), no = L.filter(n => !own[n] && !wait.has(n)), yes = L.filter(n => !no.includes(n));
+      box.innerHTML = !L.length ? `<p class="ev-note">Aucun joueur ne correspond.</p>` : (no.length ? no.map(opt).join("") : q ? "" : `<p class="ev-note">Tous les joueurs ont déjà cette carte.</p>`) + (yes.length ? `<div class="vgg-sep">Ont déjà la carte</div>` + yes.map(opt).join("") : ""); };
+    const toggle = on => { pop.hidden = !on; $("#vgg-dd").classList.toggle("open", on); $('[data-g="dd"]').setAttribute("aria-expanded", String(on));
+      if (on) { inp.value = ""; list(); $("#vgg-opts").scrollTop = 0; if (matchMedia("(hover: hover)").matches) inp.focus(); } }; // téléphone : pas de clavier d'office
+    cur(); list();
+    // qui a la carte : albums de la saison (déjà écoutés pour les échanges), cartes offertes à tous et secrets compris
+    const albums = albumsLoaded ? Promise.resolve(null) : _db.ref(`vignettes/${SEASON}`).once("value").then(s => s.val() || {});
+    Promise.all([albums, _db.ref("vgGifts").once("value")]).then(([A, s]) => { if (!o.isConnected) return;
+      const has = n => (A ? withClub(Object.assign({}, (A[n] || {}).cards), n) : cardsOf(n))[k] || 0;
       const fmt = t => t ? new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
-      const rows = []; Object.entries(s.val() || {}).forEach(([p, G]) => Object.values(G || {}).forEach(g => { if (g && g.k === k) rows.push({ p, by: g.by, at: g.at || 0, done: g.done }); }));
+      const rows = []; Object.entries(s.val() || {}).forEach(([p, G]) => Object.values(G || {}).forEach(g => { if (g && g.k === k) { rows.push({ p, by: g.by, at: g.at || 0, done: g.done }); if (!g.done) wait.add(p); } }));
       rows.sort((a, b) => b.at - a.at);
-      const got = new Set(rows.map(r => r.p));
-      [...sel.options].forEach(op => { if (op.value && got.has(op.value)) op.textContent = op.value + " · déjà offerte"; });
-      box.innerHTML = rows.length ? rows.map(r => `<div class="vgg-row"><b>${String(r.p).replace(/</g, "&lt;")}</b><small>${fmt(r.at)}${r.by ? " · par " + String(r.by).replace(/</g, "&lt;") : ""}</small><span class="vgg-st${r.done ? " ok" : ""}">${r.done ? "Découverte" : "En attente"}</span></div>`).join("") : `<span class="ev-note">Personne pour l'instant.</span>`;
-    }).catch(() => { const box = o.querySelector("#vgg-list"); if (box) box.innerHTML = `<span class="ev-note">Liste indisponible pour le moment.</span>`; });
-    sel.addEventListener("change", () => { go.disabled = !sel.value; });
+      own = Object.fromEntries(names.map(n => [n, has(n)])); list();
+      $("#vgg-list").innerHTML = rows.length ? rows.map(r => `<div class="vgg-row"><b>${esc(r.p)}</b><small>${fmt(r.at)}${r.by ? " · par " + esc(r.by) : ""}</small><span class="vgg-st${r.done ? " ok" : ""}">${r.done ? "Découverte" : "En attente"}</span></div>`).join("") : `<span class="ev-note">Personne pour l'instant.</span>`;
+    }).catch(() => { err = true; if (!o.isConnected) return; list(); $("#vgg-list").innerHTML = `<span class="ev-note">Liste indisponible pour le moment.</span>`; });
+    inp.addEventListener("input", list);
+    o.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !pop.hidden) { e.stopPropagation(); toggle(false); $('[data-g="dd"]').focus(); return; }
+      if (pop.hidden || !["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
+      const B = [...o.querySelectorAll("#vgg-opts button:not(:disabled)")], i = B.indexOf(document.activeElement);
+      if (e.key === "Enter") { if (e.target === inp && B.length) { e.preventDefault(); B[0].click(); } return; }
+      e.preventDefault(); const t = e.key === "ArrowDown" ? B[i + 1] : i > 0 ? B[i - 1] : inp; if (t) t.focus(); });
     o.addEventListener("click", async e => { if (e.target === o || e.target.closest('[data-g="x"]')) { o.remove(); return; }
-      if (!e.target.closest('[data-g="go"]') || !sel.value) return; go.disabled = true;
-      try { await _db.ref(`vgGifts/${sel.value}`).push({ k, by: ME, at: firebase.database.ServerValue.TIMESTAMP }); o.remove(); _showToast(`🎁 Cadeau prévu : ${sel.value} le découvrira à sa prochaine ouverture`); }
+      if (e.target.closest('[data-g="dd"]')) { toggle(pop.hidden); return; }
+      const op = e.target.closest("[data-n]"); if (op) { sel = op.dataset.n; cur(); toggle(false); $('[data-g="dd"]').focus(); return; }
+      if (!pop.hidden && !e.target.closest("#vgg-dd")) toggle(false);
+      if (!e.target.closest('[data-g="go"]') || !sel) return; go.disabled = true;
+      try { await _db.ref(`vgGifts/${sel}`).push({ k, by: ME, at: firebase.database.ServerValue.TIMESTAMP }); o.remove(); _showToast(`🎁 Cadeau prévu : ${sel} le découvrira à sa prochaine ouverture`); }
       catch (er) { go.disabled = false; _showToast("Non enregistré : vérifie ta connexion."); } });
   }
   function closeModal() { const m = document.getElementById("vg-modal"); if (m) m.hidden = true; if (document.getElementById("vg-modal-vis")) { document.getElementById("vg-modal-vis").remove(); try { renderAlbum(); } catch (e) {} } }
@@ -19995,6 +20044,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
     const vw = e.target.closest("[data-vgview]");
     if (vw) { AMODE = vw.dataset.vgview; try { localStorage.setItem("hm_vg_view", AMODE); } catch (er) {} renderAlbum(); return; }
     const vf = e.target.closest("[data-vgf]"); if (vf) { AF = vf.dataset.vgf; renderGrid(); return; }
+    const es = e.target.closest("[data-vgslot]"); if (es) { if (!(swiped && es.closest("#vg-book")) && vgChef()) giftForm(es.dataset.vgslot); swiped = false; return; } // ★ emplacement vide : offrir la carte
     const gs = e.target.closest("#vg-grid .stk"); if (gs) { openModal(gs.dataset.k); return; }
     if (e.target.closest("#vg-prev")) { turn(-1); return; }
     if (e.target.closest("#vg-next")) { turn(1); return; }
@@ -20915,7 +20965,9 @@ function _svApply() {
       popDone = true;
       if (hasAppPush()) return; // déjà reçu en notification : tout est dans la cloche
       const r = readSet(), L = notifs().filter(x => x.all && !r.has(x.id)).sort((a, b) => (a.at || 0) - (b.at || 0));
-      if (L.length) setTimeout(() => { if (!popL && !document.querySelector("#acc-modal:not([hidden])")) showPop(L); }, 900);
+      const tryPop = () => { if (document.querySelector("#panel-vignettes > .wo, #panel-vignettes > .pz")) { setTimeout(tryPop, 900); return; } // une carte se révèle (cadeau, anniversaire) : on attend la fin
+        if (!popL && !document.querySelector("#acc-modal:not([hidden])")) showPop(L); };
+      if (L.length) setTimeout(tryPop, 900);
     }
     function showPop(L) { popL = L; popI = 0; renderPop(); }
     function popRead(ids) { const r = readSet(); ids.forEach(i => r.add(i)); saveRead(r); }
@@ -23296,7 +23348,7 @@ window._troOpen = () => {
 ["Comment modifier une carte Mythique ?", "Réservé aux super admins. Ouvre la carte en grand dans l'Album › ✏️ Modifier. Tu peux changer l'image (elle s'affiche tout de suite, la vraie arrive dans les 10 minutes) et, pour une carte du Club, son nom et sa légende. Le nom d'une légende du Panthéon ne change pas. L'écusson, le gymnase et le Kit Vintage d'origine ne se modifient pas ici.", "modifier carte mythique image photo changer pantheon club corriger"],
         ["Où voir la Nuit des Trophées ?", "Menu ☰ › ★ Options › Nuit des Trophées : la présentation de fin de saison s'ouvre en plein écran (version de travail, elle évoluera). « 🔗 Copier le lien public » copie son adresse, à partager à qui tu veux : elle s'ouvre sans compte. « Ouvrir ↗ » l'affiche dans un nouvel onglet, par exemple pour la projeter.", "nuit des trophees ceremonie presentation lien public partager projeter options"],
         ["Comment modifier la Nuit des Trophées ?", "Réservé aux super admins. Ouvre Menu ☰ › ★ Options › Nuit des Trophées, descends jusqu'au déroulé et touche « ✏️ Modifier ». Glisse ⠿ pour déplacer un écran. Touche-le pour choisir une autre stat : par catégorie (Récompenses, Datas, buts, gardiens…) ou avec la recherche (classement avec nommés, ou un seul joueur) : titre, texte et chiffres se remplissent tout seuls, et tu peux réécrire le texte. « ＋ Ajouter un écran » fonctionne pareil ; « Texte libre » permet d'écrire ce que tu veux. Un texte que tu n'as pas touché suit les chiffres de la saison. Tout s'enregistre tout seul. Un écran retiré peut être remis. Le lien public et « Ouvrir ↗ » montrent la même version, mise à jour à chaque modification et chaque fois qu'un super admin ouvre la présentation.", "modifier nuit des trophees ajouter supprimer deplacer ecran slide ordre super admin"],
-        ["Comment offrir une carte à un joueur ?", "Ouvre la carte en grand › 🎁 Offrir, puis choisis le joueur. À sa prochaine ouverture de l'appli, il voit l'animation Mythique en premier (avec « Un cadeau du club »), puis la carte rejoint son album comme s'il l'avait tirée d'un booster. En haut de la fenêtre « Offrir », tu vois à qui la carte a déjà été offerte, quand et par qui : « En attente » tant qu'il n'a pas rouvert l'appli, « Découverte » une fois l'animation vue. Dans la liste des joueurs, ceux qui l'ont déjà reçue sont marqués « déjà offerte ».", "offrir carte cadeau déjà offerte liste joueur animation mythique", ["help/s-myth-gift.jpg"]],
+        ["Comment offrir une carte à un joueur ?", "Les super admins peuvent offrir n'importe quelle carte : joueur, haut fait, fait notable, Club ou Panthéon (les admins : les cartes Mythiques). Ouvre la carte en grand › 🎁 Offrir. Si tu ne l'as pas toi-même, touche son emplacement vide dans l'Album (repéré par un 🎁). Touche ensuite « Choisis un joueur » : la liste s'ouvre avec un champ de recherche. Ceux qui n'ont pas la carte sont en premier ; ceux qui l'ont déjà, ou qui ont un cadeau en attente, sont grisés à la fin. À sa prochaine ouverture de l'appli, le joueur voit une animation avec « Un cadeau du club », puis la carte rejoint son album comme s'il l'avait tirée d'un booster. Sous la liste, tu vois à qui la carte a déjà été offerte, quand et par qui : « En attente » tant qu'il n'a pas rouvert l'appli, « Découverte » une fois l'animation vue. Seule la carte d'anniversaire ne s'offre pas.", "offrir carte cadeau déjà offerte possede liste joueur recherche animation mythique super admin", ["help/s-myth-gift.jpg"]],
                 ["Offerte à tous ou en jeu : quelle différence ?", "Chaque carte Mythique, du Club comme du Panthéon, a un réglage. « 🎁 Offerte à tous » : tous les joueurs l'ont dans leur album sans la tirer ; elle ne sort jamais d'un booster et ne s'échange pas. « 🎲 En jeu » : elle se tire dans les boosters (aussi rare qu'une légende du Panthéon : 1 % par carte joueur, partagé entre toutes les Mythiques en jeu) et s'échange quand on l'a en double. Pour changer (super admins) : ouvre la carte en grand › « 🎲 Mettre en jeu » ou « 🎁 Offrir à tous » (aussi dans ✏️ Modifier). Attention : remettre en jeu une carte offerte la retire de l'album de ceux qui ne l'ont pas tirée.", "offerte a tous en jeu booster mythique club pantheon disponibilite tirer echanger", ["help/s-myth-modal.jpg"]],
                 ["Comment masquer ou montrer une carte Mythique ?", "Réservé aux super admins. Ouvre la carte en grand dans l'Album : sous la carte, « Masquer » ou « Montrer ». Ça marche sur toutes les cartes Mythiques, anciennes comprises (écusson, gymnase, Panthéon…). Masquée, elle disparaît pour les joueurs (même ceux qui l'avaient) et ne compte dans le total de personne ; toi, tu la vois à sa place, nettement assombrie (seul le badge Mythique reste net), avec un œil barré. Raccourci : touche l'œil barré directement dans l'Album pour la montrer (une confirmation s'affiche). Dès que tu la montres, elle s'ajoute au total de tout le monde. Repère admin : noir et blanc = pas encore dans ton album, couleur = dans ton album, assombrie avec un œil barré = masquée.", "masquer montrer cacher carte mythique album visible", ["help/s-myth-hidden.jpg", "help/s-myth-modal.jpg"]],
                 ["Un portrait ne s'affiche plus après un envoi sur GitHub", "Le nom du fichier doit être exactement celui de la fiche. Les accents envoyés depuis certains téléphones ou Mac sont désormais corrigés tout seuls. Le plus simple reste « ★ Modifier la photo » sur la fiche, qui donne toujours le bon nom.", "portrait ne s affiche plus photo disparue nom fichier accent"],
