@@ -9454,7 +9454,7 @@ function renderRivBody(pA, pB, period) {
    déroulant (podium portraits sur ordinateur, « le leader » sur téléphone), « Ta saison »,
    « Inédit », volet Hauts faits. Les dépanneurs sont exclus des classements, sauf le leur.
 ══════════════════════════════════════════════════════════ */
-const _RW = { cat: "bdo", team: "best", data: null, tr: "tot", rk: null };
+const _RW = { cat: "bdo", team: "best", data: null, tr: "tot", rk: null, want: null };
 const _RW_SUB = {
   bdo: "1 pt par but · 2 pts par passe · réguliers et occasionnels", yach: "Buts encaissés par mi-temps au but", but: "Buts marqués", pass: "Passes décisives",
   def: "Buts encaissés par match sur le terrain", gk: "% de mi-temps sans encaisser", link: "Buteur + passeur, toujours le même duo",
@@ -9764,11 +9764,21 @@ function _rwHfAdminHTML() {
     <button type="button" class="rw-adm-btn" data-rwmx>Ouvrir la matrice complète (${M.players.length} × ${M.achs.length}) ›</button><div id="rw-mx-full"></div></div>`;
 }
 
-function renderStats() {
+// Classement affiché en arrivant sur l'onglet : tiré au hasard parmi les classements publics non vides, jamais le même deux fois de suite.
+function _rwDraw() {
+  let last = _RW.cat; try { last = localStorage.getItem("hm_rw_last") || last; } catch (e) {}
+  let VR = null; try { VR = window._vgRank ? window._vgRank() : null; } catch (e) {}
+  const full = c => ((c.vg ? VR && VR[c.id === "vgtr" ? "vgtr_tot" : c.id] : _RW.data.T[c.id]) || []).length > 0;
+  const L = _RW_CATS.filter(c => !c.adm && c.id !== last && full(c));
+  _RW.cat = L.length ? L[Math.floor(Math.random() * L.length)].id : "bdo"; _RW.tr = "tot";
+}
+// arrive : true = on arrive sur l'onglet (classement au hasard), identifiant = classement imposé, rien = simple rafraîchissement (on garde le choix)
+function renderStats(arrive) {
   const container = document.getElementById("panel-stats");
   const isAdmin = sessionStorage.getItem("hmft_role") === "admin";
   _mhf = computeMhfData();
   _RW.data = _rwCompute();
+  if (arrive) { if (arrive === true) _rwDraw(); else _RW.cat = arrive; try { localStorage.setItem("hm_rw_last", _RW.cat); } catch (e) {} }
   if (!isAdmin && (_RW_CATS.find(c => c.id === _RW.cat) || {}).adm) _RW.cat = "bdo";
   const D = _RW.data, me = _rwMeHTML();
   container.innerHTML = `<div class="cr rw">
@@ -11882,6 +11892,7 @@ document.querySelectorAll(".main-tab").forEach(tab => {
     _liveUserNavigated = true;
     // Quitter la Saisie via un autre onglet pendant une edition non enregistree doit passer
     // par le meme garde-fou que le reste (nav Saisie, deconnexion, rechargement sur #saisie).
+    const want = _RW.want, here = document.getElementById("panel-stats").classList.contains("active"); _RW.want = null;
     _guardStaleEditDraft(() => {
       document.querySelectorAll(".main-tab").forEach(t => t.classList.remove("active"));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
@@ -11899,7 +11910,7 @@ document.querySelectorAll(".main-tab").forEach(tab => {
         if (date) renderSessionResults(date);
       } else if (tab.dataset.tab === "stats") {
         history.replaceState(null, '', '#stats');
-        renderStats();
+        renderStats(want || !here);
       } else if (tab.dataset.tab === "live") {
         history.replaceState(null, '', '#live');
         renderLive();
@@ -20553,7 +20564,7 @@ function _svApply() {
     else if (a === "goSaisie") { document.getElementById("saisie-nav-btn")?.click(); return; }
     else if (a === "goRecap") { document.querySelector('.main-tab[data-tab="session"]')?.click(); const sel = document.getElementById("session-date"); if (sel && t.dataset.d) { sel.value = t.dataset.d; sel.dispatchEvent(new Event("change")); } window.scrollTo(0, 0); return; }
     else if (a === "goVg") { if (t.dataset.t && typeof window._vgSetTab === "function") { const [tb, sb] = t.dataset.t.split("|"); window._vgSetTab(tb, sb); } document.querySelector('.main-tab[data-tab="vignettes"]')?.click(); return; }
-    else if (a === "goStats") { document.querySelector('.main-tab[data-tab="stats"]')?.click(); return; }
+    else if (a === "goStats") { _RW.want = "bdo"; /* case « Ballon d'Or » de l'Accueil */ document.querySelector('.main-tab[data-tab="stats"]')?.click(); return; }
     else if (a === "know") ui.k++;
     else if (a === "depNew") { ui.dnew = !ui.dnew; ui.dq = ""; if (ui.dnew) setTimeout(() => document.getElementById("sv-dq")?.focus(), 0); }
     else if (a === "og") ui.og = ui.og === t.dataset.k ? "" : t.dataset.k;
@@ -23168,7 +23179,7 @@ window._troOpen = () => {
         ["Où trouver les statistiques ?", "Menu ☰ › Statistiques. Choisis la période (Soirée, Mois, Saison ou Tout). L'appli compare avec la période précédente : ▲ mieux, ▼ moins bien, = pareil. Sous-onglets : Aperçu, Équipes, Joueurs et Duels.", "statistiques stats chiffres periode comparer duels", ["help/j-stats.jpg"]],
         ["Comment fonctionne le Ballon d'Or ?", "1 point par but, 2 points par passe décisive. Égalité : le plus de passes, puis le plus de matchs avec un but.", "ballon d or points calcul classement", ["help/j-recomp.jpg"]],
         ["Comment fonctionne le Prix Yachine ?", "Il récompense le gardien qui encaisse le moins de buts par mi-temps au but. Il faut un minimum de mi-temps, qui grandit avec la saison.", "yachine gardien prix buts encaisses"],
-        ["Quels classements existent ?", "Dans Récomp., un menu déroulant passe d'un classement à l'autre : Ballon d'Or, Yachine, Buteurs, Passeurs, Défenseurs, Clean sheets, Link-up, Dépanneurs, Bonnet d'âne, Infirmerie, Collectionneurs et Traders. Ta ligne reste visible même hors du podium.", "classements liste recompenses menu deroulant"],
+        ["Quels classements existent ?", "Dans Récomp., un menu déroulant passe d'un classement à l'autre : Ballon d'Or, Yachine, Buteurs, Passeurs, Défenseurs, Clean sheets, Link-up, Dépanneurs, Bonnet d'âne, Infirmerie, Collectionneurs et Traders. Celui affiché en arrivant est tiré au hasard et change à chaque visite. Ta ligne reste visible même hors du podium.", "classements liste recompenses menu deroulant"],
         ["Comment sont calculés Collectionneurs et Traders ?", "Collectionneurs : le nombre de vignettes différentes collées dans l'album de la saison. Ne comptent pas : les doubles (une carte en 3 exemplaires compte pour 1), les cartes encore dans la pochette tant qu'elles ne sont pas collées, le Kit Vintage (réservé aux joueurs des débuts), les cartes « Joyeux anniversaire » et les cartes Mythiques masquées par un admin. Ces cartes sont aussi retirées du total : le total, c'est les cartes que tout le monde peut avoir, plus les cartes secrètes (Forceur, Dragon, Joker…) que tu possèdes. Les cartes offertes à tous (logo, gymnase, certaines légendes) comptent pour tout le monde sans les coller : on entre dans le classement dès qu'on a collé une carte en plus. Traders : cartes des échanges acceptés, avec trois vues : Total, Données (cadeaux compris) et Reçues.", "collectionneurs traders genereux vignettes echanges classement"],
         ["Comment ouvrir la fiche d'un joueur ?", "Touche un nom ou une photo, presque partout dans l'appli (feuille de match, classements, Vestiaire…). Menu ☰ › Effectif affiche le trombinoscope du club, avec une recherche et des filtres. La fiche montre ses stats de la saison, sa forme récente, ses pastilles et ses hauts faits.", "fiche joueur effectif trombinoscope profil", ["help/j-effectif.jpg"]],
         ["Comment changer ma photo ?", "Les portraits sont gérés par les admins : demande-leur, ils changent la photo et son cadrage directement depuis ta fiche.", "changer ma photo portrait vignette modifier"],
@@ -23952,7 +23963,7 @@ window._troOpen = () => {
   renderDashboard();
   populateSessionSelect();
   renderJoueurs();
-  if (_hash === "stats") renderStats();
+  if (_hash === "stats") renderStats(true);
   if (_hash === "reglement") renderReglement();
   if (_hash === "vote" && typeof window._svOnShow === "function") window._svOnShow();
   // Filet de sécurité : jamais d'écran vide au démarrage (rechargement, tirer pour actualiser) → accueil
