@@ -17,10 +17,8 @@ import time
 import unicodedata
 from pathlib import Path
 
-import requests
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from import_portraits import DB, ROOT, FOLDER, headers  # noqa: E402
+from import_portraits import DB, ROOT, FOLDER, headers, http  # noqa: E402
 
 EXTS = (".jpeg", ".jpg", ".png", ".webp")
 SEASON_OK = re.compile(r"^\d{4}-\d{2}$")
@@ -39,7 +37,7 @@ def main():
         print("FIREBASE_SA manquant : rien a faire.")
         return
     h = headers()
-    arch = requests.get(f"{DB}/vgArchive.json", headers=h, timeout=20).json() or {}
+    arch = http.get(f"{DB}/vgArchive.json", headers=h, timeout=20).json() or {}
     todo = {k: a for k, a in arch.items() if SEASON_OK.match(k) and isinstance(a, dict) and not a.get("photos")}
     if not todo:
         print("Aucune saison a archiver.")
@@ -78,7 +76,7 @@ def main():
             raise SystemExit("Envoi sur GitHub impossible : on reessaiera au prochain passage.")
         subprocess.run(["gh", "api", "-X", "POST", f"repos/{os.environ.get('GITHUB_REPOSITORY', 'mootygraphie/happy-monday')}/pages/builds"], cwd=ROOT)
     for key, r in results.items():  # note dans la base APRES l'envoi sur GitHub
-        requests.put(f"{DB}/vgArchive/{key}/photos.json", headers=h, data=json.dumps(r), timeout=20)
+        http.put(f"{DB}/vgArchive/{key}/photos.json", headers=h, data=json.dumps(r), timeout=20)
 
 
 if __name__ == "__main__":

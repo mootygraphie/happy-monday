@@ -5,6 +5,8 @@ L'appli depose chaque photo (deja reduite, en JPEG) dans la base : portraitQueue
 .github/workflows/push.yml, ecrit portraits/{name}.jpeg (en remplacant les autres formats du meme
 nom), met a jour la liste du Pantheon, enregistre sur GitHub, republie le site, puis note le
 resultat dans la base (status: done / error). Seuls les envois des super admins sont acceptes.
+
+Avec WATCH=secondes : reste eveille et regarde la file toutes les 5 s, pour ranger une photo des son envoi.
 """
 import base64
 import json
@@ -17,6 +19,12 @@ import unicodedata
 from pathlib import Path
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+# coupure passagere (connexion coupee, erreur 5xx) : on retente au lieu d'arreter l'Action, qui enverrait un mail d'echec
+http = requests.Session()
+http.mount("https://", HTTPAdapter(max_retries=Retry(total=4, backoff_factor=1, status_forcelist=(500, 502, 503, 504), allowed_methods=None)))
 
 DB = "https://happy-monday-a2404-default-rtdb.europe-west1.firebasedatabase.app"
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,12 +47,12 @@ def main():
         print("FIREBASE_SA manquant : rien a faire.")
         return
     h = headers()
-    queue = requests.get(f"{DB}/portraitQueue.json", headers=h, timeout=20).json() or {}
+    queue = http.get(f"{DB}/portraitQueue.json", headers=h, timeout=20).json() or {}
     todo = {k: v for k, v in queue.items() if isinstance(v, dict) and v.get("data") and not v.get("status")}
     if not todo:
         print("Aucun portrait en attente.")
         return
-    supers = requests.get(f"{DB}/config/superAdmins.json", headers=h, timeout=20).json() or {}
+    supers = http.get(f"{DB}/config/superAdmins.json", headers=h, timeout=20).json() or {}
     done, results, crops = [], {}, {}
     for qid, q in todo.items():
         name = unicodedata.normalize("NFC", str(q.get("name") or "").strip())
@@ -93,10 +101,38 @@ def main():
             # (silhouettes détourées des nouveaux portraits)
             subprocess.run(["gh", "workflow", "run", "portraits.yml", "--ref", "main"], cwd=ROOT)
     for qid, r in results.items():
-        requests.patch(f"{DB}/portraitQueue/{qid}.json", headers=h, data=json.dumps(r), timeout=20)
+        http.patch(f"{DB}/portraitQueue/{qid}.json", headers=h, data=json.dumps(r), timeout=20)
     for name, c in crops.items():
-        requests.put(f"{DB}/portraitCrops/{requests.utils.quote(name, safe='')}.json", headers=h, data=json.dumps(c), timeout=20)
+        http.put(f"{DB}/portraitCrops/{requests.utils.quote(name, safe='')}.json", headers=h, data=json.dumps(c), timeout=20)
+
+
+def watch(seconds):
+    """Surveille la file (cles seulement, tres leger) et range les nouvelles photos aussitot."""
+    if not os.environ.get("FIREBASE_SA"):
+        return
+    h, end, seen = headers(), time.time() + seconds, None
+    while time.time() < end:
+        try:
+            r = http.get(f"{DB}/portraitQueue.json?shallow=true", headers=h, timeout=20)
+            r.raise_for_status()
+            keys = set(r.json() or {})
+        except Exception as e:  # coupure passagere : on retente au tour suivant
+            print("Surveillance : erreur", type(e).__name__)
+            time.sleep(5)
+            continue
+        if seen is None or keys - seen:  # 1er tour compris : un envoi a pu arriver depuis le passage precedent
+            # repartir du dernier etat du site : une autre Action a pu enregistrer entre-temps.
+            # En cas d'echec, l'Action s'arrete et le lancement suivant reprend avec une copie neuve.
+            subprocess.run(["git", "pull", "--rebase", "-q", "origin", "main"], cwd=ROOT, check=True)
+            main()
+        seen = keys
+        time.sleep(5)
+    print("Surveillance terminee.")
 
 
 if __name__ == "__main__":
-    main()
+    w = os.environ.get("WATCH", "").strip()
+    if w.isdigit() and int(w) > 0:
+        watch(int(w))
+    else:
+        main()
