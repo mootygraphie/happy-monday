@@ -327,6 +327,32 @@ def main(fast=False):
         for p in subs:
             auto_send(p, "🚫 Session Annulée", f"Pas foot le {day_lbl}.\nRDV le {back_lbl} !", "./#vote", f"cancel-{mon_iso}")
 
+    def event_votes():
+        """Réponses des événements de ce lundi à reporter dans le sondage (events/{id}/toPoll, bouton ★ Admin de l'événement).
+        Mêmes règles que toPoll() dans index.html : Je viens = P, Je ne viens pas = A, 15 présents au plus,
+        sans la liste d'attente, les « peut-être », les dépanneurs ni les inactifs."""
+        evs = {i: e for i, e in (req("events") or {}).items() if e and e.get("d") == mon_iso and e.get("toPoll")}
+        if not evs:
+            return {}
+        lst = lambda v: set(v if isinstance(v, list) else (v or {}).values())
+        skip = lst(req("config/absents")) | lst(req("config/inactifs"))
+        cap15 = req("config/pollAutoFull") is not False
+        votes, n = {}, 0
+        for i, e in evs.items():
+            seats = 0
+            for p, r in sorted((req(f"eventRsvp/{i}") or {}).items(), key=lambda x: x[1].get("at") or 0):
+                v = {"Y": "P", "N": "A"}.get(r.get("s"))
+                if v == "P":
+                    k = 1 + (max(0, int(r.get("g") or 0)) if e.get("guests") else 0)
+                    if e.get("max") and seats + k > e["max"]:
+                        continue  # liste d'attente de l'événement
+                    seats += k
+                if not v or p in votes or p in skip or (v == "P" and cap15 and n >= 15):
+                    continue
+                votes[p] = v
+                n += v == "P"
+        return votes
+
     # ── ouverture automatique du sondage : samedi 9h (heure de Paris), sauf session annulée
     def do_auto_open():
         wd = now.weekday()  # samedi = 5, dimanche = 6
@@ -338,7 +364,14 @@ def main(fast=False):
         print("Ouverture automatique du sondage :", mon_iso)
         if DRY:
             return
-        req(f"sessionVotes/{mon_iso}", "PUT", {"status": "open", "by": "auto", "at": int(now_ms), "closesAt": int(sun_close.timestamp() * 1000)})
+        try:
+            pre = event_votes()
+        except Exception as e:  # le sondage s'ouvre quoi qu'il arrive
+            print("Réponses d'événement non reportées :", type(e).__name__, str(e)[:200])
+            pre = {}
+        if pre:
+            print("Réponses reportées depuis l'événement :", len(pre))
+        req(f"sessionVotes/{mon_iso}", "PUT", {"status": "open", "by": "auto", "at": int(now_ms), "closesAt": int(sun_close.timestamp() * 1000), **({"votes": pre} if pre else {})})
         req("chat/msgs/g", "POST", {"sys": "open", "by": "auto", "text": f"Le sondage est ouvert pour {mon_lbl}.", "at": {".sv": "timestamp"}})
 
     block("Ouverture auto", do_auto_open)
@@ -357,7 +390,8 @@ def main(fast=False):
                 print("  ouvert depuis plus de 12 h : notification non envoyée")
                 return
             for p in subs:
-                auto_send(p, "🗓️ Le sondage est ouvert", f"Tu viens {mon_lbl} ? Réponds avant dimanche 21h30.", "./?n=vote#vote", f"open-{mon_iso}")
+                mine = {"P": "Présent", "A": "Absent", "B": "Blessé"}.get(votes.get(p))  # déjà répondu (ou réponse reportée d'un événement)
+                auto_send(p, "🗓️ Le sondage est ouvert", f"Ta réponse pour {mon_lbl} est déjà notée : {mine}. Modifiable jusqu'à dimanche 21h30." if mine else f"Tu viens {mon_lbl} ? Réponds avant dimanche 21h30.", "./?n=vote#vote", f"open-{mon_iso}")
         n_pres = sum(1 for x in votes.values() if x == "P") + len(vote.get("plus") or {})
         if n_pres >= 15 and req("config/pollAutoFull") is not False:  # complet à 15 (présents + dépanneurs) : pas de rappel 3 h
             return

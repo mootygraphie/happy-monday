@@ -20294,7 +20294,7 @@ function _svApply() {
     _svDate = t; _svData = null;
     ref = _db.ref("sessionVotes/" + t);
     ref.on("value", snap => {
-      _svData = snap.val();
+      _svData = snap.val(); window._evSv?.();
       try { const r = sessionStorage.getItem("hmft_role"); if (r === "admin" || r === "compte") applyRole(r); } catch (e) {}
       if (panel.classList.contains("active") && !ui.busy) render(true);
       if (document.getElementById("panel-saisie")?.classList.contains("active") && typeof _saisieStep !== "undefined" && _saisieStep === "presences" && document.querySelector(".saisie-pres-list")) {
@@ -20595,16 +20595,16 @@ function _svApply() {
     if (a === "saMenu") ui.saMenu = !ui.saMenu;
     else if (a === "mode") ui.mode = t.dataset.m;
     else if (a === "reason") ui.reason = t.dataset.r;
-    else if (a === "publishOpen" && sa) return write(async () => { const r = await ref0().transaction(cur => cur ? undefined : { status: "open", by: who, at: Date.now(), closesAt: _svClosesAt(_svDate) }); if (r && r.committed) window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
+    else if (a === "publishOpen" && sa) return write(async () => { const r = await ref0().transaction(cur => cur ? undefined : { status: "open", by: who, at: Date.now(), closesAt: _svClosesAt(_svDate) }); if (r && r.committed) { window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); await window._evToPoll?.(_svDate); } }, "Session ouverte : le vote est lancé");
     else if (a === "publishNone" && sa) { const reason = ui.reason === "Autre" ? (ui.other.trim() || "Autre") : ui.reason;
       return write(async () => { const r = await ref0().transaction(cur => cur ? undefined : { status: "none", by: who, at: Date.now(), reason, msg: ui.msg, backDate: ui.msg === "date" ? ui.back : null }); if (r && r.committed && ui.msg === "date") await _svCancelUntil(ui.back, who, reason); }, ui.msg === "date" && _svMondaysUntil(ui.back).length ? `Annonce publiée : ${_svMondaysUntil(ui.back).length + 1} lundis annulés jusqu'à la reprise` : "Annonce publiée"); }
-    else if (a === "reannounce" && sa) return write(async () => { await ref0().update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), by: who }); window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); }, "Session ouverte : le vote est lancé");
-    else if (a === "reopen" && sa) return write(() => ref0().update({ status: "open" }), "Session rétablie");
+    else if (a === "reannounce" && sa) return write(async () => { await ref0().update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), by: who }); window._chatSys?.("open", `Le sondage est ouvert pour ${fdate(_svDate)}. Réponds avant dimanche 21h30.`); await window._evToPoll?.(_svDate); }, "Session ouverte : le vote est lancé");
+    else if (a === "reopen" && sa) return write(async () => { await ref0().update({ status: "open" }); await window._evToPoll?.(_svDate); }, "Session rétablie");
     else if (a === "upMore") { ui.upOpen = !ui.upOpen; }
     else if (a === "upTg" && sa) { const iso = t.dataset.d, cur = iso === _svDate, v = cur ? _svData : UPC.v[iso], off = !!v && (v.status === "cancelled" || v.status === "none"), r0 = (_svData && _svData.reason) || "", fd = fdate(iso);
       const ref = _db.ref("sessionVotes/" + iso), can = { status: "cancelled", by: "auto", auto: _svDate, cancelledBy: who, cancelledAt: Date.now(), reason: r0 || null, msg: "date", backDate: _svData.backDate };
       svConfirm(off ? "Rouvrir la session ?" : "Annuler la session ?", `Voulez-vous ${off ? "rouvrir" : "annuler"} la session du ${fd} ?`, "Oui", off ? "go" : "dang", "Non").then(ok => { if (!ok) return;
-        write(() => cur ? (v.status === "none" ? ref.update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), by: who }).then(() => window._chatSys?.("open", `Le sondage est ouvert pour ${fd}. Réponds avant dimanche 21h30.`)) : ref.update({ status: "open" }))
+        write(() => cur ? (v.status === "none" ? ref.update({ status: "open", reason: null, msg: null, backDate: null, closesAt: _svClosesAt(_svDate), by: who }).then(() => window._chatSys?.("open", `Le sondage est ouvert pour ${fd}. Réponds avant dimanche 21h30.`)) : ref.update({ status: "open" })).then(() => window._evToPoll?.(iso))
           : off ? ref.remove() : v ? ref.update(can) : ref.transaction(c => c ? undefined : can), off ? (cur ? "Session rouverte" : `${fd} rouvert : sondage samedi 9h`) : `${fd} annulé`); });
       return; }
     else if (a === "cancel" && sa) { ui.mode = "none"; ui.pres = false; window.scrollTo(0, 0); }
@@ -22678,7 +22678,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
 })();
 
 /* ══════════ ÉVÉNEMENTS DU CLUB (repas, tournoi, sortie…) ══════════
-   events/{id} = { emo, t, d (aaaa-mm-jj), h, e, loc, map { n, a, lat, lon } | null, cal, desc, price, max, guests, by, at }
+   events/{id} = { emo, t, d (aaaa-mm-jj), h, e, loc, map { n, a, lat, lon } | null, cal, desc, price, max, guests, toPoll, by, at }
    eventRsvp/{id}/{joueur} = { s: "Y" | "M" | "N", g (accompagnants), at } ; eventPaid/{id}/{joueur} = true (admins).
    Liste d'attente calculée : parmi les « Je viens », dans l'ordre des réponses, tant qu'il reste des places. */
 (function () {
@@ -22721,6 +22721,50 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const R = Object.entries(RS[ev.id] || {}).filter(([, r]) => r && r.s).map(([p, r]) => ({ p, s: r.s, g: Math.max(0, +r.g || 0), at: r.at || 0 })).sort((a, b) => a.at - b.at);
     let seats = 0; R.filter(r => r.s === "Y").forEach(r => { const n = 1 + (ev.guests ? r.g : 0); if (!ev.max || seats + n <= ev.max) { seats += n; r.in = true; } else r.s = "W"; });
     return { R, seats, mine: (R.find(r => r.p === me()) || {}), full: !!ev.max && seats >= ev.max };
+  }
+  // ── événement un lundi : report des réponses dans le sondage (★ Admin de l'événement). « Je viens » = Présent, « Je ne viens
+  // pas » = Absent. Une réponse déjà donnée au sondage ne change jamais, et on ne dépasse pas 15 présents (ordre des réponses).
+  // Sondage pas encore ouvert : events/{id}/toPoll = true, et le report se fait à l'ouverture (ici si un admin l'ouvre,
+  // sinon samedi 9h par .github/scripts/send_push.py → event_votes, mêmes règles : les modifier ensemble).
+  const isMon = ev => new Date(ev.d + "T12:00:00").getDay() === 1;
+  const pollOf = ev => (_svDate === ev.d && _svData) || null;
+  function toPoll(ev, cur) {
+    const V = (cur && cur.votes) || {}, out = { add: {}, P: [], A: [], over: [], dep: [] };
+    let n = Object.values(V).filter(v => v === "P").length + Object.keys((cur && cur.plus) || {}).length;
+    state(ev).R.forEach(({ p, s }) => { const v = { Y: "P", N: "A" }[s]; if (!v || V[p]) return;
+      if (ABSENTS.has(p) || INACTIFS.has(p)) { if (v === "P") out.dep.push(p); return; } // dépanneurs : sur invitation
+      if (v === "P" && _pollAutoFull && n >= 15) { out.over.push(p); return; }
+      if (v === "P") n++; out.add[p] = v; out[v].push(p); });
+    return out;
+  }
+  async function sendToPoll(ev) { let n = 0;
+    await _db.ref("sessionVotes/" + ev.d).transaction(cur => { n = 0; if (cur === null) return cur; if (cur.status !== "open") return; const { add } = toPoll(ev, cur); n = Object.keys(add).length; if (!n) return; cur.votes = Object.assign({}, cur.votes, add); return cur; });
+    return n; }
+  // appelé quand un admin ouvre ou rouvre le sondage
+  window._evToPoll = async iso => { for (const ev of list().filter(e => e.toPoll && e.d === iso)) await sendToPoll(ev); };
+  function pollBox(ev) {
+    if (!isMon(ev) || ev.d < today()) return "";
+    const d = pollOf(ev), T = d && d.status === "open" ? toPoll(ev, d) : null, n = T ? Object.keys(T.add).length : 0;
+    const btn = (l, c) => `<div class="ev-adm"><button type="button"${c ? ` class="${c}"` : ""} data-ev="topoll">${l}</button></div>`, note = t => `<p class="ev-note">${t}</p>`;
+    const left = T ? (T.over.length ? ` Complet à 15, sans place : ${T.over.map(esc).join(", ")}.` : "") + (T.dep.length ? ` Dépanneurs à appeler toi-même : ${T.dep.map(esc).join(", ")}.` : "") : "";
+    return `<span class="ev-lbl" style="color:var(--sa)">Sondage du ${fd(ev.d)}</span>` + (d && d.status !== "open" ? note("La session de ce lundi est annulée : rien à transférer.")
+      : T ? (n ? btn(`Transférer ${n} réponse${n > 1 ? "s" : ""} au sondage`, "pri") + (left ? note(left.trim()) : "") : note(`${T.over.length || T.dep.length ? "Rien d'autre à transférer." : "✓ Les réponses sont dans le sondage."}${left}`))
+      : ev.toPoll ? note("✓ Transfert programmé : les réponses passeront dans le sondage dès son ouverture.") + btn("Annuler le transfert")
+      : btn("Transférer les réponses au sondage", "pri") + note("Le sondage n'est pas encore ouvert : le transfert se fera à son ouverture."));
+  }
+  window._evSv = () => { if (view && view.k === "detail" && view.sa) redraw(); }; // le sondage a changé : la case ★ Admin suit
+  async function pollClick() {
+    const ev = list().find(x => x.id === view.id); if (!ev || !isSA()) return; const d = pollOf(ev), ref = _db.ref(`events/${ev.id}/toPoll`);
+    const rule = "« Je viens » devient Présent, « Je ne viens pas » devient Absent. Les « Peut-être », la liste d'attente, les accompagnants et les dépanneurs ne sont pas transférés. Chacun peut ensuite modifier sa réponse.";
+    try {
+      if (d && d.status === "open") { const T = toPoll(ev, d);
+        if (!await ask("Transférer les réponses ?", `<b>${T.P.length} présent${T.P.length > 1 ? "s" : ""}</b> et <b>${T.A.length} absent${T.A.length > 1 ? "s" : ""}</b> vont dans le sondage du ${fd(ev.d)}. ${rule} Ceux qui ont déjà répondu au sondage gardent leur réponse.`, "Transférer", "ok")) return;
+        const n = await sendToPoll(ev); toast(n ? `${n} réponse${n > 1 ? "s" : ""} dans le sondage` : "Rien à transférer"); }
+      else if (ev.toPoll) { await ref.set(null); toast("Transfert annulé"); }
+      else { if (!await ask("Transférer les réponses ?", `Dès l'ouverture du sondage du ${fd(ev.d)}, les réponses de l'événement y seront reportées. ${rule}`, "Programmer", "ok")) return;
+        await ref.set(true); toast("Transfert programmé"); }
+    } catch (er) { toast("Non enregistré : vérifie ta connexion."); }
+    redraw();
   }
   // l'Accueil se redessine sans ramener le carrousel d'événements au début
   function homeDraw() { const q = () => document.querySelector("#panel-vote .ev-track"), x = q() ? q().scrollLeft : 0; if (typeof window._svRender === "function") window._svRender(); if (x && q()) q().scrollLeft = x; }
@@ -22817,6 +22861,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
       ${ev.map && ev.map.lat ? `<div class="ev-place"><iframe src="${osm(ev.map)}" title="Carte : ${esc(ev.map.n)}" loading="lazy"></iframe><div><b>${esc(ev.map.n)}</b><small>${esc(ev.map.a || "")}</small><span class="ev-lnks"><a href="${mapsUrl(ev)}" target="_blank" rel="noopener">Ouvrir dans Maps</a><a href="${routeUrl(ev)}" target="_blank" rel="noopener">Itinéraire</a></span></div></div>` : ""}
       ${isSA() ? `<div class="ev-fo sa"><button type="button" data-ev="fold" data-k="sa" aria-expanded="${!!view.sa}"><span>★ Admin</span><span>${view.sa ? "−" : "+"}</span></button>${view.sa ? `<div class="ev-in2">
         ${ev.price && Y.length ? `<span class="ev-lbl" style="color:var(--sa)">Cagnotte · ${Y.filter(r => paid[r.p]).length} sur ${Y.length} ont payé</span><div class="ev-pay">${Y.map(r => `<label><input type="checkbox" data-pay="${esc(r.p)}"${paid[r.p] ? " checked" : ""}>${esc(r.p)}<em>${ev.price * (1 + (ev.guests ? r.g : 0))} €</em></label>`).join("")}</div>` : ""}
+        ${pollBox(ev)}
         <div class="ev-adm"><button type="button" class="ev-eye${on1 ? " on" : ""}" data-ev="eye" data-id="${id}" aria-pressed="${on1}" aria-label="${on1 ? "Visible sur l'Accueil : masquer" : "Masqué : afficher sur l'Accueil"}">${on1 ? EYE : EYEX}<span>${on1 ? "Visible" : "Masqué"}</span></button><button type="button" data-ev="edit">Modifier</button><button type="button" class="dang" data-ev="del">Supprimer</button></div></div>` : ""}</div>` : ""}`;
   }
   function admin() {
@@ -22868,6 +22913,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const f = view.f, id = view.id || _db.ref("events").push().key;
     const ev = { emo: f.emo, t: f.t.trim().slice(0, 40), d: f.d, h: f.h, e: f.e || null, loc: f.useMap && f.map ? f.map.n : f.loc.trim().slice(0, 80) || null, map: f.useMap && f.map ? f.map : null, cal: !!f.cal, desc: f.desc.trim().slice(0, 300) || null,
       price: f.pay ? Math.max(1, Math.round(+f.price || 0)) : 0, max: f.lim ? Math.max(2, Math.round(+f.max || 0)) : 0, guests: !!f.guests, rem: +f.rem || 0, pub: !!f.pub, notify: f.notify !== false, notified: !!(EV[id] || {}).notified,
+      toPoll: (EV[id] || {}).toPoll && EV[id].d === f.d ? true : null,
       by: (EV[id] || {}).by || me(), at: (EV[id] || {}).at || firebase.database.ServerValue.TIMESTAMP };
     try {
       await _db.ref("events/" + id).set(ev); await announce(id, ev);
@@ -22880,8 +22926,8 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     try { await _db.ref(`events/${id}/notified`).set(true);
       await _db.ref("pushQueue").push({ by: me(), to: "__all", title: `${ev.emo || "📅"} ${ev.t}`.slice(0, 60), body: `${fd(ev.d).replace(/^./, c => c.toUpperCase())}${ev.h ? " à " + fh(ev.h) : ""}${ev.loc ? " · " + ev.loc : ""}. Réponds sur l'Accueil.`.slice(0, 200), at: firebase.database.ServerValue.TIMESTAMP }); } catch (e) {}
   }
-  const ask = (title, text, okL) => new Promise(res => { const o = document.createElement("div"); o.className = "ch-cf";
-    o.innerHTML = `<div class="ch-cf-in" role="alertdialog" aria-modal="true"><b>${title}</b><p>${text}</p><div class="ch-cf-act"><button type="button" data-k="0">Annuler</button><button type="button" class="dang" data-k="1">${okL}</button></div></div>`;
+  const ask = (title, text, okL, cls) => new Promise(res => { const o = document.createElement("div"); o.className = "ch-cf";
+    o.innerHTML = `<div class="ch-cf-in" role="alertdialog" aria-modal="true"><b>${title}</b><p>${text}</p><div class="ch-cf-act"><button type="button" data-k="0">Annuler</button><button type="button" class="${cls || "dang"}" data-k="1">${okL}</button></div></div>`;
     o.addEventListener("click", ev => { const b = ev.target.closest("[data-k]"); if (b || ev.target === o) { o.remove(); res(!!(b && b.dataset.k === "1")); } });
     document.body.appendChild(o); o.querySelector('[data-k="0"]').focus(); });
   async function onClick(e) {
@@ -22889,6 +22935,7 @@ const _PWA_VAPID = "BGxfqQdoByJuJgkMHi-mXdgMK7LayFhva1K8-2p0v952HOsTxOHTVwsKw2uq
     const t = e.target.closest("[data-ev], input[data-pay]"); if (!t) return; const a = t.dataset.ev, p = me();
     if (t.dataset.pay != null) { try { await _db.ref(`eventPaid/${view.id}/${t.dataset.pay}`).set(t.checked ? true : null); } catch (er) { toast("Non enregistré : vérifie ta connexion."); } return; }
     if (a === "close") return close();
+    if (a === "topoll") return pollClick();
     if (a === "admin") { view = { k: "admin" }; return redraw(); }
     if (a === "open") { view = { k: "detail", id: t.dataset.id, back: view && view.k === "admin" }; return redraw(); }
     if (a === "new") { view = { k: "form", f: blank() }; return redraw(); }
@@ -23338,6 +23385,7 @@ window._troOpen = () => {
         ["Comment mettre une carte ?", "Coche « Afficher une carte », tape le nom du lieu ou l'adresse, puis choisis dans la liste proposée. L'événement montre alors une mini-carte avec « Ouvrir dans Maps » et « Itinéraire ». Sans la case, le lieu est un simple texte (« chez Boris », « salle du haut »…).", "carte lieu adresse maps plan localisation"],
         ["Quelles sont les options ?", "Ajout au calendrier (boutons Google, Apple et Outlook), Événement payant (prix par personne), Places limitées (liste d'attente automatique dans l'ordre des réponses), Accompagnants autorisés, et le rappel aux inscrits. Tout est facultatif.", "options calendrier payant places accompagnants rappel"],
         ["Comment suivre qui a payé ?", "Sur un événement payant, ouvre-le et déplie « ★ Admin », tout en bas : la cagnotte liste les joueurs qui viennent, avec le montant (accompagnants compris). Coche ceux qui ont payé : ils voient « ✓ Payé » dans l'événement.", "cagnotte paye payer argent suivi", ["help/s-event-admin.jpg"]],
+        ["L'événement tombe un lundi : comment éviter que les joueurs répondent deux fois ?", "Ouvre l'événement, déplie « ★ Admin » tout en bas, puis Transférer les réponses au sondage. « Je viens » devient Présent, « Je ne viens pas » devient Absent. Si le sondage n'est pas encore ouvert, le transfert se fait à son ouverture. Les réponses déjà données au sondage ne changent pas, le complet à 15 est respecté, et les « Peut-être », la liste d'attente, les accompagnants et les dépanneurs ne sont pas transférés.", "transferer reponses sondage lundi evenement galette deux fois"],
         ["Comment modifier ou supprimer un événement ?", "Ouvre l'événement (depuis ★ Événements ou l'Accueil), déplie « ★ Admin » tout en bas, puis Modifier ou Supprimer. La suppression efface aussi toutes les réponses, avec confirmation.", "modifier supprimer evenement corriger annuler", ["help/s-event-admin.jpg"]],
         ["Où retrouver les événements passés ?", "Menu ☰ › ★ Options › Événements : la liste montre « À venir » puis « Passés ». Un événement passé reste consultable (réponses, cagnotte) mais on ne peut plus y répondre.", "evenements passes historique archives"],
       ]},
